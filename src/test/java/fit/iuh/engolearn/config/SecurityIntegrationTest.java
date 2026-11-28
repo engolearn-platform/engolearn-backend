@@ -62,13 +62,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(controllers = {
         TopicBrowseController.class,
+        fit.iuh.engolearn.topic.controller.TopicHomeSummaryController.class,
         TopicLearningController.class,
         LearningPathController.class,
         AuthController.class,
         UserProfileController.class
 })
 @Import({SecurityConfig.class, SecurityContextCurrentUserProvider.class,
-        AccessCookieAuthFilter.class, JwtTokenService.class})
+        AccessCookieAuthFilter.class, JwtTokenService.class,
+        fit.iuh.engolearn.topic.service.impl.TopicHomeSummaryServiceImpl.class})
 @TestPropertySource(properties = {
         "engolearn.security.jwt.secret=security-integration-test-key-at-least-32-bytes",
         "engolearn.security.jwt.issuer=security-integration-test",
@@ -114,6 +116,41 @@ class SecurityIntegrationTest {
     @Autowired private JwtTokenService jwtTokenService;
     @MockitoBean private UserRepository userRepository;
     @MockitoBean private RefreshSessionRepository refreshSessionRepository;
+
+    @Autowired private fit.iuh.engolearn.topic.service.TopicHomeSummaryService topicHome;
+
+    @Test void topicHomeSummaryIsProtectedBeforePublicTopicDetail() throws Exception {
+        mockMvc.perform(get("/api/v1/topics/home-summary"))
+                .andExpect(status().isUnauthorized());
+        verifyNoInteractions(learnerCatalogService);
+    }
+
+    @ParameterizedTest
+    @EnumSource(UserRole.class)
+    void topicHomeSummaryUsesCookieOwnerForAllInheritedRoles(UserRole role) throws Exception {
+        when(learnerCatalogService.mine(USER_ID, "IN_PROGRESS", 1, null)).thenReturn(
+                new fit.iuh.engolearn.topic.dto.response.MyTopicPageResponse(List.of(), 0,
+                        new fit.iuh.engolearn.topic.dto.response.MyTopicPageResponse.Counts(0, 2), null, false));
+        mockMvc.perform(get("/api/v1/topics/home-summary").cookie(accessCookie(role)))
+                .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.data.state").value("NO_CURRENT_LEARNING"))
+                .andExpect(jsonPath("$.data.counts.completed").value(2));
+        verify(learnerCatalogService).mine(USER_ID, "IN_PROGRESS", 1, null);
+    }
+
+    @Test void topicHomeServiceRejectsInsufficientAuthorityAtProxy() {
+        var context = org.springframework.security.core.context.SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
+                "outsider", "unused", List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_OTHER"))));
+        org.springframework.security.core.context.SecurityContextHolder.setContext(context);
+        try {
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> topicHome.summary())
+                    .isInstanceOf(AccessDeniedException.class);
+            verifyNoInteractions(learnerCatalogService);
+        } finally {
+            org.springframework.security.core.context.SecurityContextHolder.clearContext();
+        }
+    }
 
     @ParameterizedTest
     @ValueSource(strings = {"/api/management/topics/cafe/speaking-profile/publish",
