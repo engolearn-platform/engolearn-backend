@@ -6,6 +6,7 @@ import java.util.*;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.AfterEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.testcontainers.junit.jupiter.EnabledIfDockerAvailable;
 import static org.assertj.core.api.Assertions.*;
@@ -13,6 +14,10 @@ import static org.assertj.core.api.Assertions.*;
 @EnabledIfDockerAvailable
 class AssessmentHomeSummaryRepositoryIntegrationTest extends AbstractMongoIntegrationTest {
     @Autowired AssessmentHomeSummaryRepository reads;
+
+    @AfterEach void clearDisposableDatabase() {
+        mongoTemplate.getDb().drop();
+    }
 
     @Test void latestIsOwnerScopedReadyAndDemoAwareWithoutWrites() {
         var at = Instant.parse("2026-11-28T00:00:00Z");
@@ -30,7 +35,7 @@ class AssessmentHomeSummaryRepositoryIntegrationTest extends AbstractMongoIntegr
     }
 
     private Document row(ObjectId id, String owner, String status, Instant at, boolean demo) {
-        return new Document("_id", id).append("user_id", owner).append("status", status)
+        return new Document("_id", id).append("user_id", owner).append("request_id", id.toHexString()).append("status", status)
                 .append("submitted_at", Date.from(at)).append("paper", new Document("demonstration", demo));
     }
 }

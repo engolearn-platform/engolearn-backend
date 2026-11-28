@@ -1,8 +1,6 @@
 # Technical documentation
 
-Learner homepage: additive summaries for [Topic](topic/home-summary-api.md)
-and [Grammar](grammar/home-summary-api.md), [Learning Path](learningpath/home-summary-api.md),
-[Assessment](assessment-home-summary-api.md).
+Learner homepage: [integration and additive summary APIs](learner-home-summary.md).
 
 Start with the [Subscription technical entry](subscription/README.md), then its [HTTP API](subscription/api-contract.md), [data model](subscription/data-model.md) and [module contracts](subscription/module-contract.md). Read the [architecture policies](../README.md) before changing shared boundaries.
 
