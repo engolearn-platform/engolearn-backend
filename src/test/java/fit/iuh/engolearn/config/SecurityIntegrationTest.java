@@ -66,6 +66,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         fit.iuh.engolearn.topic.controller.TopicHomeSummaryController.class,
         fit.iuh.engolearn.grammar.controller.GrammarHomeSummaryController.class,
         fit.iuh.engolearn.learningpath.controller.LearningPathHomeSummaryController.class,
+        fit.iuh.engolearn.assessment.controller.AssessmentHomeSummaryController.class,
         TopicLearningController.class,
         LearningPathController.class,
         AuthController.class,
@@ -75,7 +76,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         AccessCookieAuthFilter.class, JwtTokenService.class,
         fit.iuh.engolearn.topic.service.impl.TopicHomeSummaryServiceImpl.class,
         fit.iuh.engolearn.grammar.service.impl.GrammarLearnerServiceImpl.class,
-        fit.iuh.engolearn.learningpath.service.impl.LearningPathHomeSummaryServiceImpl.class})
+        fit.iuh.engolearn.learningpath.service.impl.LearningPathHomeSummaryServiceImpl.class,
+        fit.iuh.engolearn.assessment.service.impl.AssessmentHomeSummaryServiceImpl.class})
 @TestPropertySource(properties = {
         "engolearn.security.jwt.secret=security-integration-test-key-at-least-32-bytes",
         "engolearn.security.jwt.issuer=security-integration-test",
@@ -130,6 +132,25 @@ class SecurityIntegrationTest {
     @MockitoBean private fit.iuh.engolearn.learningpath.repository.LearningPathRepository homePaths;
     @MockitoBean private fit.iuh.engolearn.assessment.contract.AssessmentResults homeAssessments;
     @MockitoBean private java.time.Clock clock;
+    @Autowired private fit.iuh.engolearn.assessment.service.AssessmentHomeSummaryService assessmentHome;
+    @MockitoBean private fit.iuh.engolearn.assessment.repository.AssessmentHomeSummaryRepository assessmentReads;
+    @MockitoBean private fit.iuh.engolearn.assessment.repository.AssessmentRepository assessmentRepository;
+    @MockitoBean private fit.iuh.engolearn.assessment.service.AssessmentAccess assessmentAccess;
+
+    @Test void assessmentHomeSummaryRequiresAuthentication() throws Exception {
+        mockMvc.perform(get("/api/v1/assessment/home-summary")).andExpect(status().isUnauthorized());
+        verifyNoInteractions(assessmentReads);
+    }
+
+    @ParameterizedTest
+    @EnumSource(UserRole.class)
+    void assessmentHomeSummarySupportsInheritedRoles(UserRole role) throws Exception {
+        mockMvc.perform(get("/api/v1/assessment/home-summary").cookie(accessCookie(role)))
+                .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.data.state").value("NO_COMPLETED_ASSESSMENT"));
+        verify(assessmentReads).latestReady(USER_ID, false);
+        verifyNoInteractions(assessmentRepository, assessmentAccess);
+    }
 
     @Test void learningPathHomeSummaryRequiresAuthentication() throws Exception {
         mockMvc.perform(get("/api/learning-paths/home-summary")).andExpect(status().isUnauthorized());
@@ -196,6 +217,8 @@ class SecurityIntegrationTest {
             org.assertj.core.api.Assertions.assertThatThrownBy(() -> grammarHome.homeSummary())
                     .isInstanceOf(AccessDeniedException.class);
             org.assertj.core.api.Assertions.assertThatThrownBy(() -> pathHome.summary())
+                    .isInstanceOf(AccessDeniedException.class);
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> assessmentHome.summary())
                     .isInstanceOf(AccessDeniedException.class);
             verifyNoInteractions(learnerCatalogService);
         } finally {
