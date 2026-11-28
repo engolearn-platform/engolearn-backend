@@ -17,6 +17,8 @@ spring:
     database: ${APP_DB:engolearn_db}
 
 engolearn:
+  assessment:
+    workbook-example-series: ${ASSESSMENT_WORKBOOK_EXAMPLE_SERIES:}
   placement:
     persistence:
       mode: mongo

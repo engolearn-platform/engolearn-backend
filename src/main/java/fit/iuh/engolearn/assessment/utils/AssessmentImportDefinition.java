@@ -1,6 +1,7 @@
 package fit.iuh.engolearn.assessment.utils;
 
 import fit.iuh.engolearn.assessment.service.AssessmentMicroSkillCatalog;
+import fit.iuh.engolearn.assessment.exception.AssessmentException;
 import fit.iuh.engolearn.assessment.dto.request.AssessmentImportAudio;
 import fit.iuh.engolearn.assessment.dto.request.DraftContentRequest;
 import fit.iuh.engolearn.assessment.model.AssessmentTimeline;
@@ -24,12 +25,16 @@ public record AssessmentImportDefinition(String series, String name, DraftConten
     public static boolean validFileName(String name) { return name != null && name.matches(FILE); }
 
     public static AssessmentImportDefinition read(byte[] workbook, List<AssessmentImportAudio> files,
-                                                 List<AssessmentMicroSkillCatalog.Entry> catalog) {
+                                                 List<AssessmentMicroSkillCatalog.Entry> catalog, String exampleSeries) {
         var sheets = AssessmentWorkbook.read(workbook, List.of("De", "Phan", "Cau"));
         var metadata = data(sheets, "De", List.of("MaDe", "TenDe", "AmThuWav"), 1).getFirst();
         String metaAt = at("De", metadata);
         String series = text(metadata, 0, 80, metaAt, "MaDe", true);
         if (!series.matches("[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}")) throw invalid(metaAt + "MaDe chứa ký tự không hợp lệ.");
+        if (series.equalsIgnoreCase(exampleSeries)) {
+            throw new AssessmentException(409, "IMPORT_EXAMPLE_SERIES",
+                    "Mã " + series + " thuộc đề mẫu. Đổi mã ở ô MaDe trong trang De để tạo đề mới.");
+        }
         String name = text(metadata, 1, 180, metaAt, "TenDe", true);
         String soundCheck = metadata.cell(2);
         var manifest = manifest(files);
@@ -92,7 +97,14 @@ public record AssessmentImportDefinition(String series, String name, DraftConten
             }
             content.add(new DraftContentRequest.Unit(kind, passage, null, questions, hash));
         }
-        if (!soundCheck.isEmpty()) audio(soundCheck, selectedFiles, manifest, metaAt + "AmThuWav: ", 50);
+        if (!soundCheck.isEmpty()) {
+            if (validFileName(soundCheck) && !manifest.containsKey(soundCheck.toLowerCase(Locale.ROOT))) {
+                throw invalid("Excel ghi WAV âm thử " + soundCheck + " ở ô AmThuWav (trang De, dòng 2). "
+                        + "Chọn thêm tệp này cùng các tệp WAV của đề, hoặc để trống ô AmThuWav. "
+                        + "Tệp chọn ở mục Âm thử dùng chung không đi kèm lần nhập Excel.");
+            }
+            audio(soundCheck, selectedFiles, manifest, metaAt + "AmThuWav: ", 50);
+        }
         if (!selectedFiles.equals(manifest.keySet())) {
             var extra = manifest.keySet().stream().filter(file -> !selectedFiles.contains(file)).toList();
             throw invalid("WAV không được tham chiếu trong De hoặc Phan: " + String.join(", ", extra) + ".");

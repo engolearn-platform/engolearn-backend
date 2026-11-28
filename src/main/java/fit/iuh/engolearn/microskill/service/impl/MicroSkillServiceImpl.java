@@ -9,6 +9,7 @@ import fit.iuh.engolearn.microskill.dto.response.*;
 import fit.iuh.engolearn.shared.security.CurrentUserProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -34,7 +35,15 @@ public class MicroSkillServiceImpl implements MicroSkillService {
                 .descriptionVi(request.descriptionVi().strip()).skill(request.skill()).status(request.status())
                 .displayOrder(request.displayOrder()).revision(1).referenced(false)
                 .createdBy(actor).updatedBy(actor).createdAt(Instant.now()).updatedAt(Instant.now()).build();
-        return MicroSkillMapper.toResponse(repository.insert(value));
+        try {
+            return MicroSkillMapper.toResponse(repository.insert(value));
+        } catch (DuplicateKeyException failure) {
+            if (repository.existsByCode(value.getCode())) throw conflict("Mã kỹ năng đã tồn tại.");
+            if (repository.findByCanonicalName(value.getCanonicalName()).isPresent()) {
+                throw conflict("Tên chuẩn của kỹ năng đã tồn tại.");
+            }
+            throw failure;
+        }
     }
     @PreAuthorize("hasRole('CONTENT_MANAGER')")
     public MicroSkillResponse update(String id, UpdateMicroSkillRequest request) {
@@ -44,7 +53,7 @@ public class MicroSkillServiceImpl implements MicroSkillService {
         value.setStatus(request.status());
         value.setDisplayOrder(request.displayOrder());
         value.setUpdatedBy(users.requireCurrentUserId());
-        return MicroSkillMapper.toResponse(repository.update(value, request.revision()).orElseThrow(() -> conflict("Catalog revision changed")));
+        return MicroSkillMapper.toResponse(repository.update(value, request.revision()).orElseThrow(() -> conflict("Kỹ năng đã thay đổi. Hãy tải lại danh mục rồi thử lại.")));
     }
     @PreAuthorize("hasRole('CONTENT_MANAGER')")
     public DeleteMicroSkillResponse delete(String id, int revision) {
@@ -54,7 +63,7 @@ public class MicroSkillServiceImpl implements MicroSkillService {
         return new DeleteMicroSkillResponse(id, true);
     }
     private MicroSkill require(String id) {
-        return repository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Micro-skill not found"));
+        return repository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy kỹ năng."));
     }
     private ResponseStatusException conflict(String message) { return new ResponseStatusException(HttpStatus.CONFLICT, message); }
 }

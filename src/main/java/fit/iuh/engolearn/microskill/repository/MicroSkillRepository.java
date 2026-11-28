@@ -18,6 +18,9 @@ public class MicroSkillRepository {
         return mongo.find(new Query().with(Sort.by("display_order", "code")), MicroSkill.class);
     }
     public Optional<MicroSkill> findById(String id) { return Optional.ofNullable(mongo.findById(id, MicroSkill.class)); }
+    public boolean existsByCode(String code) {
+        return mongo.exists(Query.query(Criteria.where("code").is(code)), MicroSkill.class);
+    }
     public Optional<MicroSkill> findByCanonicalName(String name) {
         return Optional.ofNullable(mongo.findOne(Query.query(Criteria.where("canonical_name").is(name)), MicroSkill.class));
     }

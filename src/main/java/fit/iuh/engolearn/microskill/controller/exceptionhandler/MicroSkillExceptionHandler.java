@@ -13,6 +13,6 @@ public class MicroSkillExceptionHandler {
     }
     @ExceptionHandler(DuplicateKeyException.class)
     public ProblemDetail duplicate(DuplicateKeyException failure) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Micro-skill code or canonical name already exists");
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Mã kỹ năng hoặc tên chuẩn đã tồn tại.");
     }
 }

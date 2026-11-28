@@ -28,8 +28,9 @@ public class AssessmentDraftController {
     }
 
     @GetMapping("/skill-catalog")
-    public ApiResponse<List<AssessmentSkillOptionResponse>> skillCatalog() {
-        return ApiResponse.ok(drafts.skillCatalog());
+    public ApiResponse<List<AssessmentSkillOptionResponse>> skillCatalog(
+            @RequestParam(defaultValue = "false") boolean includeInactive) {
+        return ApiResponse.ok(drafts.skillCatalog(includeInactive));
     }
 
     @GetMapping("/{series}")

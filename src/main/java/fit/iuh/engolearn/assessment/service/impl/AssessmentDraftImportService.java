@@ -16,6 +16,7 @@ import fit.iuh.engolearn.assessment.service.AssessmentCloudAudio;
 import fit.iuh.engolearn.assessment.service.AssessmentPaperSelection;
 import fit.iuh.engolearn.assessment.service.AssessmentTransactions;
 import fit.iuh.engolearn.assessment.utils.AssessmentImportDefinition;
+import fit.iuh.engolearn.assessment.utils.AssessmentExampleWorkbook;
 import fit.iuh.engolearn.assessment.utils.AssessmentWav;
 import fit.iuh.engolearn.assessment.utils.AssessmentWorkbook;
 import java.io.IOException;
@@ -31,6 +32,7 @@ import java.util.Locale;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
@@ -46,9 +48,25 @@ public class AssessmentDraftImportService {
     private final AssessmentCloudAudio audio;
     private final AssessmentTransactions transactions;
 
-    public byte[] template() throws IOException {
+    @Value("${engolearn.assessment.workbook-example-series:}")
+    private String exampleSeries;
+
+    public record WorkbookTemplate(byte[] content, String exampleSeries) {}
+
+    public WorkbookTemplate template() throws IOException {
         try (var input = new ClassPathResource("assessment/pfc-workbook.xlsx").getInputStream()) {
-            return input.readAllBytes();
+            byte[] template = input.readAllBytes();
+            String series = exampleSeries.strip();
+            if (series.isEmpty()) return new WorkbookTemplate(template, null);
+            var paper = drafts.latestPaper(series);
+            if (paper == null || !paper.isPublished() || paper.getRulesVersion() != 2
+                    || paper.getPublishedDraftRevision() == null || paper.getPublishedDraftRevision().isBlank()
+                    || paper.getName() == null || paper.getName().isBlank()) {
+                throw new AssessmentException(503, "IMPORT_EXAMPLE_UNAVAILABLE",
+                        "Đề demo cấu hình cho mẫu Excel chưa được duyệt và xuất bản trong Studio.");
+            }
+            selection.validateStructure(paper);
+            return new WorkbookTemplate(AssessmentExampleWorkbook.write(template, paper), series);
         }
     }
 
@@ -68,7 +86,7 @@ public class AssessmentDraftImportService {
 
     public AssessmentImportPreview preview(InputStream input, List<AssessmentImportAudio> files) throws IOException {
         byte[] workbook = workbook(input);
-        var definition = AssessmentImportDefinition.read(workbook, files, skills.list());
+        var definition = AssessmentImportDefinition.read(workbook, files, skills.list(), exampleSeries.strip());
         String token = token(workbook, files);
         var draft = prepare(definition, token, false);
         return new AssessmentImportPreview(AssessmentDraftMapper.response(draft), token,
@@ -85,7 +103,7 @@ public class AssessmentDraftImportService {
         var replay = replay(token);
         if (replay != null) return replay;
 
-        var definition = AssessmentImportDefinition.read(workbook, files, skills.list());
+        var definition = AssessmentImportDefinition.read(workbook, files, skills.list(), exampleSeries.strip());
         var draft = prepare(definition, token, true);
         return transactions.execute("paper:" + definition.series(), () -> {
             var repeated = replay(token);

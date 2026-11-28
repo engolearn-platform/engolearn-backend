@@ -88,7 +88,7 @@ public class AssessmentCloudAudioService implements AssessmentCloudAudio {
         if (asset == null) {
             asset = uploadNew(bytes, digest, duration, maxSeconds);
         } else {
-            verifyWav(asset, maxSeconds);
+            verifyRegisteredUpload(asset, maxSeconds);
         }
         if (soundCheck) {
             repository.replaceSoundCheck(new AssessmentAudioAsset(SOUND_CHECK, asset.getMediaId(), asset.getDurationSeconds()));
@@ -102,7 +102,7 @@ public class AssessmentCloudAudioService implements AssessmentCloudAudio {
         if (!repository.reserve(digest, token, now, now.plus(Duration.ofMinutes(15)))) {
             var existing = find(digest);
             if (existing != null) {
-                verifyWav(existing, maxSeconds);
+                verifyRegisteredUpload(existing, maxSeconds);
                 return existing;
             }
             throw new AssessmentException(409, "AUDIO_UPLOAD_PENDING", "WAV này đang tải lên. Hãy thử lại.");
@@ -116,11 +116,25 @@ public class AssessmentCloudAudioService implements AssessmentCloudAudio {
             throw invalid("Media từ chối tệp WAV.");
         } catch (MediaStorageUnavailableException ex) {
             repository.release(digest, token);
-            throw unavailable();
+            throw new AssessmentException(503, "MEDIA_UPLOAD_UNAVAILABLE",
+                    "Kho âm thanh chưa xác nhận tải tệp lên. Hãy thử lại với cùng tệp.", ex);
         }
         var asset = new AssessmentAudioAsset(digest, mediaId, duration);
-        if (!repository.complete(asset, token)) throw unavailable();
+        if (!repository.complete(asset, token)) {
+            throw new AssessmentException(503, "MEDIA_UPLOAD_UNAVAILABLE",
+                    "Chưa lưu được liên kết với tệp WAV đã tải. Hãy thử lại với cùng tệp.");
+        }
         return asset;
+    }
+
+    private void verifyRegisteredUpload(AssessmentAudioAsset asset, int maxSeconds) {
+        try {
+            verifyWav(asset, maxSeconds);
+        } catch (AssessmentException failure) {
+            if (!"MEDIA_UNAVAILABLE".equals(failure.code())) throw failure;
+            throw new AssessmentException(503, "MEDIA_VERIFY_UNAVAILABLE",
+                    "Tệp này đã đăng ký nhưng hiện không đọc lại được từ kho âm thanh. Hãy thử lại với cùng tệp.", failure);
+        }
     }
 
     private static String sha256(byte[] bytes) {

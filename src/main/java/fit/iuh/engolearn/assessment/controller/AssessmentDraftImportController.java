@@ -6,6 +6,7 @@ import fit.iuh.engolearn.assessment.dto.response.AssessmentImportPreview;
 import fit.iuh.engolearn.assessment.exception.AssessmentException;
 import fit.iuh.engolearn.assessment.service.impl.AssessmentDraftImportService;
 import fit.iuh.engolearn.shared.web.ApiResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Base64;
 import java.util.List;
@@ -24,9 +25,13 @@ public class AssessmentDraftImportController {
     private final AssessmentDraftImportService imports;
 
     @GetMapping("/template")
-    public ApiResponse<Map<String, String>> template() {
+    public ApiResponse<Map<String, String>> template(HttpServletResponse response) {
+        response.setHeader("Cache-Control", "no-store");
         try {
-            return ApiResponse.ok(Map.of("base64", Base64.getEncoder().encodeToString(imports.template())));
+            var template = imports.template();
+            String base64 = Base64.getEncoder().encodeToString(template.content());
+            return ApiResponse.ok(template.exampleSeries() == null ? Map.of("base64", base64)
+                    : Map.of("base64", base64, "exampleSeries", template.exampleSeries()));
         } catch (IOException error) {
             throw new AssessmentException(503, "IMPORT_TEMPLATE_UNAVAILABLE", "Mẫu Excel hiện không tải được.", error);
         }

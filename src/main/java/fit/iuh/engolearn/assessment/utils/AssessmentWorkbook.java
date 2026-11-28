@@ -21,7 +21,7 @@ import org.xml.sax.SAXException;
 public final class AssessmentWorkbook {
     public static final int MAX_BYTES = 2_000_000;
     private static final int MAX_EXPANDED = 8_000_000;
-    private static final String SHEET_NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+    static final String SHEET_NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
     private static final String REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 
     private AssessmentWorkbook() {}
@@ -34,12 +34,7 @@ public final class AssessmentWorkbook {
         if (workbook.length == 0 || workbook.length > MAX_BYTES) throw invalid("Tệp .xlsx phải nhỏ hơn 2 MB.");
         try {
             var files = open(workbook);
-            var factory = DocumentBuilderFactory.newInstance();
-            factory.setNamespaceAware(true);
-            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-            factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
-            factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
-            var parser = factory.newDocumentBuilder();
+            var parser = parser();
             var books = xml(files, "xl/workbook.xml", parser);
             var relationships = xml(files, "xl/_rels/workbook.xml.rels", parser);
             Map<String, String> addresses = new HashMap<>();
@@ -69,7 +64,16 @@ public final class AssessmentWorkbook {
         }
     }
 
-    private static Map<String, byte[]> open(byte[] workbook) throws IOException {
+    static DocumentBuilder parser() throws ParserConfigurationException {
+        var factory = DocumentBuilderFactory.newInstance();
+        factory.setNamespaceAware(true);
+        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+        return factory.newDocumentBuilder();
+    }
+
+    static Map<String, byte[]> open(byte[] workbook) throws IOException {
         Map<String, byte[]> entries = new HashMap<>();
         try (var zip = new ZipInputStream(new ByteArrayInputStream(workbook))) {
             int remaining = MAX_EXPANDED;
@@ -126,14 +130,14 @@ public final class AssessmentWorkbook {
                 .collect(java.util.stream.Collectors.joining());
     }
 
-    private static Document xml(Map<String, byte[]> entries, String name, DocumentBuilder parser)
+    static Document xml(Map<String, byte[]> entries, String name, DocumentBuilder parser)
             throws IOException, SAXException {
         byte[] content = entries.get(name);
         if (content == null) throw invalid("Workbook thiếu dữ liệu sheet.");
         return parser.parse(new ByteArrayInputStream(content));
     }
 
-    private static List<Element> elements(org.w3c.dom.Node node, String namespace, String name) {
+    static List<Element> elements(org.w3c.dom.Node node, String namespace, String name) {
         var list = node instanceof Document d ? d.getElementsByTagNameNS(namespace, name)
                 : ((Element) node).getElementsByTagNameNS(namespace, name);
         List<Element> result = new ArrayList<>(list.getLength());

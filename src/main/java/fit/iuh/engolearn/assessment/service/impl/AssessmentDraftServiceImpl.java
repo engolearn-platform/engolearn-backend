@@ -34,9 +34,10 @@ public class AssessmentDraftServiceImpl implements AssessmentDraftService {
         if (draft == null) throw new AssessmentException(404, "DRAFT_NOT_FOUND", "Không tìm thấy bản nháp.");
         return draft;
     }
-    public List<AssessmentSkillOptionResponse> skillCatalog() {
-        return microSkills.list().stream().filter(AssessmentMicroSkillCatalog.Entry::active)
-                .map(skill -> new AssessmentSkillOptionResponse(skill.code(), skill.label(), skill.section())).toList();
+    public List<AssessmentSkillOptionResponse> skillCatalog(boolean includeInactive) {
+        return microSkills.list().stream().filter(skill -> includeInactive || skill.active())
+                .map(skill -> new AssessmentSkillOptionResponse(skill.code(), skill.label(), skill.section(),
+                        AssessmentSkillCatalog.find(skill.code()).orElseThrow().learningPathName())).toList();
     }
 
     public AssessmentDraftResponse get(String series) { return AssessmentDraftMapper.response(requireDraft(series)); }

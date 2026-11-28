@@ -359,7 +359,12 @@ follow the [catalog transition](../../tools/mongo-json-importer/README.md#seed-t
 before starting this backend.
 
 ADMIN and CONTENT_MANAGER use `/api/v1/assessment/admin/draft-imports`.
-Download the template envelope at GET `/template`. POST `/inspect-audio` validates a
+Download the template envelope at GET `/template`. In the demonstration environment,
+set `ASSESSMENT_WORKBOOK_EXAMPLE_SERIES` after Studio review and publication of
+the named version-2 example. The download uses the published content and the
+import endpoint refuses its series code. An unset setting returns the blank
+template. Studio roles can request `/skill-catalog?includeInactive=true` when
+displaying mappings for inactive definitions. POST `/inspect-audio` validates a
 single WAV and returns its digest and duration. POST `/preview` accepts multipart
 `workbook` and JSON part `manifest`. It validates the three template sheets and
 reuses the Assessment paper matrix. Preview uses the selected local WAVs in the
