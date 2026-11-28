@@ -1,5 +1,7 @@
 # Technical documentation
 
+Learner homepage: [integration and additive summary APIs](learner-home-summary.md).
+
 Start with the [Subscription technical entry](subscription/README.md), then its [HTTP API](subscription/api-contract.md), [data model](subscription/data-model.md) and [module contracts](subscription/module-contract.md). Read the [architecture policies](../README.md) before changing shared boundaries.
 
 The active [legacy OpenAPI file](subscription-quota/quota-api.openapi.yaml) is retained at its original path for frontend compatibility. It covers plan/self/Trial/quota reads and Admin configuration, not the complete purchase/refund/provider API. Use the current HTTP API page for that missing surface.

@@ -106,6 +106,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/management/topics", "/api/management/topics/**").hasRole("CONTENT_MANAGER")
                         .requestMatchers(HttpMethod.HEAD, "/api/management/topics", "/api/management/topics/**").hasRole("CONTENT_MANAGER")
                         .requestMatchers("/api/v1/topics/mine").hasAnyRole("USER", "CONTENT_MANAGER", "ADMIN")
+                        .requestMatchers("/api/v1/topics/home-summary").hasRole("USER")
                         .requestMatchers(HttpMethod.GET, "/api/v1/topics", "/api/v1/topics/{topicId}").permitAll()
                         .requestMatchers("/api/v1/topics", "/api/v1/topics/**", "/api/v1/topic-items", "/api/v1/topic-items/**",
                                 "/api/v1/topic-attempts", "/api/v1/topic-attempts/**", "/api/v1/topic-retry-sessions", "/api/v1/topic-retry-sessions/**",

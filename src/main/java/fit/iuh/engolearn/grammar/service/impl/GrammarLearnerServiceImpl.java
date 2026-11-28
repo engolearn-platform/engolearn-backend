@@ -1,6 +1,8 @@
 package fit.iuh.engolearn.grammar.service.impl;
 
 import fit.iuh.engolearn.grammar.dto.request.GrammarSubmitAnswerRequest;
+import fit.iuh.engolearn.grammar.dto.response.GrammarHomeSummaryResponse;
+import fit.iuh.engolearn.grammar.service.GrammarHomeSummaryService;
 import fit.iuh.engolearn.grammar.dto.response.GrammarAnswerResponse;
 import fit.iuh.engolearn.grammar.dto.response.GrammarBlockResponse;
 import fit.iuh.engolearn.grammar.dto.response.GrammarExampleResponse;
@@ -55,7 +57,7 @@ import java.util.stream.Collectors;
 @Service
 @PreAuthorize("hasRole('USER')")
 @RequiredArgsConstructor
-public class GrammarLearnerServiceImpl implements GrammarLearnerService {
+public class GrammarLearnerServiceImpl implements GrammarLearnerService, GrammarHomeSummaryService {
     private static final GrammarLevel DEFAULT_LEVEL = GrammarLevel.A1;
     private static final Duration PRACTICE_TIMEOUT = Duration.ofMinutes(30);
     private static final int PRACTICE_QUESTION_COUNT = 5;
@@ -64,6 +66,57 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService {
     private final GrammarLearnerRepository repository;
     private final CurrentUserProvider currentUser;
     private final UserLevelLookup userLevels;
+
+    @Override
+    public GrammarHomeSummaryResponse homeSummary() {
+        String owner = currentUser.requireCurrentUserId();
+        Instant asOf = Instant.now();
+        var history = repository.findProgress(owner);
+        var progress = byLesson(history);
+        var published = repository.findPublishedTopics();
+        var unlocked = storedUnlocks(owner);
+        var level = profileLevel(owner);
+        long completed = 0;
+        long inProgress = 0;
+        List<GrammarTopic> candidates = new ArrayList<>();
+        for (var topic : published) {
+            var slots = lessonSlots(topic, progress);
+            completed += slots.stream().filter(slot -> slot.status() == GrammarLearningStatus.COMPLETED).count();
+            inProgress += slots.stream().filter(slot -> slot.status() == GrammarLearningStatus.IN_PROGRESS).count();
+            boolean accessible = topic.getLevel().ordinal() <= level.ordinal() || unlocked.contains(topic.getLevel());
+            boolean started = slots.stream().anyMatch(slot -> slot.status() != GrammarLearningStatus.NOT_STARTED);
+            if (accessible && started && slots.stream().anyMatch(slot -> slot.unlocked()
+                    && slot.status() != GrammarLearningStatus.COMPLETED)) candidates.add(topic);
+        }
+        var counts = new GrammarHomeSummaryResponse.Counts(completed, inProgress);
+        candidates.sort(Comparator.comparing((GrammarTopic topic) -> history.stream()
+                        .filter(row -> topic.getId().equals(row.getTopicId())
+                                && topic.getLessons().stream().anyMatch(lesson -> lesson.getId().equals(row.getLessonId())
+                                && lesson.getStatus() == GrammarStatus.PUBLISHED))
+                        .map(GrammarLessonProgress::getLastStudiedAt).filter(java.util.Objects::nonNull)
+                        .max(Comparator.naturalOrder()).orElse(null), Comparator.nullsLast(Comparator.reverseOrder()))
+                .thenComparing(GrammarTopic::getId));
+        if (candidates.isEmpty()) {
+            return new GrammarHomeSummaryResponse(asOf, history.isEmpty() ? "NOT_STARTED" : "NO_CURRENT_LEARNING", counts, null);
+        }
+        var topic = publishedTopic(candidates.getFirst().getId());
+        var slots = lessonSlots(topic, progress);
+        var selected = slots.stream().filter(slot -> slot.unlocked() && slot.status() == GrammarLearningStatus.IN_PROGRESS)
+                .sorted(Comparator.comparing((LessonSlot slot) -> slot.progress().getLastStudiedAt(),
+                        Comparator.nullsLast(Comparator.reverseOrder())).thenComparing(slot -> slot.lesson().getId()))
+                .findFirst().orElseGet(() -> slots.stream().filter(slot -> slot.unlocked()
+                        && slot.status() == GrammarLearningStatus.NOT_STARTED).findFirst().orElse(null));
+        if (selected == null) return new GrammarHomeSummaryResponse(asOf, "NO_CURRENT_LEARNING", counts, null);
+        var content = selected.lesson().getPublished();
+        var saved = selected.progress();
+        var lesson = new GrammarHomeSummaryResponse.Lesson(selected.lesson().getId(), content.getTitleEn(),
+                content.getTitleVi(), selected.status().name(), saved == null ? null : saved.getLastScore(),
+                saved == null ? null : saved.getBestScore(), PRACTICE_QUESTION_COUNT);
+        int topicCompleted = (int) slots.stream().filter(slot -> slot.status() == GrammarLearningStatus.COMPLETED).count();
+        return new GrammarHomeSummaryResponse(asOf, "AVAILABLE", counts,
+                new GrammarHomeSummaryResponse.CurrentTopic(topic.getId(), topic.getTitleEn(), topic.getTitleVi(),
+                        topic.getLevel(), topicCompleted, slots.size(), lesson));
+    }
 
     @Override
     public GrammarRoadmapResponse roadmap() {
