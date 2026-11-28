@@ -169,13 +169,32 @@ manifest. The broader development catalog remains a separate explicit import des
 
 | File in samples/ | Collections / documents |
 | --- | --- |
-| `assessment-demo.json` | 9 / 12: demo account/profile and Subscription account, baseline/gate, version-2 paper, four historical attempts and Assessment profile |
+| `assessment-demo.json` | 8 / 11: demo account/profile with periodic progress, Subscription account, baseline/gate, version-2 paper and four historical attempts |
 | `learning-path-demo.json` | 5 / 1160: 6 paths, 390 referenced question snapshots, 660 pool questions, 70 passages and 34 Media assets |
 
 The Assessment file replaces `assessment-paper-v2.json`; keeping the old file alongside it
 would duplicate the paper ID during multi-file preflight. No `attempts` or `micro_skill_results`
 projection is included. Snapshot/path IDs remain ObjectIds; owner IDs are strings. The 210
 orphaned local question snapshots are not part of the shared dataset.
+
+### Seed the shared micro-skill catalog
+
+Use `samples/micro-skills.json` with `MONGO_IMPORT_CONFLICT_POLICY=skip`. Run the
+importer's dry run for that file, then import it before authoring PFC content or
+creating a Learning Path. Fresh databases only need this import.
+
+If a local PFC test database already contains legacy documents keyed by R01/R02/R04/L01/L03
+or pending R/L codes, the shared catalog's unique indexes require moving the legacy
+documents before starting the backend. Stop the old backend, use a mongosh connection
+to that exact test database on its replica set, and set `PFC_CATALOG_DATABASE` to its
+name. Run `mongosh --file tools/assessment/archive-legacy-micro-skills.mongosh.js`
+with your usual connection arguments and `PFC_CATALOG_MODE=plan` first. Set the mode
+to `apply` for the same command after checking the reported IDs. The Mongo transaction
+copies those entries to `pfc_legacy_micro_skills` and removes them from the live
+catalog together. Reruns act only on remaining legacy rows. Existing shared rows,
+papers, drafts, attempts and audio references are preserved. Review any archived label,
+status or pending code before manually applying it to the shared catalog by agreement
+with the Learning Path owner.
 
 ### Import and initialize
 

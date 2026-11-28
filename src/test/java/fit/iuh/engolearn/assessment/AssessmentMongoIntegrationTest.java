@@ -7,11 +7,20 @@ import fit.iuh.engolearn.assessment.exception.AssessmentException;
 import fit.iuh.engolearn.assessment.model.*;
 import fit.iuh.engolearn.assessment.repository.AssessmentRepository;
 import fit.iuh.engolearn.assessment.service.*;
+import fit.iuh.engolearn.media.contract.MediaManagement;
+import fit.iuh.engolearn.media.contract.dto.UploadMediaCommandDto;
+import fit.iuh.engolearn.media.contract.enums.MediaAccessPolicy;
+import fit.iuh.engolearn.placement.model.PlacementTestSet;
 import fit.iuh.engolearn.quota.contract.QuotaAvailability;
 import fit.iuh.engolearn.subscription.dto.request.PublicationManifestRequest;
 import fit.iuh.engolearn.subscription.service.SubscriptionPublicationService;
 import fit.iuh.engolearn.subscription.service.SubscriptionService;
+import fit.iuh.engolearn.user.contract.UserAssessmentProgress;
 import java.io.ByteArrayInputStream;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.file.*;
 import java.security.MessageDigest;
 import java.time.*;
@@ -25,19 +34,27 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.*;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.*;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.test.context.*;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
 import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doAnswer;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest(properties={"engolearn.security.jwt.secret=isolated-assessment-test-secret-at-least-32-bytes", "engolearn.security.cookies.secure=false", "engolearn.messaging.enabled=false", "engolearn.assessment.expiry-delay-ms=3600000","engolearn.subscription.activation-delay-ms=3600000","engolearn.mongodb.bootstrap.enabled=false","spring.mongodb.username=","spring.mongodb.password="})
 @AutoConfigureMockMvc
 @ActiveProfiles("dev")
-@Import(AssessmentMongoIntegrationTest.TimeConfiguration.class)
+@Import({AssessmentMongoIntegrationTest.TimeConfiguration.class, AssessmentStorageTestSupport.class})
 @EnabledIfEnvironmentVariable(named="ASSESSMENT_TEST_MONGO_URI",matches=".+")
 class AssessmentMongoIntegrationTest {
     String USER;
@@ -59,8 +76,12 @@ class AssessmentMongoIntegrationTest {
     @TestConfiguration static class TimeConfiguration {@Bean @Primary MutableClock assessmentTestClock(){return new MutableClock();}}
     @Autowired MutableClock clock;
     @Autowired MongoTemplate mongo;
+    @Autowired MediaManagement mediaManagement;
+    @Autowired AssessmentStorageTestSupport.LocalStorage storage;
     @Autowired AssessmentService service;
+    @MockitoSpyBean AssessmentMedia media;
     @Autowired AssessmentRepository store;
+    @Autowired UserAssessmentProgress progress;
     @Autowired AssessmentGrantRevocation revocations;
     @Autowired SubscriptionPublicationService publications;
     @Autowired SubscriptionService subscriptions;
@@ -73,6 +94,7 @@ class AssessmentMongoIntegrationTest {
     @BeforeEach void setup() throws Exception {
         assertThat(mongo.getDb().getName()).isEqualTo("engolearn_pfc_test");
         for(String collection:mongo.getCollectionNames()) if(collection.startsWith("assessment_")||collection.startsWith("quota_")||collection.startsWith("subscription_")) mongo.remove(new Query(),collection);
+        storage.reset();
         clock.at=START;binding=UUID.randomUUID().toString();
         var registered = mvc.perform(post("/api/v1/auth/register").contentType("application/json")
                 .content("{\"email\":\"pfc-" + UUID.randomUUID() + "@example.test\",\"password\":\"Isolated-test-123!\"}"))
@@ -84,8 +106,8 @@ class AssessmentMongoIntegrationTest {
                 .andExpect(status().isCreated()).andReturn().getResponse();
         otherCookie = other.getCookie("ACCESS_TOKEN");
         var manifest = mapper.readValue(Files.readString(Path.of("tools/subscription/dev-main-manifest.json")),PublicationManifestRequest.class);
-        publications.publish(new PublicationManifestRequest(manifest.manifestId(), manifest.environment(), manifest.plans(), manifest.policies(),
-                List.of(new PublicationManifestRequest.AccountHistoryRequest(USER, false, "NEW_ACCOUNT"))));
+        // Registration now creates Subscription history. Publish only the catalog for this registered fixture.
+        publications.publish(new PublicationManifestRequest(manifest.manifestId(), manifest.environment(), manifest.plans(), manifest.policies(), List.of()));
         Files.createDirectories(MEDIA);
         var format=new AudioFormat(16000,16,1,true,false);
         Path audio=MEDIA.resolve("sound-check.wav");
@@ -111,6 +133,310 @@ class AssessmentMongoIntegrationTest {
     AssessmentAnswerRequest answer(int q,long sequence,Integer choice){return new AssessmentAnswerRequest(q,sequence,choice,UUID.randomUUID().toString());}
     AssessmentStateResponse save(AssessmentStateResponse a,int q,long sequence,Integer choice){return service.answer(USER,a.id(),binding,answer(q,sequence,choice),false);}
     long remaining(){return quota.checkAvailability(USER,"PROFICIENCY_CHECK_ATTEMPT").remaining();}
+    @Test
+    void paperArchivedWhileCheckingAudioCannotConsumeQuota() {
+        var paper = store.published().getFirst();
+        var archived = new java.util.concurrent.atomic.AtomicBoolean();
+        doAnswer(invocation -> {
+            assertThat(TransactionSynchronizationManager.isActualTransactionActive()).isFalse();
+            if (archived.compareAndSet(false, true)) {
+                mongo.updateFirst(Query.query(Criteria.where("_id").is(paper.getId())),
+                        new Update().set("published", false), AssessmentPaper.class);
+            }
+            return invocation.callRealMethod();
+        }).when(media).verifyWav(any(), anyInt());
+
+        assertThatThrownBy(() -> service.start(USER, command())).isInstanceOfSatisfying(
+                AssessmentException.class, e -> assertThat(e.code()).isEqualTo("PAPER_CHANGED"));
+        assertThat(archived.get()).isTrue();
+        assertThat(mongo.getCollection("assessment_attempts").countDocuments()).isZero();
+        assertThat(mongo.getCollection("quota_usage_ledger").countDocuments()).isZero();
+        assertThat(remaining()).isEqualTo(1);
+    }
+
+    @Test
+    void missingHistoricalUserProfileReturnsRetryableErrorAndKeepsSavedAnswers() throws Exception {
+        var paper = store.published().getFirst();
+        paper.setDemonstration(false);
+        mongo.save(paper);
+        var attempt = startModern();
+        clock.at = START.plusSeconds(2);
+        save(attempt, 1, 1, 1);
+        var profileType = fit.iuh.engolearn.user.model.UserProfile.class;
+        var profile = mongo.findById(USER, profileType);
+        // Simulate data imported before account registration created a profile.
+        assertThat(profile).isNotNull();
+        mongo.remove(profile);
+        String path = "/api/v1/assessment/attempts/" + attempt.id() + "/submit";
+
+        mvc.perform(post(path).cookie(userCookie).header("X-Assessment-Binding", binding)
+                        .contentType("application/json").content("{\"confirmed\":true}"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.code").value("ASSESSMENT_LEVEL_SYNC_UNAVAILABLE"));
+        assertThat(store.attempt(attempt.id(), USER).getStatus().name()).isEqualTo("ACTIVE");
+        assertThat(store.attempt(attempt.id(), USER).getAnswers()).hasSize(1);
+
+        mongo.insert(profile);
+        mvc.perform(post(path).cookie(userCookie).header("X-Assessment-Binding", binding)
+                        .contentType("application/json").content("{\"confirmed\":true}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("READY"));
+        assertThat(remaining()).isZero();
+    }
+
+    @Test
+    void aRealOwnedPlacementResultEnablesAssessmentWithoutDevelopmentBaseline() {
+        mongo.getCollection("assessment_dev_baselines").deleteOne(new Document("_id", USER));
+        assertThat(service.preparation(USER).baselineValid()).isFalse();
+        var result = new Document("_id", UUID.randomUUID().toString()).append("user_id", "another-learner-" + UUID.randomUUID())
+                .append("status", "SUBMITTED").append("correct_count", 18)
+                .append("placement_level", "B2").append("started_at", Date.from(START.minusSeconds(90)));
+        mongo.getCollection("placement_attempts").insertOne(result);
+        assertThat(service.preparation(USER).baselineValid()).isFalse();
+        result.put("_id", UUID.randomUUID().toString());
+        result.put("user_id", USER);
+        mongo.getCollection("placement_attempts").insertOne(result);
+        assertThat(service.preparation(USER).baselineValid()).isTrue();
+        assertThat(service.start(USER, command()).status()).isEqualTo("ACTIVE");
+        assertThat(service.preparation(USER).initialLevel()).isEqualTo("B2");
+    }
+
+    @Test
+    void submittedPlacementA1EnablesImmediateFirstPeriodicAttemptOnlyForItsOwner() throws Exception {
+        checkOpening(OpeningCase.RECOVERY);
+    }
+
+    @Test void truncatedObjectBeforeStartDoesNotConsumeQuota() throws Exception {
+        checkOpening(OpeningCase.TRUNCATE);
+    }
+
+    @Test void reviewAfterReplacementStillUsesOriginalMediaAndStartReplayIsFree() throws Exception {
+        checkOpening(OpeningCase.REVIEW);
+    }
+
+    private enum OpeningCase { RECOVERY, TRUNCATE, REVIEW }
+
+    private void checkOpening(OpeningCase openingCase) throws Exception {
+        mongo.getCollection("assessment_dev_baselines").deleteOne(new Document("_id", USER));
+        PlacementTestSet placementSet;
+        try (var sample = new ClassPathResource("placement/sample-test-set.json").getInputStream()) {
+            placementSet = mapper.readValue(sample, PlacementTestSet.class);
+        }
+        mongo.save(placementSet);
+        var first = placementSet.getItems().getFirst();
+        String placementPath = "/api/v1/placement/attempts";
+        String assessmentPath = "/api/v1/assessment";
+        String startBody = mapper.writeValueAsString(command());
+
+        var started = mvc.perform(post(placementPath).cookie(userCookie))
+                .andExpect(status().isCreated()).andReturn().getResponse();
+        String placementId = mapper.readTree(started.getContentAsString()).path("data").path("attemptId").asString();
+        mvc.perform(get(assessmentPath + "/preparation").cookie(userCookie))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.baselineValid").value(false));
+        mvc.perform(post(assessmentPath + "/attempts").cookie(userCookie)
+                        .contentType("application/json").content(startBody))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("BASELINE_REQUIRED"));
+
+        String answer = mapper.writeValueAsString(Map.of("questionId", first.getId(),
+                "selectedOptionId", first.getCorrectOptionId()));
+        mvc.perform(patch(placementPath + "/" + placementId + "/answers").cookie(userCookie)
+                        .contentType("application/json").content(answer))
+                .andExpect(status().isOk());
+        mvc.perform(post(placementPath + "/" + placementId + "/submit").cookie(userCookie))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("SUBMITTED"));
+        mvc.perform(get(placementPath + "/" + placementId + "/result").cookie(userCookie))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.score").value(1))
+                .andExpect(jsonPath("$.data.totalQuestions").value(20))
+                .andExpect(jsonPath("$.data.placementLevel").value("A1"));
+
+        mvc.perform(get(assessmentPath + "/preparation").cookie(otherCookie))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.baselineValid").value(false));
+        mvc.perform(post(assessmentPath + "/attempts").cookie(otherCookie)
+                        .contentType("application/json").content(startBody))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("BASELINE_REQUIRED"));
+
+        mvc.perform(get(assessmentPath + "/preparation").cookie(userCookie))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.baselineValid").value(true))
+                .andExpect(jsonPath("$.data.cooldownSatisfied").value(true))
+                .andExpect(jsonPath("$.data.paperAvailable").value(true))
+                .andExpect(jsonPath("$.data.initialLevel").value("A1"));
+        var published = store.published().getFirst();
+        var unit = published.getUnits().getFirst();
+        byte[] wav = Files.readAllBytes(MEDIA.resolve(unit.getAudioPath()));
+        var asset = mediaManagement.upload(new UploadMediaCommandDto("ASSESSMENT_AUDIO", MediaAccessPolicy.PROTECTED,
+                "first-question.wav", "audio/wav", wav.length, new ByteArrayInputStream(wav)));
+        mongo.save(new AssessmentAudioAsset(unit.getAudioSha256(), asset.mediaId(), 0.1));
+        unit.setAudioMediaId(asset.mediaId());
+        mongo.save(published);
+
+        var url = mediaManagement.resolve(asset.mediaId()).url();
+        var getWav = HttpRequest.newBuilder(url).build();
+        var http = HttpClient.newHttpClient();
+        assertThat(http.send(getWav, HttpResponse.BodyHandlers.discarding()).statusCode()).isEqualTo(200);
+        storage.setAvailable(url, false);
+        assertThat(http.send(getWav, HttpResponse.BodyHandlers.discarding()).statusCode()).isEqualTo(404);
+        mvc.perform(get(assessmentPath + "/sound-check").cookie(userCookie)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.base64").isNotEmpty());
+        assertThat(remaining()).isEqualTo(1);
+        mvc.perform(post(assessmentPath + "/attempts").cookie(userCookie)
+                        .contentType("application/json").content(startBody))
+                .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.code").value("MEDIA_UNAVAILABLE"));
+        var attempts = mongo.getCollection("assessment_attempts");
+        var usage = mongo.getCollection("quota_usage_ledger");
+        assertThat(attempts.countDocuments()).isZero();
+        assertThat(usage.countDocuments()).isZero();
+        assertThat(remaining()).isEqualTo(1);
+
+        storage.setAvailable(url, true);
+        if (openingCase == OpeningCase.TRUNCATE) {
+            storage.replaceObject(url, Arrays.copyOf(wav, 12));
+            var full = http.send(getWav, HttpResponse.BodyHandlers.ofByteArray());
+            var range = http.send(HttpRequest.newBuilder(url).header("Range","bytes=0-11").build(), HttpResponse.BodyHandlers.ofByteArray());
+            assertThat(range.headers().firstValue("Content-Range")).contains("bytes 0-11/12");
+            assertThat(full.body()).hasSize(12);
+            var result = mvc.perform(post(assessmentPath + "/attempts").cookie(userCookie)
+                    .contentType("application/json").content(startBody)).andReturn().getResponse();
+            System.out.printf("AUDIT truncated-start full=%d/%d range=%d/%s start=%d status=%s attempts=%d ledger=%d quota=%d%n",
+                full.statusCode(), full.body().length, range.statusCode(), range.headers().firstValue("Content-Range").orElse("?"),
+                result.getStatus(),mapper.readTree(result.getContentAsString()).at("/data/status").asString(),attempts.countDocuments(),usage.countDocuments(),remaining());
+            assertThat(result.getStatus()).isEqualTo(503);
+            assertThat(mapper.readTree(result.getContentAsString()).path("code").asString()).isEqualTo("MEDIA_UNAVAILABLE");
+            assertThat(remaining()).isEqualTo(1);
+            assertThat(attempts.countDocuments()).isZero();
+            assertThat(usage.countDocuments()).isZero();
+            storage.replaceObject(url, wav);
+        }
+        var accepted = mvc.perform(post(assessmentPath + "/attempts").cookie(userCookie)
+                        .contentType("application/json").content(startBody))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("ACTIVE"))
+                .andReturn().getResponse();
+        String attemptId = mapper.readTree(accepted.getContentAsString()).at("/data/id").asString();
+        mvc.perform(post(assessmentPath + "/attempts").cookie(userCookie)
+                        .contentType("application/json").content(startBody))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.id").value(attemptId));
+        assertThat(remaining()).isZero();
+        assertThat(attempts.countDocuments()).isEqualTo(1);
+        assertThat(usage.countDocuments()).isEqualTo(1);
+        System.out.printf("PFC start-recovery mode=%s attempt=%s status=ACTIVE attempts=1 ledger=1 remaining=0%n",
+                openingCase, attemptId);
+        if (openingCase == OpeningCase.REVIEW) {
+            storage.setAvailable(url,false);
+            var replay = mvc.perform(post(assessmentPath + "/attempts").cookie(userCookie)
+                    .contentType("application/json").content(startBody))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.data.id").value(attemptId)).andReturn().getResponse();
+            var replayState=mapper.readTree(replay.getContentAsString()).path("data");
+            var startState=mapper.readTree(accepted.getContentAsString()).path("data");
+            assertThat(replayState.path("startedAt")).isEqualTo(startState.path("startedAt"));
+            assertThat(replayState.path("deadline")).isEqualTo(startState.path("deadline"));
+            assertThat(usage.countDocuments()).isEqualTo(1);
+            assertThat(attempts.countDocuments()).isEqualTo(1);
+
+            byte[] replacement = wav.clone();
+            replacement[replacement.length-1] ^= 1;
+            var sha=MessageDigest.getInstance("SHA-256");
+            String newDigest = HexFormat.of().formatHex(sha.digest(replacement));
+            var asset2 = mediaManagement.upload(new UploadMediaCommandDto("ASSESSMENT_AUDIO", MediaAccessPolicy.PROTECTED,
+                    "replacement.wav","audio/wav",replacement.length,new ByteArrayInputStream(replacement)));
+            mongo.save(new AssessmentAudioAsset(newDigest,asset2.mediaId(),0.1));
+            int oldVersion = published.getVersion();
+            published.setPublished(false);
+            mongo.save(published);
+            published.setId(published.getId()+"-new");
+            published.setPublished(true);
+            published.setVersion(oldVersion+1);
+            published.getUnits().getFirst().setAudioMediaId(asset2.mediaId());
+            published.getUnits().getFirst().setAudioSha256(newDigest);
+            mongo.save(published);
+
+            clock.at=START.plusSeconds(2);
+            assertThat(service.answer(USER,attemptId,binding,answer(1,1,0),false).savedCount()).isEqualTo(1);
+            assertThat(service.submit(USER,attemptId,binding).status()).isEqualTo("READY");
+            String reviewPath=assessmentPath+"/attempts/"+attemptId+"/review/audio/0";
+            mvc.perform(get(reviewPath).cookie(otherCookie)).andExpect(status().isNotFound());
+            mvc.perform(get(reviewPath).cookie(userCookie)).andExpect(status().isServiceUnavailable());
+            storage.recoverUnderSameMediaId(mongo, url, wav);
+            var retry=mvc.perform(get(reviewPath).cookie(userCookie)).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.url").doesNotExist())
+                    .andExpect(header().string("Cache-Control", "no-store")).andReturn().getResponse();
+            var recovered = java.util.Base64.getDecoder().decode(mapper.readTree(retry.getContentAsString())
+                    .at("/data/base64").asString());
+            assertThat(recovered).containsExactly(wav);
+            assertThat(recovered).isNotEqualTo(replacement);
+            assertThat(store.attempt(attemptId,USER).getPaper().getVersion()).isEqualTo(oldVersion);
+            assertThat(store.published().getFirst().getVersion()).isEqualTo(oldVersion+1);
+            System.out.printf("AUDIT history activeReplay=200 sameIdStartDeadline=true attempts=%d ledger=%d remaining=%d oldVersion=%d newVersion=%d foreign=404 oldWav=503 recovered=200 sha=%s newSha=%s%n",
+                    attempts.countDocuments(),usage.countDocuments(),remaining(),oldVersion,oldVersion+1,
+                    HexFormat.of().formatHex(sha.digest(recovered)),newDigest);
+        }
+    }
+
+    @Test
+    void ownedPlacementResultDoesNotReplaceAnUnavailablePeriodicPaper() {
+        mongo.getCollection("assessment_dev_baselines").deleteOne(new Document("_id", USER));
+        mongo.getCollection("placement_attempts").insertOne(new Document("_id", UUID.randomUUID().toString())
+                .append("user_id", USER).append("status", "SUBMITTED").append("correct_count", 18)
+                .append("placement_level", "B2").append("started_at", Date.from(START.minusSeconds(90))));
+        mongo.remove(new Query(), AssessmentPaper.class);
+
+        var preparation = service.preparation(USER);
+        assertThat(preparation.baselineValid()).isTrue();
+        assertThat(preparation.paperAvailable()).isFalse();
+        assertThatThrownBy(() -> service.start(USER, command())).isInstanceOfSatisfying(
+                AssessmentException.class, e -> assertThat(e.code()).isEqualTo("NO_PAPER"));
+        assertThat(remaining()).isEqualTo(1);
+    }
+
+    @Test
+    void submissionMigratesLegacyLevelsIntoExistingUserProfile() {
+        var paper = store.published().getFirst();
+        paper.setDemonstration(false);
+        mongo.save(paper);
+        var attempt = startModern();
+        clock.at = START.plusSeconds(2);
+        save(attempt, 1, 1, 1);
+
+        var profileType = fit.iuh.engolearn.user.model.UserProfile.class;
+        var account = Query.query(Criteria.where("_id").is(USER));
+        var update = new Update().unset("assessment_progress").set("display_name", "Profile name")
+                .set("cefr_level", "B2");
+        assertThat(mongo.updateFirst(account, update, profileType).getMatchedCount()).isEqualTo(1);
+        var historicalTime = START.minus(Duration.ofDays(22));
+        var legacy = new Document("user_id", USER).append("initial_level", "A2")
+                .append("current_level", "B1").append("highest_level", "B1")
+                .append("latest_valid_at", Date.from(historicalTime))
+                .append("_class", "fit.iuh.engolearn.assessment.model.AssessmentProfile");
+        mongo.getCollection("assessment_profiles").insertOne(legacy);
+        assertThat(service.preparation(USER).highestLevel()).isEqualTo("B1");
+
+        assertThat(service.submit(USER, attempt.id(), binding).status()).isEqualTo("READY");
+        var profile = mongo.findById(USER, profileType);
+        var periodic = profile.getAssessmentProgress();
+        assertThat(profile.getDisplayName()).isEqualTo("Profile name");
+        assertThat(profile.getCefrLevel().name()).isEqualTo("B2");
+        assertThat(periodic.initialLevel()).isEqualTo("A2");
+        assertThat(periodic.currentLevel()).isEqualTo("A1");
+        assertThat(periodic.highestLevel()).isEqualTo("B1");
+        assertThat(periodic.latestValidAttemptId()).isEqualTo(attempt.id());
+        assertThat(mongo.getCollection("assessment_profiles").find(new Document("user_id", USER)).first())
+                .isEqualTo(legacy);
+        assertThat(service.result(USER, attempt.id()).currentLevel()).isEqualTo("A1");
+    }
+
+    @Test
+    void verifiedRefundDeliveryIsIdempotentAndOnlyRevokesItsCorrelatedGrant() {
+        var consumer = new fit.iuh.engolearn.assessment.infra.event.AssessmentRefundConsumer(revocations, mapper);
+        var refunded = new fit.iuh.engolearn.subscription.contract.event.PremiumPeriodRefundedEvent(USER, "snapshot-1", START);
+        var message = new fit.iuh.engolearn.shared.messaging.MessageEnvelopeDto(
+                UUID.randomUUID().toString(), "PREMIUM_PERIOD_REFUNDED", 1, USER, consumer.recipient(), START,
+                mapper.writeValueAsString(refunded));
+        consumer.consume(message);
+        consumer.consume(message);
+        assertThat(store.revoked(USER, "PREMIUM:snapshot-1:" + START)).isTrue();
+        assertThat(store.revoked(USER, "PREMIUM:snapshot-2:" + START)).isFalse();
+        assertThat(store.revoked(USER, "TRIAL:snapshot-1:" + START)).isFalse();
+    }
+
     @Test void identicalConcurrentStartsCreateOneAttemptAndOneUsage() throws Exception {
         var command=command();var pool=Executors.newFixedThreadPool(2);var go=new CountDownLatch(1);
         try {
@@ -141,7 +467,7 @@ class AssessmentMongoIntegrationTest {
         try {assertThatThrownBy(this::start).isInstanceOf(RuntimeException.class);}
         finally {mongo.executeCommand(new Document("collMod","assessment_attempts").append("validator",new Document()));}
         assertThat(mongo.getCollection("assessment_attempts").countDocuments()).isZero();
-        assertThat(store.profile(USER)).isNull();assertThat(remaining()).isEqualTo(1);
+        assertThat(progress.find(USER, true)).isEmpty();assertThat(remaining()).isEqualTo(1);
     }
     @Test void missingAudioRollsBackStartAndDoesNotCharge() throws Exception {
         Files.delete(MEDIA.resolve("unit14.wav"));
@@ -149,7 +475,7 @@ class AssessmentMongoIntegrationTest {
         assertThat(mongo.getCollection("assessment_attempts").countDocuments()).isZero();assertThat(remaining()).isEqualTo(1);
     }
     @Test void quotaDenialAfterAbandonDoesNotCreateAnotherAttemptOrResetCooldown() {
-        var a=start();service.abandon(USER,a.id());assertThat(store.profile(USER).getLatestValidAt()).isNull();
+        var a=start();service.abandon(USER,a.id());assertThat(progress.find(USER, true).orElseThrow().latestValidAt()).isNull();
         assertThatThrownBy(this::start).isInstanceOfSatisfying(AssessmentException.class,e->assertThat(e.code()).isEqualTo("QUOTA_EXHAUSTED"));
         assertThat(mongo.getCollection("assessment_attempts").countDocuments()).isEqualTo(1);
     }
@@ -243,13 +569,13 @@ class AssessmentMongoIntegrationTest {
         assertThatThrownBy(()->service.result(USER,a.id())).isInstanceOf(AssessmentException.class);
         assertThatThrownBy(()->service.review(USER,a.id())).isInstanceOf(AssessmentException.class);
         var row=service.history(USER,0,20).getFirst();assertThat(row.score()).isNull();assertThat(row.level()).isNull();assertThat(row.series()).isNull();
-        assertThat(store.profile(USER).getLatestValidAt()).isNull();assertThat(remaining()).isZero();
+        assertThat(progress.find(USER, true).orElseThrow().latestValidAt()).isNull();assertThat(remaining()).isZero();
     }
     @Test void deadlineTakesPrecedenceOverLateAbandonAndUsesDeadlineAsCooldownOrigin() {
         var a=start();save(a,1,1,1);clock.at=START.plusSeconds(4000);
         assertThat(service.abandon(USER,a.id()).status()).isEqualTo("READY");
         assertThat(service.result(USER,a.id()).submittedAt()).isEqualTo(START.plusSeconds(3600));
-        assertThat(store.profile(USER).getLatestValidAt()).isEqualTo(START.plusSeconds(3600));
+        assertThat(progress.find(USER, true).orElseThrow().latestValidAt()).isEqualTo(START.plusSeconds(3600));
     }
     @Test void cooldownBoundaryAndMonthResetAreIndependent() {
         var a=start();save(a,1,1,1);service.submit(USER,a.id(),binding);
@@ -348,6 +674,37 @@ class AssessmentMongoIntegrationTest {
         assertThat(service.finishStage(USER, a.id(), binding, close).current().number()).isEqualTo(16);
         assertThat(remaining()).isZero();
     }
+    @Test void earlyNextKeepsBlanksAndCannotAdvanceTwiceOrEditWhileWaiting() {
+        String id = startModern().id();
+        clock.at = START.plusMillis(1999);
+        assertThatThrownBy(() -> service.answer(USER, id, binding, answer(1, 1, 0), true))
+                .isInstanceOfSatisfying(AssessmentException.class, e -> assertThat(e.code()).isEqualTo("QUESTION_LOCKED"));
+        var skip = answer(1, 2, null);
+        assertThat(service.answer(USER, id, binding, skip, true).current().number()).isEqualTo(2);
+        assertThat(service.answer(USER, id, binding, skip, true).current().number()).isEqualTo(2);
+        assertThatThrownBy(() -> service.answer(USER, id, binding, answer(1, 3, null), true))
+                .isInstanceOf(AssessmentException.class);
+        clock.at = clock.at.plusSeconds(2);
+        var state = service.answer(USER, id, binding, answer(2, 4, 0), true);
+        assertThat(state.current().number()).isEqualTo(3);
+        assertThat(state.savedCount()).isEqualTo(1);
+        assertThat(remaining()).isZero();
+    }
+
+    @Test void confirmedGroupCloseDuringWaitAndAcrossPhaseBoundaryKeepsCorrectUnit() {
+        String id = startModern().id();
+        clock.at = START.plusSeconds(300).plusMillis(900);
+        var first = new AssessmentFinishStageRequest(10, "LISTENING_WAIT", UUID.randomUUID().toString());
+        var second = new AssessmentFinishStageRequest(11, "LISTENING_WAIT", UUID.randomUUID().toString());
+        assertThat(service.finishStage(USER, id, binding, first).current().number()).isEqualTo(16);
+        clock.at = clock.at.plusSeconds(2);
+        var reading = service.finishStage(USER, id, binding, second);
+        assertThat(reading.current().number()).isEqualTo(21);
+        assertThat(reading.deadline()).isEqualTo(clock.at.plusSeconds(1800));
+        assertThat(service.finishStage(USER, id, binding, second).savedCount()).isZero();
+        assertThat(remaining()).isZero();
+    }
+
     @Test void modernReadingCanReviseEarlierAnswersAndQuestionFiftyDoesNotSubmit() {
         var a = startModern();
         clock.at = START.plusSeconds(900);
