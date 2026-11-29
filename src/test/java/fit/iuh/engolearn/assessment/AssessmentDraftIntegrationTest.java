@@ -311,7 +311,7 @@ class AssessmentDraftIntegrationTest {
         var options = json.readTree(call("GET", DRAFTS + "/skill-catalog", null, content).body()).path("data");
         assertThat(options.toString()).contains("Đọc ý chính mới").doesNotContain("R99");
         assertThat(updateGist(admin, "Đọc ý chính mới", "INACTIVE").statusCode()).isEqualTo(200);
-        assertThat(call("GET", DRAFTS + "/skill-catalog", null, content).body()).doesNotContain("R02");
+        assertThat(call("GET", DRAFTS + "/skill-catalog", null, content).body()).doesNotContain("MS-R-GIST");
         assertThat(papers.find().first()).isEqualTo(before);
     }
 
@@ -384,6 +384,56 @@ class AssessmentDraftIntegrationTest {
         workbook(PublicationCase.EDIT_REVISION);
     }
 
+    @Test
+    void independentDemoWorkbookPublishesWithoutReplacingTheExistingSeries() throws Exception {
+        String admin = login("ADMIN");
+        var fixture = Document.parse(Files.readString(Path.of("tools/mongo-json-importer/samples/assessment-demo.json")));
+        var original = fixture.get("collections", Document.class).getList("assessment_papers", Document.class).getFirst();
+        original.put("_id", "paper:PFC-EXCEL-TEST:1");
+        original.put("series", "PFC-EXCEL-TEST");
+        original.put("version", 1);
+        var papers = mongoTemplate.getCollection("assessment_papers");
+        papers.insertOne(original);
+
+        Path sourceDir = Path.of("tools/mongo-json-importer/samples/assessment-media");
+        var checked = json.createArrayNode();
+        var wavs = new ArrayList<Part>();
+        for (int index = 0; index < 12; index++) {
+            var unit = original.getList("units", Document.class).get(index);
+            var wav = new Part("file", "demo-nghe-%02d.wav".formatted(index + 1), "audio/wav",
+                    Files.readAllBytes(sourceDir.resolve(unit.getString("audio_path"))));
+            wavs.add(wav);
+            var inspected = multipart(IMPORTS + "/inspect-audio", admin, wav);
+            assertThat(inspected.statusCode()).as(inspected.body()).isEqualTo(200);
+            checked.add(json.readTree(inspected.body()).path("data"));
+        }
+        var workbook = new Part("workbook", "EngoLearn_PFC_De_Demo.xlsx",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                Files.readAllBytes(Path.of("tools/assessment/samples/EngoLearn_PFC_De_Demo.xlsx")));
+        var manifest = Part.text("manifest", "application/json", checked.toString());
+        var preview = multipart(IMPORTS + "/preview", admin, workbook, manifest);
+        assertThat(preview.statusCode()).as(preview.body()).isEqualTo(200);
+        var data = json.readTree(preview.body()).path("data");
+        assertThat(data.at("/draft/series").asString()).isEqualTo("PFC-DEMO-COMMUNITY-01");
+        assertThat(data.at("/draft/skills/0/code").asString()).isEqualTo("MS-L-SPECIFIC");
+        for (var wav : wavs) {
+            var uploaded = multipart("/api/v1/assessment/admin/media", admin, wav);
+            assertThat(uploaded.statusCode()).as(uploaded.body()).isEqualTo(200);
+        }
+        var created = multipart(IMPORTS, admin, workbook, manifest, Part.text("token", "text/plain", data.path("token").asString()));
+        assertThat(created.statusCode()).as(created.body()).isEqualTo(200);
+        String revision = json.readTree(created.body()).at("/data/revision").asString();
+        String request = json.writeValueAsString(Map.of("revision", revision));
+        String draft = DRAFTS + "/PFC-DEMO-COMMUNITY-01";
+        assertThat(call("POST", draft + "/preview", request, admin).statusCode()).isEqualTo(200);
+        assertThat(call("POST", draft + "/review", request, admin).statusCode()).isEqualTo(204);
+        var published = call("POST", draft + "/publish", request, admin);
+        assertThat(published.statusCode()).as(published.body()).isEqualTo(200);
+        assertThat(json.readTree(published.body()).at("/data/version").asInt()).isEqualTo(1);
+        assertThat(papers.find(new Document("_id", original.getString("_id"))).first()).isEqualTo(original);
+        assertThat(papers.countDocuments(new Document("published", true))).isEqualTo(2);
+    }
+
     private enum PublicationCase { RECOVERY, TRUNCATE, RETIRE, EDIT_REVISION }
 
     private void workbook(PublicationCase publicationCase) throws Exception {
@@ -441,6 +491,7 @@ class AssessmentDraftIntegrationTest {
         assertThat(preview.statusCode()).as(preview.body()).isEqualTo(200);
         var dryRun = json.readTree(preview.body()).path("data");
         assertThat(dryRun.at("/draft/units").size()).isEqualTo(26);
+        assertThat(dryRun.at("/draft/units/0/questions/0/skillCode").asString()).isEqualTo("MS-L-SPECIFIC");
         assertThat(dryRun.path("audioFiles").size()).isEqualTo(12);
         assertThat(dryRun.path("soundCheckFile").asString()).isEqualTo("am-thu.wav");
         assertThat(storage.stored()).isZero();
@@ -535,7 +586,7 @@ class AssessmentDraftIntegrationTest {
             assertThat(mongoTemplate.getCollection("assessment_paper_drafts").find().first()).isEqualTo(unchangedDraft);
         }
         if (publicationCase == PublicationCase.RETIRE) {
-            assertThat(unchangedDraft.getList("skills",Document.class)).anyMatch(s -> "R02".equals(s.getString("code")));
+            assertThat(unchangedDraft.getList("skills",Document.class)).anyMatch(s -> "MS-R-GIST".equals(s.getString("code")));
             var retired = new java.util.concurrent.atomic.AtomicInteger();
             var stillOld = new java.util.concurrent.atomic.AtomicInteger();
             storage.onNextDownload(() -> {
@@ -548,9 +599,9 @@ class AssessmentDraftIntegrationTest {
             assertThat(retired.get()).isEqualTo(200);
             assertThat(stillOld.get()).isEqualTo(1);
             var live = papers.find(new Document("published",true)).first();
-            System.out.printf("AUDIT retire-during-range retire=%d liveAtRetire=%d publish=%d liveAfterPublish=%d includesR02=%s gistStatus=%s draftCount=%d%n",
+            System.out.printf("AUDIT retire-during-range retire=%d liveAtRetire=%d publish=%d liveAfterPublish=%d includesGist=%s gistStatus=%s draftCount=%d%n",
                 retired.get(), stillOld.get(), result.statusCode(), live.getInteger("version"),
-                live.getList("skills",Document.class).stream().anyMatch(s -> "R02".equals(s.getString("code"))),
+                live.getList("skills",Document.class).stream().anyMatch(s -> "MS-R-GIST".equals(s.getString("code"))),
                 mongoTemplate.getCollection("micro_skills").find(new Document("_id", "MS-R-GIST")).first().getString("status"),
                 mongoTemplate.getCollection("assessment_paper_drafts").countDocuments());
             assertThat(result.statusCode()).isEqualTo(422);

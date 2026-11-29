@@ -1,5 +1,7 @@
 package fit.iuh.engolearn.assessment.mapper;
 
+import fit.iuh.engolearn.assessment.contract.AssessmentSkillCatalog;
+
 import fit.iuh.engolearn.assessment.dto.request.DraftContentRequest;
 import fit.iuh.engolearn.assessment.dto.request.DraftContentRequest.*;
 import fit.iuh.engolearn.assessment.dto.response.AssessmentDraftResponse;
@@ -13,11 +15,11 @@ public final class AssessmentDraftMapper {
 
     public static AssessmentDraftResponse response(AssessmentDraft draft) {
         var skills = draft.getSkills().stream()
-                .map(s -> new Skill(s.getCode(), s.getName(), s.getExample(), s.getSection())).toList();
+                .map(s -> new Skill(AssessmentSkillCatalog.canonicalCode(s.getCode()), s.getName(), s.getExample(), s.getSection())).toList();
         var units = IntStream.range(0, draft.getUnits().size()).mapToObj(i -> {
             var u = draft.getUnits().get(i);
             var sourceQuestions = u.getQuestions() == null ? List.<AssessmentQuestionVo>of() : u.getQuestions();
-            var questions = sourceQuestions.stream().map(q -> new Question(q.getLevel(), q.getSkillCode(),
+            var questions = sourceQuestions.stream().map(q -> new Question(q.getLevel(), AssessmentSkillCatalog.canonicalCode(q.getSkillCode()),
                     q.getPrompt(), q.getOptions() == null ? List.of() : q.getOptions(), q.getCorrectOption() < 0 ? null : q.getCorrectOption(),
                     q.getExplanation(), q.getTranscript())).toList();
             String digest = u.getAudioMediaId() == null || draft.getSourceAudioUnits().get(i) != null
@@ -32,14 +34,14 @@ public final class AssessmentDraftMapper {
                                     Map<String, AssessmentAudioAsset> uploaded) {
         draft.setName(input.name());
         draft.setSkills(input.skills().stream()
-                .map(s -> new AssessmentSkillVo(s.code(), s.name(), s.example(), s.section())).toList());
+                .map(s -> new AssessmentSkillVo(AssessmentSkillCatalog.canonicalCode(s.code()), s.name(), s.example(), s.section())).toList());
         var units = new ArrayList<AssessmentUnitVo>();
         int number = 0;
         for (Unit unit : input.units()) {
             var audio = unit.sourceAudioUnit() == null ? null : source.getUnits().get(unit.sourceAudioUnit());
             var questions = new ArrayList<AssessmentQuestionVo>();
             for (Question q : unit.questions()) {
-                questions.add(new AssessmentQuestionVo(++number, q.level(), q.skillCode(), q.prompt(), q.options(),
+                questions.add(new AssessmentQuestionVo(++number, q.level(), AssessmentSkillCatalog.canonicalCode(q.skillCode()), q.prompt(), q.options(),
                         q.correctOption() == null ? -1 : q.correctOption(), q.explanation(), q.transcript()));
             }
             var asset = uploaded.get(unit.audioSha256());

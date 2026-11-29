@@ -21,9 +21,9 @@ class AssessmentMicroSkills implements AssessmentMicroSkillCatalog {
     @Override
     public List<Entry> list() {
         var definitions = catalog.list().stream()
-                .collect(Collectors.toMap(MicroSkillDto::canonicalName, Function.identity()));
+                .collect(Collectors.toMap(MicroSkillDto::code, Function.identity()));
         return Arrays.stream(AssessmentSkillCatalog.values())
-                .flatMap(mapping -> entry(mapping, definitions.get(mapping.learningPathName())).stream())
+                .flatMap(mapping -> entry(mapping, definitions.get(mapping.code())).stream())
                 .toList();
     }
 
@@ -36,10 +36,11 @@ class AssessmentMicroSkills implements AssessmentMicroSkillCatalog {
     }
 
     private static Optional<Entry> entry(AssessmentSkillCatalog mapping, MicroSkillDto skill) {
-        if (skill == null || !mapping.section().equals(skill.skill())
+        if (skill == null || !mapping.code().equals(skill.code())
+                || !mapping.learningPathName().equals(skill.canonicalName()) || !mapping.section().equals(skill.skill())
                 || skill.displayNameVi() == null || skill.displayNameVi().isBlank()) {
             return Optional.empty();
         }
-        return Optional.of(new Entry(mapping.name(), skill.displayNameVi(), mapping.section(), skill.active()));
+        return Optional.of(new Entry(mapping.code(), skill.displayNameVi(), mapping.section(), skill.active()));
     }
 }

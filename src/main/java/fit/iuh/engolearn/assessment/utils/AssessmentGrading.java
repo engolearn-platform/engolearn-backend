@@ -1,4 +1,6 @@
 package fit.iuh.engolearn.assessment.utils;
+
+import fit.iuh.engolearn.assessment.contract.AssessmentSkillCatalog;
 import fit.iuh.engolearn.assessment.model.enums.*;
 import fit.iuh.engolearn.assessment.model.vo.*;
 
@@ -21,13 +23,13 @@ public final class AssessmentGrading {
         for(var u:a.getPaper().getUnits()) for(var q:u.getQuestions()) {
             boolean correct=Objects.equals(a.getAnswers().get(Integer.toString(q.getNumber())),q.getCorrectOption());
             if(correct) {
-                counts.merge(q.getSkillCode(),1,Integer::sum);
+                counts.merge(AssessmentSkillCatalog.canonicalCode(q.getSkillCode()),1,Integer::sum);
                 if(u.getKind().name().startsWith("READING")) reading++; else listening++;
             }
         }
         List<AssessmentSkillResultVo> skills=new ArrayList<>();
         for(var skill:a.getPaper().getSkills()) {
-            int correct=counts.getOrDefault(skill.getCode(),0),percent=correct*10;
+            int correct=counts.getOrDefault(AssessmentSkillCatalog.canonicalCode(skill.getCode()),0),percent=correct*10;
             skills.add(new AssessmentSkillResultVo(skill.getCode(),skill.getName(),skill.getExample(),skill.getSection(),
                     correct,10,percent,percent<50?AssessmentSkillBand.NEEDS_PRACTICE:percent<80?AssessmentSkillBand.MONITOR:AssessmentSkillBand.MEETS_THRESHOLD));
         }

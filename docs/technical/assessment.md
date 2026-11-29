@@ -36,6 +36,16 @@ reports no eligible paper and start returns `NO_PAPER` before consuming quota. P
 new paper ID/version after validating its content/media; do not overwrite old published
 paper/media documents or re-number stored attempts.
 
+
+Studio and new Excel/published definitions use the shared catalog codes
+`MS-L-GIST`, `MS-L-SPECIFIC`, `MS-R-GIST`, `MS-R-SPECIFIC` and `MS-R-INFERENCE`.
+Studio reads existing drafts and accepts legacy workbook aliases (L01, L03, R02,
+R01 and R04 respectively). New saves/publications store canonical codes on the
+skills and each question. Historical snapshots and result ordering are retained.
+Grading, paper selection and the Learning Path mapping treat equivalent aliases
+as the same skill. Publishing a new series preserves the active version of other
+series. Publishing a revision replaces only the previous active version of its series.
+
 Snapshots without `rules_version` (or an earlier version) retain legacy Reading-first
 numbering and timing: 60s singles; Reading previews 90/120/150/240s plus 300s; Listening
 groups 120s plus 180s. Existing legacy active snapshots keep the 01/11 early-preview,

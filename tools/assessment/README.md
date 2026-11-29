@@ -61,6 +61,9 @@ chính thức và Media được duyệt theo phần dưới khi nghiệm thu m�
 
 ## Tách nguồn dữ liệu
 
+[Năm đề PFC-CORE dạng Excel + WAV](samples/pfc-core/README.md) có manifest kiểm tệp
+và hướng dẫn nhập qua Studio trên môi trường được nhóm duyệt.
+
 Dùng profile `dev` để soạn và thử bộ WAV mẫu. Bản demo chung dùng profile `prod`,
 HTTPS và cơ sở dữ liệu demo riêng. Mỗi bản chạy dùng đúng một profile. Xem
 [chuẩn runtime](../../docs/architecture/runtime-configuration.md) và

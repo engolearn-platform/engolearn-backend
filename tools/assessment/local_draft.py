@@ -2,6 +2,7 @@
 """Prepare an isolated demo source and create its editable draft through the admin API."""
 import argparse
 from collections import Counter
+from copy import deepcopy
 from getpass import getpass
 import hashlib
 import json
@@ -16,8 +17,10 @@ from assessment_import import ADMIN, Api, ApiError, draft_content, wav
 
 SAMPLES = Path(__file__).resolve().parents[1] / "mongo-json-importer" / "samples"
 SERIES = "PFC-LOCAL-DEMO"
-SECTIONS = {"L01": "LISTENING", "L03": "LISTENING",
-            "R01": "READING", "R02": "READING", "R04": "READING"}
+LEGACY_CODES = {"L01": "MS-L-GIST", "L03": "MS-L-SPECIFIC", "R01": "MS-R-SPECIFIC",
+                "R02": "MS-R-GIST", "R04": "MS-R-INFERENCE"}
+SECTIONS = {"MS-L-GIST": "LISTENING", "MS-L-SPECIFIC": "LISTENING",
+            "MS-R-SPECIFIC": "READING", "MS-R-GIST": "READING", "MS-R-INFERENCE": "READING"}
 # Each row corresponds to one block in the agreed v2 matrix.
 BLOCKS = [
     ("LISTENING_SINGLE", 10, (2, 2, 3, 3)),
@@ -55,7 +58,7 @@ def load_pack(folder):
     require(raw.get("rules_version") == 2 and string(raw.get("name"), 180), "Cần đề v2 và tên đề.")
     series = raw["series"]
     require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", series), "Mã đề sai.")
-    skills = raw["skills"]
+    skills = [dict(skill, code=LEGACY_CODES.get(skill["code"], skill["code"])) for skill in raw["skills"]]
     require(len(skills) == 5 and {s["code"]: s["section"] for s in skills} == SECTIONS,
             "Cần đúng 2 mã Nghe và 3 mã Đọc đã kết nối.")
     for s in skills:
@@ -95,7 +98,7 @@ def load_pack(folder):
                 require(not any(u.get(k) for k in ("audio_path","audio_sha256","audio_media_id")), f"Đơn vị {index}: phần Đọc có audio.")
             for q in u["questions"]:
                 number += 1
-                code = q["skill_code"]
+                code = LEGACY_CODES.get(q["skill_code"], q["skill_code"])
                 options = q["options"]
                 require(type(q["number"]) is int and q["number"] == number and q["level"] in ("A1", "A2", "B1", "B2")
                         and SECTIONS.get(code) == kind.split("_")[0], f"Câu {number}: sai số, mức hoặc kỹ năng.")
@@ -106,7 +109,9 @@ def load_pack(folder):
                 transcript = q.get("transcript")
                 require((transcript is None or isinstance(transcript, str) and len(transcript) <= 4000)
                         and (not listening or string(transcript, 4000)), f"Câu {number}: sai transcript.")
-                unit["questions"].append({k: q.get(k) for k in ("number","level","skill_code","prompt","options","correct_option","explanation","transcript")})
+                question = {key: q.get(key) for key in (
+                    "number", "level", "prompt", "options", "correct_option", "explanation", "transcript")}
+                unit["questions"].append(dict(question, skill_code=code))
                 used[code] += 1
                 levels[q["level"]] += 1
             cleaned.append(unit)
@@ -115,7 +120,15 @@ def load_pack(folder):
     require(all(used[c] == 10 for c in SECTIONS), "Mỗi kỹ năng phải có đúng 10 câu.")
     paper = dict(series=series, name=raw["name"], rules_version=2, version=1, demonstration=True, published=False,
                  skills=[{k:s.get(k) for k in ("code","section","name","example")} for s in skills], units=cleaned)
-    fingerprint = hashlib.sha256(json.dumps(paper, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    # Old local source papers retain their fingerprint when the same pack is reopened.
+    legacy_by_code = {code: alias for alias, code in LEGACY_CODES.items()}
+    fingerprint_source = deepcopy(paper)
+    for skill in fingerprint_source["skills"]:
+        skill["code"] = legacy_by_code[skill["code"]]
+    for unit in fingerprint_source["units"]:
+        for question in unit["questions"]:
+            question["skill_code"] = legacy_by_code[question["skill_code"]]
+    fingerprint = hashlib.sha256(json.dumps(fingerprint_source, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     paper["_id"] = "local-import-" + fingerprint
     return paper, files
 

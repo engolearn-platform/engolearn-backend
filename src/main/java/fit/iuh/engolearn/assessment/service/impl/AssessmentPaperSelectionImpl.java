@@ -36,12 +36,12 @@ public class AssessmentPaperSelectionImpl implements AssessmentPaperSelection {
         boolean modern = p.getRulesVersion() == 2;
         if (p.getRulesVersion() < 0 || p.getRulesVersion() > 2) invalid();
         Map<String,Integer> counts=new HashMap<>();
-        Set<String> codes=new HashSet<>();
+        Map<String, AssessmentSection> sectionsByCode = new HashMap<>();
         Set<String> audioPaths=new HashSet<>();
         if(p.getSkills().stream().filter(s->AssessmentSection.READING.equals(s.getSection())).count()!=3
                 ||p.getSkills().stream().filter(s->AssessmentSection.LISTENING.equals(s.getSection())).count()!=2) invalid();
         for (var skill : p.getSkills()) {
-            if (skill == null || skill.getCode() == null || !codes.add(skill.getCode())
+            if (skill == null || skill.getCode() == null || sectionsByCode.containsKey(AssessmentSkillCatalog.canonicalCode(skill.getCode()))
                     || skill.getName() == null || skill.getName().isBlank()) {
                 invalid("Danh sách kỹ năng thiếu mã, tên hoặc có mã trùng.");
             }
@@ -50,6 +50,7 @@ public class AssessmentPaperSelectionImpl implements AssessmentPaperSelection {
                     .isEmpty()) {
                 invalid("Mã kỹ năng " + skill.getCode() + " chưa có mapping được hỗ trợ hoặc không đúng phần thi.");
             }
+            sectionsByCode.put(AssessmentSkillCatalog.canonicalCode(skill.getCode()), skill.getSection());
         }
         int number=1;
         for(int i=0;i<26;i++) {
@@ -62,17 +63,18 @@ public class AssessmentPaperSelectionImpl implements AssessmentPaperSelection {
             int[] levels=new int[4];
             for(var q:u.getQuestions()) {
                 int questionNumber = number++;
+                var code = AssessmentSkillCatalog.canonicalCode(q.getSkillCode());
                 if(q.getNumber()!=questionNumber || q.getPrompt()==null || q.getPrompt().isBlank() || q.getOptions()==null || q.getOptions().size()!=4
                         || q.getOptions().stream().anyMatch(s->s==null||s.isBlank()) || q.getCorrectOption()<0 || q.getCorrectOption()>3
-                        ||q.getExplanation()==null || q.getExplanation().isBlank() || !codes.contains(q.getSkillCode()))
+                        ||q.getExplanation()==null || q.getExplanation().isBlank() || !sectionsByCode.containsKey(code))
                     invalid("Câu " + questionNumber + " thiếu nội dung, lựa chọn, đáp án, giải thích hoặc kỹ năng hợp lệ.");
-                var skill=p.getSkills().stream().filter(s->s.getCode().equals(q.getSkillCode())).findFirst().orElseThrow();
-                if(!skill.getSection().equals(kind.startsWith("READING")?AssessmentSection.READING:AssessmentSection.LISTENING))
+                var section = kind.startsWith("READING") ? AssessmentSection.READING : AssessmentSection.LISTENING;
+                if (sectionsByCode.get(code) != section)
                     invalid("Câu " + questionNumber + " gắn kỹ năng sai phần thi.");
                 int level=List.of("A1","A2","B1","B2").indexOf(q.getLevel());
                 if(level<0) invalid("Câu " + questionNumber + " thiếu mức A1–B2 hợp lệ.");
                 levels[level]++;
-                counts.merge(q.getSkillCode(),1,Integer::sum);
+                counts.merge(code, 1, Integer::sum);
             }
             if(kind.endsWith("PASSAGE") && (u.getPassage()==null || u.getPassage().isBlank()) && kind.startsWith("READING"))
                 invalid("Phần " + (i + 1) + " thiếu đoạn đọc.");
@@ -97,7 +99,7 @@ public class AssessmentPaperSelectionImpl implements AssessmentPaperSelection {
             if(position>=10 && position<=13 && !Arrays.equals(levels,new int[][]{{5,0,0,0},{0,5,0,0},{0,1,4,0},{0,0,1,4}}[position-10])) invalid("Phần " + (i + 1) + " có phân bố mức Đọc theo đoạn sai.");
             if(position>=24 && !Arrays.equals(levels,new int[][]{{1,3,1,0},{0,0,3,2}}[position-24])) invalid("Phần " + (i + 1) + " có phân bố mức Nghe theo nhóm sai.");
         }
-        for (String code : codes) {
+        for (String code : sectionsByCode.keySet()) {
             int total = counts.getOrDefault(code, 0);
             if (total != 10) invalid("Kỹ năng " + code + " có " + total + " câu. Cần đúng 10 câu.");
         }
@@ -118,20 +120,23 @@ public class AssessmentPaperSelectionImpl implements AssessmentPaperSelection {
         for(var a:history) {
             if(recent.size()<3) recent.add(a.getPaper().getSeries());
             seriesLast.merge(a.getPaper().getSeries(),a.getSubmittedAt(),(x,y)->x.isAfter(y)?x:y);
-            for(var s:a.getSkillResults()) skillLast.merge(s.getCode(),a.getSubmittedAt(),(x,y)->x.isAfter(y)?x:y);
+            for(var s:a.getSkillResults()) skillLast.merge(AssessmentSkillCatalog.canonicalCode(s.getCode()),a.getSubmittedAt(),(x,y)->x.isAfter(y)?x:y);
         }
         var outside=papers.stream().filter(p->!recent.contains(p.getSeries())).toList();
         if(outside.isEmpty()) {
             Instant oldest=papers.stream().map(p->seriesLast.getOrDefault(p.getSeries(),Instant.EPOCH)).min(Instant::compareTo).orElseThrow();
             return random(papers.stream().filter(p->seriesLast.getOrDefault(p.getSeries(),Instant.EPOCH).equals(oldest)).toList());
         }
-        int bestUnmeasured=outside.stream().mapToInt(p->(int)p.getSkills().stream().filter(s->!skillLast.containsKey(s.getCode())).count()).max().orElseThrow();
-        var candidates=outside.stream().filter(p->p.getSkills().stream().filter(s->!skillLast.containsKey(s.getCode())).count()==bestUnmeasured).toList();
+        int bestUnmeasured=outside.stream().mapToInt(p->(int)p.getSkills().stream().filter(s->!skillLast.containsKey(AssessmentSkillCatalog.canonicalCode(s.getCode()))).count()).max().orElseThrow();
+        var candidates=outside.stream().filter(p->p.getSkills().stream().filter(s->!skillLast.containsKey(AssessmentSkillCatalog.canonicalCode(s.getCode()))).count()==bestUnmeasured).toList();
         double best=candidates.stream().mapToDouble(p->age(p,skillLast,now)).max().orElseThrow();
         return random(candidates.stream().filter(p->Double.compare(age(p,skillLast,now),best)==0).toList());
     }
     private double age(AssessmentPaper p,Map<String,Instant> last,Instant now) {
-        return p.getSkills().stream().filter(s->last.containsKey(s.getCode())).mapToDouble(s->Math.max(0,now.getEpochSecond()-last.get(s.getCode()).getEpochSecond())).sum();
+        return p.getSkills().stream()
+                .map(skill -> last.get(AssessmentSkillCatalog.canonicalCode(skill.getCode())))
+                .filter(Objects::nonNull)
+                .mapToDouble(at -> Math.max(0, now.getEpochSecond() - at.getEpochSecond())).sum();
     }
     private AssessmentPaper random(List<AssessmentPaper> values) {return values.get(ThreadLocalRandom.current().nextInt(values.size()));}
 }

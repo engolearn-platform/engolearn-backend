@@ -1,5 +1,7 @@
 package fit.iuh.engolearn.assessment.utils;
 
+import fit.iuh.engolearn.assessment.contract.AssessmentSkillCatalog;
+
 import fit.iuh.engolearn.assessment.service.AssessmentMicroSkillCatalog;
 import fit.iuh.engolearn.assessment.exception.AssessmentException;
 import fit.iuh.engolearn.assessment.dto.request.AssessmentImportAudio;
@@ -78,12 +80,12 @@ public record AssessmentImportDefinition(String series, String name, DraftConten
                 String level = q.cell(2);
                 if (!List.of("A1", "A2", "B1", "B2").contains(level)) throw invalid(questionAt + "Muc phải là A1, A2, B1 hoặc B2.");
                 String code = q.cell(3);
-                var skill = definitions.get(code);
+                var skill = definitions.get(AssessmentSkillCatalog.canonicalCode(code));
                 var section = listening ? AssessmentSection.LISTENING : AssessmentSection.READING;
                 if (skill == null || !section.name().equals(skill.section())) {
                     throw invalid(questionAt + "MaKyNang " + code + " phải đang dùng trong nhóm " + section + ".");
                 }
-                skills.putIfAbsent(code, new DraftContentRequest.Skill(code, skill.label(), null, section));
+                skills.putIfAbsent(skill.code(), new DraftContentRequest.Skill(skill.code(), skill.label(), null, section));
                 String prompt = text(q, 4, 2000, questionAt, "NoiDung", true);
                 var options = new ArrayList<String>();
                 for (int option = 0; option < 4; option++) {
@@ -91,7 +93,7 @@ public record AssessmentImportDefinition(String series, String name, DraftConten
                 }
                 String answer = q.cell(9).toUpperCase(Locale.ROOT);
                 if (!answer.matches("[A-D]")) throw invalid(questionAt + "DapAn phải là A, B, C hoặc D.");
-                questions.add(new DraftContentRequest.Question(level, code, prompt, options, answer.charAt(0) - 'A',
+                questions.add(new DraftContentRequest.Question(level, skill.code(), prompt, options, answer.charAt(0) - 'A',
                         text(q, 10, 2000, questionAt, "GiaiThich", true),
                         text(q, 11, 4000, questionAt, "Transcript", listening)));
             }

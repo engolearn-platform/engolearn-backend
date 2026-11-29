@@ -1,5 +1,7 @@
 package fit.iuh.engolearn.assessment.service.impl;
 
+import fit.iuh.engolearn.assessment.contract.AssessmentSkillCatalog;
+
 import fit.iuh.engolearn.assessment.service.AssessmentMicroSkillCatalog;
 import fit.iuh.engolearn.assessment.dto.response.AssessmentDraftResponse;
 import fit.iuh.engolearn.assessment.dto.response.AssessmentMediaResponse;
@@ -68,7 +70,11 @@ public class AssessmentPublishingService implements AssessmentPublishing {
         try {
             paper = validate(requireReviewed(series, revision));
             paper.setUnits(AssessmentMapper.snapshot(paper).getUnits());
-            for (var unit : paper.getUnits()) unit.setAudioMediaId(audio.durableReference(unit));
+            for (var unit : paper.getUnits()) {
+                unit.setAudioMediaId(audio.durableReference(unit));
+                unit.getQuestions().forEach(question -> question.setSkillCode(
+                        AssessmentSkillCatalog.canonicalCode(question.getSkillCode())));
+            }
         } catch (AssessmentException ex) {
             released = drafts.publishedFromRevision(series, revision);
             if (released != null) return response(released);
@@ -83,7 +89,7 @@ public class AssessmentPublishingService implements AssessmentPublishing {
             paper.setSkills(draft.getSkills().stream().map(skill -> {
                 var definition = microSkills.retainActive(skill.getCode());
                 return new AssessmentSkillVo(
-                        skill.getCode(), definition.label(), skill.getExample(), skill.getSection());
+                        definition.code(), definition.label(), skill.getExample(), skill.getSection());
             }).toList());
             var latest = drafts.latestPaper(series);
             if (latest != null && latest.getVersion() >= draft.getVersion()) throw stale();
@@ -158,7 +164,7 @@ public class AssessmentPublishingService implements AssessmentPublishing {
             var activeCodes = microSkills.list().stream().filter(AssessmentMicroSkillCatalog.Entry::active)
                     .map(AssessmentMicroSkillCatalog.Entry::code).collect(java.util.stream.Collectors.toSet());
             for (var skill : draft.getSkills()) {
-                if (skill != null && !activeCodes.contains(skill.getCode())) {
+                if (skill != null && !activeCodes.contains(AssessmentSkillCatalog.canonicalCode(skill.getCode()))) {
                     throw new AssessmentException(422, "MICRO_SKILL_UNAVAILABLE",
                             "Kỹ năng " + skill.getCode() + " đã ngừng dùng hoặc chưa có mapping.");
                 }
