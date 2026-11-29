@@ -159,7 +159,13 @@ For AI Companion quotas in an existing database, use the existing Admin Free/Tri
 
 ## Rich learner demo
 
-The self-contained file samples/rich-learner/rich-learner.json includes the shared catalog and one synthetic learner's Assessment, Learning Path and Topic history. It is included in recursive default discovery. Exact shared catalog copies are counted once; the original samples are not modified. This file works with MONGO_IMPORT_OBJECT_ID_FIELDS=_id and MONGO_IMPORT_CONFLICT_POLICY=skip; all required ObjectId references use explicit Extended JSON. Run the normal importer or select this file explicitly with -File. Review the preflight against a local development database. Historical dates are fixed; skip preserves existing learner progress. Existing catalog IDs in the target are not overwritten.
+The file `samples/rich-learner/rich-learner.json` is a learner-only overlay for one synthetic account (271 documents in 10 collections). Shared catalog records are owned by the original module samples and must not be copied into this overlay. Account IDs, references and historical embedded Assessment/ Learning Path snapshots remain unchanged.
+
+Dependencies are `subscription-development-sample.json` (plan/policy catalog), `assessment-demo.json` (assessment paper), `learning-path-demo.json` (question pool and passages), and the Topic samples `a1-shopping-deep-v3.json`, `all-cefr-topic-samples-v2.json`, `daily-routine-a1-v1.json`, `self-introduction-a1-v1.json`. These files and the overlay are included by default recursive discovery.
+
+On a fresh local development database use the normal importer with `MONGO_IMPORT_OBJECT_ID_FIELDS=_id` and `MONGO_IMPORT_CONFLICT_POLICY=skip`; review `-DryRun` before applying. Required ObjectId references use explicit Extended JSON; owner IDs remain strings. To import only the overlay with `-File`, first ensure its shared dependencies already exist. The generic importer does not validate those dependencies. Historical dates are fixed; skip preserves existing learner progress and catalog records. This change does not migrate or overwrite existing database documents.
+
+Do not add new copies of shared catalog records to learner overlays; extend the owning module sample instead. Conflicting duplicate IDs across input files still fail preflight, irrespective of database conflict policy.
 
 ## Shared Assessment / Learning Path demo
 
