@@ -1,5 +1,7 @@
 package fit.iuh.engolearn.assessment.utils;
 
+import fit.iuh.engolearn.assessment.contract.AssessmentSkillCatalog;
+
 import fit.iuh.engolearn.assessment.model.AssessmentPaper;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -33,7 +35,7 @@ public final class AssessmentExampleWorkbook {
             for (var question : unit.getQuestions()) {
                 int row = question.getNumber() + 1;
                 questions.put("C" + row, question.getLevel());
-                questions.put("D" + row, question.getSkillCode());
+                questions.put("D" + row, AssessmentSkillCatalog.canonicalCode(question.getSkillCode()));
                 questions.put("E" + row, question.getPrompt());
                 for (int option = 0; option < 4; option++) {
                     questions.put(String.valueOf((char) ('F' + option)) + row, question.getOptions().get(option));

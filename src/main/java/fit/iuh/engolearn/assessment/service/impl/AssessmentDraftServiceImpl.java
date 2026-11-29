@@ -103,7 +103,7 @@ public class AssessmentDraftServiceImpl implements AssessmentDraftService {
                 AssessmentMicroSkillCatalog.Entry::code, definition -> definition));
         var skills = input.skills().stream().map(skill -> {
             if (skill.code() == null || skill.code().isBlank()) return skill;
-            var entry = definitions.get(skill.code());
+            var entry = definitions.get(AssessmentSkillCatalog.canonicalCode(skill.code()));
             // Manual drafts can be incomplete. Publication still validates the full matrix.
             if (entry == null && AssessmentSkillCatalog.find(skill.code()).isEmpty()) return skill;
             if (entry == null || !entry.active()) {
