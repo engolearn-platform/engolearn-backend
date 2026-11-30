@@ -45,6 +45,9 @@ public class TopicLearnerCatalogServiceImpl implements TopicLearnerCatalogServic
 
     @Override
     public TopicPageResponse discover(String userId, GetAvailableTopicRequest request) {
+        request = GetAvailableTopicRequest.builder().level(request.getLevel()).keyword(request.getKeyword())
+                .sort(request.getSort()).limit(request.getLimit()).cursor(request.getCursor())
+                .supportedLevelsOnly(true).build();
         if (userId == null) return browse.getAvailableTopics(request);
         CefrLevel learnerLevel = TopicUserLevelResolver.require(userLevels, userId);
         State state = state(userId);
@@ -166,7 +169,8 @@ public class TopicLearnerCatalogServiceImpl implements TopicLearnerCatalogServic
         String cursor = null;
         do {
             TopicPageResponse page = browse.getAvailableTopics(GetAvailableTopicRequest.builder()
-                    .level(request.getLevel()).keyword(request.getKeyword()).sort(request.getSort()).limit(100).cursor(cursor).build());
+                    .level(request.getLevel()).keyword(request.getKeyword()).sort(request.getSort()).limit(100).cursor(cursor)
+                    .supportedLevelsOnly(request.isSupportedLevelsOnly()).build());
             rows.addAll(page.getItems());
             cursor = page.isHasMore() ? page.getNextCursor() : null;
         } while (cursor != null);
