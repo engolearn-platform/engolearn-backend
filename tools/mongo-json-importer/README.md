@@ -159,7 +159,13 @@ For AI Companion quotas in an existing database, use the existing Admin Free/Tri
 
 ## Rich learner demo
 
-The self-contained file samples/rich-learner/rich-learner.json includes the shared catalog and one synthetic learner's Assessment, Learning Path and Topic history. It is included in recursive default discovery. Exact shared catalog copies are counted once; the original samples are not modified. This file works with MONGO_IMPORT_OBJECT_ID_FIELDS=_id and MONGO_IMPORT_CONFLICT_POLICY=skip; all required ObjectId references use explicit Extended JSON. Run the normal importer or select this file explicitly with -File. Review the preflight against a local development database. Historical dates are fixed; skip preserves existing learner progress. Existing catalog IDs in the target are not overwritten.
+The file `samples/rich-learner/rich-learner.json` is a learner-only overlay for one synthetic account (271 documents in 10 collections). Shared catalog records are owned by the original module samples and must not be copied into this overlay. Account IDs, references and historical embedded Assessment/ Learning Path snapshots remain unchanged.
+
+Dependencies are `subscription-development-sample.json` (plan/policy catalog), `assessment-demo.json` (assessment paper), `learning-path-demo.json` (question pool and passages), and the Topic samples `a1-shopping-deep-v3.json`, `all-cefr-topic-samples-v2.json`, `daily-routine-a1-v1.json`, `self-introduction-a1-v1.json`. These files and the overlay are included by default recursive discovery.
+
+On a fresh local development database use the normal importer with `MONGO_IMPORT_OBJECT_ID_FIELDS=_id` and `MONGO_IMPORT_CONFLICT_POLICY=skip`; review `-DryRun` before applying. Required ObjectId references use explicit Extended JSON; owner IDs remain strings. To import only the overlay with `-File`, first ensure its shared dependencies already exist. The generic importer does not validate those dependencies. Historical dates are fixed; skip preserves existing learner progress and catalog records. This change does not migrate or overwrite existing database documents.
+
+Do not add new copies of shared catalog records to learner overlays; extend the owning module sample instead. Conflicting duplicate IDs across input files still fail preflight, irrespective of database conflict policy.
 
 ## Shared Assessment / Learning Path demo
 
@@ -169,13 +175,32 @@ manifest. The broader development catalog remains a separate explicit import des
 
 | File in samples/ | Collections / documents |
 | --- | --- |
-| `assessment-demo.json` | 9 / 12: demo account/profile and Subscription account, baseline/gate, version-2 paper, four historical attempts and Assessment profile |
+| `assessment-demo.json` | 8 / 11: demo account/profile with periodic progress, Subscription account, baseline/gate, version-2 paper and four historical attempts |
 | `learning-path-demo.json` | 5 / 1160: 6 paths, 390 referenced question snapshots, 660 pool questions, 70 passages and 34 Media assets |
 
 The Assessment file replaces `assessment-paper-v2.json`; keeping the old file alongside it
 would duplicate the paper ID during multi-file preflight. No `attempts` or `micro_skill_results`
 projection is included. Snapshot/path IDs remain ObjectIds; owner IDs are strings. The 210
 orphaned local question snapshots are not part of the shared dataset.
+
+### Seed the shared micro-skill catalog
+
+Use `samples/micro-skills.json` with `MONGO_IMPORT_CONFLICT_POLICY=skip`. Run the
+importer's dry run for that file, then import it before authoring PFC content or
+creating a Learning Path. Fresh databases only need this import.
+
+If a local PFC test database already contains legacy documents keyed by R01/R02/R04/L01/L03
+or pending R/L codes, the shared catalog's unique indexes require moving the legacy
+documents before starting the backend. Stop the old backend, use a mongosh connection
+to that exact test database on its replica set, and set `PFC_CATALOG_DATABASE` to its
+name. Run `mongosh --file tools/assessment/archive-legacy-micro-skills.mongosh.js`
+with your usual connection arguments and `PFC_CATALOG_MODE=plan` first. Set the mode
+to `apply` for the same command after checking the reported IDs. The Mongo transaction
+copies those entries to `pfc_legacy_micro_skills` and removes them from the live
+catalog together. Reruns act only on remaining legacy rows. Existing shared rows,
+papers, drafts, attempts and audio references are preserved. Review any archived label,
+status or pending code before manually applying it to the shared catalog by agreement
+with the Learning Path owner.
 
 ### Import and initialize
 

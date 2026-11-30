@@ -15,4 +15,5 @@ public class GetAvailableTopicRequest {
     private String sort;
     private Integer limit;
     private String cursor;
+    private boolean supportedLevelsOnly;
 }

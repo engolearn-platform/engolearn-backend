@@ -18,5 +18,26 @@ public interface MediaManagement {
 
     MediaUploadResultDto upload(UploadMediaCommandDto command);
 
+    /**
+     * Uploads a WAV and verifies the delivered source bytes before registering its media ID.
+     * The caller supplies the SHA-256 of the validated source and authorizes the upload.
+     * Call outside a database transaction.
+     */
+    MediaUploadResultDto uploadVerifiedWav(UploadMediaCommandDto command, String sha256);
+
     MediaDeliveryDto resolve(String mediaId);
+
+    /**
+     * Verifies the complete delivered WAV against the registered size and caller's
+     * SHA-256 of the validated source, within the caller's size limit.
+     * Call after authorizing the owning content and outside database transactions.
+     * Throws MediaNotFoundException or MediaStorageUnavailableException if unavailable.
+     */
+    void verifyWavDelivery(String mediaId, String sha256, long maximumBytes);
+
+    /**
+     * Reads the original WAV for immediate delivery after the caller has authorized access.
+     * Applies the same size, deadline and digest checks as verifyWavDelivery.
+     */
+    byte[] readVerifiedWav(String mediaId, String sha256, long maximumBytes);
 }

@@ -87,6 +87,30 @@ class TopicBrowseServiceImplTest {
                 ((Topic) invocation.getArgument(0)).getCoverUrl());
     }
 
+    @Test
+    void learnerDiscoverReturnsAnEmptyPageForUnsupportedLevels() {
+        for (String level : List.of("C1", "c2", "A4", "unknown")) {
+            var page = service.getAvailableTopics(GetAvailableTopicRequest.builder()
+                    .level(level).supportedLevelsOnly(true).build());
+            assertThat(page.getItems()).isEmpty();
+            assertThat(page.getTotal()).isZero();
+            assertThat(page.isHasMore()).isFalse();
+            assertThat(page.getNextCursor()).isNull();
+        }
+        verifyNoInteractions(topicRepository, topicVersionRepository, topicItemVersionRepository);
+    }
+
+    @Test
+    void learnerDiscoverWithoutLevelUsesSupportedQueriesBeforePaginationAndCount() {
+        when(topicRepository.findSupportedPublishedPage(null, TopicRepository.SortKey.ORDER_INDEX,
+                null, null, 21)).thenReturn(List.of());
+        when(topicRepository.findSupportedPublishedCandidates(null)).thenReturn(List.of());
+        var page = service.getAvailableTopics(GetAvailableTopicRequest.builder().supportedLevelsOnly(true).build());
+        assertThat(page.getItems()).isEmpty();
+        assertThat(page.getTotal()).isZero();
+        verify(topicRepository).findSupportedPublishedCandidates(null);
+    }
+
     // --- list ---------------------------------------------------------------------------
 
     @Test

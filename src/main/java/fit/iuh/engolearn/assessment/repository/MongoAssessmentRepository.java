@@ -17,7 +17,7 @@ import static org.springframework.data.mongodb.core.query.Criteria.where;
 public class MongoAssessmentRepository implements AssessmentRepository {
     private final MongoTemplate mongo;
     public void ensureGate(String user) {
-        mongo.upsert(Query.query(where("user_id").is(user)),new Update().setOnInsert("user_id",user).setOnInsert("revision",0),"assessment_gates");
+        mongo.upsert(Query.query(where("user_id").is(user)), new Update().setOnInsert("revision", 0), "assessment_gates");
     }
     public void lock(String user) {
         mongo.findAndModify(Query.query(where("user_id").is(user)),new Update().inc("revision",1),Document.class,"assessment_gates");
@@ -87,6 +87,10 @@ public class MongoAssessmentRepository implements AssessmentRepository {
     public List<AssessmentAttempt> valid(String user) {
         return mongo.find(Query.query(where("user_id").is(user).and("status").is("READY")).with(Sort.by(Sort.Direction.DESC,"submitted_at","_id")),AssessmentAttempt.class);
     }
+    public boolean isPublished(String paperId) {
+        return mongo.exists(Query.query(where("_id").is(paperId).and("published").is(true)), AssessmentPaper.class);
+    }
+
     public List<AssessmentPaper> published() {
         return mongo.find(Query.query(where("published").is(true)),AssessmentPaper.class);
     }
@@ -94,8 +98,6 @@ public class MongoAssessmentRepository implements AssessmentRepository {
         return mongo.find(Query.query(where("status").is("ACTIVE").and("next_due_at").lte(now)).limit(100),AssessmentAttempt.class);
     }
     public AssessmentAttempt save(AssessmentAttempt a) {return mongo.save(a);}
-    public AssessmentProfile profile(String user) {return mongo.findOne(Query.query(where("user_id").is(user)),AssessmentProfile.class);}
-    public void saveProfile(AssessmentProfile profile) {mongo.save(profile);}
     public boolean revoked(String user,String source) {
         return mongo.exists(Query.query(where("user_id").is(user).and("source_id").is(source)),"assessment_grant_revocations");
     }

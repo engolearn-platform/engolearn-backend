@@ -12,6 +12,30 @@ This is the primary document for developers integrating Topic, Quiz or another f
 6. When returning content to a client, authorize access to that content first, then call `resolve(mediaId)` and include the resulting URL in your feature response.
 7. The caller opens and closes the upload stream. Media consumes it synchronously and does not close or retain it.
 
+For uploads that require the original WAV bytes, call `uploadVerifiedWav(command, sha256)`.
+Media downloads and verifies the WAV before inserting the media record. If verification fails,
+Media attempts to remove the newly uploaded object. Assessment also verifies an existing
+digest's delivery before reporting a successful retry.
+
+For actions that require an available WAV before committing state, authorize the owning
+content first and call `verifyWavDelivery(mediaId, sha256, maximumBytes)` outside the
+database transaction. Supply the digest of the source WAV validated before upload.
+Media requests original bytes and hashes the stream within the asset's recorded size
+and the caller's cap. For Cloudinary authenticated WAVs it uses a signed versioned
+CDN URL when the stored version is available. This URL stays inside Media.
+Assessment playback calls `readVerifiedWav` after authorization and sends the
+verified bytes through its own response. The connection timeout is 3 seconds.
+The full request deadline is configured by `MEDIA_WAV_VERIFICATION_TIMEOUT` (8 seconds
+by default, accepted range 1–45 seconds) and cannot exceed the protected read window. Measure Preview and Publish against the environment's HTTP timeout before
+using a longer deadline. Redirects and content encodings
+other than identity are rejected. HTTP 200 may omit Content-Length. HTTP 206 must
+describe the entire object with Content-Range. If provided, Content-Length must match
+the stored size. Both responses must deliver the expected number of bytes and digest.
+
+Playback and URL renewal continue through `resolve`. A successful check establishes
+the bytes delivered at verification time. Provider availability can change before
+later playback, which uses the owning feature's existing failure handling.
+
 ## Upload example
 
 A feature service can accept JDK values rather than depending on Spring's `MultipartFile`:

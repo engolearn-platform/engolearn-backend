@@ -56,9 +56,17 @@ public class TopicBrowseServiceImpl implements TopicBrowseService {
             throw new InvalidBrowseRequestException("Request is required");
         }
         int limit = resolveLimit(request.getLimit());
-        CefrLevel level = resolveLevel(request.getLevel());
         TopicSortOrder sort = resolveSort(request.getSort());
         String keyword = normalizeKeyword(request.getKeyword());
+        CefrLevel level;
+        try {
+            level = resolveLevel(request.getLevel());
+        } catch (InvalidBrowseRequestException ex) {
+            if (request.isSupportedLevelsOnly() && (request.getCursor() == null || request.getCursor().isBlank())) {
+                return TopicPageResponse.builder().items(List.of()).total(0).hasMore(false).build();
+            }
+            throw ex;
+        }
         String fingerprint = TopicCursorCodec.fingerprint(level, keyword);
 
         Integer cursorSortKey = null;
@@ -75,9 +83,14 @@ public class TopicBrowseServiceImpl implements TopicBrowseService {
             cursorId = cursor.topicId();
         }
 
+        if (request.isSupportedLevelsOnly() && (level == CefrLevel.C1 || level == CefrLevel.C2)) {
+            return TopicPageResponse.builder().items(List.of()).total(0).hasMore(false).build();
+        }
+        boolean supportedOnly = request.isSupportedLevelsOnly() && level == null;
         // One extra row tells whether a further page exists without a second count query.
-        List<Topic> rows = topicRepository.findPublishedPage(level, keyword, sortKeyOf(sort),
-                cursorSortKey, cursorId, limit + 1);
+        List<Topic> rows = supportedOnly
+                ? topicRepository.findSupportedPublishedPage(keyword, sortKeyOf(sort), cursorSortKey, cursorId, limit + 1)
+                : topicRepository.findPublishedPage(level, keyword, sortKeyOf(sort), cursorSortKey, cursorId, limit + 1);
         boolean hasMore = rows.size() > limit;
 
         ResolvedPage resolved = resolvePage(rows);
@@ -99,7 +112,7 @@ public class TopicBrowseServiceImpl implements TopicBrowseService {
         }
         return TopicPageResponse.builder()
                 .items(items)
-                .total(countPublishedTopics(level, keyword))
+                .total(countPublishedTopics(level, keyword, supportedOnly))
                 .nextCursor(nextCursor)
                 .hasMore(hasMore)
                 .build();
@@ -256,8 +269,9 @@ public class TopicBrowseServiceImpl implements TopicBrowseService {
                 .build();
     }
 
-    private long countPublishedTopics(CefrLevel level, String keyword) {
-        List<Topic> candidates = topicRepository.findPublishedCandidates(level, keyword);
+    private long countPublishedTopics(CefrLevel level, String keyword, boolean supportedOnly) {
+        List<Topic> candidates = supportedOnly ? topicRepository.findSupportedPublishedCandidates(keyword)
+                : topicRepository.findPublishedCandidates(level, keyword);
         List<String> releaseIds = candidates.stream().map(Topic::getLatestPublishedVersion).distinct().toList();
         java.util.Set<String> publishedIds = new java.util.HashSet<>();
         for (TopicVersion release : topicVersionRepository.findAllById(releaseIds)) {

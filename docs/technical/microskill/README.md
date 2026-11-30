@@ -1,8 +1,8 @@
 # Micro-skill catalog
 
 The `microskill` feature owns `micro_skills` and bilingual definitions shared through
-`microskill.contract.MicroSkillLookup`. Learning Path is the first consumer. Assessment
-implementation and its result contract are unchanged; its owner can integrate this contract later.
+`microskill.contract.MicroSkillLookup`. Learning Path and
+[Assessment](../assessment.md#studio-micro-skill-and-workbook-import) consume this catalog.
 
 ## Data and identity
 
@@ -120,7 +120,6 @@ String seed IDs contain non-hex prefixes and remain strings under default import
 Application startup creates indexes, not seed records. Import the catalog before using
 new recommendation/authoring flows. Importing this file does not migrate other collections.
 
-Assessment owner handoff: use the IDs in this dataset and public lookup contract, retain
-before persisting new references, and keep code/result compatibility decisions inside
-Assessment. No new Assessment mapping or schema change is included here.
-Admin UI and administration of learner Learning Paths remain future work.
+Assessment uses the five approved PFC mappings and the same canonical names for
+retention and display. Published and historical identities remain compatible.
+Administration of learner Learning Paths remains future work.

@@ -95,17 +95,21 @@ public class LearningPathRecommendationServiceImpl implements LearningPathRecomm
                     "Micro-skill catalog is incomplete; import the catalog dataset");
             if (!definition.skill().equals(result.skill())) throw new ResponseStatusException(HttpStatus.CONFLICT, "Micro-skill catalog classification mismatch");
         }
-        List<MicroSkill> eligible = weak.stream()
-                .filter(result -> catalog.get(result.microSkill()).active())
-                .filter(result -> !occupied.contains(result.microSkill()))
+        var active = weak.stream().filter(result -> catalog.get(result.microSkill()).active()).toList();
+        var outsideActivePaths = active.stream().filter(result -> !occupied.contains(result.microSkill())).toList();
+        List<MicroSkill> eligible = outsideActivePaths.stream()
                 .filter(result -> questionPool.countActive(result.microSkill(), level) >= 30)
                 .map(result -> new MicroSkill(result.microSkill(), result.skill(), result.correct(),
-                        result.total(), result.percent(), result.band()))
+                        result.total(), result.percent(), result.band(), catalog.get(result.microSkill()).displayNameVi()))
                 .toList();
         if (eligible.isEmpty()) {
-            return response(State.NO_ELIGIBLE_SKILLS,
-                    "Các kỹ năng yếu chưa đủ điều kiện tạo lộ trình ở level hiện tại hoặc đang được luyện tập",
-                    null, level, eligible);
+            var reasons = new java.util.ArrayList<String>();
+            if (active.size() < weak.size()) reasons.add("Một số kỹ năng cần luyện đã ngừng sử dụng.");
+            if (outsideActivePaths.size() < active.size()) reasons.add("Có kỹ năng đã có trong lộ trình đang học.");
+            if (!outsideActivePaths.isEmpty()) {
+                reasons.add("Chưa đủ câu hỏi luyện tập ở trình độ " + level + " cho các kỹ năng còn lại.");
+            }
+            return response(State.NO_ELIGIBLE_SKILLS, String.join(" ", reasons), null, level, eligible);
         }
         return response(State.AVAILABLE, null, null, level, eligible);
     }

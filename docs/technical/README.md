@@ -1,5 +1,7 @@
 # Technical documentation
 
+Learner homepage: [integration and additive summary APIs](learner-home-summary.md).
+
 Start with the [Subscription technical entry](subscription/README.md), then its [HTTP API](subscription/api-contract.md), [data model](subscription/data-model.md) and [module contracts](subscription/module-contract.md). Read the [architecture policies](../README.md) before changing shared boundaries.
 
 The active [legacy OpenAPI file](subscription-quota/quota-api.openapi.yaml) is retained at its original path for frontend compatibility. It covers plan/self/Trial/quota reads and Admin configuration, not the complete purchase/refund/provider API. Use the current HTTP API page for that missing surface.
@@ -31,6 +33,12 @@ Grammar Learning: [module entry](grammar/README.md), [V2 storage and rules](gram
 Phase 1 internal read contracts: [Topic](topic/companion-reads.md), [Learning Path](learningpath/learning-path-list-api.md#ai-companion-read-only-provider-s2-mvp), [Assessment history](assessment.md#ai-companion-assessment-history) and [Companion runtime](ai-companion/runtime-flows.md#phase-1-business-reads).
 
 Micro-skill catalog: [schema, API, Learning Path compatibility and import](microskill/README.md).
+
+Learning Path A1: [300 câu ACTIVE, audio Cloudinary và hướng dẫn import/duyệt](learningpath/learning-path-a1-question-bank.md).
+
+Learning Path A2: [300 câu ACTIVE, audio Cloudinary và hướng dẫn import](learningpath/learning-path-a2-question-bank.md).
+
+Learning Path B2: [300 câu ACTIVE, tiêu chí và hướng dẫn import](learningpath/learning-path-b2-question-bank.md).
 
 Management Dashboard: [read-only summary API](managementdashboard/README.md).
 
