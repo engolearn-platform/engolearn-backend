@@ -55,12 +55,11 @@ public class TopicLearnerCatalogServiceImpl implements TopicLearnerCatalogServic
         rows.forEach(row -> enrich(row, state, learnerLevel));
         rows = rows.stream().filter(row -> !state.owned().containsKey(row.getTopicId()) &&
                 row.getProgress().status().equals("NOT_STARTED")).toList();
-        String fingerprint = fingerprint(request, userId);
         List<TopicSummaryResponse> after = rows;
         if (request.getCursor() != null && !request.getCursor().isBlank()) {
             TopicCursorCodec.DecodedCursor cursor = TopicCursorCodec.decode(request.getCursor());
             TopicSortOrder sort = sort(request);
-            if (cursor.sort() != sort || !fingerprint.equals(cursor.filterFingerprint())) {
+            if (cursor.sort() != sort || !fingerprint(request, userId).equals(cursor.filterFingerprint())) {
                 throw new InvalidBrowseRequestException("Cursor does not belong to this viewer and filter");
             }
             after = rows.stream().filter(row -> after(row, cursor, sort)).toList();
@@ -68,7 +67,7 @@ public class TopicLearnerCatalogServiceImpl implements TopicLearnerCatalogServic
         int limit = limit(request.getLimit());
         boolean more = after.size() > limit;
         List<TopicSummaryResponse> page = after.subList(0, Math.min(limit, after.size()));
-        String cursor = more ? cursor(page.get(page.size() - 1), request, fingerprint) : null;
+        String cursor = more ? cursor(page.get(page.size() - 1), request, fingerprint(request, userId)) : null;
         return TopicPageResponse.builder().items(page).total(rows.size()).hasMore(more).nextCursor(cursor).build();
     }
 
@@ -678,7 +677,12 @@ public class TopicLearnerCatalogServiceImpl implements TopicLearnerCatalogServic
         return TopicSortOrder.fromApiValue(request.getSort()).orElseThrow(() -> new InvalidBrowseRequestException("Invalid sort"));
     }
     private String fingerprint(GetAvailableTopicRequest request, String userId) {
-        CefrLevel level = request.getLevel() == null || request.getLevel().isBlank() ? null : CefrLevel.valueOf(request.getLevel().trim().toUpperCase(Locale.ROOT));
+        CefrLevel level;
+        try {
+            level = request.getLevel() == null || request.getLevel().isBlank() ? null : CefrLevel.valueOf(request.getLevel().trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException ex) {
+            throw new InvalidBrowseRequestException("Cursor does not belong to the requested level");
+        }
         String keyword = request.getKeyword() == null ? "" : request.getKeyword().trim();
         return TopicCursorCodec.fingerprint(level, keyword + "|" + userId + "|discover");
     }

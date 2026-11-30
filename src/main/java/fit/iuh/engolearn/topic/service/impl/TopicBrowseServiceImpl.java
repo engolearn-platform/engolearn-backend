@@ -56,9 +56,17 @@ public class TopicBrowseServiceImpl implements TopicBrowseService {
             throw new InvalidBrowseRequestException("Request is required");
         }
         int limit = resolveLimit(request.getLimit());
-        CefrLevel level = resolveLevel(request.getLevel());
         TopicSortOrder sort = resolveSort(request.getSort());
         String keyword = normalizeKeyword(request.getKeyword());
+        CefrLevel level;
+        try {
+            level = resolveLevel(request.getLevel());
+        } catch (InvalidBrowseRequestException ex) {
+            if (request.isSupportedLevelsOnly() && (request.getCursor() == null || request.getCursor().isBlank())) {
+                return TopicPageResponse.builder().items(List.of()).total(0).hasMore(false).build();
+            }
+            throw ex;
+        }
         String fingerprint = TopicCursorCodec.fingerprint(level, keyword);
 
         Integer cursorSortKey = null;

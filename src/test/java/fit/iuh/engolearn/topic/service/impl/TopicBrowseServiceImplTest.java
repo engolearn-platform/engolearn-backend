@@ -89,7 +89,7 @@ class TopicBrowseServiceImplTest {
 
     @Test
     void learnerDiscoverReturnsAnEmptyPageForUnsupportedLevels() {
-        for (String level : List.of("C1", "c2")) {
+        for (String level : List.of("C1", "c2", "A4", "unknown")) {
             var page = service.getAvailableTopics(GetAvailableTopicRequest.builder()
                     .level(level).supportedLevelsOnly(true).build());
             assertThat(page.getItems()).isEmpty();
