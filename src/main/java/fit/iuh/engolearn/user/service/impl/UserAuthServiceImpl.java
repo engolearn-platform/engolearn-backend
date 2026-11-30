@@ -2,6 +2,7 @@ package fit.iuh.engolearn.user.service.impl;
 
 import fit.iuh.engolearn.shared.enums.UserRole;
 import fit.iuh.engolearn.shared.security.impl.JwtTokenService;
+import fit.iuh.engolearn.user.dto.response.AuthUserResponse;
 import fit.iuh.engolearn.user.model.User;
 import fit.iuh.engolearn.user.model.RefreshSession;
 import fit.iuh.engolearn.user.repository.UserRepository;
@@ -69,8 +70,21 @@ public class UserAuthServiceImpl implements fit.iuh.engolearn.user.service.UserA
         return account;
     }
 
-    public User registerAndIssue(String email, String password, HttpServletResponse response) { User account = register(email, password); issue(account, response); return account; }
-    public User loginAndIssue(String email, String password, HttpServletResponse response) { User account = login(email, password); issue(account, response); return account; }
+    public AuthUserResponse registerAndIssue(String email, String password, HttpServletResponse response) {
+        User account = register(email, password);
+        issue(account, response);
+        return toResponse(account);
+    }
+
+    public AuthUserResponse loginAndIssue(String email, String password, HttpServletResponse response) {
+        User account = login(email, password);
+        issue(account, response);
+        return toResponse(account);
+    }
+
+    private AuthUserResponse toResponse(User user) {
+        return new AuthUserResponse(user.getId(), user.getEmail(), user.getRole());
+    }
 
     public void refresh(String oldToken, HttpServletResponse response) {
         response.setHeader("Cache-Control", "no-store");

@@ -6,7 +6,6 @@ import fit.iuh.engolearn.shared.web.ApiResponse;
 import fit.iuh.engolearn.user.dto.response.AuthUserResponse;
 import fit.iuh.engolearn.user.dto.request.LoginRequest;
 import fit.iuh.engolearn.user.dto.request.RegisterRequest;
-import fit.iuh.engolearn.user.model.User;
 import fit.iuh.engolearn.user.service.UserAuthService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -39,14 +38,12 @@ public class AuthController {
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<AuthUserResponse> register(@Valid @RequestBody RegisterRequest body, HttpServletResponse response) {
-        User user = authService.registerAndIssue(body.email(), body.password(), response);
-        return ApiResponse.ok(view(user));
+        return ApiResponse.ok(authService.registerAndIssue(body.email(), body.password(), response));
     }
 
     @PostMapping("/login")
     public ApiResponse<AuthUserResponse> login(@Valid @RequestBody LoginRequest body, HttpServletResponse response) {
-        User user = authService.loginAndIssue(body.email(), body.password(), response);
-        return ApiResponse.ok(view(user));
+        return ApiResponse.ok(authService.loginAndIssue(body.email(), body.password(), response));
     }
 
     @PostMapping("/refresh")
@@ -61,5 +58,4 @@ public class AuthController {
         authService.logout(access, refresh, response);
         return ApiResponse.ok(null);
     }
-    private AuthUserResponse view(User user) { return new AuthUserResponse(user.getId(), user.getEmail(), user.getRole()); }
 }
