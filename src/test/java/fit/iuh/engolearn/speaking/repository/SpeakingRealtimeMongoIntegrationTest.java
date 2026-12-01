@@ -1,7 +1,7 @@
 package fit.iuh.engolearn.speaking.repository;
 
 import fit.iuh.engolearn.config.AbstractMongoIntegrationTest;
-import fit.iuh.engolearn.config.SpeakingMongoIndexes;
+import fit.iuh.engolearn.speaking.config.SpeakingMongoIndexes;
 import fit.iuh.engolearn.media.contract.MediaManagement;
 import fit.iuh.engolearn.media.contract.dto.MediaDeliveryDto;
 import fit.iuh.engolearn.media.contract.dto.MediaUploadResultDto;

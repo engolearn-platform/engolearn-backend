@@ -3,8 +3,7 @@
 | Package | Owns | Boundary |
 | --- | --- | --- |
 | `user` | User accounts, authentication and profile capabilities | Public `user.contract`; [auth reference](../runbooks/user-auth.md) |
-| `dictionary` | Vocabulary and senses | Public lookup contract used by Topic |
-| `topic` | Topic authoring, learner progress and quiz/practice | Uses Dictionary and User contracts; [attempts/quiz](../technical/topic/quiz-api-handoff.md), [completion](../technical/topic/completion-api-handoff.md), [retry/reset](../technical/topic/retry-api-handoff.md) |
+| `topic` | Topic authoring, learner progress and quiz/practice | Uses User and Media contracts; [attempts/quiz](../technical/topic/quiz-api-handoff.md), [completion](../technical/topic/completion-api-handoff.md), [retry/reset](../technical/topic/retry-api-handoff.md) |
 | `microskill` | Shared micro-skill definitions, Vietnamese labels and catalog lifecycle | Public `microskill.contract`; [catalog and Learning Path integration](../technical/microskill/README.md) |
 | `learningpath` | Learning-path selection, day practice and lifecycle | [List API](../technical/learningpath/learning-path-list-api.md), [day practice](../technical/learningpath/learning-path-day-practice-api.md), [lifecycle job](../technical/learningpath/learning-path-lifecycle-job.md); reads Assessment results only through `assessment.contract.AssessmentResults` |
 | `subscription` | Plan/policy versions, immutable period benefits, Trial, purchase eligibility/history and product refund eligibility; entitlement source of truth | Imports Payment commands/results; publishes entitlement/policy facts; [technical entry](../technical/subscription/README.md) |

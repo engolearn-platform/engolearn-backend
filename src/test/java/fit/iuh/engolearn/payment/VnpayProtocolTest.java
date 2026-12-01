@@ -1,7 +1,7 @@
 package fit.iuh.engolearn.payment;
 
 import fit.iuh.engolearn.payment.utils.VnpayProtocol;
-import fit.iuh.engolearn.payment.infra.vnpay.VnpaySettings;
+import fit.iuh.engolearn.payment.config.VnpaySettings;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.*;

@@ -8,7 +8,7 @@ import fit.iuh.engolearn.companion.exception.CompanionException;
 import fit.iuh.engolearn.companion.service.CompanionTurnResult;
 import fit.iuh.engolearn.companion.service.CompanionTurnService;
 import fit.iuh.engolearn.companion.service.CompanionMemoryOperationEvent;
-import fit.iuh.engolearn.config.CompanionProperties;
+import fit.iuh.engolearn.companion.config.CompanionProperties;
 import java.io.IOException;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;

@@ -6,6 +6,7 @@
 | Learner scope gate and released content | `TopicSpeakingAccess`, `TopicLearningServiceImpl.openableScope` |
 | Learner REST | `SpeakingController`, `SpeakingSessions` |
 | Lease, lifecycle and durable commit | `SpeakingRuntime`, `SpeakingSessionServiceImpl` |
+| Module wiring and typed settings | `speaking.config` (indexes, socket registration, provider/session properties) |
 | WebSocket upgrade and wire adaptation | `SpeakingSocketConfiguration`, `SpeakingSocketHandshake`, `SpeakingSocketHandler`, `SpeakingFrames` |
 | Opening, recording and generation orchestration | `SpeakingRealtime`, `SpeakingRealtimeImpl`, `SpeakingRecording`, `SpeakingConversation` |
 | Provider adapters | `AssemblyAiSpeechStream`, `GeminiSpeakingGeneration`, `CartesiaSpeechSynthesis`, `AzureSpeakingAssessment`, `GeminiLanguageAssessment` |

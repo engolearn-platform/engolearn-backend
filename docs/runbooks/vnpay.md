@@ -4,7 +4,7 @@ The optional PAY 2.1.0 adapter/worker is implemented and disabled by default. Th
 
 ## Configure the backend and tunnel
 
-Merge keys from [.env.vnpay.example](../../.env.vnpay.example) into the existing ignored `.env` or process environment; preserve Mongo/auth configuration. Never place real merchant secrets, full signatures or personal request captures in tracked docs. Restart after environment changes. Mapping is in [application.yaml](../../src/main/resources/application.yaml); validation and timing defaults are in [VnpaySettings](../../src/main/java/fit/iuh/engolearn/payment/infra/vnpay/VnpaySettings.java).
+Merge keys from [.env.vnpay.example](../../.env.vnpay.example) into the existing ignored `.env` or process environment; preserve Mongo/auth configuration. Never place real merchant secrets, full signatures or personal request captures in tracked docs. Restart after environment changes. Mapping is in [application.yaml](../../src/main/resources/application.yaml); validation and timing defaults are in [VnpaySettings](../../src/main/java/fit/iuh/engolearn/payment/config/VnpaySettings.java).
 
 | Variable | Purpose |
 | --- | --- |

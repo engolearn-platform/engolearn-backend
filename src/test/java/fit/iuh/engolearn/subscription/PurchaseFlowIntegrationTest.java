@@ -666,7 +666,7 @@ class PurchaseFlowIntegrationTest extends AbstractMongoIntegrationTest {
         assertThat(count("subscription_refund_requests")).isEqualTo(1);
     }
 
-    @Autowired fit.iuh.engolearn.payment.infra.vnpay.VnpaySettings vnSettings;
+    @Autowired fit.iuh.engolearn.payment.config.VnpaySettings vnSettings;
     @Autowired fit.iuh.engolearn.payment.service.VnpayService vnpay;
     @org.springframework.test.context.bean.override.mockito.MockitoBean fit.iuh.engolearn.payment.service.VnpayGateway vnGateway;
     @AfterEach void disableVnpay(){vnSettings.setEnabled(false);}

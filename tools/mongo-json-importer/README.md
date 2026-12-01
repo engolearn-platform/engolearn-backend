@@ -19,7 +19,7 @@ Run commands from the repository root:
     .\tools\mongo-json-importer\import.ps1 -File .\tools\mongo-json-importer\samples\example.json -DryRun
     .\tools\mongo-json-importer\import.ps1 -File .\tools\mongo-json-importer\samples\example.json
 
-When -File is omitted, JSON files under tools/mongo-json-importer/samples/ are discovered recursively in sorted full-path order. A directory containing an empty or text .importer-explicit-only marker (and its descendants) is excluded from automatic discovery; -File still works there. Grammar and Placement module bundles retain their explicit-file-only workflow because they contain alternative versions or require module-owned setup. Every selected input file is parsed and preflighted before the first write.
+When -File is omitted, JSON files under tools/mongo-json-importer/samples/ are discovered recursively in sorted full-path order. This includes the current Grammar and Placement catalogs alongside the other team datasets. A directory containing an empty or text .importer-explicit-only marker (and its descendants) is excluded from automatic discovery; -File still works there. Historical alternatives and standalone counters live under each module's `legacy/` directory behind that marker. Every selected input file is parsed and preflighted before the first write.
 
 ## Input format
 
@@ -60,8 +60,7 @@ Assessment owns its native attempt IDs; preserve their original BSON representat
 Disabling automatic conversion does not disable Extended JSON decoding. Inspect the full
 dataset first: a bare 24-hex `_id` also remains a string with this setting.
 
-The generic importer defaults and other datasets are unchanged; these settings must be
-selected explicitly for the dataset being imported. See the
+The repository's importer `.env.example` now selects `none` for whole-project imports; keep it when copying the template. The engine still supports opt-in automatic ObjectId conversion for older external datasets. See the
 [Learning Path ID conventions](../../docs/technical/learningpath/learning-path-list-api.md#user-id-storage).
 
 ## Configuration
@@ -267,26 +266,50 @@ for the historical snapshot migration scope. Do not replace existing learner col
 with demo data to migrate audio. Assessment recordings must not be substituted for
 unrelated Learning Path exercises. Cancelled-path access rules remain unchanged.
 
-## Shared Placement V3 data
+## Shared Placement & Grammar canonical catalogs
 
-Use `samples/placement-v3-questions.importer.json` (320 DRAFT questions) and
-`samples/placement-v3-test-sets-v2.importer.json` (one portable DRAFT snapshot).
-The V1 `placement-v3-test-sets.importer.json` stays frozen for historical attempts;
-new setup commands do not import or overwrite it. WAVs live in
-`samples/placement-media/` and BE serves them through the frontend API proxy.
+For a fresh development DB configure importer-local `.env` with `MONGO_IMPORT_OBJECT_ID_FIELDS=none` (preserves declared BSON/string identities), `MONGO_IMPORT_CONFLICT_POLICY=fail` and `MONGO_IMPORT_CONTINUE_ON_ERROR=false`. Then one command imports all default team data including both ready-to-learn catalogs; review the preflight and type IMPORT:
 
-From backend root, use `tools/placement/setup-local.ps1` for read-only preflight
-and add `-Apply` to import. This wrapper compares existing content before calling
-the unmodified generic importer with skip; different content aborts without
-replacement. It selects only questions + V2 and never resets attempts. Do not use
-the default all-samples import just to enable Placement.
+```powershell
+.\tools\mongo-json-importer\import.ps1
+```
 
-See [Placement local runtime](../../docs/technical/placement/placement-local-runtime.md)
-for prerequisites, fresh-clone setup, environment isolation and legacy V1 audio.
+No separate module import or publication command is needed. `-DryRun` remains available for inspection and `-File` for deliberate targeted imports. Existing databases must be reviewed before rerunning; this command is not a migration or replacement tool. The included canonical bundles are:
+
+- Placement: `samples/placement/placement-demo-catalog.importer.json` (320 questions, 16 forms: 7 Published / 9 Draft, 96 `media_assets`, 96 `placement_audio_assets`).
+- Grammar: `samples/grammar/grammar-cefr-a1-b2.v2.importer.json` (43 topics,106 lessons,99 published revisions,1 counter;249 documents). It already has39 Published topics/99 Published lessons and4 Draft topics/7 Draft-ready lessons. Counter is included; do not import its separate legacy bootstrap too. Both module catalogs are ready for learner use immediately after import, with normal account/level access rules; no publication command is required.
+
+Historical Placement V3 files (`placement-v3-questions.importer.json`, `placement-v3-test-sets.importer.json`, `placement-v3-test-sets-v2.importer.json`, `placement-media-cloudinary.importer.json`) live in `samples/placement/legacy/`. Grammar A1 alternatives and standalone counter bootstrap files live in `samples/grammar/legacy/`. Both legacy directories have `.importer-explicit-only` and are excluded from default discovery; compatibility tests use those explicit paths. The active catalog directories have no exclusion marker.
+
+Before importing into any database, run the read-only preflight guard:
+
+This wrapper reads the same root `.env` and importer-local `.env` overrides (`MONGO_IMPORT_URI`, `MONGO_IMPORT_DATABASE`) as `import.ps1`. Check the reported database. `-Modules grammar` or `-Modules placement` checks one module; one empty module can be imported independently of a canonical other module. `CANONICAL` means approved catalog content/identity and valid lifecycle, not a general database health verdict. Numeric BSON representations compare by value; string IDs remain strings. Published Grammar uses `published` plus its matching revision, while Draft uses `draft`. Archived topics, pending edits, changed content and missing revisions are blocked. Healthy increasing counter/revision tokens and known historical Placement Draft/Archived versions do not require reimport.
+
+### Check IDs against the team datasets
+
+```powershell
+node .\tools\mongo-json-importer\audit-placement-grammar-ids.mjs
+```
+
+This read-only file audit uses the same default-discovered team bundles and requires both canonical module files to be included. It checks conflicting IDs within the same collection, canonical string-ID types, duplicate business codes, and topic/lesson/question/media references. Legacy alternatives are deliberately excluded. It does not inspect teammates' external databases; run the Mongo preflight against each target too. BSON types remain part of identity: an ObjectId and a string with the same text are distinct IDs.
+
+Grammar roots use String UUIDs from the shared `BaseDocument`; Placement question/form codes and Media UUIDs are also String IDs. Other modules may legitimately use explicit ObjectIds. Use `MONGO_IMPORT_OBJECT_ID_FIELDS=none` for the combined workflow and retain explicit Extended JSON `{ "$oid": "..." }` where another module requires ObjectId. Do not convert existing module IDs: attempts/progress and media links depend on them. Mongo `_id` is unique within a collection, not across the whole database. Neither canonical module bundle imports personal `users`/`user_profiles` or learner history; Placement updates the owner's `user_profiles` through the existing User contract at runtime.
+
+```powershell
+.\tools\mongo-json-importer\preflight-placement-grammar-catalog.ps1
+```
+
+If the database is `LEGACY` or `MIXED`, the preflight stops with exit code 2 and writes nothing; do not use `replace` or `skip` to overwrite existing attempts, progress, revisions, or snapshots. For a fresh Placement namespace, `.\tools\placement\setup-local.ps1` runs preflight and dry-run (`-Apply` imports `placement-demo-catalog.importer.json` and re-verifies `CANONICAL`).
+
+The Placement setup wrapper uses root `.env` Compose defaults, or its explicit `-MongoUri`, `-Database`, `-Network` arguments, for both preflight and import in the same invocation. Unlike the generic importer, it does not read importer-local overrides. Keep the selected target consistent when switching between these workflows.
+
+Run `.\tools\mongo-json-importer\test-placement-grammar-catalog-preflight.ps1 -NoStartMongo` with Docker Mongo already running to test the handoff on a temporary database. The test imports only into its own temporary namespace and removes it afterwards. It covers canonical import/rerun, legacy IDs/codes/counters, missing media, modified snapshots, lesson schema/revision validation, orphaned learner history and the Placement setup wrapper.
+
+See [Placement local runtime](../../docs/technical/placement/placement-local-runtime.md), [Placement sample README](samples/placement/README.md), and [Grammar sample README](samples/grammar/README.md).
 
 ## Shared Placement/Grammar demo state
 
-Optional module-owned setup after the generic importer; requires Node22.18+ and a running BE. Generic importer behavior/settings stay unchanged. The shared target is7 Placement Published/9 Draft forms and39 Grammar Published/4 Draft-ready Topics (99 Published/7 Draft-ready Lessons), defined by the existing catalog and Grammar metadata.demo_state.
+Fresh imports already contain7 Placement Published/9 Draft forms and39 Grammar Published/4 Draft-ready Topics (99 Published/7 Draft-ready Lessons), including snapshots/revisions/counter. No post-import command is needed. The optional tool below is retained only to review or upgrade an existing matching older all-Draft43/106 database through Admin APIs; never reimport the new bundle over existing learner data. It requires Node22.18+ and a running BE. Generic importer behavior/settings stay unchanged.
 
 From the backend root, with the existing datasets imported:
 

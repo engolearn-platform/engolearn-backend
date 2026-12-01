@@ -26,21 +26,6 @@ Direct imports of another feature's controller, service, repository, model, or w
 4. Inject the interface into A; remove direct references to B's internals.
 5. Update the dependency table below and run `ArchitectureTest`.
 
-```java
-// dictionary/contract/VocabularyLookup.java
-public interface VocabularyLookup {
-    Optional<VocabSenseDto> findSense(String vocabId, String senseId);
-}
-
-// dictionary/service/impl/VocabularyLookupImpl.java
-@Service
-class VocabularyLookupImpl implements VocabularyLookup {
-    // Uses dictionary repositories and maps results to contract DTOs.
-}
-
-// topic/service/TopicAuthoringService.java
-private final VocabularyLookup vocabularyLookup;
-```
 
 ## Public contract semantics
 
@@ -59,8 +44,7 @@ A new dependency needs an explicit reason and approval. Keep this table in sync 
 | `assessment` | `subscription.contract` (effective entitlements and verified Premium refund facts), `quota.contract` (atomic consumption), `placement.contract.PlacementBaselineLookup` (owned baseline), `media.contract.MediaManagement` (protected audio), `user.contract.UserAssessmentProgress` (periodic progress), `user.contract.UserLevelPromotion` (monotonic learning level), `microskill.contract.MicroSkillLookup` (Vietnamese labels and transactional retention of active definitions) |
 | `learningpath` | `assessment.contract.AssessmentResults` for owner-scoped READY results and batch source validation; no direct Assessment collection access; `user.contract.UserLevelLookup` for current practice level (user-approved learning-path level fix); `media.contract.MediaManagement` for protected passage audio upload, authorized preview/readiness, creation-time media validation and owner-authorized learner snapshot audio delivery/renewal (owner-approved admin and learner Media flows); `microskill.contract.MicroSkillLookup` for catalog definitions, bilingual labels and atomic reference retention (owner-approved catalog integration) |
 | `microskill` | None; owns shared definitions and exposes `microskill.contract.MicroSkillLookup` |
-| `dictionary` | None |
-| `topic` | `dictionary`, `user.contract`, `media.contract.MediaManagement` for Topic-owned protected content media |
+| `topic` | `user.contract`, `media.contract.MediaManagement` for Topic-owned protected content media |
 | `user` | `subscription.contract.SubscriptionAccountInitialization` for new-account enrollment in the registration Mongo transaction |
 | `subscription` | `payment.contract` for purchase/refund commands and results; conditional dev-only reset capability as described above |
 | `quota` | `subscription.contract` (effective-entitlement lookup and durable Subscription-owned facts) |

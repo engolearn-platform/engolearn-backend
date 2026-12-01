@@ -15,7 +15,7 @@ import fit.iuh.engolearn.companion.service.MemoryEmbeddingService;
 import fit.iuh.engolearn.companion.service.MemoryRetrievalResult.MemoryReference;
 import fit.iuh.engolearn.companion.service.MemoryVectorDocument;
 import fit.iuh.engolearn.companion.service.MemoryVectorStore;
-import fit.iuh.engolearn.config.CompanionMemoryProperties;
+import fit.iuh.engolearn.companion.config.CompanionMemoryProperties;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;

@@ -2,6 +2,8 @@
 
 Gói hiện hành: `placement-demo-catalog.importer.json`, phiên bản metadata 2, theo đúng cấu trúc `{metadata, collections}` của importer chung.
 
+DB mới import gói này là Guest/User làm được ngay7 đề Published, không cần lệnh xuất bản. Bộ Grammar hiện hành cũng đã kèm trạng thái Published/revision/counter; xem [hướng dẫn Grammar](../grammar/README.md). Học liệu tạo mới qua Admin vẫn theo vòng đời Nháp → kiểm tra → xuất bản.
+
 | Collection | Số bản ghi | Nội dung |
 | --- | ---: | --- |
 | placement_questions | 320 | Ngân hàng hiện có, không sinh thêm câu hỏi |
@@ -18,16 +20,22 @@ Chỉ7 đề Published được cấp ngẫu nhiên cho lượt làm mới.9 đ�
 Gói dành cho namespace Placement trống. Không nạp cùng các bundle Placement/media cũ vì trùng ID. Không dùng replace/skip để che chênh lệch ở DB đang có dữ liệu. Kiểm tra cả hai collection media dùng chung: nếu đã có ID tương ứng, đối chiếu trước và tích hợp chênh lệch thay vì apply nguyên gói.
 
 1. Bật MongoDB replica set, cấu hình root `.env` và `tools/mongo-json-importer/.env` theo [importer chung](../../README.md). Xác nhận DB đích và sao lưu trước.
-2. Trong **file `.env` của importer**, đặt `MONGO_IMPORT_OBJECT_ID_FIELDS=none`, `MONGO_IMPORT_CONFLICT_POLICY=fail`, `MONGO_IMPORT_CONTINUE_ON_ERROR=false`. Giữ ID String và Extended JSON nguyên dạng.
-3. Từ repo BE chạy:
+2. Chạy preflight phân loại DB trước khi import (nếu trả `LEGACY` hoặc `MIXED`, dừng lại ngay, không replace/skip):
+
+```powershell
+.\tools\mongo-json-importer\preflight-placement-grammar-catalog.ps1 -Modules placement
+```
+
+3. Trong **file `.env` của importer**, đặt `MONGO_IMPORT_OBJECT_ID_FIELDS=none`, `MONGO_IMPORT_CONFLICT_POLICY=fail`, `MONGO_IMPORT_CONTINUE_ON_ERROR=false`. Giữ ID String và Extended JSON nguyên dạng.
+4. Từ repo BE chạy:
 
 ```powershell
 .\tools\mongo-json-importer\import.ps1 -File .\tools\mongo-json-importer\samples\placement\placement-demo-catalog.importer.json -DryRun
 ```
 
-4. Chỉ bỏ `-DryRun` sau khi báo cáo đúng528 bản ghi mới/4 collection, không xung đột, đúng DB đích. Tool yêu cầu nhập IMPORT. Importer không phải transaction liên collection; lỗi giữa chừng phải đối chiếu trước khi chạy lại.
+5. Chỉ bỏ `-DryRun` sau khi báo cáo đúng 528 bản ghi mới/4 collection, không xung đột, đúng DB đích. Tool yêu cầu nhập IMPORT. Sau khi import, chạy lại `.\tools\mongo-json-importer\preflight-placement-grammar-catalog.ps1 -Modules placement` để xác nhận trạng thái `CANONICAL`. Importer không phải transaction liên collection; lỗi giữa chừng phải đối chiếu trước khi chạy lại.
 
-Luôn truyền `-File`; gói nằm trong thư mục con nên lệnh all-samples cấp trên không tự chọn nó. Không apply lại vào DB local đã được cấu hình qua API.
+Lệnh mặc định `.\tools\mongo-json-importer\import.ps1` hiện tự chọn catalog này cùng Grammar và các module khác. `-File` ở trên chỉ dùng khi muốn nhập riêng Placement. Các file legacy bị loại trừ bằng marker trong `legacy/`. Không apply lại vào DB local đã được cấu hình qua API.
 
 ## Xác nhận trên ứng dụng
 
@@ -41,7 +49,7 @@ Gói có đáp án/transcript quản trị và URL media công khai; không có 
 
 - Phân hoạch320 ID, đủ ma trận/thứ tự/family, không sinh thêm câu hỏi; liên kết96 audio_media_id đều có media_assets.
 - API thật qua FE proxy:24 Guest độc lập nhận đủ7 dạng đề Published, không nhận Draft/Archived;24/24 lần bắt đầu lại và đọc lại giữ nguyên attempt/thứ tự.
-- Importer thật, dry-run trên namespace Mongo biệt lập:528 bản ghi,4 collection,0 lỗi/0 trùng,0 ghi. Chưa apply gói vào DB dùng chung hoặc một DB mới.
+- Importer thật trên DB Docker mới:528 bản ghi,4 collection; kiểm tra cùng catalog Grammar và data nhóm qua FE proxy/BE thật. Không tự import vào DB đang có dữ liệu.
 - Kiểm thử FE/BE thật cho kết quả1 đúng/1 sai/18 bỏ trống: Sai19, không giả lập đáp án đã chọn;1/1 đạt,0 skip.
 
 Chi tiết thiết kế và giới hạn: [báo cáo danh mục320 câu](../../../../docs/technical/placement/README.md).

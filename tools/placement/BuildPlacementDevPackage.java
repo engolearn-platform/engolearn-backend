@@ -171,7 +171,7 @@ public class BuildPlacementDevPackage {
             }
         } else {
             Files.createDirectories(OUTPUT);
-            Files.createDirectories(SAMPLES);
+            Files.createDirectories(SAMPLES.resolve("placement/legacy"));
             for (var artifact : artifacts.entrySet()) Files.writeString(artifactPath(artifact.getKey()), artifact.getValue(), StandardCharsets.UTF_8);
         }
         require(sha(questionFile).equals(sourceSha), "Canonical M1 was changed during generation");
@@ -188,7 +188,7 @@ public class BuildPlacementDevPackage {
     }
 
     private static Path artifactPath(String name) {
-        return (name.endsWith(".importer.json") ? SAMPLES : OUTPUT).resolve(name);
+        return (name.endsWith(".importer.json") ? SAMPLES.resolve("placement/legacy") : OUTPUT).resolve(name);
     }
 
     private static void keepLegacyV2Shape(Document snapshot) {

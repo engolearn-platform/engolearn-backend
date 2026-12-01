@@ -30,7 +30,7 @@ def placement_fixture():
                     and form["status"] == "PUBLISHED")
     bank = {question["_id"]: question for question in catalog["placement_questions"]}
     questions = [bank[question_id] for question_id in test_set["question_ids"]]
-    portable = collections("placement-v3-test-sets-v2.importer.json")["placement_test_sets"][0]
+    portable = collections("placement/legacy/placement-v3-test-sets-v2.importer.json")["placement_test_sets"][0]
     local_audio = {item["id"]: item["audio"] for item in portable["items"] if item["skill"] == "LISTENING"}
     for item in test_set["items"]:
         if item["skill"] != "LISTENING":

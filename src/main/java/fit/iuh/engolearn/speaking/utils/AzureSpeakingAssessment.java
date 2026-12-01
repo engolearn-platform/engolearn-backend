@@ -1,5 +1,6 @@
 package fit.iuh.engolearn.speaking.utils;
 
+import fit.iuh.engolearn.speaking.config.SpeakingProviderProperties;
 import com.microsoft.cognitiveservices.speech.*;
 import com.microsoft.cognitiveservices.speech.audio.AudioConfig;
 import com.microsoft.cognitiveservices.speech.audio.AudioInputStream;

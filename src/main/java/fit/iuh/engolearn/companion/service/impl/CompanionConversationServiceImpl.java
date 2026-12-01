@@ -7,7 +7,7 @@ import fit.iuh.engolearn.companion.model.CompanionMessage;
 import fit.iuh.engolearn.companion.repository.CompanionConversationRepository;
 import fit.iuh.engolearn.companion.repository.CompanionMessageRepository;
 import fit.iuh.engolearn.companion.service.CompanionConversationService;
-import fit.iuh.engolearn.config.CompanionProperties;
+import fit.iuh.engolearn.companion.config.CompanionProperties;
 import fit.iuh.engolearn.shared.messaging.MongoMessageTransactions;
 import fit.iuh.engolearn.shared.security.CurrentUserProvider;
 import java.nio.charset.StandardCharsets;

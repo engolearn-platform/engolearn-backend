@@ -2,7 +2,7 @@ package fit.iuh.engolearn.payment.service.impl;
 
 import fit.iuh.engolearn.payment.contract.event.*;
 import fit.iuh.engolearn.payment.dto.response.*;
-import fit.iuh.engolearn.payment.infra.vnpay.VnpaySettings;
+import fit.iuh.engolearn.payment.config.VnpaySettings;
 import fit.iuh.engolearn.payment.model.*;
 import fit.iuh.engolearn.payment.model.enums.*;
 import fit.iuh.engolearn.payment.repository.*;

@@ -16,7 +16,7 @@ import fit.iuh.engolearn.companion.service.CompanionModelRequest;
 import fit.iuh.engolearn.companion.service.CompanionPromptMessage;
 import fit.iuh.engolearn.companion.service.CompanionToolDefinition;
 import fit.iuh.engolearn.companion.service.CompanionToolResult;
-import fit.iuh.engolearn.config.CompanionProperties;
+import fit.iuh.engolearn.companion.config.CompanionProperties;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;

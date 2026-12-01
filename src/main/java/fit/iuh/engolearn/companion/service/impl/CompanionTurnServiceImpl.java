@@ -37,7 +37,7 @@ import fit.iuh.engolearn.quota.contract.QuotaAvailability;
 import fit.iuh.engolearn.quota.contract.QuotaUsageRecording;
 import fit.iuh.engolearn.quota.contract.dto.AvailabilityResultDto;
 import fit.iuh.engolearn.quota.contract.dto.UsageCommandDto;
-import fit.iuh.engolearn.config.CompanionProperties;
+import fit.iuh.engolearn.companion.config.CompanionProperties;
 import fit.iuh.engolearn.shared.messaging.MongoMessageTransactions;
 import fit.iuh.engolearn.shared.security.CurrentUserProvider;
 import java.time.Instant;
