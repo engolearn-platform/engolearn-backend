@@ -2,11 +2,13 @@
 
 Bộ hiện hành và các lệnh dry-run nằm ở [README dữ liệu](../../../tools/mongo-json-importer/samples/grammar/README.md). Định dạng chung `{metadata, collections}`, UUID String, snake_case và Extended JSON. Không thêm field/schema hoặc sinh tiến độ người dùng để phục vụ seed.
 
+Với DB mới, lệnh chung `.\tools\mongo-json-importer\import.ps1` tự nạp catalog này cùng Placement và các module khác; không cần chọn -File riêng. Các mẫu A1/counter cũ ở `samples/grammar/legacy/` có marker explicit-only nên không tham gia import mặc định.
+
 ## Namespace Grammar mới
 
-Xác nhận Topic/Lesson/counter/progress/session/revision/unlock Grammar trống, đúng DB đích, sao lưu và dừng biên soạn. Không yêu cầu các module khác trống. Dry-run gói nội dung và counter bootstrap trước; chỉ Apply sau khi xem báo cáo. Generic importer không có transaction chung xuyên tất cả collection; lỗi giữa chừng phải đối chiếu trạng thái rồi mới tiếp tục. Không dùng replace/skip để che dữ liệu khác nhau.
+Xác nhận Topic/Lesson/counter/progress/session/revision/unlock Grammar trống, đúng DB đích, sao lưu và dừng biên soạn. Không yêu cầu các module khác trống. Dry-run gói nội dung đã kèm revision/counter; chỉ Apply sau khi xem báo cáo. Generic importer không có transaction chung xuyên tất cả collection; lỗi giữa chừng phải đối chiếu trạng thái rồi mới tiếp tục. Không dùng replace/skip để che dữ liệu khác nhau.
 
-Seed chuẩn gồm43 Topic/106 Lesson/468 khối/530 câu, toàn bộ Draft/ready=false, progress rỗng. Counter bootstrap snapshot=44 có khoảng trống mã lịch sử; không đặt bằng số Topic43 hoặc hạ counter đang dùng. Nội dung nhập trước, counter sau. Không nạp cùng các mẫu A1 legacy/V2 cũ do mã có thể trùng nhưng ID khác.
+Seed chuẩn gồm43 Topic/106 Lesson/468 khối/530 câu:39 Topic/99 Lesson Published,4 Topic/7 Lesson Draft-ready, progress rỗng. Bundle đã kèm99 revision theo khóa `<lessonId>:1` và1 counter (sequence44 vì có khoảng trống mã lịch sử), tổng249 document. Import một file là học được theo quyền cấp; không nạp counter riêng hay chạy lệnh xuất bản sau import. Không nạp cùng các mẫu A1 legacy/V2 cũ do mã có thể trùng nhưng ID khác.
 
 ## DB có dữ liệu legacy
 
@@ -26,6 +28,6 @@ Apply yêu cầu MIGRATE, kiểm tra lại source/hash/version/counter/order/chi
 
 Không migrate/import tự động khi khởi động app. Các mẫu A1 và ValidateGrammarSeed còn được giữ để kiểm tra tương thích legacy/V2; chúng không phải bundle nhập mặc định và không thay xác minh toàn bộ học liệu hiện hành.
 
-Sau nạp: Admin mở `/admin/grammar`, kiểm tra từng bài → Sẵn sàng → xuất bản; học viên `/grammar` chỉ nhìn thấy Published theo quyền cấp. Kết quả biên soạn/xuất bản trên một DB local không được áp đặt lên DB của thành viên khác.
+Sau nạp mới: Admin mở `/admin/grammar` thấy39 Published/4 Draft-ready; học viên `/grammar` học được ngay theo quyền cấp. Học liệu mới tạo vẫn qua checklist → Sẵn sàng → xuất bản. Không ghi đè DB có lịch sử để ép trạng thái demo.
 
-Để các máy có cùng trạng thái demo, dùng [shared setup](../../../tools/mongo-json-importer/README.md#shared-placementgrammar-demo-state): bộ43/106 đã nạp chỉ cần dry-run/Apply qua Admin API; không import lại hoặc ghi đè status. Metadata xác định4 chủ đề giữ Draft-ready,39 chủ đề còn lại được xuất bản qua nghiệp vụ để tạo revision hợp lệ.
+DB mới nhận trạng thái demo ngay trong bundle. Chỉ DB đã nạp bộ43/106 Nháp trước đây mới dùng [shared setup tùy chọn](../../../tools/mongo-json-importer/README.md#shared-placementgrammar-demo-state) để nâng qua Admin API; không import lại hoặc ghi đè status. Metadata giữ4 chủ đề Draft-ready,39 chủ đề Published. Seed demo không chứa audit giả hoặc lịch sử người học.

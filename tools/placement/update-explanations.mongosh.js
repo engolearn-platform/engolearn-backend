@@ -7,7 +7,7 @@
   const seed = path.join(root, 'tools/placement/data/seed');
   const base = EJSON.parse(fs.readFileSync(path.join(seed, 'placement_questions.mongo.json'), 'utf8'));
   const explanations = JSON.parse(fs.readFileSync(path.join(seed, 'placement_explanations.vi.json'), 'utf8'));
-  const sample = path.join(root, 'tools/mongo-json-importer/samples/placement-v3-test-sets-v2.importer.json');
+  const sample = path.join(root, 'tools/mongo-json-importer/samples/placement/legacy/placement-v3-test-sets-v2.importer.json');
   const [v2] = EJSON.parse(fs.readFileSync(sample, 'utf8')).collections.placement_test_sets;
   if (base.length !== 320 || Object.keys(explanations).length !== base.length || base.some(question => {
     const text = explanations[question._id];

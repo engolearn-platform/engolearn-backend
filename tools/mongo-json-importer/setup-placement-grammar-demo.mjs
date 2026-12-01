@@ -39,7 +39,7 @@ const text=value=>(value??'').trim();
 const pick=(item,camel,snake)=>item[camel]??item[snake];
 const normalizedAnswer=value=>text(value).normalize('NFKC').replace(/[’‘ʼ′]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').replace(/\s+/gu,' ').toLowerCase().replace(/[.,;:!?]+$/,'').trimEnd();
 function content(row){
- const c=row.draft??row;
+ const c=row.draft??row.published??row;
  const blocks=(c.blocks??[]).map(b=>{
   const value={id:pick(b,'id','block_id'),type:b.type};
   switch(b.type){
