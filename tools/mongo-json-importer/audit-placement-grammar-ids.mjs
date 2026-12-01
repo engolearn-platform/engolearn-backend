@@ -15,8 +15,9 @@ const canonical = [
   'placement/placement-demo-catalog.importer.json',
   'grammar/grammar-cefr-a1-b2.v2.importer.json',
 ].map(file => path.join(samples, file));
-const files = [...discover(samples), ...canonical];
+const files = discover(samples);
 const seen = new Map(), issues = [];
+for (const file of canonical) if (!files.includes(file)) issues.push({type: 'CATALOG_NOT_IN_DEFAULT_IMPORT', file: path.relative(samples, file)});
 const businessCodes = new Map();
 let documents = 0, identicalDuplicates = 0;
 const stable = value => JSON.stringify(value, (_, row) => row && typeof row === 'object' && !Array.isArray(row)

@@ -35,7 +35,7 @@ Gói dành cho namespace Placement trống. Không nạp cùng các bundle Place
 
 5. Chỉ bỏ `-DryRun` sau khi báo cáo đúng 528 bản ghi mới/4 collection, không xung đột, đúng DB đích. Tool yêu cầu nhập IMPORT. Sau khi import, chạy lại `.\tools\mongo-json-importer\preflight-placement-grammar-catalog.ps1 -Modules placement` để xác nhận trạng thái `CANONICAL`. Importer không phải transaction liên collection; lỗi giữa chừng phải đối chiếu trước khi chạy lại.
 
-Luôn truyền `-File`; gói nằm trong thư mục con nên lệnh all-samples cấp trên không tự chọn nó. Không apply lại vào DB local đã được cấu hình qua API.
+Lệnh mặc định `.\tools\mongo-json-importer\import.ps1` hiện tự chọn catalog này cùng Grammar và các module khác. `-File` ở trên chỉ dùng khi muốn nhập riêng Placement. Các file legacy bị loại trừ bằng marker trong `legacy/`. Không apply lại vào DB local đã được cấu hình qua API.
 
 ## Xác nhận trên ứng dụng
 

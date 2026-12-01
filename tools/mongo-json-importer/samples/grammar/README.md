@@ -22,7 +22,7 @@ Chạy từ repo BE, bật MongoDB replica set và cấu hình `.env` theo [impo
 .\tools\mongo-json-importer\import.ps1 -File .\tools\mongo-json-importer\samples\grammar\grammar-cefr-a1-b2.v2.importer.json -DryRun
 ```
 
-Bundle gồm 249 document (43 Topic +106 Lesson +99 revision +1 counter); progress rỗng. Không đổi UUID thành ObjectId. Thư mục có `.importer-explicit-only`; luôn truyền đúng -File.
+Bundle gồm 249 document (43 Topic +106 Lesson +99 revision +1 counter); progress rỗng. Không đổi UUID thành ObjectId. Bundle hiện hành được import mặc định cùng data nhóm bằng `.\tools\mongo-json-importer\import.ps1`; lệnh `-File` ở trên chỉ dành trường hợp cần chọn riêng. Marker `.importer-explicit-only` chỉ nằm trong `legacy/`, không loại trừ catalog chuẩn.
 
 ## Xem Admin và học viên
 
@@ -32,7 +32,7 @@ Học viên /grammar thấy nội dung Published ngay theo quyền cấp. Tên h
 
 ## File cũ và an toàn tích hợp
 
-grammar-a1-present-simple.importer.json, grammar-a1-present-simple.v2.importer.json và grammar-v2-counter-bootstrap.importer.json là mẫu legacy/hồ sơ chuyển đổi. Không nhập chung: mã T0001 trùng nhưng root ID mẫu khác ID được giữ trong bộ chuẩn. ValidateGrammarSeed.java chỉ kiểm tra mẫu legacy, không xác nhận toàn bộ bộ hiện tại. data_1.json là tài liệu thiết kế, không phải importer. Migration xem [Grammar V2](../../../../docs/technical/grammar/grammar-v2-importer.md); không tự chạy ở startup.
+Các mẫu `grammar-a1-present-simple*.importer.json` và hai counter bootstrap đã được chuyển vào `legacy/` (chỉ chọn bằng -File). Không nhập chung: mã T0001 trùng nhưng root ID khác catalog chuẩn. ValidateGrammarSeed.java chỉ kiểm tra mẫu legacy. data_1.json là tài liệu thiết kế, không phải importer. Migration xem [Grammar V2](../../../../docs/technical/grammar/grammar-v2-importer.md); không tự chạy ở startup.
 
 ## Giới hạn bàn giao
 

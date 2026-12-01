@@ -54,7 +54,7 @@ class GrammarV2PersistenceIntegrationTest {
         context.refresh();
         admin = context.getBean(GrammarAdminRepository.class);
         learner = context.getBean(GrammarLearnerRepository.class);
-        var bundle = readBundle("grammar-a1-present-simple.v2.importer.json");
+        var bundle = readBundle("legacy/grammar-a1-present-simple.v2.importer.json");
         var collections = bundle.get("collections", Document.class);
         for (String name : collections.keySet()) {
             var documents = collections.getList(name, Document.class);
@@ -115,7 +115,7 @@ class GrammarV2PersistenceIntegrationTest {
         assertThat(full().getLessons().getFirst().getDraft().getTitleVi()).isEqualTo(before);
     }
     @Test void legacyAndV2SearchAndCountsUseTheCorrectLessonSource() throws Exception {
-        var legacy = readBundle("grammar-a1-present-simple.importer.json").get("collections", Document.class)
+        var legacy = readBundle("legacy/grammar-a1-present-simple.importer.json").get("collections", Document.class)
                 .getList("grammar_topics", Document.class).getFirst();
         legacy.put("_id", "legacy-topic");
         legacy.put("code", "LEGACY-REVIEW");

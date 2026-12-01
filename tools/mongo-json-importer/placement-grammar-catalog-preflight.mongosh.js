@@ -18,7 +18,7 @@
   var root = process.env.CATALOG_PREFLIGHT_ROOT || '/workspace';
   function read(file) { return EJSON.parse(fs.readFileSync(root + '/' + file, 'utf8')); }
   var grammar = read('tools/mongo-json-importer/samples/grammar/grammar-cefr-a1-b2.v2.importer.json').collections;
-  var counter = read('tools/mongo-json-importer/samples/grammar/grammar-cefr-a1-b2.counter-bootstrap.importer.json').collections.grammar_counters[0];
+  var counter = grammar.grammar_counters[0];
   var placement = read('tools/mongo-json-importer/samples/placement/placement-demo-catalog.importer.json').collections;
   var target = new Mongo(uri).getDB(database);
 

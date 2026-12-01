@@ -19,7 +19,7 @@ Run commands from the repository root:
     .\tools\mongo-json-importer\import.ps1 -File .\tools\mongo-json-importer\samples\example.json -DryRun
     .\tools\mongo-json-importer\import.ps1 -File .\tools\mongo-json-importer\samples\example.json
 
-When -File is omitted, JSON files under tools/mongo-json-importer/samples/ are discovered recursively in sorted full-path order. A directory containing an empty or text .importer-explicit-only marker (and its descendants) is excluded from automatic discovery; -File still works there. Grammar and Placement module bundles retain their explicit-file-only workflow because they contain alternative versions or require module-owned setup. Every selected input file is parsed and preflighted before the first write.
+When -File is omitted, JSON files under tools/mongo-json-importer/samples/ are discovered recursively in sorted full-path order. This includes the current Grammar and Placement catalogs alongside the other team datasets. A directory containing an empty or text .importer-explicit-only marker (and its descendants) is excluded from automatic discovery; -File still works there. Historical alternatives and standalone counters live under each module's `legacy/` directory behind that marker. Every selected input file is parsed and preflighted before the first write.
 
 ## Input format
 
@@ -60,8 +60,7 @@ Assessment owns its native attempt IDs; preserve their original BSON representat
 Disabling automatic conversion does not disable Extended JSON decoding. Inspect the full
 dataset first: a bare 24-hex `_id` also remains a string with this setting.
 
-The generic importer defaults and other datasets are unchanged; these settings must be
-selected explicitly for the dataset being imported. See the
+The repository's importer `.env.example` now selects `none` for whole-project imports; keep it when copying the template. The engine still supports opt-in automatic ObjectId conversion for older external datasets. See the
 [Learning Path ID conventions](../../docs/technical/learningpath/learning-path-list-api.md#user-id-storage).
 
 ## Configuration
@@ -269,12 +268,18 @@ unrelated Learning Path exercises. Cancelled-path access rules remain unchanged.
 
 ## Shared Placement & Grammar canonical catalogs
 
-Canonical bundles (always pass `-File` with `MONGO_IMPORT_OBJECT_ID_FIELDS=none`, `MONGO_IMPORT_CONFLICT_POLICY=fail`, `MONGO_IMPORT_CONTINUE_ON_ERROR=false`):
+For a fresh development DB configure importer-local `.env` with `MONGO_IMPORT_OBJECT_ID_FIELDS=none` (preserves declared BSON/string identities), `MONGO_IMPORT_CONFLICT_POLICY=fail` and `MONGO_IMPORT_CONTINUE_ON_ERROR=false`. Then one command imports all default team data including both ready-to-learn catalogs; review the preflight and type IMPORT:
+
+```powershell
+.\tools\mongo-json-importer\import.ps1
+```
+
+No separate module import or publication command is needed. `-DryRun` remains available for inspection and `-File` for deliberate targeted imports. Existing databases must be reviewed before rerunning; this command is not a migration or replacement tool. The included canonical bundles are:
 
 - Placement: `samples/placement/placement-demo-catalog.importer.json` (320 questions, 16 forms: 7 Published / 9 Draft, 96 `media_assets`, 96 `placement_audio_assets`).
 - Grammar: `samples/grammar/grammar-cefr-a1-b2.v2.importer.json` (43 topics,106 lessons,99 published revisions,1 counter;249 documents). It already has39 Published topics/99 Published lessons and4 Draft topics/7 Draft-ready lessons. Counter is included; do not import its separate legacy bootstrap too. Both module catalogs are ready for learner use immediately after import, with normal account/level access rules; no publication command is required.
 
-Historical Placement V3 files (`placement-v3-questions.importer.json`, `placement-v3-test-sets.importer.json`, `placement-v3-test-sets-v2.importer.json`, `placement-media-cloudinary.importer.json`) live in `samples/placement/legacy/` for migration/lookup only and are excluded from default discovery. Grammar legacy files remain in `samples/grammar/`, which also uses `.importer-explicit-only`; existing compatibility tests keep their paths.
+Historical Placement V3 files (`placement-v3-questions.importer.json`, `placement-v3-test-sets.importer.json`, `placement-v3-test-sets-v2.importer.json`, `placement-media-cloudinary.importer.json`) live in `samples/placement/legacy/`. Grammar A1 alternatives and standalone counter bootstrap files live in `samples/grammar/legacy/`. Both legacy directories have `.importer-explicit-only` and are excluded from default discovery; compatibility tests use those explicit paths. The active catalog directories have no exclusion marker.
 
 Before importing into any database, run the read-only preflight guard:
 
@@ -286,7 +291,7 @@ This wrapper reads the same root `.env` and importer-local `.env` overrides (`MO
 node .\tools\mongo-json-importer\audit-placement-grammar-ids.mjs
 ```
 
-This read-only file audit combines default-discovered team bundles with the two canonical module files. It checks conflicting IDs within the same collection, canonical string-ID types, duplicate business codes, and topic/lesson/question/media references. Legacy alternatives are deliberately excluded. It does not inspect teammates' external databases; run the Mongo preflight against each target too. BSON types remain part of identity: an ObjectId and a string with the same text are distinct IDs.
+This read-only file audit uses the same default-discovered team bundles and requires both canonical module files to be included. It checks conflicting IDs within the same collection, canonical string-ID types, duplicate business codes, and topic/lesson/question/media references. Legacy alternatives are deliberately excluded. It does not inspect teammates' external databases; run the Mongo preflight against each target too. BSON types remain part of identity: an ObjectId and a string with the same text are distinct IDs.
 
 Grammar roots use String UUIDs from the shared `BaseDocument`; Placement question/form codes and Media UUIDs are also String IDs. Other modules may legitimately use explicit ObjectIds. Use `MONGO_IMPORT_OBJECT_ID_FIELDS=none` for the combined workflow and retain explicit Extended JSON `{ "$oid": "..." }` where another module requires ObjectId. Do not convert existing module IDs: attempts/progress and media links depend on them. Mongo `_id` is unique within a collection, not across the whole database. Neither canonical module bundle imports personal `users`/`user_profiles` or learner history; Placement updates the owner's `user_profiles` through the existing User contract at runtime.
 
