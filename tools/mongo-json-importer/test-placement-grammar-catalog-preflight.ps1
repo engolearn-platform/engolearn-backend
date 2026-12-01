@@ -51,9 +51,10 @@ try {
       $candidate = $_.FullName
       -not ($prefixes | Where-Object { $candidate.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) })
     } | Select-Object -ExpandProperty FullName) -join "`n"
-    if ($dryRunOut -match 'placement-v3-|placement-media-cloudinary|placement-demo-catalog|grammar-cefr-a1-b2|grammar-a1-present-simple') {
-      throw "Default discovery picked up Placement/Grammar explicit-only files!`n$dryRunOut"
+    if ($dryRunOut -match 'placement-v3-|placement-media-cloudinary|grammar-a1-present-simple|counter-bootstrap') {
+      throw "Default discovery picked up legacy files!`n$dryRunOut"
     }
+    if ($dryRunOut -notmatch 'placement-demo-catalog.importer.json' -or $dryRunOut -notmatch 'grammar-cefr-a1-b2.v2.importer.json') { throw 'Default import must include both canonical catalogs' }
 
     Write-Host '[2/6] Checking EMPTY -> CANONICAL import -> idempotent rerun...'
     Drop-TempDb
@@ -166,7 +167,7 @@ try {
     Drop-TempDb
     $impLegacyGrm = Run-Mongosh '/workspace/tools/mongo-json-importer/importer.mongosh.js' @{
       MONGO_IMPORT_URI = $uri; MONGO_IMPORT_DATABASE = $tempDb
-      MONGO_IMPORT_FILES_JSON = '["/workspace/tools/mongo-json-importer/samples/grammar/grammar-a1-present-simple.importer.json"]'
+      MONGO_IMPORT_FILES_JSON = '["/workspace/tools/mongo-json-importer/samples/grammar/legacy/grammar-a1-present-simple.importer.json"]'
       MONGO_IMPORT_OBJECT_ID_FIELDS = 'none'; MONGO_IMPORT_CONFLICT_POLICY = 'fail'
       MONGO_IMPORT_BATCH_SIZE = '500'; MONGO_IMPORT_CONTINUE_ON_ERROR = 'false'; MONGO_IMPORT_APPLY = '1'
     }
@@ -184,7 +185,7 @@ try {
     Drop-TempDb
     $v2 = Run-Mongosh '/workspace/tools/mongo-json-importer/importer.mongosh.js' @{
       MONGO_IMPORT_URI = $uri; MONGO_IMPORT_DATABASE = $tempDb
-      MONGO_IMPORT_FILES_JSON = '["/workspace/tools/mongo-json-importer/samples/grammar/grammar-a1-present-simple.v2.importer.json"]'
+      MONGO_IMPORT_FILES_JSON = '["/workspace/tools/mongo-json-importer/samples/grammar/legacy/grammar-a1-present-simple.v2.importer.json"]'
       MONGO_IMPORT_OBJECT_ID_FIELDS = 'none'; MONGO_IMPORT_CONFLICT_POLICY = 'fail'; MONGO_IMPORT_APPLY = '1'
     }
     if ($v2.ExitCode -ne 0) { throw $v2.Output }
@@ -206,7 +207,7 @@ try {
     Drop-TempDb
     $impLegacyCnt = Run-Mongosh '/workspace/tools/mongo-json-importer/importer.mongosh.js' @{
       MONGO_IMPORT_URI = $uri; MONGO_IMPORT_DATABASE = $tempDb
-      MONGO_IMPORT_FILES_JSON = '["/workspace/tools/mongo-json-importer/samples/grammar/grammar-v2-counter-bootstrap.importer.json"]'
+      MONGO_IMPORT_FILES_JSON = '["/workspace/tools/mongo-json-importer/samples/grammar/legacy/grammar-v2-counter-bootstrap.importer.json"]'
       MONGO_IMPORT_OBJECT_ID_FIELDS = 'none'; MONGO_IMPORT_CONFLICT_POLICY = 'fail'
       MONGO_IMPORT_BATCH_SIZE = '500'; MONGO_IMPORT_CONTINUE_ON_ERROR = 'false'; MONGO_IMPORT_APPLY = '1'
     }

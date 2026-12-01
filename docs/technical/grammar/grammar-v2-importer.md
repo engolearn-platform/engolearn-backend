@@ -2,6 +2,8 @@
 
 Bộ hiện hành và các lệnh dry-run nằm ở [README dữ liệu](../../../tools/mongo-json-importer/samples/grammar/README.md). Định dạng chung `{metadata, collections}`, UUID String, snake_case và Extended JSON. Không thêm field/schema hoặc sinh tiến độ người dùng để phục vụ seed.
 
+Với DB mới, lệnh chung `.\tools\mongo-json-importer\import.ps1` tự nạp catalog này cùng Placement và các module khác; không cần chọn -File riêng. Các mẫu A1/counter cũ ở `samples/grammar/legacy/` có marker explicit-only nên không tham gia import mặc định.
+
 ## Namespace Grammar mới
 
 Xác nhận Topic/Lesson/counter/progress/session/revision/unlock Grammar trống, đúng DB đích, sao lưu và dừng biên soạn. Không yêu cầu các module khác trống. Dry-run gói nội dung đã kèm revision/counter; chỉ Apply sau khi xem báo cáo. Generic importer không có transaction chung xuyên tất cả collection; lỗi giữa chừng phải đối chiếu trạng thái rồi mới tiếp tục. Không dùng replace/skip để che dữ liệu khác nhau.
