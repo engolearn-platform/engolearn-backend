@@ -267,22 +267,30 @@ for the historical snapshot migration scope. Do not replace existing learner col
 with demo data to migrate audio. Assessment recordings must not be substituted for
 unrelated Learning Path exercises. Cancelled-path access rules remain unchanged.
 
-## Shared Placement V3 data
+## Shared Placement & Grammar canonical catalogs
 
-Use `samples/placement-v3-questions.importer.json` (320 DRAFT questions) and
-`samples/placement-v3-test-sets-v2.importer.json` (one portable DRAFT snapshot).
-The V1 `placement-v3-test-sets.importer.json` stays frozen for historical attempts;
-new setup commands do not import or overwrite it. WAVs live in
-`samples/placement-media/` and BE serves them through the frontend API proxy.
+Canonical bundles (always pass `-File` with `MONGO_IMPORT_OBJECT_ID_FIELDS=none`, `MONGO_IMPORT_CONFLICT_POLICY=fail`, `MONGO_IMPORT_CONTINUE_ON_ERROR=false`):
 
-From backend root, use `tools/placement/setup-local.ps1` for read-only preflight
-and add `-Apply` to import. This wrapper compares existing content before calling
-the unmodified generic importer with skip; different content aborts without
-replacement. It selects only questions + V2 and never resets attempts. Do not use
-the default all-samples import just to enable Placement.
+- Placement: `samples/placement/placement-demo-catalog.importer.json` (320 questions, 16 forms: 7 Published / 9 Draft, 96 `media_assets`, 96 `placement_audio_assets`).
+- Grammar: `samples/grammar/grammar-cefr-a1-b2.v2.importer.json` (43 topics, 106 lessons) followed by `samples/grammar/grammar-cefr-a1-b2.counter-bootstrap.importer.json` (counter snapshot `topic_sequence=44`, `ordering_revision=84`).
 
-See [Placement local runtime](../../docs/technical/placement/placement-local-runtime.md)
-for prerequisites, fresh-clone setup, environment isolation and legacy V1 audio.
+Historical Placement V3 files (`placement-v3-questions.importer.json`, `placement-v3-test-sets.importer.json`, `placement-v3-test-sets-v2.importer.json`, `placement-media-cloudinary.importer.json`) live in `samples/placement/legacy/` for migration/lookup only and are excluded from default discovery. Grammar legacy files remain in `samples/grammar/`, which also uses `.importer-explicit-only`; existing compatibility tests keep their paths.
+
+Before importing into any database, run the read-only preflight guard:
+
+This wrapper reads the same root `.env` and importer-local `.env` overrides (`MONGO_IMPORT_URI`, `MONGO_IMPORT_DATABASE`) as `import.ps1`. Check the reported database. `-Modules grammar` or `-Modules placement` checks one module; one empty module can be imported independently of a canonical other module. `CANONICAL` means an exact approved catalog match, not a general database health verdict; later authoring/counter changes can conservatively return `MIXED` and require review.
+
+```powershell
+.\tools\mongo-json-importer\preflight-placement-grammar-catalog.ps1
+```
+
+If the database is `LEGACY` or `MIXED`, the preflight stops with exit code 2 and writes nothing; do not use `replace` or `skip` to overwrite existing attempts, progress, revisions, or snapshots. For a fresh Placement namespace, `.\tools\placement\setup-local.ps1` runs preflight and dry-run (`-Apply` imports `placement-demo-catalog.importer.json` and re-verifies `CANONICAL`).
+
+The Placement setup wrapper uses root `.env` Compose defaults, or its explicit `-MongoUri`, `-Database`, `-Network` arguments, for both preflight and import in the same invocation. Unlike the generic importer, it does not read importer-local overrides. Keep the selected target consistent when switching between these workflows.
+
+Run `.\tools\mongo-json-importer\test-placement-grammar-catalog-preflight.ps1 -NoStartMongo` with Docker Mongo already running to test the handoff on a temporary database. The test imports only into its own temporary namespace and removes it afterwards. It covers canonical import/rerun, legacy IDs/codes/counters, missing media, modified snapshots, lesson schema/revision validation, orphaned learner history and the Placement setup wrapper.
+
+See [Placement local runtime](../../docs/technical/placement/placement-local-runtime.md), [Placement sample README](samples/placement/README.md), and [Grammar sample README](samples/grammar/README.md).
 
 ## Shared Placement/Grammar demo state
 

@@ -109,8 +109,8 @@ $env:MONGO_IMPORT_CONFLICT_POLICY = 'fail'
 $env:MONGO_IMPORT_BATCH_SIZE = '500'
 $env:MONGO_IMPORT_CONTINUE_ON_ERROR = 'false'
 $files = @(
-  (Resolve-Path 'tools/mongo-json-importer/samples/placement-v3-questions.importer.json').Path,
-  (Resolve-Path 'tools/mongo-json-importer/samples/placement-v3-test-sets.importer.json').Path
+  (Resolve-Path 'tools/mongo-json-importer/samples/placement/legacy/placement-v3-questions.importer.json').Path,
+  (Resolve-Path 'tools/mongo-json-importer/samples/placement/legacy/placement-v3-test-sets.importer.json').Path
 )
 $env:MONGO_IMPORT_FILES_JSON = ConvertTo-Json -InputObject $files -Compress
 Remove-Item Env:MONGO_IMPORT_APPLY -ErrorAction SilentlyContinue

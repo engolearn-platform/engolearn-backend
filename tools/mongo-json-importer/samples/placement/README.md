@@ -18,14 +18,20 @@ Chỉ7 đề Published được cấp ngẫu nhiên cho lượt làm mới.9 đ�
 Gói dành cho namespace Placement trống. Không nạp cùng các bundle Placement/media cũ vì trùng ID. Không dùng replace/skip để che chênh lệch ở DB đang có dữ liệu. Kiểm tra cả hai collection media dùng chung: nếu đã có ID tương ứng, đối chiếu trước và tích hợp chênh lệch thay vì apply nguyên gói.
 
 1. Bật MongoDB replica set, cấu hình root `.env` và `tools/mongo-json-importer/.env` theo [importer chung](../../README.md). Xác nhận DB đích và sao lưu trước.
-2. Trong **file `.env` của importer**, đặt `MONGO_IMPORT_OBJECT_ID_FIELDS=none`, `MONGO_IMPORT_CONFLICT_POLICY=fail`, `MONGO_IMPORT_CONTINUE_ON_ERROR=false`. Giữ ID String và Extended JSON nguyên dạng.
-3. Từ repo BE chạy:
+2. Chạy preflight phân loại DB trước khi import (nếu trả `LEGACY` hoặc `MIXED`, dừng lại ngay, không replace/skip):
+
+```powershell
+.\tools\mongo-json-importer\preflight-placement-grammar-catalog.ps1 -Modules placement
+```
+
+3. Trong **file `.env` của importer**, đặt `MONGO_IMPORT_OBJECT_ID_FIELDS=none`, `MONGO_IMPORT_CONFLICT_POLICY=fail`, `MONGO_IMPORT_CONTINUE_ON_ERROR=false`. Giữ ID String và Extended JSON nguyên dạng.
+4. Từ repo BE chạy:
 
 ```powershell
 .\tools\mongo-json-importer\import.ps1 -File .\tools\mongo-json-importer\samples\placement\placement-demo-catalog.importer.json -DryRun
 ```
 
-4. Chỉ bỏ `-DryRun` sau khi báo cáo đúng528 bản ghi mới/4 collection, không xung đột, đúng DB đích. Tool yêu cầu nhập IMPORT. Importer không phải transaction liên collection; lỗi giữa chừng phải đối chiếu trước khi chạy lại.
+5. Chỉ bỏ `-DryRun` sau khi báo cáo đúng 528 bản ghi mới/4 collection, không xung đột, đúng DB đích. Tool yêu cầu nhập IMPORT. Sau khi import, chạy lại `.\tools\mongo-json-importer\preflight-placement-grammar-catalog.ps1 -Modules placement` để xác nhận trạng thái `CANONICAL`. Importer không phải transaction liên collection; lỗi giữa chừng phải đối chiếu trước khi chạy lại.
 
 Luôn truyền `-File`; gói nằm trong thư mục con nên lệnh all-samples cấp trên không tự chọn nó. Không apply lại vào DB local đã được cấu hình qua API.
 

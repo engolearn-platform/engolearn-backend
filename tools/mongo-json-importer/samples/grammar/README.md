@@ -8,9 +8,14 @@ Trạng thái demo dùng chung được khai báo ở `metadata.demo_state`:39 c
 
 Chạy từ repo BE, bật MongoDB replica set và cấu hình `.env` theo [importer chung](../../README.md). Chỉ nạp vào namespace Grammar trống: chưa có Topic/Lesson/counter/progress/session/revision/unlock Grammar cần giữ. Không yêu cầu các module khác trống và không reset DB nhóm.
 
-1. Kiểm tra DB đích/sao lưu. DB đã có Grammar phải đối chiếu ID/code/order/counter và tích hợp chênh lệch qua Admin, không replace hay dùng skip để che xung đột.
+1. Kiểm tra DB đích/sao lưu và chạy preflight phân loại DB (nếu trả `LEGACY` hoặc `MIXED`, dừng lại ngay, không replace hay dùng skip để che xung đột):
+
+```powershell
+.\tools\mongo-json-importer\preflight-placement-grammar-catalog.ps1 -Modules grammar
+```
+
 2. Chạy DryRun cả nội dung và counter dưới đây, policy fail/continue-on-error=false. Metadata là ghi chú, không tự chặn nhập nhầm.
-3. Chỉ bỏ -DryRun khi đã xác nhận namespace trống; nhập nội dung trước, counter sau. Tool có bước IMPORT. Không dùng replace. Importer không phải transaction liên collection; nếu lỗi giữa chừng phải đối chiếu trước khi tiếp tục.
+3. Chỉ bỏ -DryRun khi đã xác nhận namespace `EMPTY`; nhập nội dung trước, counter sau. Tool có bước IMPORT. Không dùng replace. Importer không phải transaction liên collection; nếu lỗi giữa chừng phải đối chiếu trước khi tiếp tục. Sau khi import, chạy lại `.\tools\mongo-json-importer\preflight-placement-grammar-catalog.ps1 -Modules grammar` để xác nhận `CANONICAL`.
 4. Counter bootstrap chỉ dành namespace mới, sequence snapshot=44; không đặt bằng số Topic (43) vì có khoảng trống mã lịch sử. Không ghi đè counter đang dùng.
 
 ```powershell

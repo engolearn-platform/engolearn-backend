@@ -74,7 +74,7 @@ class PlacementUserLevelIntegrationTest extends AbstractMongoIntegrationTest {
             indexes.resolveIndexFor(type).forEach(index -> mongoTemplate.indexOps(type).createIndex(index));
         }
         // Actual shared importer input, unchanged DRAFT snapshot; no mock paper or fabricated API response.
-        Document root = Document.parse(Files.readString(Path.of("tools/mongo-json-importer/samples/placement-v3-test-sets-v2.importer.json")));
+        Document root = Document.parse(Files.readString(Path.of("tools/mongo-json-importer/samples/placement/legacy/placement-v3-test-sets-v2.importer.json")));
         var sets = root.get("collections", Document.class).getList("placement_test_sets", Document.class);
         mongoTemplate.getCollection("placement_test_sets").insertMany(sets);
         canonicalAnswers = new HashMap<>();
