@@ -23,7 +23,12 @@ public final class SpeakingResponses {
     public record Correction(SpeakingCorrectionType type, String original, String suggested, String explanationVi) {}
     public record ActiveTurn(String turnId, int sequence, String clientTurnId, SpeakingTurnStatus status) {}
     public record Current(String sessionId, SpeakingScopeDto scope, SpeakingSessionStatus status, long controllerEpoch) {}
-    public record Availability(SpeakingScopeDto scope, boolean available, String reason, Current activeSession) {}
+    public record Preview(String title, String topicTitle, String topicItemTitle, CefrLevel level, String description,
+                          String aiRole, String learnerRole, List<String> suggestedTopics) {
+        public Preview { suggestedTopics = List.copyOf(suggestedTopics); }
+    }
+    public record Availability(SpeakingScopeDto scope, boolean available, String reason, Current activeSession,
+                               Preview preview, Limits limits) {}
     public record Replacing(String status, String sessionId) {}
     public record Ticket(String ticket, long expiresInSeconds) {}
     public record Audio(URI url, long expiresInSeconds) {}

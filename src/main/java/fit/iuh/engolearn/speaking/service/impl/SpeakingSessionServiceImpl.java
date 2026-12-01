@@ -75,8 +75,21 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
         var access = topicAccess.resolve(owner, scope);
         String reason = access.reason() == null ? null : access.reason().name();
         if (reason == null && !hasQuota(owner)) reason = "DAILY_QUOTA_REACHED";
+        Preview preview = access.reason() == null && access.snapshot() != null
+                ? preview(access.snapshot()) : null;
         return new Availability(scope, reason == null, reason,
-                SpeakingSessionMapper.current(sessions.findByUnfinishedOwner(owner).orElse(null)));
+                SpeakingSessionMapper.current(sessions.findByUnfinishedOwner(owner).orElse(null)), preview,
+                limits(settings.limits()));
+    }
+
+    private static Preview preview(fit.iuh.engolearn.topic.contract.dto.TopicSpeakingAccessDto.Snapshot snapshot) {
+        var profile = snapshot.profile();
+        return new Preview(snapshot.title(), snapshot.topicTitle(), snapshot.topicItemTitle(), profile.level(),
+                profile.description(), profile.aiRole(), profile.learnerRole(), profile.suggestedTopics());
+    }
+
+    private static Limits limits(SpeakingLimitsVo limits) {
+        return new Limits(limits.getMaxTurns(), limits.getMaxSessionMs(), limits.getMaxTurnAudioMs());
     }
 
     @Override
