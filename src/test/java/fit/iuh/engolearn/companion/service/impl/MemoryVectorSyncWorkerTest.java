@@ -16,7 +16,7 @@ import fit.iuh.engolearn.companion.repository.CompanionMemoryRepository;
 import fit.iuh.engolearn.companion.service.CompanionMemoryCommitted;
 import fit.iuh.engolearn.companion.service.MemoryEmbeddingService;
 import fit.iuh.engolearn.companion.service.MemoryVectorStore;
-import fit.iuh.engolearn.config.CompanionMemoryProperties;
+import fit.iuh.engolearn.companion.config.CompanionMemoryProperties;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;

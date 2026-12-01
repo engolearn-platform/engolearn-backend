@@ -1,10 +1,8 @@
-package fit.iuh.engolearn.config;
+package fit.iuh.engolearn.speaking.config;
 
 import fit.iuh.engolearn.speaking.model.SpeakingSession;
 import fit.iuh.engolearn.speaking.model.SpeakingAudioAssessment;
 import fit.iuh.engolearn.speaking.model.SpeakingTurn;
-import fit.iuh.engolearn.speaking.utils.SpeakingProviderProperties;
-import fit.iuh.engolearn.speaking.utils.SpeakingSessionSettings;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;

@@ -17,7 +17,7 @@ import fit.iuh.engolearn.companion.service.MemorySettingsSnapshot;
 import fit.iuh.engolearn.companion.service.impl.CompanionContextBuilder;
 import fit.iuh.engolearn.companion.service.impl.CompanionToolRegistry;
 import fit.iuh.engolearn.companion.service.impl.CompanionTurnServiceImpl;
-import fit.iuh.engolearn.config.CompanionProperties;
+import fit.iuh.engolearn.companion.config.CompanionProperties;
 import fit.iuh.engolearn.quota.contract.QuotaAvailability;
 import fit.iuh.engolearn.quota.contract.QuotaUsageRecording;
 import fit.iuh.engolearn.quota.contract.dto.AvailabilityResultDto;

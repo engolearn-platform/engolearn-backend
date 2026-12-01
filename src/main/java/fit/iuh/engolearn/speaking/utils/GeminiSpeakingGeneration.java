@@ -1,5 +1,6 @@
 package fit.iuh.engolearn.speaking.utils;
 
+import fit.iuh.engolearn.speaking.config.SpeakingProviderProperties;
 import fit.iuh.engolearn.speaking.utils.SpeakingConversation.Prompt;
 import fit.iuh.engolearn.speaking.utils.port.ConversationGenerationPort;
 import lombok.RequiredArgsConstructor;

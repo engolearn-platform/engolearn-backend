@@ -1,4 +1,4 @@
-package fit.iuh.engolearn.config;
+package fit.iuh.engolearn.companion.config;
 
 import java.time.Duration;
 import jakarta.validation.constraints.DecimalMax;

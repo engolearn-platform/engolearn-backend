@@ -16,7 +16,7 @@ import fit.iuh.engolearn.companion.dto.response.MessageResponse;
 import fit.iuh.engolearn.companion.exception.CompanionException;
 import fit.iuh.engolearn.companion.service.CompanionTurnResult;
 import fit.iuh.engolearn.companion.service.CompanionTurnService;
-import fit.iuh.engolearn.config.CompanionProperties;
+import fit.iuh.engolearn.companion.config.CompanionProperties;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;

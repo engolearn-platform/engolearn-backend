@@ -1,7 +1,7 @@
 package fit.iuh.engolearn.companion.infra;
 
 import fit.iuh.engolearn.companion.service.MemoryVectorStore;
-import fit.iuh.engolearn.config.CompanionMemoryProperties;
+import fit.iuh.engolearn.companion.config.CompanionMemoryProperties;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;

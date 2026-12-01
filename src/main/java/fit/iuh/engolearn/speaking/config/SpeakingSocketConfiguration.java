@@ -1,4 +1,4 @@
-package fit.iuh.engolearn.config;
+package fit.iuh.engolearn.speaking.config;
 
 import fit.iuh.engolearn.speaking.controller.SpeakingSocketHandler;
 import fit.iuh.engolearn.speaking.controller.SpeakingSocketHandshake;

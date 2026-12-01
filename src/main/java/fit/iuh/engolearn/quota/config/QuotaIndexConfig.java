@@ -1,4 +1,4 @@
-package fit.iuh.engolearn.config;
+package fit.iuh.engolearn.quota.config;
 
 import fit.iuh.engolearn.quota.repository.QuotaRepository;
 import fit.iuh.engolearn.quota.service.QuotaTransactions;

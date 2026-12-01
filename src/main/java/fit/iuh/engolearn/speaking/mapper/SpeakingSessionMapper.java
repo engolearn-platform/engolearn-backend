@@ -4,7 +4,7 @@ import fit.iuh.engolearn.speaking.dto.response.SpeakingAssessmentResponse;
 import fit.iuh.engolearn.speaking.dto.response.SpeakingResponses.*;
 import fit.iuh.engolearn.speaking.model.SpeakingSession;
 import fit.iuh.engolearn.speaking.model.vo.*;
-import fit.iuh.engolearn.speaking.utils.SpeakingSessionSettings;
+import fit.iuh.engolearn.speaking.config.SpeakingSessionSettings;
 import fit.iuh.engolearn.topic.contract.dto.SpeakingScopeDto;
 import fit.iuh.engolearn.topic.contract.dto.TopicSpeakingAccessDto.Snapshot;
 import java.time.Instant;

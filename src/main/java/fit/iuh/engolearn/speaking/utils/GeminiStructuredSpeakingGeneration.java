@@ -1,5 +1,6 @@
 package fit.iuh.engolearn.speaking.utils;
 
+import fit.iuh.engolearn.speaking.config.SpeakingProviderProperties;
 import com.google.genai.Client;
 import com.google.genai.types.HttpOptions;
 import com.google.genai.types.HttpRetryOptions;

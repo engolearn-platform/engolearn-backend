@@ -1,5 +1,6 @@
 package fit.iuh.engolearn.speaking.utils;
 
+import fit.iuh.engolearn.speaking.config.SpeakingProviderProperties;
 import com.sun.net.httpserver.HttpServer;
 import fit.iuh.engolearn.speaking.model.vo.SpeakingSnapshotVo;
 import org.junit.jupiter.api.Test;

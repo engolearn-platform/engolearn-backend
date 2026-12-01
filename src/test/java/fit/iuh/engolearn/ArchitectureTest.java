@@ -33,7 +33,7 @@ class ArchitectureTest {
         "microskill", "topic", "user", "learningpath", "subscription", "quota", "payment", "placement", "assessment", "grammar", "speaking", "media", "managementdashboard", "companion", "shared", "config"
     );
     private static final Set<String> FEATURE_LAYERS = Set.of(
-        "contract", "controller", "dto", "service", "repository", "model", "exception", "utils", "mapper", "infra"
+        "contract", "controller", "dto", "service", "repository", "model", "exception", "utils", "mapper", "infra", "config"
     );
 
     /** Feature name of a package, or null for the root package, shared and config. */

@@ -1,5 +1,6 @@
 package fit.iuh.engolearn.speaking.utils;
 
+import fit.iuh.engolearn.speaking.config.SpeakingSessionSettings;
 import fit.iuh.engolearn.speaking.model.SpeakingAudioAssessment;
 import fit.iuh.engolearn.speaking.model.enums.SpeakingAudioAssessmentStatus;
 import fit.iuh.engolearn.speaking.model.enums.SpeakingCriterionStatus;

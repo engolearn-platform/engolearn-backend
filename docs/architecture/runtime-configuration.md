@@ -34,6 +34,8 @@ and test-only inputs, not production resources. Tests that explicitly select pro
 override properties retain their current behavior; see [CI verification](../runbooks/ci-verification.md).
 Maven profiles `dev-verification` and `full-integration` remain separate build/test selectors.
 
+Java configuration is organized by owner: feature-specific beans, index initialization, scheduling enablement and typed settings live in `<feature>.config`, while top-level `config` retains system-wide infrastructure and runtime validation. This layout does not change YAML layers, environment keys or profile selection.
+
 ## Environment inputs
 
 Use [.env.example](../../.env.example) for development. Never commit filled credentials.

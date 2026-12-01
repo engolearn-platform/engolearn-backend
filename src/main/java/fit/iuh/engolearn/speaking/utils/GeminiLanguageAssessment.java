@@ -1,5 +1,6 @@
 package fit.iuh.engolearn.speaking.utils;
 
+import fit.iuh.engolearn.speaking.config.SpeakingProviderProperties;
 import com.google.genai.errors.ApiException;
 import fit.iuh.engolearn.speaking.utils.SpeakingConversation.Message;
 import fit.iuh.engolearn.speaking.utils.port.LanguageAssessmentPort;

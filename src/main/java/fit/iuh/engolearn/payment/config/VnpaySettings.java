@@ -1,4 +1,4 @@
-package fit.iuh.engolearn.payment.infra.vnpay;
+package fit.iuh.engolearn.payment.config;
 
 import java.net.URI;
 import java.time.Duration;
