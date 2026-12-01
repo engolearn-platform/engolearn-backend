@@ -20,8 +20,52 @@ public class QuestionPoolRepository {
 
     private final MongoTemplate mongoTemplate;
 
+    public long countAll() {
+        return mongoTemplate.count(new Query(), "question_pool");
+    }
+
     public QuestionPoolRepository(MongoTemplate mongoTemplate) {
         this.mongoTemplate = mongoTemplate;
+    }
+
+    public boolean hasPassageReferences(String passageId) {
+        return mongoTemplate.exists(Query.query(Criteria.where("passage_id").is(passageId)), "question_pool");
+    }
+
+    public long countPassageReferences(String passageId) {
+        return mongoTemplate.count(Query.query(Criteria.where("passage_id").is(passageId)), "question_pool");
+    }
+
+    public long countActivePassageReferences(String passageId) {
+        return mongoTemplate.count(Query.query(Criteria.where("passage_id").is(passageId)
+                .and("status").is("ACTIVE")), "question_pool");
+    }
+
+    public Map<String, Long> countReferencesByPassageIds(Set<String> passageIds) {
+        if (passageIds.isEmpty()) return Map.of();
+        return mongoTemplate.aggregate(Aggregation.newAggregation(
+                        Aggregation.match(Criteria.where("passage_id").in(passageIds)),
+                        Aggregation.group("passage_id").count().as("count")), "question_pool", Document.class)
+                .getMappedResults().stream()
+                .filter(row -> row.get("_id") instanceof String id && passageIds.contains(id))
+                .collect(Collectors.toUnmodifiableMap(row -> row.getString("_id"), row -> ((Number) row.get("count")).longValue()));
+    }
+
+    public long countIncompatiblePassageReferences(String passageId, String skill, String level) {
+        Criteria malformedArrays = new Criteria().andOperator(Criteria.where("passage_id").is(passageId),
+                new Criteria().orOperator(Criteria.where("skill").type(4), Criteria.where("level").type(4)));
+        // Mongo scalar equality also matches array elements; classifications must be scalar strings.
+        Criteria mismatch = new Criteria().orOperator(incompatiblePassageCriteria(passageId, skill, level), malformedArrays);
+        return mongoTemplate.count(Query.query(mismatch), "question_pool");
+    }
+
+    public boolean hasIncompatiblePassageReferences(String passageId, String skill, String level) {
+        return mongoTemplate.exists(Query.query(incompatiblePassageCriteria(passageId, skill, level)), "question_pool");
+    }
+
+    private Criteria incompatiblePassageCriteria(String passageId, String skill, String level) {
+        return new Criteria().andOperator(Criteria.where("passage_id").is(passageId),
+                new Criteria().orOperator(Criteria.where("skill").ne(skill), Criteria.where("level").ne(level)));
     }
 
     public long countActive(String microSkill, String level) {
@@ -76,9 +120,13 @@ public class QuestionPoolRepository {
                 || !question.getString("level").equals(passage.getString("level")))) {
             throw new IllegalStateException("Question Pool passage is unavailable or mismatched");
         }
+        Object mediaId = passage == null ? null : passage.get("audio_media_id");
+        if (mediaId != null && (!(mediaId instanceof String value) || value.isBlank())) {
+            throw new IllegalStateException("Passage audio media reference is invalid");
+        }
         if ("LISTENING".equals(question.getString("skill"))) {
-            Document audio = passage.get("audio", Document.class);
-            if (audio == null || audio.getString("url") == null
+            Document audio = mediaId == null ? passage.get("audio", Document.class) : null;
+            if ((mediaId == null && (audio == null || audio.getString("url") == null))
                     || passage.getString("transcript") == null) {
                 throw new IllegalStateException("Listening passage is missing audio or transcript");
             }
@@ -86,7 +134,8 @@ public class QuestionPoolRepository {
         Document passageSnapshot = passage == null ? null : new Document("passage_id", passageId)
                 .append("title", passage.getString("title"))
                 .append("text", passage.getString("text"))
-                .append("audio", passage.get("audio"))
+                .append("audio_media_id", mediaId)
+                .append("audio", mediaId == null ? passage.get("audio") : null)
                 .append("transcript", passage.getString("transcript"))
                 .append("revision", passage.get("revision"));
         return new Document("path_id", pathId)

@@ -18,11 +18,15 @@ import fit.iuh.engolearn.topic.model.vo.ExpressionBlockVo;
 import fit.iuh.engolearn.topic.model.vo.ExpressionExampleVo;
 import fit.iuh.engolearn.topic.model.vo.ExpressionPurposeVo;
 import fit.iuh.engolearn.topic.model.vo.ItemWordVo;
+import fit.iuh.engolearn.topic.model.enums.QuizType;
 import fit.iuh.engolearn.topic.model.vo.QuizModuleVo;
+import fit.iuh.engolearn.topic.model.vo.QuizOptionVo;
+import fit.iuh.engolearn.topic.model.vo.QuizQuestionVo;
 import fit.iuh.engolearn.topic.repository.TopicItemVersionRepository;
 import fit.iuh.engolearn.topic.repository.TopicRepository;
 import fit.iuh.engolearn.topic.repository.TopicVersionRepository;
 import fit.iuh.engolearn.topic.utils.TopicCursorCodec;
+import fit.iuh.engolearn.topic.service.TopicMediaService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -70,12 +74,41 @@ class TopicBrowseServiceImplTest {
     @Mock
     private TopicItemVersionRepository topicItemVersionRepository;
 
+    @Mock
+    private TopicMediaService topicMedia;
+
     private TopicBrowseServiceImpl service;
 
     @BeforeEach
     void setUp() {
         service = new TopicBrowseServiceImpl(topicRepository, topicVersionRepository,
-                topicItemVersionRepository);
+                topicItemVersionRepository, topicMedia);
+        lenient().when(topicMedia.resolveCover(any())).thenAnswer(invocation ->
+                ((Topic) invocation.getArgument(0)).getCoverUrl());
+    }
+
+    @Test
+    void learnerDiscoverReturnsAnEmptyPageForUnsupportedLevels() {
+        for (String level : List.of("C1", "c2", "A4", "unknown")) {
+            var page = service.getAvailableTopics(GetAvailableTopicRequest.builder()
+                    .level(level).supportedLevelsOnly(true).build());
+            assertThat(page.getItems()).isEmpty();
+            assertThat(page.getTotal()).isZero();
+            assertThat(page.isHasMore()).isFalse();
+            assertThat(page.getNextCursor()).isNull();
+        }
+        verifyNoInteractions(topicRepository, topicVersionRepository, topicItemVersionRepository);
+    }
+
+    @Test
+    void learnerDiscoverWithoutLevelUsesSupportedQueriesBeforePaginationAndCount() {
+        when(topicRepository.findSupportedPublishedPage(null, TopicRepository.SortKey.ORDER_INDEX,
+                null, null, 21)).thenReturn(List.of());
+        when(topicRepository.findSupportedPublishedCandidates(null)).thenReturn(List.of());
+        var page = service.getAvailableTopics(GetAvailableTopicRequest.builder().supportedLevelsOnly(true).build());
+        assertThat(page.getItems()).isEmpty();
+        assertThat(page.getTotal()).isZero();
+        verify(topicRepository).findSupportedPublishedCandidates(null);
     }
 
     // --- list ---------------------------------------------------------------------------
@@ -617,8 +650,25 @@ class TopicBrowseServiceImplTest {
     }
 
     private static List<QuizModuleVo> quizModules(int count) {
-        return IntStream.rangeClosed(1, count).mapToObj(i -> QuizModuleVo.builder().quizId("q" + i).build())
+        if (count == 0) {
+            return List.of();
+        }
+        List<QuizQuestionVo> questions = IntStream.rangeClosed(1, count)
+                .mapToObj(i -> QuizQuestionVo.builder()
+                        .prompt("Which reply gives directions in situation " + i + "?")
+                        .explanation("The direct reply describes where to go.")
+                        .options(List.of(
+                                QuizOptionVo.builder().textEn("Go straight ahead.").isCorrect(true).build(),
+                                QuizOptionVo.builder().textEn("I bought a ticket.").build(),
+                                QuizOptionVo.builder().textEn("It is six o'clock.").build(),
+                                QuizOptionVo.builder().textEn("I have a suitcase.").build()))
+                        .build())
                 .toList();
+        return List.of(QuizModuleVo.builder().quizId("directions")
+                .quizType(QuizType.SITUATIONAL_CHOICE)
+                .title("Giving directions")
+                .questions(questions)
+                .build());
     }
 
     private static ExpressionBlockVo block(int groups, int samplesPerGroup) {

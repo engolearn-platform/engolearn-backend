@@ -1,7 +1,7 @@
 {
   "metadata": {
     "name": "assessment-learningpath-shared-demo",
-    "version": 3,
+    "version": 4,
     "generatedAt": "2026-11-07T09:41:05.679Z",
     "scope": "Reviewed F01/F02 data with shared Learning Path demo account; development only"
   },
@@ -24,31 +24,31 @@
         "demonstration": true,
         "skills": [
           {
-            "code": "R01",
+            "code": "MS-R-SPECIFIC",
             "name": "Đọc tìm thông tin cụ thể",
             "example": "Ví dụ: tìm ngày, giá hoặc địa chỉ.",
             "section": "READING"
           },
           {
-            "code": "R02",
+            "code": "MS-R-GIST",
             "name": "Đọc tìm ý chính",
             "example": "Ví dụ: xác định chủ đề của đoạn văn.",
             "section": "READING"
           },
           {
-            "code": "R04",
+            "code": "MS-R-INFERENCE",
             "name": "Đọc hiểu ý ngầm",
             "example": "Ví dụ: hiểu điều người viết muốn nói.",
             "section": "READING"
           },
           {
-            "code": "L01",
+            "code": "MS-L-GIST",
             "name": "Nghe ý chính",
             "example": "Ví dụ: hiểu nội dung chính của hội thoại.",
             "section": "LISTENING"
           },
           {
-            "code": "L03",
+            "code": "MS-L-SPECIFIC",
             "name": "Nghe thông tin chi tiết",
             "example": "Ví dụ: nghe đúng giờ, địa điểm.",
             "section": "LISTENING"
@@ -64,7 +64,7 @@
               {
                 "number": 1,
                 "level": "A1",
-                "skill_code": "L03",
+                "skill_code": "MS-L-SPECIFIC",
                 "prompt": "Where does the conversation take place?",
                 "options": [
                   "At a post office",
@@ -87,7 +87,7 @@
               {
                 "number": 2,
                 "level": "A1",
-                "skill_code": "L01",
+                "skill_code": "MS-L-GIST",
                 "prompt": "What is the speaker introducing?",
                 "options": [
                   "A cooking show",
@@ -110,7 +110,7 @@
               {
                 "number": 3,
                 "level": "A2",
-                "skill_code": "L03",
+                "skill_code": "MS-L-SPECIFIC",
                 "prompt": "Which room will be used for the meeting?",
                 "options": [
                   "Room ten",
@@ -133,7 +133,7 @@
               {
                 "number": 4,
                 "level": "A2",
-                "skill_code": "L01",
+                "skill_code": "MS-L-GIST",
                 "prompt": "What is the message mainly about?",
                 "options": [
                   "A temporary closure",
@@ -156,7 +156,7 @@
               {
                 "number": 5,
                 "level": "B1",
-                "skill_code": "L03",
+                "skill_code": "MS-L-SPECIFIC",
                 "prompt": "What would the customer prefer?",
                 "options": [
                   "To keep the black jacket",
@@ -179,7 +179,7 @@
               {
                 "number": 6,
                 "level": "B1",
-                "skill_code": "L01",
+                "skill_code": "MS-L-GIST",
                 "prompt": "What is the purpose of the workshop?",
                 "options": [
                   "To train professional architects",
@@ -202,7 +202,7 @@
               {
                 "number": 7,
                 "level": "B1",
-                "skill_code": "L03",
+                "skill_code": "MS-L-SPECIFIC",
                 "prompt": "When must the designs be sent?",
                 "options": [
                   "On Monday",
@@ -225,7 +225,7 @@
               {
                 "number": 8,
                 "level": "B2",
-                "skill_code": "L01",
+                "skill_code": "MS-L-GIST",
                 "prompt": "Which principle does the speaker emphasise?",
                 "options": [
                   "Aligning mentoring with individual goals",
@@ -248,7 +248,7 @@
               {
                 "number": 9,
                 "level": "B2",
-                "skill_code": "L03",
+                "skill_code": "MS-L-SPECIFIC",
                 "prompt": "What must happen before funding is released?",
                 "options": [
                   "The building must reopen",
@@ -271,7 +271,7 @@
               {
                 "number": 10,
                 "level": "B2",
-                "skill_code": "L01",
+                "skill_code": "MS-L-GIST",
                 "prompt": "What approach is the manager describing?",
                 "options": [
                   "Avoiding all customer feedback",
@@ -294,7 +294,7 @@
               {
                 "number": 11,
                 "level": "A1",
-                "skill_code": "L03",
+                "skill_code": "MS-L-SPECIFIC",
                 "prompt": "What time does the tour begin?",
                 "options": [
                   "At ten o'clock",
@@ -309,7 +309,7 @@
               {
                 "number": 12,
                 "level": "A2",
-                "skill_code": "L03",
+                "skill_code": "MS-L-SPECIFIC",
                 "prompt": "Where can visitors leave large bags?",
                 "options": [
                   "In the cafe",
@@ -324,7 +324,7 @@
               {
                 "number": 13,
                 "level": "A2",
-                "skill_code": "L01",
+                "skill_code": "MS-L-GIST",
                 "prompt": "What is the main purpose of the announcement?",
                 "options": [
                   "To describe a new bus route",
@@ -339,7 +339,7 @@
               {
                 "number": 14,
                 "level": "A2",
-                "skill_code": "L03",
+                "skill_code": "MS-L-SPECIFIC",
                 "prompt": "Where is photography not allowed?",
                 "options": [
                   "In the temporary exhibition",
@@ -354,7 +354,7 @@
               {
                 "number": 15,
                 "level": "B1",
-                "skill_code": "L01",
+                "skill_code": "MS-L-GIST",
                 "prompt": "Which description best summarises the visit?",
                 "options": [
                   "An independent shopping trip",
@@ -377,7 +377,7 @@
               {
                 "number": 16,
                 "level": "B1",
-                "skill_code": "L03",
+                "skill_code": "MS-L-SPECIFIC",
                 "prompt": "What information should be compared with completed bookings?",
                 "options": [
                   "Staff holidays",
@@ -392,7 +392,7 @@
               {
                 "number": 17,
                 "level": "B1",
-                "skill_code": "L01",
+                "skill_code": "MS-L-GIST",
                 "prompt": "What is the speaker mainly asking the team to do?",
                 "options": [
                   "Stop all telephone support",
@@ -407,7 +407,7 @@
               {
                 "number": 18,
                 "level": "B1",
-                "skill_code": "L03",
+                "skill_code": "MS-L-SPECIFIC",
                 "prompt": "What support should remain available during the review?",
                 "options": [
                   "Telephone support",
@@ -422,7 +422,7 @@
               {
                 "number": 19,
                 "level": "B2",
-                "skill_code": "L01",
+                "skill_code": "MS-L-GIST",
                 "prompt": "Why does the speaker question the fall in telephone enquiries?",
                 "options": [
                   "It proves that every customer is satisfied",
@@ -437,7 +437,7 @@
               {
                 "number": 20,
                 "level": "B2",
-                "skill_code": "L01",
+                "skill_code": "MS-L-GIST",
                 "prompt": "Which principle guides the final recommendation?",
                 "options": [
                   "Make a long-term commitment before collecting feedback",
@@ -460,7 +460,7 @@
               {
                 "number": 21,
                 "level": "A1",
-                "skill_code": "R01",
+                "skill_code": "MS-R-SPECIFIC",
                 "prompt": "The shop opens at nine and closes at six. When does it close?",
                 "options": [
                   "At six",
@@ -483,7 +483,7 @@
               {
                 "number": 22,
                 "level": "A2",
-                "skill_code": "R01",
+                "skill_code": "MS-R-SPECIFIC",
                 "prompt": "The notice says: Return library books by Friday, 12 June. What is the deadline?",
                 "options": [
                   "Monday, 8 June",
@@ -506,7 +506,7 @@
               {
                 "number": 23,
                 "level": "A2",
-                "skill_code": "R01",
+                "skill_code": "MS-R-SPECIFIC",
                 "prompt": "A bus ticket costs $4 for adults and $2 for children. How much does one adult pay?",
                 "options": [
                   "$1",
@@ -529,7 +529,7 @@
               {
                 "number": 24,
                 "level": "B1",
-                "skill_code": "R02",
+                "skill_code": "MS-R-GIST",
                 "prompt": "An office notice asks staff to save their work because all computers will restart at 5 p.m. What is its main purpose?",
                 "options": [
                   "To advertise new computers",
@@ -552,7 +552,7 @@
               {
                 "number": 25,
                 "level": "B1",
-                "skill_code": "R02",
+                "skill_code": "MS-R-GIST",
                 "prompt": "A community email invites residents to bring reusable bags, repair old clothes and exchange unwanted books. What is the central theme?",
                 "options": [
                   "Reducing waste",
@@ -575,7 +575,7 @@
               {
                 "number": 26,
                 "level": "B1",
-                "skill_code": "R02",
+                "skill_code": "MS-R-GIST",
                 "prompt": "A guide recommends walking to nearby places, using stairs and taking short movement breaks at work. What does it mainly encourage?",
                 "options": [
                   "Competitive sport",
@@ -598,7 +598,7 @@
               {
                 "number": 27,
                 "level": "B2",
-                "skill_code": "R02",
+                "skill_code": "MS-R-GIST",
                 "prompt": "The report argues that flexible schedules succeed only when teams agree on availability, document decisions and evaluate outcomes rather than hours online. What is the main argument?",
                 "options": [
                   "Remote work requires constant supervision",
@@ -621,7 +621,7 @@
               {
                 "number": 28,
                 "level": "B2",
-                "skill_code": "R04",
+                "skill_code": "MS-R-INFERENCE",
                 "prompt": "The supplier can meet the original price only if the order is confirmed today. The manager postpones the decision until next week. What can reasonably be inferred?",
                 "options": [
                   "The supplier has cancelled every order",
@@ -644,7 +644,7 @@
               {
                 "number": 29,
                 "level": "B2",
-                "skill_code": "R04",
+                "skill_code": "MS-R-INFERENCE",
                 "prompt": "Although attendance at the workshop doubled, the organisers retained the small-group format by recruiting extra facilitators. What does this suggest?",
                 "options": [
                   "They prioritised opportunities for participation",
@@ -667,7 +667,7 @@
               {
                 "number": 30,
                 "level": "B2",
-                "skill_code": "R04",
+                "skill_code": "MS-R-INFERENCE",
                 "prompt": "The reviewer praises the tool for expert users but notes that its unexplained terminology may discourage newcomers. Which recommendation follows?",
                 "options": [
                   "Remove advanced functions",
@@ -690,7 +690,7 @@
               {
                 "number": 31,
                 "level": "A1",
-                "skill_code": "R02",
+                "skill_code": "MS-R-GIST",
                 "prompt": "What is the notice mainly about?",
                 "options": [
                   "Rules and opening hours of a library",
@@ -705,7 +705,7 @@
               {
                 "number": 32,
                 "level": "A1",
-                "skill_code": "R01",
+                "skill_code": "MS-R-SPECIFIC",
                 "prompt": "What time does the library close on weekdays?",
                 "options": [
                   "5:00 PM",
@@ -720,7 +720,7 @@
               {
                 "number": 33,
                 "level": "A1",
-                "skill_code": "R01",
+                "skill_code": "MS-R-SPECIFIC",
                 "prompt": "How many books can a member borrow at one time?",
                 "options": [
                   "Two books",
@@ -735,7 +735,7 @@
               {
                 "number": 34,
                 "level": "A1",
-                "skill_code": "R01",
+                "skill_code": "MS-R-SPECIFIC",
                 "prompt": "Where is the quiet study room?",
                 "options": [
                   "Near the front desk",
@@ -750,7 +750,7 @@
               {
                 "number": 35,
                 "level": "A1",
-                "skill_code": "R04",
+                "skill_code": "MS-R-INFERENCE",
                 "prompt": "What must children under ten do?",
                 "options": [
                   "Come with an adult",
@@ -773,7 +773,7 @@
               {
                 "number": 36,
                 "level": "A2",
-                "skill_code": "R02",
+                "skill_code": "MS-R-GIST",
                 "prompt": "What is the purpose of this text?",
                 "options": [
                   "To describe park wildlife",
@@ -788,7 +788,7 @@
               {
                 "number": 37,
                 "level": "A2",
-                "skill_code": "R01",
+                "skill_code": "MS-R-SPECIFIC",
                 "prompt": "How long is the trip from the station to the park?",
                 "options": [
                   "Ten minutes",
@@ -803,7 +803,7 @@
               {
                 "number": 38,
                 "level": "A2",
-                "skill_code": "R01",
+                "skill_code": "MS-R-SPECIFIC",
                 "prompt": "Where can passengers buy a ticket?",
                 "options": [
                   "At a hotel",
@@ -818,7 +818,7 @@
               {
                 "number": 39,
                 "level": "A2",
-                "skill_code": "R02",
+                "skill_code": "MS-R-GIST",
                 "prompt": "Which heading best fits the text?",
                 "options": [
                   "Getting to Lake Park by Bus",
@@ -833,7 +833,7 @@
               {
                 "number": 40,
                 "level": "A2",
-                "skill_code": "R04",
+                "skill_code": "MS-R-INFERENCE",
                 "prompt": "Why does the text suggest travelling earlier on Sunday?",
                 "options": [
                   "Tickets cost less in the morning",
@@ -856,7 +856,7 @@
               {
                 "number": 41,
                 "level": "A2",
-                "skill_code": "R01",
+                "skill_code": "MS-R-SPECIFIC",
                 "prompt": "When is the afternoon quiet work period?",
                 "options": [
                   "From 1 to 2",
@@ -871,7 +871,7 @@
               {
                 "number": 42,
                 "level": "B1",
-                "skill_code": "R02",
+                "skill_code": "MS-R-GIST",
                 "prompt": "What is the main aim of the pilot?",
                 "options": [
                   "To reduce the number of employees",
@@ -886,7 +886,7 @@
               {
                 "number": 43,
                 "level": "B1",
-                "skill_code": "R02",
+                "skill_code": "MS-R-GIST",
                 "prompt": "Which statement best summarises the proposed approach?",
                 "options": [
                   "Stop all communication throughout the day",
@@ -901,7 +901,7 @@
               {
                 "number": 44,
                 "level": "B1",
-                "skill_code": "R04",
+                "skill_code": "MS-R-INFERENCE",
                 "prompt": "A client has an urgent problem at 10 a.m. What should happen?",
                 "options": [
                   "Reception should still handle the call",
@@ -916,7 +916,7 @@
               {
                 "number": 45,
                 "level": "B1",
-                "skill_code": "R04",
+                "skill_code": "MS-R-INFERENCE",
                 "prompt": "Why are examples requested with suggested adjustments?",
                 "options": [
                   "To identify who asked most questions",
@@ -939,7 +939,7 @@
               {
                 "number": 46,
                 "level": "B1",
-                "skill_code": "R01",
+                "skill_code": "MS-R-SPECIFIC",
                 "prompt": "When will the cooperative revisit its investment decision?",
                 "options": [
                   "After the next delivery",
@@ -954,7 +954,7 @@
               {
                 "number": 47,
                 "level": "B2",
-                "skill_code": "R02",
+                "skill_code": "MS-R-GIST",
                 "prompt": "What is the report's central recommendation?",
                 "options": [
                   "Replace every vehicle immediately",
@@ -969,7 +969,7 @@
               {
                 "number": 48,
                 "level": "B2",
-                "skill_code": "R04",
+                "skill_code": "MS-R-INFERENCE",
                 "prompt": "What most likely prompted the decision to postpone the purchase?",
                 "options": [
                   "Evidence that existing capacity was being used inefficiently",
@@ -984,7 +984,7 @@
               {
                 "number": 49,
                 "level": "B2",
-                "skill_code": "R04",
+                "skill_code": "MS-R-INFERENCE",
                 "prompt": "Why does the report mention regions with unpredictable demand?",
                 "options": [
                   "To show that all regions achieved the same outcome",
@@ -999,7 +999,7 @@
               {
                 "number": 50,
                 "level": "B2",
-                "skill_code": "R04",
+                "skill_code": "MS-R-INFERENCE",
                 "prompt": "Which conclusion is supported by the comparison of costs?",
                 "options": [
                   "Training had no cost",
@@ -1029,7 +1029,29 @@
     "user_profiles": [
       {
         "_id": "pfc-demo-learner-v2",
-        "cefr_level": "A2"
+        "cefr_level": "A2",
+        "assessment_progress": {
+          "initial_level": "A2",
+          "current_level": "B1",
+          "highest_level": "B1",
+          "latest_valid_at": {
+            "$date": "2026-10-03T00:00:00.000Z"
+          },
+          "latest_valid_attempt_id": "demo-history-64",
+          "development_data": true
+        }
+      }
+    ],
+    "subscription_accounts": [
+      {
+        "_id": "pfc-demo-learner-v2",
+        "created_at": { "$date": "2026-11-07T09:41:05.679Z" },
+        "updated_at": { "$date": "2026-11-07T09:41:05.679Z" },
+        "trial_used": false,
+        "entitlement_version": { "$numberLong": "0" },
+        "entitlement_fingerprint": null,
+        "revision": { "$numberLong": "0" },
+        "provenance": "NEW_ACCOUNT"
       }
     ],
     "assessment_gates": [
@@ -5362,20 +5384,6 @@
         "audio_failures": {},
         "analysis_grants": [],
         "skill_results": []
-      }
-    ],
-    "assessment_profiles": [
-      {
-        "_id": "pfc-demo-v2-assessment_profiles",
-        "user_id": "pfc-demo-learner-v2",
-        "initial_level": "A2",
-        "current_level": "B1",
-        "highest_level": "B1",
-        "latest_valid_at": {
-          "$date": "2026-10-03T00:00:00.000Z"
-        },
-        "latest_valid_attempt_id": "demo-history-64",
-        "development_data": true
       }
     ]
   }

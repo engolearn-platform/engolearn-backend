@@ -7,6 +7,7 @@ import java.util.List;
 public interface SubscriptionRepository {
     SubscriptionAccount findAccount(String userId);
     List<SubscriptionPeriod> findPeriodsNewestFirst(String userId);
+    long countActivePaidPremiumUsersAt(Instant at);
     PolicyState findPolicyState(String scope);
     PolicyVersion findPolicyVersion(String id);
     List<PolicyVersion> findPolicyVersions();
@@ -32,6 +33,9 @@ public interface SubscriptionRepository {
     List<PolicyState> findDuePolicyStates(Instant at);
     boolean activatePendingPolicy(PolicyState state);
     boolean schedulePolicy(PolicyState old, PolicyVersion next);
+    boolean replacePendingPolicy(PolicyState old, PolicyVersion next);
+    boolean cancelPendingPolicy(PolicyState old);
+    boolean replacePendingWithActive(PolicyState old, PolicyVersion next);
     PublicationReceipt findManifestPublicationReceipt(String manifestId);
     void ensurePublicationStorage();
 }

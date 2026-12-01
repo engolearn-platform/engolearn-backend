@@ -1,5 +1,6 @@
 package fit.iuh.engolearn.config;
 
+import com.github.dockerjava.api.model.Ulimit;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -25,7 +26,9 @@ public abstract class AbstractMongoIntegrationTest {
     // prerequisite for real @Transactional behaviour.
     private static final MongoDBContainer MONGO = new MongoDBContainer(
             DockerImageName.parse("mongo:8.0.29-noble"))
-            .withReplicaSet();
+            .withReplicaSet()
+            .withCreateContainerCmdModifier(cmd -> cmd.getHostConfig()
+                    .withUlimits(new Ulimit[]{new Ulimit("nofile", 64000L, 64000L)}));
 
     static {
         if (DockerClientFactory.instance().isDockerAvailable()) {
@@ -39,8 +42,13 @@ public abstract class AbstractMongoIntegrationTest {
     // registered because application.yaml's value wins over the URI's database path.
     @DynamicPropertySource
     static void mongodbProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.mongodb.uri", () -> MONGO.getReplicaSetUrl(TEST_DB_NAME));
-        registry.add("spring.mongodb.database", () -> TEST_DB_NAME);
+        registerIsolatedMongo(registry, TEST_DB_NAME);
+    }
+
+    // Context smoke tests can use the same disposable server with a separate database.
+    public static void registerIsolatedMongo(DynamicPropertyRegistry registry, String database) {
+        registry.add("spring.mongodb.uri", () -> MONGO.getReplicaSetUrl(database));
+        registry.add("spring.mongodb.database", () -> database);
         registry.add("engolearn.mongodb.transactions.enabled", () -> "true");
     }
 

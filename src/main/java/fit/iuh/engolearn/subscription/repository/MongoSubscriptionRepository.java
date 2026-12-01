@@ -3,6 +3,7 @@ package fit.iuh.engolearn.subscription.repository;
 import fit.iuh.engolearn.subscription.model.*;
 import java.time.Instant;
 import java.util.List;
+import org.bson.Document;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -18,6 +19,22 @@ public class MongoSubscriptionRepository implements SubscriptionRepository {
     public SubscriptionAccount findAccount(String userId) { return mongo.findById(userId, SubscriptionAccount.class); }
     public List<SubscriptionPeriod> findPeriodsNewestFirst(String userId) {
         return mongo.find(Query.query(Criteria.where("user_id").is(userId)).with(Sort.by(Sort.Direction.DESC,"period_start_at")), SubscriptionPeriod.class);
+    }
+    @Override
+    public long countActivePaidPremiumUsersAt(Instant at) {
+        var match = new Document("state", "ACTIVE").append("period_start_at", new Document("$lte", java.util.Date.from(at)))
+                .append("period_end_at", new Document("$gt", java.util.Date.from(at)));
+        var pipeline = List.of(new Document("$match", match), new Document("$facet", new Document("overlaps", List.of(
+                        new Document("$group", new Document("_id", "$user_id").append("count", new Document("$sum", 1))),
+                        new Document("$match", new Document("count", new Document("$gt", 1))), new Document("$limit", 1)))
+                .append("paid", List.of(new Document("$match", new Document("kind", new Document("$in", List.of("MONTHLY", "ANNUAL")))),
+                        new Document("$group", new Document("_id", "$user_id")), new Document("$count", "count")))));
+        Document result = mongo.getCollection("subscription_periods").aggregate(pipeline).first();
+        if (result == null) return 0;
+        if (!result.getList("overlaps", Document.class).isEmpty())
+            throw new fit.iuh.engolearn.subscription.contract.exception.SubscriptionUnavailableException();
+        var paid = result.getList("paid", Document.class);
+        return paid.isEmpty() ? 0 : ((Number) paid.getFirst().get("count")).longValue();
     }
     public PolicyState findPolicyState(String scope) { return mongo.findById(scope, PolicyState.class); }
     public PolicyVersion findPolicyVersion(String id) { return mongo.findById(id, PolicyVersion.class); }
@@ -81,6 +98,25 @@ public class MongoSubscriptionRepository implements SubscriptionRepository {
         return mongo.updateFirst(Query.query(Criteria.where("_id").is(old.getId()).and("revision").is(old.getRevision()).and("pending_version_id").is(null)),
             new Update().set("pending_version_id",next.getId()).set("pending_effective_at",next.getEffectiveAt()).inc("revision",1),PolicyState.class).getModifiedCount()==1;
     }
+    public boolean replacePendingPolicy(PolicyState old, PolicyVersion next) {
+        return mongo.updateFirst(Query.query(Criteria.where("_id").is(old.getId()).and("revision").is(old.getRevision())
+                        .and("pending_version_id").is(old.getPendingVersionId()).and("pending_effective_at").is(old.getPendingEffectiveAt())),
+                new Update().set("pending_version_id", next.getId()).set("pending_effective_at", next.getEffectiveAt())
+                        .inc("revision", 1), PolicyState.class).getModifiedCount() == 1;
+    }
+    public boolean cancelPendingPolicy(PolicyState old) {
+        return mongo.updateFirst(Query.query(Criteria.where("_id").is(old.getId()).and("revision").is(old.getRevision())
+                        .and("pending_version_id").is(old.getPendingVersionId()).and("pending_effective_at").is(old.getPendingEffectiveAt())),
+                new Update().unset("pending_version_id").unset("pending_effective_at").inc("revision", 1),
+                PolicyState.class).getModifiedCount() == 1;
+    }
+    public boolean replacePendingWithActive(PolicyState old, PolicyVersion next) {
+        return mongo.updateFirst(Query.query(Criteria.where("_id").is(old.getId()).and("revision").is(old.getRevision())
+                        .and("pending_version_id").is(old.getPendingVersionId()).and("pending_effective_at").is(old.getPendingEffectiveAt())),
+                new Update().set("active_version_id", next.getId()).unset("pending_version_id")
+                        .unset("pending_effective_at").inc("activation_sequence", 1).inc("revision", 1),
+                PolicyState.class).getModifiedCount() == 1;
+    }
     public PublicationReceipt findManifestPublicationReceipt(String manifestId) {
         return mongo.findById(manifestId, PublicationReceipt.class);
     }
@@ -88,10 +124,14 @@ public class MongoSubscriptionRepository implements SubscriptionRepository {
     public void ensurePublicationStorage() {
         for (Class<?> type : new Class<?>[]{AdminConfigurationState.class, AdminPublicationReceipt.class,
                 PlanVersion.class, PolicyVersion.class, SubscriptionAccount.class, SubscriptionPeriod.class,
-                TrialReceipt.class, PolicyState.class, PublicationReceipt.class})
+                TrialReceipt.class, PolicyState.class, PublicationReceipt.class, SubscriptionProduct.class,
+                SubscriptionProductVersion.class, SubscriptionProductPublicationReceipt.class})
             if (!mongo.collectionExists(type)) mongo.createCollection(type);
         var resolver = new org.springframework.data.mongodb.core.index.MongoPersistentEntityIndexResolver(mongo.getConverter().getMappingContext());
         for (Class<?> type : new Class<?>[]{PlanVersion.class, PolicyVersion.class, SubscriptionPeriod.class, TrialReceipt.class, AdminPublicationReceipt.class})
+            resolver.resolveIndexFor(type).forEach(index -> mongo.indexOps(type).createIndex(index));
+        for (Class<?> type : new Class<?>[]{SubscriptionProduct.class, SubscriptionProductVersion.class,
+                SubscriptionProductPublicationReceipt.class})
             resolver.resolveIndexFor(type).forEach(index -> mongo.indexOps(type).createIndex(index));
         mongo.upsert(Query.query(Criteria.where("_id").is("GLOBAL")),
             new Update().setOnInsert("revision", 0L), AdminConfigurationState.class);

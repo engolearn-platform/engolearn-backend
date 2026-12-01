@@ -21,6 +21,8 @@ class TopicPageQueriesImpl implements TopicPageQueries {
     private static final String TITLE_EN = "title_en";
     private static final String TITLE_VI = "title_vi";
 
+    private static final List<CefrLevel> SUPPORTED_LEVELS = List.of(CefrLevel.A1, CefrLevel.A2, CefrLevel.B1, CefrLevel.B2);
+
     private final MongoTemplate mongoTemplate;
 
     TopicPageQueriesImpl(MongoTemplate mongoTemplate) {
@@ -34,6 +36,17 @@ class TopicPageQueriesImpl implements TopicPageQueries {
                                          @Nullable Integer cursorSortKey,
                                          @Nullable String cursorId,
                                          int limit) {
+        return publishedPage(cefrLevel, keyword, sortKey, cursorSortKey, cursorId, limit, false);
+    }
+
+    @Override
+    public List<Topic> findSupportedPublishedPage(String keyword, TopicRepository.SortKey sortKey,
+                                                   Integer cursorSortKey, String cursorId, int limit) {
+        return publishedPage(null, keyword, sortKey, cursorSortKey, cursorId, limit, true);
+    }
+
+    private List<Topic> publishedPage(CefrLevel cefrLevel, String keyword, TopicRepository.SortKey sortKey,
+                                      Integer cursorSortKey, String cursorId, int limit, boolean supportedOnly) {
         if (sortKey == null) {
             throw new IllegalArgumentException("sortKey is required");
         }
@@ -46,9 +59,8 @@ class TopicPageQueriesImpl implements TopicPageQueries {
 
         List<Criteria> filters = new ArrayList<>();
         filters.add(Criteria.where(PUBLISHED_POINTER).ne(null));
-        if (cefrLevel != null) {
-            filters.add(Criteria.where(LEVEL_FIELD).is(cefrLevel));
-        }
+        if (supportedOnly) filters.add(Criteria.where(LEVEL_FIELD).in(SUPPORTED_LEVELS));
+        else if (cefrLevel != null) filters.add(Criteria.where(LEVEL_FIELD).is(cefrLevel));
         if (keyword != null && !keyword.isBlank()) {
             filters.add(titleCriteria(keyword));
         }
@@ -64,9 +76,19 @@ class TopicPageQueriesImpl implements TopicPageQueries {
 
     @Override
     public List<Topic> findPublishedCandidates(@Nullable CefrLevel cefrLevel, @Nullable String keyword) {
+        return publishedCandidates(cefrLevel, keyword, false);
+    }
+
+    @Override
+    public List<Topic> findSupportedPublishedCandidates(String keyword) {
+        return publishedCandidates(null, keyword, true);
+    }
+
+    private List<Topic> publishedCandidates(CefrLevel cefrLevel, String keyword, boolean supportedOnly) {
         List<Criteria> filters = new ArrayList<>();
         filters.add(Criteria.where(PUBLISHED_POINTER).ne(null));
-        if (cefrLevel != null) filters.add(Criteria.where(LEVEL_FIELD).is(cefrLevel));
+        if (supportedOnly) filters.add(Criteria.where(LEVEL_FIELD).in(SUPPORTED_LEVELS));
+        else if (cefrLevel != null) filters.add(Criteria.where(LEVEL_FIELD).is(cefrLevel));
         if (keyword != null && !keyword.isBlank()) filters.add(titleCriteria(keyword));
         Query query = new Query(new Criteria().andOperator(filters.toArray(Criteria[]::new)));
         query.fields().include(ID_FIELD).include(PUBLISHED_POINTER);

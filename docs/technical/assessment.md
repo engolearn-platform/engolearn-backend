@@ -36,6 +36,16 @@ reports no eligible paper and start returns `NO_PAPER` before consuming quota. P
 new paper ID/version after validating its content/media; do not overwrite old published
 paper/media documents or re-number stored attempts.
 
+
+Studio and new Excel/published definitions use the shared catalog codes
+`MS-L-GIST`, `MS-L-SPECIFIC`, `MS-R-GIST`, `MS-R-SPECIFIC` and `MS-R-INFERENCE`.
+Studio reads existing drafts and accepts legacy workbook aliases (L01, L03, R02,
+R01 and R04 respectively). New saves/publications store canonical codes on the
+skills and each question. Historical snapshots and result ordering are retained.
+Grading, paper selection and the Learning Path mapping treat equivalent aliases
+as the same skill. Publishing a new series preserves the active version of other
+series. Publishing a revision replaces only the previous active version of its series.
+
 Snapshots without `rules_version` (or an earlier version) retain legacy Reading-first
 numbering and timing: 60s singles; Reading previews 90/120/150/240s plus 300s; Listening
 groups 120s plus 180s. Existing legacy active snapshots keep the 01/11 early-preview,
@@ -52,18 +62,35 @@ Controllers return typed `ApiResponse` DTOs; failures use `ProblemDetail`. No Ma
 module/dependency has been added. Root documents extend `BaseDocument`; embedded values
 implement `EmbeddedDocument`; owned persisted fields have explicit snake_case mappings.
 
-Collections: `assessment_papers`, `assessment_attempts`, `assessment_profiles`,
-`assessment_gates`, `assessment_grant_revocations`. The attempt embeds a copied
+Collections: `assessment_papers`, `assessment_attempts`,
+`assessment_gates`, `assessment_grant_revocations`, `assessment_paper_drafts`,
+and `assessment_audio_assets`. The attempt embeds a copied
 `AssessmentPaperSnapshotVo`, not an indexed paper root. History paginates/project rows
 without loading question snapshots. Indexes belong to models and feature configuration.
 The per-user gate serializes actions in real Mongo replica-set transactions. Consumption
-joins the start transaction; failed profile/attempt writes roll back consumption. Retries
+joins the start transaction; failed profile/attempt writes roll back consumption.
+The selected paper and audio are validated outside that transaction. The final start
+rechecks eligibility and publication while holding the same series gate as publish
+and archive. The timer starts after those checks. A withdrawn version returns
+`PAPER_CHANGED` before creating an attempt or consuming quota. Retries
 are bounded. Request/command IDs and answer sequences protect replays and stale writes.
 
-Assessment calls Subscription/Quota only through their public contracts and does not read
-their collections. It does not write User or Learning Path state. The result-provider contract is described below. A real Placement integration must supply
-`AssessmentBaselineSource`; absent baseline blocks starting. The dev baseline adapter is
-active only in `dev & !prod`. Demonstration papers/attempts are excluded outside development.
+Assessment gets an owned, completed baseline through `PlacementBaselineLookup`.
+When there is no valid baseline or prior result, an eligible new attempt is blocked.
+The test-only baseline adapter can fill a missing Placement baseline in `dev & !prod`.
+Demonstration papers and attempts are excluded elsewhere. The User contract stores
+the Placement starting level, latest periodic level, highest periodic level and last
+valid attempt in `user_profiles.assessment_progress`. The latest periodic level can
+decrease. For an official paper, `UserLevelPromotion` advances the shared learning
+unlock level `user_profiles.cefr_level` monotonically in the same result transaction.
+Existing rows in `assessment_profiles` are read only when embedded progress is absent.
+The next valid submission migrates their progress to the existing User profile without
+replacing its display name or unlock level. Keep the legacy data during rollout and let
+User repair missing profiles before retrying a write.
+The Learning Path contract exposes native results without writing plans. Official submission
+returns a retryable `ASSESSMENT_LEVEL_SYNC_UNAVAILABLE` if User cannot promote its profile.
+The result transaction rolls back. A normal registered user has a User profile; repair
+missing profiles in imported accounts through the owning User flow before retrying.
 
 ## Learning Path result contract
 
@@ -78,6 +105,14 @@ counts, percentages and contract band values. Returned collections are defensive
 The calls never settle or grade an active attempt, consume quota, or write grants/results.
 They are independent of full-analysis display grants, as the earlier `latest` contract was.
 The frontend result/review APIs still apply their existing Subscription display policy.
+
+AI Companion uses the separate `AssessmentCompanionResults.latestForCompanion(userId)`
+capability. It returns the latest owner-scoped READY result and official scaled score,
+with `PREVIEW` visibility limited to the first two of five skill rows and `FULL` visibility
+limited to all five under the same stored/current grant rule as the result screen. A current
+grant is evaluated without persisting it; result reads never settle an attempt or write grants.
+The DTO excludes question content and all skill rows hidden by the display policy. The
+Learning Path `AssessmentResults` contract remains unchanged.
 
 Learning Path owns eligibility, pool-name mapping, frozen baselines and path creation.
 Assessment does not write Learning Path state or populate the legacy `attempts` /
@@ -100,7 +135,7 @@ missing/unknown fields, fractional integers, invalid UUIDs and payloads above 4 
 | GET /attempts/{id} | Current state; requires binding |
 | PUT /attempts/{id}/answer | question 1..50, sequence 0..JS-safe integer, choice null/0..3, UUID commandId |
 | POST /attempts/{id}/next | Same body; version 2 only permits the open Listening single |
-| POST /attempts/{id}/finish-stage | unitIndex 10..13 and phase READING_PREVIEW or ANSWER, UUID commandId; actual snapshot/unit/phase must match |
+| POST /attempts/{id}/finish-stage | unitIndex 10..13 and phase READING_PREVIEW, LISTENING_WAIT or ANSWER, UUID commandId; actual snapshot/unit/phase must match |
 | POST /attempts/{id}/submit | confirmed=true, binding; grade at most once |
 | POST /attempts/{id}/abandon | confirmed=true, owner; also clears an old active conflict |
 | POST /attempts/{id}/audio | unitIndex 0..25, UUID issueId, binding; one issuance/unit, identical retry allowed |
@@ -109,7 +144,7 @@ missing/unknown fields, fractional integers, invalid UUIDs and payloads above 4 
 | GET /attempts/{id}/review | READY only; original selections/key/explanations/transcripts |
 | GET /attempts/{id}/review/audio/{index} | READY owner only; replay allowed |
 
-Version-2 finish-stage accepts only Listening passage indices 10/11 in ANSWER. Legacy
+Version-2 finish-stage accepts only Listening passage indices 10/11 in LISTENING_WAIT or ANSWER. Legacy
 preview indices 10..13 remain valid only for legacy snapshots. Replaying an earlier command
 cannot extend a deadline or end the next group. Version-2 taking state adds `rulesVersion`,
 `audioStartsAt`, and `questions` (one single, five group questions or all thirty Reading
@@ -128,25 +163,49 @@ running until expiry. There is no pause, resume or clock-bypass endpoint.
 
 ## Media, analysis access and release boundaries
 
-`engolearn.assessment.media-directory` defaults to `./assessment-media`. Immutable PCM WAV
-files are SHA-256 checked and at most 4 MB. Version-2 single audio is at most 28s; legacy
-single audio at most 50s; passage audio at most 120s. Twelve distinct official paths plus
-`sound-check.wav` are required. Validate all resources before consumption. Normal official
-playback has no replay/seek/rate controls; review may replay. Audio-failure observations do
-not extend deadlines, issue attempts or refund quota. Browser playback cannot provide DRM.
+In `dev`, the development fixture reads PCM WAV from `ASSESSMENT_MEDIA_DIRECTORY`,
+defaulting to the bundled sample folder. Uploaded draft files use Media in both profiles.
+Studio preview of a saved revision and publication verify every listening WAV. Start
+verifies the opening WAV and performs the existing reference checks for later units.
+Media verifies the full download against the recorded size and the SHA-256 from PCM
+validation at upload. Local dev fixtures retain their file, digest and duration checks.
+Start reads at most one 4,000,000-byte file from the provider. Studio checks up to 12
+WAVs in listening order and reports the first failure. A failure reports the affected unit, keeps the
+draft and live paper intact, or leaves Start without an attempt and quota usage.
+The checks run before the write transaction, which rechecks the paper or draft revision
+and, for Start, the learner eligibility. Later playback uses its existing failure flow.
 
-Premium assessment count is provider-configured. The isolated demo uses Free 1, Trial 2,
-Premium 2 and consistent displayed benefits; this is not a global hardcoded entitlement.
+Cloud playback reads verified WAV bytes via `MediaManagement` after binding,
+phase or review authorization. Media keeps the authenticated CDN URL server-side.
+The existing Assessment response carries the verified WAV as base64 with `no-store`.
+For a taking request, the server reads the WAV outside the transaction and rechecks
+the unit, deadline and issue ID before accepting issuance.
+The same issue ID may retry issuance while the unit is
+open. New papers and snapshots store `audio_media_id` where available. A migrated legacy
+snapshot resolves its original SHA-256 through `assessment_audio_assets`, preserving its
+content and timestamps. Setup of the separate sound-check reference is explicit.
+Missing media reports a service failure. Tests and scripts are described in the
+[production handoff](../../tools/assessment/README.md).
+
+The Assessment limits are 4,000,000 bytes per WAV, 28 seconds for a new single, 50 seconds
+for a legacy single or sound check, and 120 seconds for a group. Check the original
+audio and transcript before release. Producer preflight validates content before quota
+consumption. Taking keeps its existing lack of replay, seek and rate controls. Review
+allows seeking and replay, with fresh authorization on a delivery retry. Audio failures
+do not extend deadlines, issue attempts or refund quota.
+
+Premium assessment count is provider-configured. The current subscription-development-sample uses Free 1, Trial 2,
+Premium 5 and consistent displayed benefits; this is not a global hardcoded entitlement.
 Already issued Subscription snapshots are preserved. Full-analysis grants survive ordinary
 expiry. A verified refund must call `AssessmentGrantRevocation` with the exact correlated
-source (`scope:snapshotId:effectiveAt`), preserving other grants and scores. Current main
-includes Payment/Subscription durable messaging, but an Assessment refund consumer has not
-been added in this change. Entitlement expiry must not be treated as a refund.
+source (`scope:snapshotId:effectiveAt`), preserving other grants and scores. The
+Subscription outbox publishes only after accepting the correlated full refund. Assessment
+consumes the fact idempotently; ordinary entitlement expiry emits no revocation.
+Historical refunds already processed before this change need a separately reviewed backfill.
 
-Before public release: integrate real Placement/baseline and exact refund delivery,
-professionally review questions/audio, configure HTTPS/secure cookies and private secrets,
-validate Mongo transaction permissions and backup/restore, retain historical assets, and run
-full CI plus real-browser acceptance on staging. Per-second state polling currently writes
+Before public release, review questions and WAVs, configure HTTPS and private secrets,
+validate Mongo transaction permissions and backup/restore, register historical audio, and
+run full CI plus browser acceptance on staging. Per-second state polling currently writes
 serialized state; measure concurrency before making capacity/availability claims.
 
 ## Running and verification
@@ -174,14 +233,14 @@ and its [WAV files](../../tools/mongo-json-importer/samples/assessment-media). T
    `skip` keeps the existing copy. Use a fresh dev database to test this exact fixture if the
    existing copy is different.
 
-2. Run the backend in profile `dev` with the media path below. If the development catalog
-   has not been published, follow the [Subscription development seed](../../tools/subscription/README.md)
-   for that same database. To combine both startup options for the initial catalog publication,
-   append ` --engolearn.subscription.publish-manifest=tools/subscription/dev-main-manifest.json`
-   inside the quoted `-Dspring-boot.run.arguments` value.
+2. If the shared development Subscription catalog is absent, import it separately using
+   the explicit [Subscription sample](../../tools/mongo-json-importer/README.md#development-subscription-catalog)
+   command against the same local database. The Assessment sample already contains the demo
+   account's initial Subscription record. Then run the backend in profile `dev` with the media
+   path below; there is no startup publication flag.
 
    ```powershell
-   .\mvnw.cmd spring-boot:run '-Dspring-boot.run.arguments=--engolearn.assessment.media-directory=./tools/mongo-json-importer/samples/assessment-media'
+   .\mvnw.cmd spring-boot:run '-Dspring-boot.run.profiles=dev' '-Dspring-boot.run.arguments=--engolearn.assessment.media-directory=./tools/mongo-json-importer/samples/assessment-media'
    ```
 
 3. Run the frontend from `feat/proficiency-check` and open `/assessment` as an authenticated
@@ -191,25 +250,17 @@ and its [WAV files](../../tools/mongo-json-importer/samples/assessment-media). T
    and preparation reports `paperAvailable: true` and `baselineValid: true`.
    Then use the sound check, start and submit a test attempt, and verify the new entry in History.
 
-The paper import does not create a login, publish Subscription policy or supply Placement results.
-For a newly registered test account in an isolated dev database, first publish the dev catalog,
-then publish a separate account-only manifest through the same Subscription startup option:
+For the signed-in Placement-to-Assessment journey on a clean development machine,
+use [the isolated local demo](../../tools/assessment/README.md#chạy-placement--đánh-giá-định-kỳ-trên-máy-thử).
+It seeds a published Placement form and a separate published version-2 periodic paper.
+`baselineValid` means the account already qualifies by result. `paperAvailable`
+means the current environment has a published periodic paper eligible for selection.
+A valid Placement result alone cannot make a periodic paper available.
 
-```json
-{
-  "manifestId": "assessment-dev-reviewer-account-unique-id",
-  "environment": "development-only",
-  "plans": [],
-  "policies": [],
-  "accounts": [
-    { "userId": "<id from GET /api/v1/auth/me>", "trialUsed": false, "provenance": "NEW_ACCOUNT" }
-  ]
-}
-```
-
-Use a unique manifest ID and only provision an account verified as newly registered and missing
-its Subscription record. Keep this local manifest under `.artifacts/`. For a test-only baseline,
-import a separate local JSON file with
+The paper-only import does not create a login or supply Placement results. For a newly registered
+test account in an isolated development database, register it normally after importing the
+development catalog; normal registration creates its Subscription account. Do not use the
+retired account-only manifest. For a test-only baseline, import a separate local JSON file with
 `{"collections":{"assessment_dev_baselines":[{"_id":"<same user id>","valid":true,"level":"A2"}]}}`
 using the same dry-run workflow. Set `MONGO_IMPORT_OBJECT_ID_FIELDS=none` in the importer-local
 `.env` for that file so the baseline lookup sees a **string** key. Restore the previous importer
@@ -231,3 +282,112 @@ account and four historical attempts. For the shared Learning Path dataset, Subs
 account initialization and current demo limits, follow the
 [importer guide](../../tools/mongo-json-importer/README.md#shared-assessment--learning-path-demo).
 Learning Path Listening audio placeholders do not affect the 13 supplied Assessment WAV files.
+
+### AI Companion assessment history
+
+`AssessmentCompanionResults.historyForCompanion(learnerId, query)` returns a bounded
+page of READY dated owner results (limit 2–5), ordered by submitted time descending
+then ID descending. Only dev without prod can include demonstration attempts.
+It uses the same PREVIEW/FULL mapping as latest, rechecking stored revocations
+and current entitlement for each returned attempt, without persisting a grant.
+The versioned continuation is owner, profile and page-limit bound; an anchor
+must still be an eligible result for that owner. Continuation does not guarantee
+a database snapshot across requests.
+
+History rows carry the visible summary and a pinned paper fingerprint (ID,
+version, rules version, demonstration flag) for internal comparison. The
+Companion adapter omits fingerprint IDs from model-facing evidence and omits
+skills in SUMMARY mode; see [runtime](ai-companion/runtime-flows.md#phase-1-business-reads). Only compare distinct dated non-demo
+attempts with the same pinned paper/version/rules and matching visible skill
+code/section and positive equal denominator; exclude unavailable or mismatched
+metrics. Such differences are descriptive observations, not validated progress
+or global trends. No hidden skills, grants, raw attempts, or question content
+are exposed through this contract. Invalid cursors/queries and unavailable
+history are typed failures, never empty-success substitutes.
+
+## F03 — quản trị và xuất bản đề
+
+`CONTENT_MANAGER` và `ADMIN` có quyền dùng `/api/v1/assessment/admin/drafts`. GET trả danh sách tóm tắt theo trang (tham số `page` từ 0, 25 mục). POST nhận `series` và `name`. Nếu series đã có đề, sao chép phiên bản lớn nhất sang nháp kế tiếp. Nếu chưa có, tạo bản 1 rỗng. GET và PUT tại `/{series}` mở và lưu nội dung. PUT nhận tên, kỹ năng, phần/câu và revision lấy từ lần đọc gần nhất. Cho phép lưu thiếu nội dung và đáp án. Giao diện dùng null cho đáp án chưa chọn và 0–3 cho A–D.
+
+Nháp ở collection `assessment_paper_drafts`, khóa duy nhất theo series. Tạo trùng trả 409 DRAFT_EXISTS. Ghi theo khóa và revision trong một cập nhật MongoDB. Ghi cũ trả 409 STALE_DRAFT. Máy chủ giữ audio được sao từ đề nguồn theo vị trí hoặc gắn WAV mới bằng SHA-256
+đã đăng ký. Các thao tác quản trị đều qua kiểm quyền ở service.
+
+- POST `/{series}/preview` với revision để kiểm ma trận và xem nội dung. GET
+  `/{series}/preview/audio/{unit}?revision=...` cấp audio xem thử. Preview thành công ghi người xem đúng revision. Không tạo lượt hay trừ quota.
+- GET `/skill-catalog` cấp mã, tên và phần thi từ contract Assessment. Phiên bản 2 chỉ
+  nhận mapping đã thống nhất với Learning Path; phạm vi hiện có là R01, R02, R04, L01, L03.
+- POST `/{series}/review` xác nhận chính người đó đã mở preview cho revision hiện tại.
+  PUT lưu mới xóa dấu đã xem và xác nhận cũ.
+- POST `/{series}/publish` yêu cầu revision đã duyệt. Việc tạo bản xuất bản,
+  ngừng cấp phiên bản trước và bỏ nháp nằm trong một giao dịch MongoDB. Media được
+  chuẩn bị trước giao dịch và revision được kiểm lại trong giao dịch.
+  Gửi lại revision đã xuất bản trả về đúng phiên bản đó.
+- DELETE `/{series}?revision=...` chỉ xóa nháp khớp revision. GET
+  `/api/v1/assessment/admin/papers` liệt kê phiên bản. POST
+  `/api/v1/assessment/admin/papers/{series}/{version}/archive` ngừng cấp đúng phiên bản đó.
+  Đề đã phát hành, lịch sử và WAV còn dùng được giữ nguyên. Media phase 1 chưa có xóa file
+  công khai, nên việc dọn asset không còn tham chiếu phải qua quy trình vận hành riêng.
+
+## Version 2 listening navigation
+
+During the two-second preparation, Next on an unanswered single sends the current question
+with a null choice. The server locks that single and opens the next unit. Choices become
+editable when preparation ends. Inside a five-question group Next moves focus locally,
+retaining the same audio, editable scope and deadline. Confirming the end of the current
+group may close it during preparation. A confirmation crossing the audio-start boundary
+remains valid for the same unit. Old-unit and duplicate commands cannot close a later group.
+
+Admin draft creation may supply expectedSourceId. If supplied, the latest paper must match that ID under the series transaction or the server returns 409 DRAFT_SOURCE_CHANGED. The local import instructions are in tools/assessment/README.md.
+
+### Studio micro-skill and workbook import
+
+Studio uses the [shared micro-skill catalog](microskill/README.md) through
+`MicroSkillLookup`. Seed that catalog before authoring. The five workbook mappings retain
+their PFC codes and join the catalog by immutable canonical name and section.
+
+| PFC code | Shared seed ID |
+| --- | --- |
+| R01 | MS-R-SPECIFIC |
+| R02 | MS-R-GIST |
+| R04 | MS-R-INFERENCE |
+| L01 | MS-L-GIST |
+| L03 | MS-L-SPECIFIC |
+
+The Studio skill list only includes active mapped entries. Draft save and import, and
+publication retain the selected definitions in their Mongo transaction. If a mapped skill
+is deactivated during Media preflight, publication retains the existing draft and live paper.
+The shared management API uses revision-checked updates. The Studio management card is
+shown to ADMIN. The shared API retains its CONTENT_MANAGER permission.
+
+Assessment result and review responses display the current Vietnamese catalog label for
+mapped skills, including inactive entries. Older unmapped results use their stored label.
+Scoring, workbook codes, paper/attempt snapshots and Learning Path pool keys are unchanged.
+Learning Path uses the same catalog for eligibility and Vietnamese labels.
+
+For an older local PFC test database with legacy R/L documents inside `micro_skills`,
+follow the [catalog transition](../../tools/mongo-json-importer/README.md#seed-the-shared-micro-skill-catalog)
+before starting this backend.
+
+ADMIN and CONTENT_MANAGER use `/api/v1/assessment/admin/draft-imports`.
+Download the template envelope at GET `/template`. In the demonstration environment,
+set `ASSESSMENT_WORKBOOK_EXAMPLE_SERIES` after Studio review and publication of
+the named version-2 example. The download uses the published content and the
+import endpoint refuses its series code. An unset setting returns the blank
+template. Studio roles can request `/skill-catalog?includeInactive=true` when
+displaying mappings for inactive definitions. POST `/inspect-audio` validates a
+single WAV and returns its digest and duration. POST `/preview` accepts multipart
+`workbook` and JSON part `manifest`. It validates the three template sheets and
+reuses the Assessment paper matrix. Preview uses the selected local WAVs in the
+browser. The inputs use 50 questions, 26 units and 12 distinct PCM WAVs.
+`De.AmThuWav` can reference a separate, optional WAV (at most 50 seconds).
+
+After confirmation, the browser sends each checked WAV and its digest through
+the existing protected Assessment-to-Media endpoint. The final multipart POST
+accepts the same workbook, manifest and preview `token`, verifies registered Media
+against the manifest, then writes the draft and one durable import receipt in
+the existing series transaction. Retries reuse registered assets and return the
+same draft. A completed receipt prevents the same package from creating a new
+draft after publication or deletion. An upload interrupted before commit can leave
+reusable Media assets. Existing draft preview, review and publication remain
+bound to the saved revision. Use the separate sound-check action to change the
+global WAV. Dev can use its packaged sound before a global asset is registered.

@@ -9,17 +9,17 @@ Run commands from the repository root:
     Copy-Item .env.example .env
     Copy-Item .\tools\mongo-json-importer\.env.example .\tools\mongo-json-importer\.env
 
-    # Check every JSON file in samples/; writes nothing
+    # Check default JSON files recursively under samples/; writes nothing
     .\tools\mongo-json-importer\import.ps1 -DryRun
 
-    # Import every JSON file in samples/
+    # Import default JSON files recursively under samples/
     .\tools\mongo-json-importer\import.ps1
 
     # Check or import one specific JSON file
     .\tools\mongo-json-importer\import.ps1 -File .\tools\mongo-json-importer\samples\example.json -DryRun
     .\tools\mongo-json-importer\import.ps1 -File .\tools\mongo-json-importer\samples\example.json
 
-When -File is omitted, all *.json files directly inside tools/mongo-json-importer/samples/ are loaded in filename order. Every input file is parsed and preflighted before the first write.
+When -File is omitted, JSON files under tools/mongo-json-importer/samples/ are discovered recursively in sorted full-path order. A directory containing an empty or text .importer-explicit-only marker (and its descendants) is excluded from automatic discovery; -File still works there. Grammar and Placement module bundles retain their explicit-file-only workflow because they contain alternative versions or require module-owned setup. Every selected input file is parsed and preflighted before the first write.
 
 ## Input format
 
@@ -40,7 +40,7 @@ Each file contains a top-level collections object. Each property name is a Mongo
 - MongoDB Extended JSON supports ObjectId, Date, Decimal128, and binary values.
 - By default, 24-character hexadecimal strings in fields named _id, ending in _id, or ending in _ids are converted to BSON ObjectId. Arrays in matching *_ids fields are converted element by element. Other strings are unchanged.
 - Set MONGO_IMPORT_OBJECT_ID_FIELDS in the tool-local .env to a comma-separated list of exact field names or wildcard patterns. Use "none" to disable conversion. This lets datasets with string-based identifiers opt out or define their own conventions.
-- The importer validates the JSON envelope, document shape, and duplicate input IDs. It does not validate domain schemas or cross-collection references.
+- The importer validates the JSON envelope and document shape. Duplicate IDs within a single file are rejected. Across selected files, identical Extended JSON documents (including field order and explicit type declarations) are imported once and counted as identicalCrossFileDuplicates; differing documents with the same collection and ID fail preflight regardless of the conflict policy. It does not validate domain schemas or cross-collection references.
 
 ### Datasets with string user IDs
 
@@ -92,6 +92,7 @@ replace is destructive. Use -DryRun first and inspect the report.
 
 - -DryRun always performs read-only preflight and never writes.
 - The tool refuses system databases and database names that look like production.
+- The name check rejects `admin`, `config`, `local` and names with a `prod` or `production` token bounded by the start/end of the name or `_`/`-`. This is only a guard against obvious targets: it does not prove that a database is disposable or non-production. Confirm the configured target before every dry-run or write, and use these sample datasets only with a local development database.
 - All input files are preflighted before writes. A fail conflict therefore prevents all writes.
 - MongoDB writes are batched, not transactional. If a later batch fails, earlier successful batches remain.
 - MONGO_IMPORT_CONTINUE_ON_ERROR=true attempts later batches after a failed batch; it does not roll back successful writes.
@@ -107,19 +108,99 @@ replace is destructive. Use -DryRun first and inspect the report.
 - Invalid JSON, missing collections, or missing _id: fix the input file before retrying.
 - Import error: inspect the report. Earlier successful batches are not rolled back.
 
+## Local management accounts
+
+`samples/management-accounts.importer.json` adds demo `ADMIN` and `CONTENT_MANAGER` accounts, each with a profile and initial subscription record. It is included in the all-samples import. Use it only with a disposable local database and the default `skip` policy. See the [auth runbook](../../docs/runbooks/user-auth.md#seed-the-first-management-accounts) for login credentials.
+
+## Development Topic samples
+
+The Topic examples are development content fixtures. Select each file explicitly so unrelated
+samples are not included. Their identifiers and references are BSON strings, so set
+`MONGO_IMPORT_OBJECT_ID_FIELDS=none` in the importer-local `.env` before both dry-run and import.
+This overrides the generic 24-hex ObjectId conversion for `_id` and `*_id` fields. If you use
+`none` for the mixed Assessment/Learning Path datasets as well, preserve that setting; restore
+the prior value only when switching to a dataset that depends on automatic ObjectId conversion.
+
+```powershell
+.\tools\mongo-json-importer\import.ps1 -File .\tools\mongo-json-importer\samples\a1-shopping-deep-v3.json -DryRun
+.\tools\mongo-json-importer\import.ps1 -File .\tools\mongo-json-importer\samples\a1-shopping-deep-v3.json
+.\tools\mongo-json-importer\import.ps1 -File .\tools\mongo-json-importer\samples\all-cefr-topic-samples-v2.json -DryRun
+.\tools\mongo-json-importer\import.ps1 -File .\tools\mongo-json-importer\samples\all-cefr-topic-samples-v2.json
+.\tools\mongo-json-importer\import.ps1 -File .\tools\mongo-json-importer\samples\daily-routine-a1-v1.json -DryRun
+.\tools\mongo-json-importer\import.ps1 -File .\tools\mongo-json-importer\samples\daily-routine-a1-v1.json
+.\tools\mongo-json-importer\import.ps1 -File .\tools\mongo-json-importer\samples\self-introduction-a1-v1.json -DryRun
+.\tools\mongo-json-importer\import.ps1 -File .\tools\mongo-json-importer\samples\self-introduction-a1-v1.json
+```
+
+Review each preflight report and confirm the local database target before importing. The
+examples do not establish that any production database contains these records or that an
+import has been run. Use the application in `dev` to verify the resulting content.
+
+## Development Subscription catalog
+
+`samples/subscription-development-sample.json` contains demonstration Free and Premium plan
+versions, Free/Trial/Premium policy versions, their policy-state pointers and three development
+account records. It
+replaces the former runtime manifest workflow. Import only this file to a disposable local
+development database with the default `skip` policy:
+
+```powershell
+.\tools\mongo-json-importer\import.ps1 -File .\tools\mongo-json-importer\samples\subscription-development-sample.json -DryRun
+.\tools\mongo-json-importer\import.ps1 -File .\tools\mongo-json-importer\samples\subscription-development-sample.json
+```
+
+Inspect the dry-run report and target database before confirming the import. This sample is
+not a production catalog or evidence of production data. Admin catalog changes continue to
+use the Subscription Admin API and preserve its validation and audit behavior.
+
+For a fresh disposable development database, this sample includes AI Companion quota rules for Free (10,000,000), Trial (50,000,000), and Premium (50,000,000) tokens per day for local AI evaluation only. As a temporary development fixture, all three Trial quota rules and benefit texts match Premium (7,200 speaking seconds/day, 5 assessment attempts/month, 50,000,000 AI tokens/day). The independent Trial policy remains in the current implementation pending domain redesign; this is not a production pricing decision. See ../../docs/technical/subscription/trial-product-handoff.md. Import the catalog before registering learners; Quota derives its snapshots from Subscription at runtime. Do not seed or overwrite Quota snapshots, counters, projections, or ledgers separately. Verify a new account through GET /api/v1/quota/me/usage and confirm AI_COMPANION_TOKEN_USAGE is available with used=0. Reimport with skip is safe only for identical catalog versions; if an existing database has older policy versions, publish a new version instead of editing an immutable snapshot.
+
+For AI Companion quotas in an existing database, use the existing Admin Free/Trial/Premium publication flow. Managed Premium changes must use the existing product draft and publish flow; use the legacy policy path only where applicable. Preserve the other quota rules. If versions are already imported, `skip` leaves them intact. Do not use replace to update an existing catalog or learner database.
+
+## Rich learner demo
+
+The file `samples/rich-learner/rich-learner.json` is a learner-only overlay for one synthetic account (271 documents in 10 collections). Shared catalog records are owned by the original module samples and must not be copied into this overlay. Account IDs, references and historical embedded Assessment/ Learning Path snapshots remain unchanged.
+
+Dependencies are `subscription-development-sample.json` (plan/policy catalog), `assessment-demo.json` (assessment paper), `learning-path-demo.json` (question pool and passages), and the Topic samples `a1-shopping-deep-v3.json`, `all-cefr-topic-samples-v2.json`, `daily-routine-a1-v1.json`, `self-introduction-a1-v1.json`. These files and the overlay are included by default recursive discovery.
+
+On a fresh local development database use the normal importer with `MONGO_IMPORT_OBJECT_ID_FIELDS=_id` and `MONGO_IMPORT_CONFLICT_POLICY=skip`; review `-DryRun` before applying. Required ObjectId references use explicit Extended JSON; owner IDs remain strings. To import only the overlay with `-File`, first ensure its shared dependencies already exist. The generic importer does not validate those dependencies. Historical dates are fixed; skip preserves existing learner progress and catalog records. This change does not migrate or overwrite existing database documents.
+
+Do not add new copies of shared catalog records to learner overlays; extend the owning module sample instead. Conflicting duplicate IDs across input files still fail preflight, irrespective of database conflict policy.
+
 ## Shared Assessment / Learning Path demo
 
-The two datasets use account `pfc-demo-learner-v2`:
+The two datasets use account `pfc-demo-learner-v2`. The Assessment file also includes that
+account's initial Subscription record, so it does not need a separate account-publication
+manifest. The broader development catalog remains a separate explicit import described above:
 
 | File in samples/ | Collections / documents |
 | --- | --- |
-| `assessment-demo.json` | 8 / 11: demo account/profile, baseline/gate, version-2 paper, four historical attempts and Assessment profile |
-| `learning-path-demo.json` | 4 / 766: 6 paths, 390 referenced question snapshots, 360 pool questions and 10 passages |
+| `assessment-demo.json` | 8 / 11: demo account/profile with periodic progress, Subscription account, baseline/gate, version-2 paper and four historical attempts |
+| `learning-path-demo.json` | 5 / 1160: 6 paths, 390 referenced question snapshots, 660 pool questions, 70 passages and 34 Media assets |
 
 The Assessment file replaces `assessment-paper-v2.json`; keeping the old file alongside it
 would duplicate the paper ID during multi-file preflight. No `attempts` or `micro_skill_results`
 projection is included. Snapshot/path IDs remain ObjectIds; owner IDs are strings. The 210
 orphaned local question snapshots are not part of the shared dataset.
+
+### Seed the shared micro-skill catalog
+
+Use `samples/micro-skills.json` with `MONGO_IMPORT_CONFLICT_POLICY=skip`. Run the
+importer's dry run for that file, then import it before authoring PFC content or
+creating a Learning Path. Fresh databases only need this import.
+
+If a local PFC test database already contains legacy documents keyed by R01/R02/R04/L01/L03
+or pending R/L codes, the shared catalog's unique indexes require moving the legacy
+documents before starting the backend. Stop the old backend, use a mongosh connection
+to that exact test database on its replica set, and set `PFC_CATALOG_DATABASE` to its
+name. Run `mongosh --file tools/assessment/archive-legacy-micro-skills.mongosh.js`
+with your usual connection arguments and `PFC_CATALOG_MODE=plan` first. Set the mode
+to `apply` for the same command after checking the reported IDs. The Mongo transaction
+copies those entries to `pfc_legacy_micro_skills` and removes them from the live
+catalog together. Reruns act only on remaining legacy rows. Existing shared rows,
+papers, drafts, attempts and audio references are preserved. Review any archived label,
+status or pending code before manually applying it to the shared catalog by agreement
+with the Learning Path owner.
 
 ### Import and initialize
 
@@ -139,20 +220,18 @@ Inspect the reports and enter IMPORT when prompted. Skip preserves existing IDs,
 practice progress; reimporting does not reset dates, quota, cooldown, grants or ownership of
 existing documents. Do not use replace against an existing learner database to force a replay.
 
-Initialize the shared Subscription catalog on a fresh database using its
-[existing seed](../subscription/README.md), then initialize only this demo account with
-[the account-only manifest](../subscription/assessment-learningpath-demo-account.json).
-The manifest is published through the backend, never passed to this importer. Existing
-catalogs must not be republished or overwritten to add this account.
+Import the shared catalog only if the target database does not already have it. The Assessment
+file initializes the demo account without republishing or overwriting the catalog. Existing
+documents are skipped by default; importing does not replace current policy or learner state.
 
 Run the backend with `dev` active, `prod` absent, and the existing Assessment audio directory:
 
 ```powershell
-.\mvnw.cmd spring-boot:run '-Dspring-boot.run.arguments=--spring.profiles.active=dev --engolearn.assessment.media-directory=./tools/mongo-json-importer/samples/assessment-media --engolearn.subscription.publish-manifest=tools/subscription/assessment-learningpath-demo-account.json'
+.\mvnw.cmd spring-boot:run '-Dspring-boot.run.profiles=dev' '-Dspring-boot.run.arguments=--engolearn.assessment.media-directory=./tools/mongo-json-importer/samples/assessment-media'
 ```
 
-After the account publication succeeds, omit the publish-manifest argument on normal restarts;
-keep the profile and media directory. All 13 Assessment WAV files are already committed.
+Keep the profile and media directory on normal restarts. All 13 Assessment WAV files are
+already committed. No Subscription publication flag is required at startup.
 
 ### Demo account and flows
 
@@ -173,7 +252,59 @@ Public development credentials: `assessment-demo@example.test` / `EngoLearn-Demo
 
 Historical dates are fixed. Startup/scheduled lifecycle processing may close days, advance
 weeks or cancel overdue active paths as time passes; importing with skip does not restart them.
-**Learning Path Listening audio is not supplied:** its five audio URLs are example.com
-placeholders. Question rendering, answers, grading and review can be demonstrated, but real
-Listening playback cannot. Assessment audio is a separate, complete set; it must not be
-substituted for unrelated Learning Path exercise audio.
+The file also includes the new B1-V2 catalog: 60 DRAFT passages, 300 DRAFT questions
+and 30 protected Cloudinary recordings. These retain their DRAFT status and require
+normal editorial review/publication; consolidation does not activate them or retire
+the legacy catalog. There is one shared Learning Path import file, with no separate
+Media import required.
+
+The 240 saved Listening snapshots in this demo reference four additional protected Cloudinary
+Media assets, included in the same file (34 Media assets total). Configure the backend for the same Cloudinary
+account holding those recordings. Source pool/passages are preserved as historical demo
+content; their legacy URLs are not the delivery source for migrated saved snapshots.
+Use the [legacy migration record](../../docs/technical/learningpath/learning-path-legacy-audio-migration-2026-11-27.md)
+for the historical snapshot migration scope. Do not replace existing learner collections
+with demo data to migrate audio. Assessment recordings must not be substituted for
+unrelated Learning Path exercises. Cancelled-path access rules remain unchanged.
+
+## Shared Placement V3 data
+
+Use `samples/placement-v3-questions.importer.json` (320 DRAFT questions) and
+`samples/placement-v3-test-sets-v2.importer.json` (one portable DRAFT snapshot).
+The V1 `placement-v3-test-sets.importer.json` stays frozen for historical attempts;
+new setup commands do not import or overwrite it. WAVs live in
+`samples/placement-media/` and BE serves them through the frontend API proxy.
+
+From backend root, use `tools/placement/setup-local.ps1` for read-only preflight
+and add `-Apply` to import. This wrapper compares existing content before calling
+the unmodified generic importer with skip; different content aborts without
+replacement. It selects only questions + V2 and never resets attempts. Do not use
+the default all-samples import just to enable Placement.
+
+See [Placement local runtime](../../docs/technical/placement/placement-local-runtime.md)
+for prerequisites, fresh-clone setup, environment isolation and legacy V1 audio.
+
+## Shared Placement/Grammar demo state
+
+Optional module-owned setup after the generic importer; requires Node22.18+ and a running BE. Generic importer behavior/settings stay unchanged. The shared target is7 Placement Published/9 Draft forms and39 Grammar Published/4 Draft-ready Topics (99 Published/7 Draft-ready Lessons), defined by the existing catalog and Grammar metadata.demo_state.
+
+From the backend root, with the existing datasets imported:
+
+```powershell
+# Read-only preflight (prompts for an existing app ADMIN; password is not saved)
+.\tools\mongo-json-importer\setup-placement-grammar-demo.ps1
+# Only after reviewing the target and preflight, type DEMO when prompted
+.\tools\mongo-json-importer\setup-placement-grammar-demo.ps1 -Apply
+```
+
+Default API base is http://localhost:8080/api/v1. Override -ApiBaseUrl when necessary; non-local targets require -AllowRemote and explicit environment review. Credentials go to the selected app API, not Mongo. Remote APIs require HTTPS; the tool does not downgrade secure cookies. Login may create an Auth session; dry-run changes no curriculum/progress, and the tool logs out its own session on completion. Automation can use process-only ENGOLEARN_DEMO_EMAIL / ENGOLEARN_DEMO_PASSWORD with the Node script; never commit filled values.
+
+The tool preflights the entire canonical curriculum before the first content write, refuses missing/mismatching content, pending drafts, unexpected archives or a demo-reserved Topic already Published, and uses normal Grammar Ready/Publish APIs with current version tokens. Placement is verification-only: exact7/9 status, snapshot/live question content and Cloudinary public_id/format must match the approved catalog before any Grammar write. It never imports, deletes, overwrites content, unpublishes, or resets personal learning data. Publication creates immutable revisions and audits through BE. All149 Grammar roots and16 current forms must match the shared IDs/content/order; existing extra content and historical versions are left alone.
+
+Actions are atomic per existing API transaction, not one transaction across all Topics. If another editor changes data or a request fails, the tool stops; previous completed publications remain. Review and rerun dry-run to continue, never restore an older seed over progress. Already matching state yields0 actions. Equal publication status does not mean identical historical revision numbers/timestamps between machines.
+
+For the exact files and empty-namespace import prerequisites, see [Grammar](samples/grammar/README.md) and [Placement](samples/placement/README.md). Pulling code or starting the app never silently runs setup.
+
+## Micro-skill catalog
+
+`samples/micro-skills.json` contains the ten shared bilingual definitions with fixed string IDs. Import before new Learning Path recommendation/authoring flows; use `-File` for a targeted import and `-DryRun` first. Prefer `skip` to preserve edits. Do not reset reference protection on seed entries. [Schema, commands and handoff](../../docs/technical/microskill/README.md).
