@@ -1,6 +1,5 @@
 package fit.iuh.engolearn.topic.service.impl;
 
-import fit.iuh.engolearn.dictionary.contract.VocabularyLookup;
 import fit.iuh.engolearn.topic.dto.request.TopicItemContextRequest;
 import fit.iuh.engolearn.topic.dto.request.TopicItemVocabularyRequest;
 import fit.iuh.engolearn.topic.dto.request.TopicItemExpressionsRequest;
@@ -48,7 +47,6 @@ public class TopicManagementResourceServiceImpl implements TopicManagementResour
     private final TopicItemDraftMutationGuard draftGuard;
     private final MongoTemplate mongo;
     private final TopicManagementItemMapper mapper;
-    private final VocabularyLookup vocabularyLookup;
     private final TopicMediaService topicMedia;
     private final TopicVersionRepository releases;
     private final TopicItemVersionRepository versions;
@@ -77,7 +75,7 @@ public class TopicManagementResourceServiceImpl implements TopicManagementResour
         if (incoming.stream().anyMatch(Objects::isNull)) throw invalid("vocabularies", "Entries must not be null.");
         validateVocabularies(incoming);
         validateVocabularyAudio(topic, incoming);
-        validateVocabularyRefs(draft.getVocabularies(), incoming);
+        validateVocabularyIdPairs(draft.getVocabularies(), incoming);
         preventRemovingLinkedVocabularies(draft, incoming);
         Topic updatedTopic = draftGuard.advanceRevision(topicId, expectedRevision);
         List<ItemWordVo> vocabularies = incoming.stream().map(this::toVocabulary).toList();
@@ -414,7 +412,7 @@ public class TopicManagementResourceServiceImpl implements TopicManagementResour
                         .tips(question.tips()).build()).toList()).build();
     }
 
-    private void validateVocabularyRefs(List<ItemWordVo> current, List<TopicManagementItemDetail.Vocabulary> incoming) {
+    private static void validateVocabularyIdPairs(List<ItemWordVo> current, List<TopicManagementItemDetail.Vocabulary> incoming) {
         Set<String> unchanged = current == null ? Set.of() : current.stream().map(TopicManagementResourceServiceImpl::ref)
                 .collect(Collectors.toSet());
         for (var vocabulary : incoming) {
@@ -425,10 +423,6 @@ public class TopicManagementResourceServiceImpl implements TopicManagementResour
             boolean hasSenseId = senseId != null && !senseId.isBlank();
             if (hasVocabId != hasSenseId && !unchanged.contains(key)) {
                 throw invalid("vocabularies", "vocabId and senseId must be supplied together.");
-            }
-            if (!hasVocabId) continue;
-            if (!unchanged.contains(key) && vocabularyLookup.findSense(vocabId, senseId).isEmpty()) {
-                throw invalid("vocabularies", "Vocabulary and sense must reference an existing dictionary entry.");
             }
         }
     }
