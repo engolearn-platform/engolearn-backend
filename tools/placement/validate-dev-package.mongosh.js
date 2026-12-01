@@ -4,7 +4,7 @@
   const path = require('path');
   const root = process.cwd();
   const directory = path.join(root, 'tools/placement/data/dev-v3');
-  const samples = path.join(root, 'tools/mongo-json-importer/samples');
+  const samples = path.join(root, 'tools/mongo-json-importer/samples/placement/legacy');
   const canonical = JSON.parse(fs.readFileSync(path.join(root, 'tools/placement/data/seed/placement_questions.mongo.json'), 'utf8'));
   const selection = JSON.parse(fs.readFileSync(path.join(directory, 'selection-manifest.json'), 'utf8'));
   const media = JSON.parse(fs.readFileSync(path.join(directory, 'audio-url-manifest.json'), 'utf8'));

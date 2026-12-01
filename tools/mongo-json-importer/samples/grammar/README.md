@@ -1,30 +1,34 @@
 # Grammar A1–B2 — dữ liệu dùng chung theo importer của nhóm
 
-Bộ chuẩn hiện tại: `grammar-cefr-a1-b2.v2.importer.json`, cấu trúc `{metadata, collections}`. Có 3 collection chính: grammar_topics (43), grammar_lessons (106), grammar_lesson_progress (0). Tổng 468 khối/530 câu; UUID String ổn định, snake_case, Date/Long theo Extended JSON. Toàn bộ **seed** là DRAFT/ready=false; không chứa progress/session/revision người dùng. BE cần Grammar V2 trên nhánh hiện tại.
+Bộ chuẩn hiện tại: `grammar-cefr-a1-b2.v2.importer.json`, cấu trúc `{metadata, collections}`. Ba collection nghiệp vụ: grammar_topics (43), grammar_lessons (106), grammar_lesson_progress (0). Kèm hai collection kỹ thuật đã có trong BE: grammar_published_revisions (99) và grammar_counters (1), tổng 249 document. Tổng 468 khối/530 câu; UUID String ổn định, snake_case, Date/Long theo Extended JSON. Không chứa progress/session/tài khoản cá nhân. BE cần Grammar V2 trên nhánh hiện tại.
 
-Trạng thái demo dùng chung được khai báo ở `metadata.demo_state`:39 chủ đề/99 bài Published,4 chủ đề/7 bài Draft-ready (mỗi cấp một chủ đề). Seed nội dung vẫn DRAFT/ready=false để tương thích DB cũ và bộ kiểm thử; lệnh thiết lập bên dưới chuyển trạng thái qua Admin API, BE tự tạo revision và audit hợp lệ. Không sao chép tiến độ cá nhân. Không Apply lại bộ này lên DB đã có Grammar. [Nguồn từng bài](../../../../docs/technical/grammar/grammar-coverage-sources.md) và [roadmap hiện hành](../../../../docs/technical/grammar/grammar-cefr-roadmap.md).
+Trạng thái demo có sẵn:39 chủ đề/99 bài Published,4 chủ đề/7 bài Draft-ready (mỗi cấp một chủ đề). Import xong là học được theo quyền cấp; không cần chạy lệnh xuất bản. Mỗi bài Published có snapshot và revision ổn định `<lessonId>:1` theo quy ước BE. Đây là snapshot demo được đóng gói từ học liệu repo, không giả lập audit của một quản trị viên. Không Apply lại bộ này lên DB đã có Grammar. [Nguồn từng bài](../../../../docs/technical/grammar/grammar-coverage-sources.md) và [roadmap hiện hành](../../../../docs/technical/grammar/grammar-cefr-roadmap.md).
 
 ## Thành viên khác nạp vào MongoDB dev
 
 Chạy từ repo BE, bật MongoDB replica set và cấu hình `.env` theo [importer chung](../../README.md). Chỉ nạp vào namespace Grammar trống: chưa có Topic/Lesson/counter/progress/session/revision/unlock Grammar cần giữ. Không yêu cầu các module khác trống và không reset DB nhóm.
 
-1. Kiểm tra DB đích/sao lưu. DB đã có Grammar phải đối chiếu ID/code/order/counter và tích hợp chênh lệch qua Admin, không replace hay dùng skip để che xung đột.
-2. Chạy DryRun cả nội dung và counter dưới đây, policy fail/continue-on-error=false. Metadata là ghi chú, không tự chặn nhập nhầm.
-3. Chỉ bỏ -DryRun khi đã xác nhận namespace trống; nhập nội dung trước, counter sau. Tool có bước IMPORT. Không dùng replace. Importer không phải transaction liên collection; nếu lỗi giữa chừng phải đối chiếu trước khi tiếp tục.
-4. Counter bootstrap chỉ dành namespace mới, sequence snapshot=44; không đặt bằng số Topic (43) vì có khoảng trống mã lịch sử. Không ghi đè counter đang dùng.
+1. Kiểm tra DB đích/sao lưu và chạy preflight phân loại DB (nếu trả `LEGACY` hoặc `MIXED`, dừng lại ngay, không replace hay dùng skip để che xung đột):
+
+```powershell
+.\tools\mongo-json-importer\preflight-placement-grammar-catalog.ps1 -Modules grammar
+```
+
+2. Trong `.env` importer: `MONGO_IMPORT_OBJECT_ID_FIELDS=none`, `MONGO_IMPORT_CONFLICT_POLICY=fail`, `MONGO_IMPORT_CONTINUE_ON_ERROR=false`; chạy DryRun một file bên dưới.
+3. Chỉ bỏ -DryRun khi đã xác nhận namespace `EMPTY`. Tool có bước IMPORT. Không dùng replace. Importer không phải transaction liên collection; nếu lỗi giữa chừng phải đối chiếu trước khi tiếp tục. Sau import chạy lại preflight để xác nhận `CANONICAL`.
+4. Counter đã nằm trong bundle, sequence=44 vì có khoảng trống mã lịch sử; không nhập file counter bootstrap riêng hoặc hạ counter đang dùng.
 
 ```powershell
 .\tools\mongo-json-importer\import.ps1 -File .\tools\mongo-json-importer\samples\grammar\grammar-cefr-a1-b2.v2.importer.json -DryRun
-.\tools\mongo-json-importer\import.ps1 -File .\tools\mongo-json-importer\samples\grammar\grammar-cefr-a1-b2.counter-bootstrap.importer.json -DryRun
 ```
 
-Nội dung gồm 149 root document (43 Topic + 106 Lesson); progress rỗng. Không đổi UUID thành ObjectId. Các file ở samples/grammar để lệnh all-samples cấp trên không tự chọn tất cả; luôn truyền đúng -File.
+Bundle gồm 249 document (43 Topic +106 Lesson +99 revision +1 counter); progress rỗng. Không đổi UUID thành ObjectId. Thư mục có `.importer-explicit-only`; luôn truyền đúng -File.
 
 ## Xem Admin và học viên
 
-Chạy EngolearnApplication và npm run dev từ hai repo D. Admin chung mở /admin/grammar, lọc cấp, mở chủ đề → bài → thông tin/khối/câu hỏi → preview/checklist. Bài 14/14 vẫn phải qua Sẵn sàng; có thể thực hiện từ Admin hoặc lệnh thiết lập demo đã chốt bên dưới. Không có migration/seed/xuất bản ngầm khi startup hoặc git pull.
+Chạy EngolearnApplication và npm run dev. Admin chung mở /admin/grammar:39 chủ đề Published,4 chủ đề đang hoàn thiện. Học liệu mới tạo vẫn qua checklist → Sẵn sàng → Xuất bản theo nghiệp vụ Admin. Không có migration/seed/xuất bản ngầm khi startup hoặc git pull.
 
-Học viên /grammar chỉ thấy nội dung đã xuất bản theo quyền cấp. Tên hiển thị English (Tiếng Việt); hai trường title_en/title_vi vẫn riêng. Present Simple có6 bài trong bộ học liệu; chỉ hiển thị sau khi xuất bản ở DB đích. Bộ seed không cấp tài khoản/quyền, không tạo tiến độ giả.
+Học viên /grammar thấy nội dung Published ngay theo quyền cấp. Tên hiển thị English (Tiếng Việt); Present Simple có6 bài. Bộ seed không cấp tài khoản/quyền, không tạo tiến độ giả.
 
 ## File cũ và an toàn tích hợp
 
@@ -36,10 +40,10 @@ Seed là gói học liệu, không phải bản sao DB đang chạy và không c
 
 ## Cùng trạng thái demo trên máy thành viên
 
-Push/pull Git chỉ chuyển file, không tự thay MongoDB. Sau khi BE chạy, dùng [lệnh thiết lập chung](../../README.md#shared-placementgrammar-demo-state) để có39 Topic/99 Lesson Published và4 Topic/7 Lesson Draft-ready giống bộ demo đã chốt. Placement được đối chiếu đồng thời7 Published/9 Draft.
+Push/pull Git chỉ chuyển file, không tự thay MongoDB. DB mới chỉ cần import bundle này; không cần `setup-placement-grammar-demo.ps1 -Apply`. Placement dùng catalog riêng đã có7 Published/9 Draft.
 
 - **Đã import đúng bộ43/106:** không import lại, chạy dry-run rồi Apply bên dưới.
-- **DB Grammar mới:** import gói nội dung và counter theo hướng dẫn trên trước, sau đó chạy lệnh thiết lập.
+- **DB Grammar mới:** import một gói nội dung đã kèm revision/counter theo hướng dẫn trên là đủ.
 - **Bản A1/32 Topic cũ hơn, dữ liệu đã sửa hoặc khác ID/order:** preflight dừng, cần đối chiếu/tích hợp chênh lệch trước. Không dùng replace/skip hoặc xóa DB chung để vượt kiểm tra.
 
 ```powershell

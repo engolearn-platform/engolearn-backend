@@ -8,7 +8,7 @@ assert urlparse(base).hostname in ('127.0.0.1','localhost'),'Local development t
 assert os.environ.get('PLACEMENT_LIVE_ALLOW_WRITES')=='1','Opt in to disposable local test accounts/attempts'
 checks=[];accounts=[];attempts=[]
 root=Path(__file__).resolve().parents[2]
-seed=json.loads((root/'tools/mongo-json-importer/samples/placement-v3-test-sets-v2.importer.json').read_text(encoding='utf-8'))
+seed=json.loads((root/'tools/mongo-json-importer/samples/placement/legacy/placement-v3-test-sets-v2.importer.json').read_text(encoding='utf-8'))
 answers={q['id']:q['correct_option_id'] for s in seed['collections']['placement_test_sets'] for q in s['items']}
 api='/api/v1/placement/attempts'
 password='LevelCheck-Only-2026!'

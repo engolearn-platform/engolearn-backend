@@ -104,10 +104,19 @@ class GrammarLearningUnlockIntegrationTest extends AbstractMongoIntegrationTest 
                 .sorted(Comparator.comparing(t -> t.getInteger("order"))).limit(8).toList();
         assertThat(topics).hasSize(8);
         for (Document topic : topics) {
+            // This scenario exercises Admin publication; the portable catalog is already Published.
+            topic.put("status", "DRAFT");
             String topicId = topic.getString("_id");
             mongoTemplate.getCollection("grammar_topics").insertOne(topic);
             var lessons = collections.getList("grammar_lessons", Document.class).stream()
                     .filter(l -> topicId.equals(l.getString("topic_id"))).toList();
+            for (Document lesson : lessons) {
+                if (lesson.get("draft") == null) lesson.put("draft", lesson.remove("published"));
+                lesson.put("status", "DRAFT");
+                lesson.put("content_version", 0);
+                lesson.put("ready", false);
+                lesson.remove("first_published_at");
+            }
             mongoTemplate.getCollection("grammar_lessons").insertMany(lessons);
             String path = "/api/v1/grammar/admin/topics/" + topicId;
             for (Document lesson : lessons) {

@@ -41,4 +41,4 @@ Dev có thể dùng WAV đóng gói ở `tools/mongo-json-importer/samples/place
 
 Kiểm tra code bằng `.\mvnw.cmd verify` ở BE; `npm run build`, `npm run lint`, `npm run test:auth` ở FE. Kiểm thử tích hợp yêu cầu BE/Mongo thật; thiếu đầu vào hoặc bị skip không phải là đã pass. Mỗi lần bàn giao báo kết quả thực tế và lỗi còn tồn tại, không dùng báo cáo cũ thay cho kiểm tra.
 
-Sau khi import bộ chung và chạy BE, thực hiện [shared demo setup](../../../tools/mongo-json-importer/README.md#shared-placementgrammar-demo-state) để đối chiếu7/9 bộ đề và thiết lập39/4 chủ đề Grammar. Máy đã có bộ43/106 không import lại; preflight/Apply dùng API hiện có và không reset tiến độ.
+DB mới import hai catalog hiện hành là có ngay7/9 bộ đề Placement và39/4 chủ đề Grammar (99/7 bài), đã kèm revision/counter, không cần lệnh xuất bản. Máy có bộ43/106 cũ không import lại; [shared demo setup](../../../tools/mongo-json-importer/README.md#shared-placementgrammar-demo-state) chỉ còn là công cụ tùy chọn cho dữ liệu cũ khớp nội dung, dùng API và giữ tiến độ.
