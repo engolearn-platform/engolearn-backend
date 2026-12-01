@@ -86,6 +86,29 @@ try {
     }
     if ($rerun.ExitCode -ne 0) { throw "Idempotent rerun failed: $($rerun.Output)" }
 
+    Write-Host 'Checking runtime BSON numbers and increasing counters...'
+    Eval-Mongosh "const d=db.getSiblingDB('$tempDb'); d.placement_questions.find().forEach(q=>d.placement_questions.updateOne({_id:q._id},{`$set:{revision:Long(q.revision),publication_guard:Long(q.publication_guard||0)}})); d.grammar_counters.updateOne({}, {`$set:{topic_sequence:Long(44),ordering_revision:Long(94)}});" | Out-Null
+    $runtime = Run-Mongosh '/workspace/tools/mongo-json-importer/placement-grammar-catalog-preflight.mongosh.js' @{
+      CATALOG_PREFLIGHT_URI = $uri; CATALOG_PREFLIGHT_DATABASE = $tempDb; CATALOG_PREFLIGHT_MODULES = 'placement,grammar'
+    }
+    if ($runtime.ExitCode -ne 0) { throw "Valid runtime numeric representations rejected: $($runtime.Output)" }
+
+    Write-Host 'Checking archived topic is blocked...'
+    Eval-Mongosh "db.getSiblingDB('$tempDb').grammar_topics.updateOne({}, {`$set:{status:'ARCHIVED'}})" | Out-Null
+    $archived = Run-Mongosh '/workspace/tools/mongo-json-importer/placement-grammar-catalog-preflight.mongosh.js' @{
+      CATALOG_PREFLIGHT_URI = $uri; CATALOG_PREFLIGHT_DATABASE = $tempDb; CATALOG_PREFLIGHT_MODULES = 'grammar'
+    }
+    if ($archived.ExitCode -ne 2) { throw 'Archived canonical topic was accepted' }
+    Eval-Mongosh "db.getSiblingDB('$tempDb').grammar_topics.updateMany({}, {`$set:{status:'DRAFT'}})" | Out-Null
+
+    Write-Host 'Checking published content without draft is accepted with a valid revision...'
+    Eval-Mongosh "const d=db.getSiblingDB('$tempDb'); const l=d.grammar_lessons.findOne(); d.grammar_lessons.updateOne({_id:l._id},{`$set:{status:'PUBLISHED',published:l.draft,content_version:1},`$unset:{draft:''}}); d.grammar_published_revisions.insertOne({_id:'test-published-revision',topic_id:l.topic_id,lesson_id:l._id,content_version:1,content:l.draft}); d.grammar_topics.updateOne({_id:l.topic_id},{`$set:{status:'PUBLISHED'}}); d.grammar_lessons.find({topic_id:l.topic_id,_id:{`$ne:l._id}}).forEach(x=>{d.grammar_lessons.updateOne({_id:x._id},{`$set:{status:'PUBLISHED',published:x.draft,content_version:1},`$unset:{draft:''}});d.grammar_published_revisions.insertOne({_id:x._id,topic_id:x.topic_id,lesson_id:x._id,content_version:1,content:x.draft});});" | Out-Null
+    $published = Run-Mongosh '/workspace/tools/mongo-json-importer/placement-grammar-catalog-preflight.mongosh.js' @{
+      CATALOG_PREFLIGHT_URI = $uri; CATALOG_PREFLIGHT_DATABASE = $tempDb; CATALOG_PREFLIGHT_MODULES = 'grammar'
+    }
+    if ($published.ExitCode -ne 0) { throw "Valid Published content rejected: $($published.Output)" }
+    Eval-Mongosh "const d=db.getSiblingDB('$tempDb'); d.grammar_lessons.find({status:'PUBLISHED'}).forEach(l=>d.grammar_lessons.updateOne({_id:l._id},{`$set:{status:'DRAFT',draft:l.published},`$unset:{published:''}}));d.grammar_topics.updateMany({}, {`$set:{status:'DRAFT'}});d.grammar_published_revisions.deleteMany({});" | Out-Null
+
     Write-Host 'Checking invalid Grammar lesson schema and missing Published revision...'
     foreach ($change in @("{schema_version:99}", "{schema_version:2,status:'PUBLISHED'}")) {
       Eval-Mongosh "db.getSiblingDB('$tempDb').grammar_lessons.updateOne({}, {`$set:$change})" | Out-Null

@@ -278,7 +278,17 @@ Historical Placement V3 files (`placement-v3-questions.importer.json`, `placemen
 
 Before importing into any database, run the read-only preflight guard:
 
-This wrapper reads the same root `.env` and importer-local `.env` overrides (`MONGO_IMPORT_URI`, `MONGO_IMPORT_DATABASE`) as `import.ps1`. Check the reported database. `-Modules grammar` or `-Modules placement` checks one module; one empty module can be imported independently of a canonical other module. `CANONICAL` means an exact approved catalog match, not a general database health verdict; later authoring/counter changes can conservatively return `MIXED` and require review.
+This wrapper reads the same root `.env` and importer-local `.env` overrides (`MONGO_IMPORT_URI`, `MONGO_IMPORT_DATABASE`) as `import.ps1`. Check the reported database. `-Modules grammar` or `-Modules placement` checks one module; one empty module can be imported independently of a canonical other module. `CANONICAL` means approved catalog content/identity and valid lifecycle, not a general database health verdict. Numeric BSON representations compare by value; string IDs remain strings. Published Grammar uses `published` plus its matching revision, while Draft uses `draft`. Archived topics, pending edits, changed content and missing revisions are blocked. Healthy increasing counter/revision tokens and known historical Placement Draft/Archived versions do not require reimport.
+
+### Check IDs against the team datasets
+
+```powershell
+node .\tools\mongo-json-importer\audit-placement-grammar-ids.mjs
+```
+
+This read-only file audit combines default-discovered team bundles with the three canonical module files. It checks conflicting IDs within the same collection, canonical string-ID types, duplicate business codes, and topic/lesson/question/media references. Legacy alternatives are deliberately excluded. It does not inspect teammates' external databases; run the Mongo preflight against each target too. BSON types remain part of identity: an ObjectId and a string with the same text are distinct IDs.
+
+Grammar roots use String UUIDs from the shared `BaseDocument`; Placement question/form codes and Media UUIDs are also String IDs. Other modules may legitimately use explicit ObjectIds. Use `MONGO_IMPORT_OBJECT_ID_FIELDS=none` for the combined workflow and retain explicit Extended JSON `{ "$oid": "..." }` where another module requires ObjectId. Do not convert existing module IDs: attempts/progress and media links depend on them. Mongo `_id` is unique within a collection, not across the whole database. Neither canonical module bundle imports personal `users`/`user_profiles` or learner history; Placement updates the owner's `user_profiles` through the existing User contract at runtime.
 
 ```powershell
 .\tools\mongo-json-importer\preflight-placement-grammar-catalog.ps1

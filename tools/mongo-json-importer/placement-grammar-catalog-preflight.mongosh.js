@@ -23,7 +23,23 @@
   var target = new Mongo(uri).getDB(database);
 
   function same(a, b) {
-    return EJSON.stringify(a, null, 0, { relaxed: false }) === EJSON.stringify(b, null, 0, { relaxed: false });
+    function comparable(value) {
+      if (typeof value === 'number') return { numericValue: String(value) };
+      if (value && ['Long','Int32','Double'].indexOf(value._bsontype) !== -1) return { numericValue: value.toString() };
+      if (Array.isArray(value)) return value.map(comparable);
+      if (value && typeof value === 'object' && !(value instanceof Date) && !value._bsontype) {
+        var out = {};
+        Object.keys(value).sort().forEach(function (key) { if (value[key] !== undefined) out[key] = comparable(value[key]); });
+        return out;
+      }
+      return value;
+    }
+    return EJSON.stringify(comparable(a)) === EJSON.stringify(comparable(b));
+  }
+
+  function validInteger(value, minimum) {
+    return (typeof value === 'number' || (value && ['Long','Int32','Double'].indexOf(value._bsontype) !== -1))
+      && Number.isSafeInteger(Number(value)) && Number(value) >= minimum;
   }
 
   function inspectRows(collectionName, rows, projection) {
@@ -50,7 +66,7 @@
       _id: value._id, code: value.code, skill: value.skill, level: value.level, prompt: value.prompt,
       passage: value.passage, options: value.options, correct_option_id: value.correct_option_id,
       explanation: value.explanation, transcript: value.transcript, status: value.status,
-      revision: value.revision, publication_guard: value.publication_guard, audio_media_id: value.audio_media_id
+      revisionValid: validInteger(value.revision, 0), audio_media_id: value.audio_media_id
     };
   }
   function placementForm(value) {
@@ -66,7 +82,8 @@
     return {
       _id: value._id, code: value.code, level: value.level, order: value.order,
       title_vi: value.title_vi, title_en: value.title_en, description: value.description,
-      schema_version: value.schema_version
+      schema_version: value.schema_version,
+      lifecycleValid: ['DRAFT','PUBLISHED'].indexOf(value.status) !== -1
     };
   }
   function grammarLesson(value) {
@@ -75,7 +92,10 @@
       var revision = target.grammar_published_revisions.findOne({lesson_id: value._id, topic_id: value.topic_id, content_version: value.content_version});
       lifecycleValid = lifecycleValid && !!value.published && !!revision && same(revision.content, value.published);
     }
-    return { _id: value._id, topic_id: value.topic_id, code: value.code, order: value.order, draft: value.draft, lifecycleValid: lifecycleValid };
+    return { _id: value._id, topic_id: value.topic_id, code: value.code, order: value.order,
+      content: value.status === 'PUBLISHED' ? value.published : value.draft,
+      pendingDraft: value.status === 'PUBLISHED' && value.draft != null,
+      lifecycleValid: lifecycleValid };
   }
 
   function classifyPlacement() {
@@ -106,7 +126,7 @@
 
     var canonicalFormIds = placement.placement_test_sets.map(function (r) { return r._id; });
     var extraActiveForms = target.placement_test_sets.countDocuments({
-      _id: { $nin: canonicalFormIds },
+      _id: { $nin: canonicalFormIds.concat(['PLT-V3-DEV-001','PLT-V3-DEV-001-V1','PLT-V3-DEV-001-V2','PLT-V3-DEV-001-V3']) },
       status: { $in: ['PUBLISHED', 'DRAFT'] }
     });
     var legacyFormIdsPresent = target.placement_test_sets.countDocuments({
@@ -115,7 +135,7 @@
 
     var exact = qStats.matching === 320 && qStats.mismatched === 0 && questionCount === 320
       && fStats.matching === 16 && fStats.mismatched === 0 && extraActiveForms === 0
-      && publishedFormCount === 7 && draftFormCount === 9
+      && target.placement_test_sets.countDocuments({_id:{$nin:canonicalFormIds},status:'PUBLISHED'}) === 0
       && mStats.matching === 96 && mStats.mismatched === 0
       && aStats.matching === 96 && aStats.mismatched === 0;
 
@@ -190,16 +210,20 @@
       topic_sequence: counter.topic_sequence,
       ordering_revision: counter.ordering_revision
     };
-    var counterMatches = !!(storedCounter && same(counterProjection, expectedCounter));
+    var counterMatches = !!(storedCounter && validInteger(storedCounter.topic_sequence, Number(counter.topic_sequence))
+      && validInteger(storedCounter.ordering_revision, Number(counter.ordering_revision)));
     var counterNumericMatchesOnly = !!(storedCounter && !counterMatches
       && Number(storedCounter.topic_sequence) === Number(counter.topic_sequence)
       && Number(storedCounter.ordering_revision) === Number(counter.ordering_revision));
 
     var tStats = inspectRows('grammar_topics', grammar.grammar_topics, grammarTopic);
     var lStats = inspectRows('grammar_lessons', grammar.grammar_lessons, grammarLesson);
+    var invalidTopicChildren = target.grammar_topics.find().toArray().filter(function (topic) {
+      return target.grammar_lessons.countDocuments({topic_id:topic._id,status:{$ne:topic.status}}) > 0;
+    }).length;
 
     var canonical = wrongTopicCodes === 0 && wrongLessonCodes === 0
-      && legacyEmbeddedTopics === 0 && counterMatches
+      && legacyEmbeddedTopics === 0 && counterMatches && invalidTopicChildren === 0
       && tStats.matching === grammar.grammar_topics.length && tStats.mismatched === 0 && topicCount === grammar.grammar_topics.length
       && lStats.matching === grammar.grammar_lessons.length && lStats.mismatched === 0 && lessonCount === grammar.grammar_lessons.length;
 
