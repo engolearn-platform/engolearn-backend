@@ -64,7 +64,7 @@ try {
     $jsonEmpty = $preEmpty.Output | ConvertFrom-Json
     if ($jsonEmpty.placement.state -ne 'EMPTY' -or $jsonEmpty.grammar.state -ne 'EMPTY') { throw 'Expected EMPTY for both modules' }
 
-    $files = '["/workspace/tools/mongo-json-importer/samples/placement/placement-demo-catalog.importer.json","/workspace/tools/mongo-json-importer/samples/grammar/grammar-cefr-a1-b2.v2.importer.json","/workspace/tools/mongo-json-importer/samples/grammar/grammar-cefr-a1-b2.counter-bootstrap.importer.json"]'
+    $files = '["/workspace/tools/mongo-json-importer/samples/placement/placement-demo-catalog.importer.json","/workspace/tools/mongo-json-importer/samples/grammar/grammar-cefr-a1-b2.v2.importer.json"]'
     $imp = Run-Mongosh '/workspace/tools/mongo-json-importer/importer.mongosh.js' @{
       MONGO_IMPORT_URI = $uri; MONGO_IMPORT_DATABASE = $tempDb; MONGO_IMPORT_FILES_JSON = $files
       MONGO_IMPORT_OBJECT_ID_FIELDS = 'none'; MONGO_IMPORT_CONFLICT_POLICY = 'fail'
@@ -93,30 +93,39 @@ try {
     }
     if ($runtime.ExitCode -ne 0) { throw "Valid runtime numeric representations rejected: $($runtime.Output)" }
 
+    Write-Host 'Checking existing DB with an older historical revision and current matching content...'
+    Eval-Mongosh "const d=db.getSiblingDB('$tempDb');const l=d.grammar_lessons.findOne({status:'PUBLISHED'});d.grammar_published_revisions.updateOne({_id:l._id+':1'},{`$set:{'content.objective':'Historical previous content'}});d.grammar_published_revisions.insertOne({_id:l._id+':2',topic_id:l.topic_id,lesson_id:l._id,content_version:2,content:l.published});d.grammar_lessons.updateOne({_id:l._id},{`$set:{content_version:2}});" | Out-Null
+    $historical = Run-Mongosh '/workspace/tools/mongo-json-importer/placement-grammar-catalog-preflight.mongosh.js' @{
+      CATALOG_PREFLIGHT_URI = $uri; CATALOG_PREFLIGHT_DATABASE = $tempDb; CATALOG_PREFLIGHT_MODULES = 'grammar'
+    }
+    if ($historical.ExitCode -ne 0) { throw 'Valid current revision rejected because historical revision differs' }
+    Eval-Mongosh "const d=db.getSiblingDB('$tempDb');const c=EJSON.parse(require('fs').readFileSync('/workspace/tools/mongo-json-importer/samples/grammar/grammar-cefr-a1-b2.v2.importer.json','utf8')).collections;c.grammar_published_revisions.forEach(r=>d.grammar_published_revisions.replaceOne({_id:r._id},r));c.grammar_lessons.forEach(l=>d.grammar_lessons.replaceOne({_id:l._id},l));d.grammar_published_revisions.deleteMany({content_version:2});" | Out-Null
+
     Write-Host 'Checking archived topic is blocked...'
     Eval-Mongosh "db.getSiblingDB('$tempDb').grammar_topics.updateOne({}, {`$set:{status:'ARCHIVED'}})" | Out-Null
     $archived = Run-Mongosh '/workspace/tools/mongo-json-importer/placement-grammar-catalog-preflight.mongosh.js' @{
       CATALOG_PREFLIGHT_URI = $uri; CATALOG_PREFLIGHT_DATABASE = $tempDb; CATALOG_PREFLIGHT_MODULES = 'grammar'
     }
     if ($archived.ExitCode -ne 2) { throw 'Archived canonical topic was accepted' }
-    Eval-Mongosh "db.getSiblingDB('$tempDb').grammar_topics.updateMany({}, {`$set:{status:'DRAFT'}})" | Out-Null
+    Eval-Mongosh "const c=EJSON.parse(require('fs').readFileSync('/workspace/tools/mongo-json-importer/samples/grammar/grammar-cefr-a1-b2.v2.importer.json','utf8')).collections; c.grammar_topics.forEach(t=>db.getSiblingDB('$tempDb').grammar_topics.replaceOne({_id:t._id},t));" | Out-Null
 
     Write-Host 'Checking published content without draft is accepted with a valid revision...'
-    Eval-Mongosh "const d=db.getSiblingDB('$tempDb'); const l=d.grammar_lessons.findOne(); d.grammar_lessons.updateOne({_id:l._id},{`$set:{status:'PUBLISHED',published:l.draft,content_version:1},`$unset:{draft:''}}); d.grammar_published_revisions.insertOne({_id:'test-published-revision',topic_id:l.topic_id,lesson_id:l._id,content_version:1,content:l.draft}); d.grammar_topics.updateOne({_id:l.topic_id},{`$set:{status:'PUBLISHED'}}); d.grammar_lessons.find({topic_id:l.topic_id,_id:{`$ne:l._id}}).forEach(x=>{d.grammar_lessons.updateOne({_id:x._id},{`$set:{status:'PUBLISHED',published:x.draft,content_version:1},`$unset:{draft:''}});d.grammar_published_revisions.insertOne({_id:x._id,topic_id:x.topic_id,lesson_id:x._id,content_version:1,content:x.draft});});" | Out-Null
+    $inventory = Eval-Mongosh "const d=db.getSiblingDB('$tempDb');print(JSON.stringify({published:d.grammar_lessons.countDocuments({status:'PUBLISHED'}),revisions:d.grammar_published_revisions.countDocuments()}));"
+    $inventory = $inventory | ConvertFrom-Json
+    if ($inventory.published -ne 99 -or $inventory.revisions -ne 99) { throw 'Imported catalog must already contain 99 Published lessons and revisions' }
     $published = Run-Mongosh '/workspace/tools/mongo-json-importer/placement-grammar-catalog-preflight.mongosh.js' @{
       CATALOG_PREFLIGHT_URI = $uri; CATALOG_PREFLIGHT_DATABASE = $tempDb; CATALOG_PREFLIGHT_MODULES = 'grammar'
     }
     if ($published.ExitCode -ne 0) { throw "Valid Published content rejected: $($published.Output)" }
-    Eval-Mongosh "const d=db.getSiblingDB('$tempDb'); d.grammar_lessons.find({status:'PUBLISHED'}).forEach(l=>d.grammar_lessons.updateOne({_id:l._id},{`$set:{status:'DRAFT',draft:l.published},`$unset:{published:''}}));d.grammar_topics.updateMany({}, {`$set:{status:'DRAFT'}});d.grammar_published_revisions.deleteMany({});" | Out-Null
 
     Write-Host 'Checking invalid Grammar lesson schema and missing Published revision...'
-    foreach ($change in @("{schema_version:99}", "{schema_version:2,status:'PUBLISHED'}")) {
+    foreach ($change in @("{schema_version:99}", "{schema_version:2,status:'PUBLISHED',published:null}")) {
       Eval-Mongosh "db.getSiblingDB('$tempDb').grammar_lessons.updateOne({}, {`$set:$change})" | Out-Null
       $invalidLesson = Run-Mongosh '/workspace/tools/mongo-json-importer/placement-grammar-catalog-preflight.mongosh.js' @{
         CATALOG_PREFLIGHT_URI = $uri; CATALOG_PREFLIGHT_DATABASE = $tempDb; CATALOG_PREFLIGHT_MODULES = 'grammar'
       }
       if ($invalidLesson.ExitCode -ne 2) { throw 'Invalid lesson schema or missing published revision was accepted' }
-      Eval-Mongosh "db.getSiblingDB('$tempDb').grammar_lessons.updateMany({}, {`$set:{schema_version:2,status:'DRAFT'}})" | Out-Null
+      Eval-Mongosh "const c=EJSON.parse(require('fs').readFileSync('/workspace/tools/mongo-json-importer/samples/grammar/grammar-cefr-a1-b2.v2.importer.json','utf8')).collections; c.grammar_lessons.forEach(l=>db.getSiblingDB('$tempDb').grammar_lessons.replaceOne({_id:l._id},l));" | Out-Null
     }
 
     Write-Host 'Checking published snapshot tampering...'

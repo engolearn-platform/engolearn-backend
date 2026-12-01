@@ -280,9 +280,18 @@ class PlacementUserLevelIntegrationTest extends AbstractMongoIntegrationTest {
         Document topic = collections.getList("grammar_topics", Document.class).stream()
                 .filter(t -> "A2".equals(t.getString("level"))).findFirst().orElseThrow();
         String topicId = topic.getString("_id");
+        // Exercise the existing Admin publication flow using the portable catalog's content.
+        topic.put("status", "DRAFT");
         mongoTemplate.getCollection("grammar_topics").insertOne(topic);
         var lessons = collections.getList("grammar_lessons", Document.class).stream()
                 .filter(l -> topicId.equals(l.getString("topic_id"))).toList();
+        for (Document lesson : lessons) {
+            if (lesson.get("draft") == null) lesson.put("draft", lesson.remove("published"));
+            lesson.put("status", "DRAFT");
+            lesson.put("content_version", 0);
+            lesson.put("ready", false);
+            lesson.remove("first_published_at");
+        }
         mongoTemplate.getCollection("grammar_lessons").insertMany(lessons);
         var account = mongoTemplate.findById(user.id(), User.class);
         account.setRole(fit.iuh.engolearn.shared.enums.UserRole.ADMIN);

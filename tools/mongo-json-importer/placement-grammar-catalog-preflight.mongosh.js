@@ -51,7 +51,7 @@
         missing++;
         return;
       }
-      if (same(projection(actual), projection(row))) {
+      if (same(projection(actual, false), projection(row, true))) {
         matching++;
       } else {
         mismatched++;
@@ -86,10 +86,12 @@
       lifecycleValid: ['DRAFT','PUBLISHED'].indexOf(value.status) !== -1
     };
   }
-  function grammarLesson(value) {
+  function grammarLesson(value, fromSeed) {
     var lifecycleValid = value.schema_version === 2 && ['DRAFT', 'PUBLISHED'].indexOf(value.status) !== -1;
     if (value.status === 'PUBLISHED') {
-      var revision = target.grammar_published_revisions.findOne({lesson_id: value._id, topic_id: value.topic_id, content_version: value.content_version});
+      var revision = fromSeed
+        ? (grammar.grammar_published_revisions || []).find(function (row) { return row.lesson_id === value._id && row.topic_id === value.topic_id && row.content_version === value.content_version; })
+        : target.grammar_published_revisions.findOne({lesson_id: value._id, topic_id: value.topic_id, content_version: value.content_version});
       lifecycleValid = lifecycleValid && !!value.published && !!revision && same(revision.content, value.published);
     }
     return { _id: value._id, topic_id: value.topic_id, code: value.code, order: value.order,

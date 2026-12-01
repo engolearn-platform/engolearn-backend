@@ -272,7 +272,7 @@ unrelated Learning Path exercises. Cancelled-path access rules remain unchanged.
 Canonical bundles (always pass `-File` with `MONGO_IMPORT_OBJECT_ID_FIELDS=none`, `MONGO_IMPORT_CONFLICT_POLICY=fail`, `MONGO_IMPORT_CONTINUE_ON_ERROR=false`):
 
 - Placement: `samples/placement/placement-demo-catalog.importer.json` (320 questions, 16 forms: 7 Published / 9 Draft, 96 `media_assets`, 96 `placement_audio_assets`).
-- Grammar: `samples/grammar/grammar-cefr-a1-b2.v2.importer.json` (43 topics, 106 lessons) followed by `samples/grammar/grammar-cefr-a1-b2.counter-bootstrap.importer.json` (counter snapshot `topic_sequence=44`, `ordering_revision=84`).
+- Grammar: `samples/grammar/grammar-cefr-a1-b2.v2.importer.json` (43 topics,106 lessons,99 published revisions,1 counter;249 documents). It already has39 Published topics/99 Published lessons and4 Draft topics/7 Draft-ready lessons. Counter is included; do not import its separate legacy bootstrap too. Both module catalogs are ready for learner use immediately after import, with normal account/level access rules; no publication command is required.
 
 Historical Placement V3 files (`placement-v3-questions.importer.json`, `placement-v3-test-sets.importer.json`, `placement-v3-test-sets-v2.importer.json`, `placement-media-cloudinary.importer.json`) live in `samples/placement/legacy/` for migration/lookup only and are excluded from default discovery. Grammar legacy files remain in `samples/grammar/`, which also uses `.importer-explicit-only`; existing compatibility tests keep their paths.
 
@@ -286,7 +286,7 @@ This wrapper reads the same root `.env` and importer-local `.env` overrides (`MO
 node .\tools\mongo-json-importer\audit-placement-grammar-ids.mjs
 ```
 
-This read-only file audit combines default-discovered team bundles with the three canonical module files. It checks conflicting IDs within the same collection, canonical string-ID types, duplicate business codes, and topic/lesson/question/media references. Legacy alternatives are deliberately excluded. It does not inspect teammates' external databases; run the Mongo preflight against each target too. BSON types remain part of identity: an ObjectId and a string with the same text are distinct IDs.
+This read-only file audit combines default-discovered team bundles with the two canonical module files. It checks conflicting IDs within the same collection, canonical string-ID types, duplicate business codes, and topic/lesson/question/media references. Legacy alternatives are deliberately excluded. It does not inspect teammates' external databases; run the Mongo preflight against each target too. BSON types remain part of identity: an ObjectId and a string with the same text are distinct IDs.
 
 Grammar roots use String UUIDs from the shared `BaseDocument`; Placement question/form codes and Media UUIDs are also String IDs. Other modules may legitimately use explicit ObjectIds. Use `MONGO_IMPORT_OBJECT_ID_FIELDS=none` for the combined workflow and retain explicit Extended JSON `{ "$oid": "..." }` where another module requires ObjectId. Do not convert existing module IDs: attempts/progress and media links depend on them. Mongo `_id` is unique within a collection, not across the whole database. Neither canonical module bundle imports personal `users`/`user_profiles` or learner history; Placement updates the owner's `user_profiles` through the existing User contract at runtime.
 
@@ -304,7 +304,7 @@ See [Placement local runtime](../../docs/technical/placement/placement-local-run
 
 ## Shared Placement/Grammar demo state
 
-Optional module-owned setup after the generic importer; requires Node22.18+ and a running BE. Generic importer behavior/settings stay unchanged. The shared target is7 Placement Published/9 Draft forms and39 Grammar Published/4 Draft-ready Topics (99 Published/7 Draft-ready Lessons), defined by the existing catalog and Grammar metadata.demo_state.
+Fresh imports already contain7 Placement Published/9 Draft forms and39 Grammar Published/4 Draft-ready Topics (99 Published/7 Draft-ready Lessons), including snapshots/revisions/counter. No post-import command is needed. The optional tool below is retained only to review or upgrade an existing matching older all-Draft43/106 database through Admin APIs; never reimport the new bundle over existing learner data. It requires Node22.18+ and a running BE. Generic importer behavior/settings stay unchanged.
 
 From the backend root, with the existing datasets imported:
 

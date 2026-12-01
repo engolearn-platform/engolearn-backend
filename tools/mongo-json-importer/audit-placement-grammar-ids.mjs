@@ -14,7 +14,6 @@ function discover(folder) {
 const canonical = [
   'placement/placement-demo-catalog.importer.json',
   'grammar/grammar-cefr-a1-b2.v2.importer.json',
-  'grammar/grammar-cefr-a1-b2.counter-bootstrap.importer.json',
 ].map(file => path.join(samples, file));
 const files = [...discover(samples), ...canonical];
 const seen = new Map(), issues = [];

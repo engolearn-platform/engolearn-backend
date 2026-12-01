@@ -2,6 +2,8 @@
 
 Gói hiện hành: `placement-demo-catalog.importer.json`, phiên bản metadata 2, theo đúng cấu trúc `{metadata, collections}` của importer chung.
 
+DB mới import gói này là Guest/User làm được ngay7 đề Published, không cần lệnh xuất bản. Bộ Grammar hiện hành cũng đã kèm trạng thái Published/revision/counter; xem [hướng dẫn Grammar](../grammar/README.md). Học liệu tạo mới qua Admin vẫn theo vòng đời Nháp → kiểm tra → xuất bản.
+
 | Collection | Số bản ghi | Nội dung |
 | --- | ---: | --- |
 | placement_questions | 320 | Ngân hàng hiện có, không sinh thêm câu hỏi |
@@ -47,7 +49,7 @@ Gói có đáp án/transcript quản trị và URL media công khai; không có 
 
 - Phân hoạch320 ID, đủ ma trận/thứ tự/family, không sinh thêm câu hỏi; liên kết96 audio_media_id đều có media_assets.
 - API thật qua FE proxy:24 Guest độc lập nhận đủ7 dạng đề Published, không nhận Draft/Archived;24/24 lần bắt đầu lại và đọc lại giữ nguyên attempt/thứ tự.
-- Importer thật, dry-run trên namespace Mongo biệt lập:528 bản ghi,4 collection,0 lỗi/0 trùng,0 ghi. Chưa apply gói vào DB dùng chung hoặc một DB mới.
+- Importer thật trên DB Docker mới:528 bản ghi,4 collection; kiểm tra cùng catalog Grammar và data nhóm qua FE proxy/BE thật. Không tự import vào DB đang có dữ liệu.
 - Kiểm thử FE/BE thật cho kết quả1 đúng/1 sai/18 bỏ trống: Sai19, không giả lập đáp án đã chọn;1/1 đạt,0 skip.
 
 Chi tiết thiết kế và giới hạn: [báo cáo danh mục320 câu](../../../../docs/technical/placement/README.md).
