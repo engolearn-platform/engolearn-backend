@@ -1,6 +1,17 @@
 package fit.iuh.engolearn.topic.service.impl;
 
-import fit.iuh.engolearn.topic.model.enums.TopicSortOrder;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import fit.iuh.engolearn.shared.enums.CefrLevel;
 import fit.iuh.engolearn.topic.dto.request.GetAvailableTopicRequest;
@@ -14,25 +25,20 @@ import fit.iuh.engolearn.topic.model.Topic;
 import fit.iuh.engolearn.topic.model.TopicItemVersion;
 import fit.iuh.engolearn.topic.model.TopicVersion;
 import fit.iuh.engolearn.topic.model.enums.ContentStatus;
+import fit.iuh.engolearn.topic.model.enums.QuizType;
+import fit.iuh.engolearn.topic.model.enums.TopicSortOrder;
 import fit.iuh.engolearn.topic.model.vo.ExpressionBlockVo;
 import fit.iuh.engolearn.topic.model.vo.ExpressionExampleVo;
 import fit.iuh.engolearn.topic.model.vo.ExpressionPurposeVo;
 import fit.iuh.engolearn.topic.model.vo.ItemWordVo;
-import fit.iuh.engolearn.topic.model.enums.QuizType;
 import fit.iuh.engolearn.topic.model.vo.QuizModuleVo;
 import fit.iuh.engolearn.topic.model.vo.QuizOptionVo;
 import fit.iuh.engolearn.topic.model.vo.QuizQuestionVo;
 import fit.iuh.engolearn.topic.repository.TopicItemVersionRepository;
 import fit.iuh.engolearn.topic.repository.TopicRepository;
 import fit.iuh.engolearn.topic.repository.TopicVersionRepository;
-import fit.iuh.engolearn.topic.utils.TopicCursorCodec;
 import fit.iuh.engolearn.topic.service.TopicMediaService;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-
+import fit.iuh.engolearn.topic.utils.TopicCursorCodec;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
@@ -40,19 +46,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.IntStream;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.lenient;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * Unit tests of the browse service with mocked repositories.
@@ -81,17 +79,19 @@ class TopicBrowseServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        service = new TopicBrowseServiceImpl(topicRepository, topicVersionRepository,
-                topicItemVersionRepository, topicMedia);
-        lenient().when(topicMedia.resolveCover(any())).thenAnswer(invocation ->
-                ((Topic) invocation.getArgument(0)).getCoverUrl());
+        service = new TopicBrowseServiceImpl(
+                topicRepository, topicVersionRepository, topicItemVersionRepository, topicMedia);
+        lenient().when(topicMedia.resolveCover(any())).thenAnswer(invocation -> ((Topic) invocation.getArgument(0))
+                .getCoverUrl());
     }
 
     @Test
     void learnerDiscoverReturnsAnEmptyPageForUnsupportedLevels() {
         for (String level : List.of("C1", "c2", "A4", "unknown")) {
             var page = service.getAvailableTopics(GetAvailableTopicRequest.builder()
-                    .level(level).supportedLevelsOnly(true).build());
+                    .level(level)
+                    .supportedLevelsOnly(true)
+                    .build());
             assertThat(page.getItems()).isEmpty();
             assertThat(page.getTotal()).isZero();
             assertThat(page.isHasMore()).isFalse();
@@ -102,10 +102,11 @@ class TopicBrowseServiceImplTest {
 
     @Test
     void learnerDiscoverWithoutLevelUsesSupportedQueriesBeforePaginationAndCount() {
-        when(topicRepository.findSupportedPublishedPage(null, TopicRepository.SortKey.ORDER_INDEX,
-                null, null, 21)).thenReturn(List.of());
+        when(topicRepository.findSupportedPublishedPage(null, TopicRepository.SortKey.ORDER_INDEX, null, null, 21))
+                .thenReturn(List.of());
         when(topicRepository.findSupportedPublishedCandidates(null)).thenReturn(List.of());
-        var page = service.getAvailableTopics(GetAvailableTopicRequest.builder().supportedLevelsOnly(true).build());
+        var page = service.getAvailableTopics(
+                GetAvailableTopicRequest.builder().supportedLevelsOnly(true).build());
         assertThat(page.getItems()).isEmpty();
         assertThat(page.getTotal()).isZero();
         verify(topicRepository).findSupportedPublishedCandidates(null);
@@ -116,15 +117,14 @@ class TopicBrowseServiceImplTest {
     @Test
     void listReturnsOnlyPublishedTopicsAndAsksTheStoreForOneRowMoreThanThePage() {
         stubEveryReleaseAsResolvable();
-        when(topicRepository.findPublishedPage(null, null, TopicRepository.SortKey.ORDER_INDEX,
-                null, null, 21)).thenReturn(List.of(published("t1", 1, 10), published("t2", 2, 20)));
+        when(topicRepository.findPublishedPage(null, null, TopicRepository.SortKey.ORDER_INDEX, null, null, 21))
+                .thenReturn(List.of(published("t1", 1, 10), published("t2", 2, 20)));
 
         TopicPageResponse page = service.getAvailableTopics(request(null, null, null, null, null));
 
         // The published-only filter lives in the store query; the service asks for the page
         // plus one row and reports the result as it comes.
-        verify(topicRepository).findPublishedPage(null, null, TopicRepository.SortKey.ORDER_INDEX,
-                null, null, 21);
+        verify(topicRepository).findPublishedPage(null, null, TopicRepository.SortKey.ORDER_INDEX, null, null, 21);
         assertThat(page.getItems()).extracting(TopicSummaryResponse::getTopicId).containsExactly("t1", "t2");
         assertThat(page.isHasMore()).isFalse();
         assertThat(page.getNextCursor()).isNull();
@@ -162,19 +162,21 @@ class TopicBrowseServiceImplTest {
         when(topicRepository.findPublishedPage(any(), any(), any(), any(), any(), anyInt()))
                 .thenReturn(List.of());
         service.getAvailableTopics(request(null, null, null, null, null));
-        verify(topicRepository).findPublishedPage(any(), any(), eq(TopicRepository.SortKey.ORDER_INDEX),
-                any(), any(), anyInt());
+        verify(topicRepository)
+                .findPublishedPage(any(), any(), eq(TopicRepository.SortKey.ORDER_INDEX), any(), any(), anyInt());
 
         service.getAvailableTopics(request(null, null, "DURATION", null, null));
-        verify(topicRepository).findPublishedPage(any(), any(), eq(TopicRepository.SortKey.DURATION_MINUTES),
-                any(), any(), anyInt());
+        verify(topicRepository)
+                .findPublishedPage(any(), any(), eq(TopicRepository.SortKey.DURATION_MINUTES), any(), any(), anyInt());
     }
 
     @Test
     void listUsesTwentyTopicsPerPageByDefault() {
         stubEveryReleaseAsResolvable();
         when(topicRepository.findPublishedPage(any(), any(), any(), any(), any(), anyInt()))
-                .thenReturn(IntStream.rangeClosed(1, 21).mapToObj(n -> published("t" + n, n, n)).toList());
+                .thenReturn(IntStream.rangeClosed(1, 21)
+                        .mapToObj(n -> published("t" + n, n, n))
+                        .toList());
 
         TopicPageResponse page = service.getAvailableTopics(request(null, null, null, null, null));
 
@@ -220,8 +222,8 @@ class TopicBrowseServiceImplTest {
 
     @Test
     void listRejectsACursorProducedByAnotherSortOrderOrAnotherFilter() {
-        String cursor = TopicCursorCodec.encode(TopicSortOrder.RECOMMENDED,
-                                                TopicCursorCodec.fingerprint(CefrLevel.A1, null), 1, "t1");
+        String cursor = TopicCursorCodec.encode(
+                TopicSortOrder.RECOMMENDED, TopicCursorCodec.fingerprint(CefrLevel.A1, null), 1, "t1");
 
         assertThatThrownBy(() -> service.getAvailableTopics(request(null, null, "duration", null, cursor)))
                 .isInstanceOf(InvalidBrowseRequestException.class);
@@ -234,8 +236,9 @@ class TopicBrowseServiceImplTest {
         when(topicRepository.findPublishedPage(any(), any(), any(), any(), any(), anyInt()))
                 .thenReturn(List.of());
         service.getAvailableTopics(request("a1", null, null, null, cursor));
-        verify(topicRepository).findPublishedPage(eq(CefrLevel.A1), eq(null),
-                eq(TopicRepository.SortKey.ORDER_INDEX), eq(1), eq("t1"), anyInt());
+        verify(topicRepository)
+                .findPublishedPage(
+                        eq(CefrLevel.A1), eq(null), eq(TopicRepository.SortKey.ORDER_INDEX), eq(1), eq("t1"), anyInt());
     }
 
     @Test
@@ -270,8 +273,8 @@ class TopicBrowseServiceImplTest {
     @Test
     void aPageKeepsTheOrderTheStoreReturnedItIn() {
         stubEveryReleaseAsResolvable();
-        when(topicRepository.findPublishedPage(null, null, TopicRepository.SortKey.ORDER_INDEX,
-                null, null, 21)).thenReturn(List.of(published("t2", 1, 10), published("t1", 1, 10)));
+        when(topicRepository.findPublishedPage(null, null, TopicRepository.SortKey.ORDER_INDEX, null, null, 21))
+                .thenReturn(List.of(published("t2", 1, 10), published("t1", 1, 10)));
 
         TopicPageResponse page = service.getAvailableTopics(request(null, null, null, null, null));
 
@@ -281,12 +284,13 @@ class TopicBrowseServiceImplTest {
     @Test
     void theCardShowsTheMaintainedTopicDurationAndCountsOnlyVisibleItems() {
         Topic topic = published("t1", 1, 30);
-        when(topicRepository.findPublishedPage(null, null, TopicRepository.SortKey.ORDER_INDEX,
-                null, null, 21)).thenReturn(List.of(topic));
+        when(topicRepository.findPublishedPage(null, null, TopicRepository.SortKey.ORDER_INDEX, null, null, 21))
+                .thenReturn(List.of(topic));
         when(topicVersionRepository.findAllById(List.of("r1"))).thenReturn(List.of(release("r1", "i1", "i2")));
-        when(topicItemVersionRepository.findAllById(List.of("i1", "i2"))).thenReturn(List.of(
-                itemVersion("i1", "item-1", 1, ContentStatus.PUBLISHED, 12, 2, 1),
-                itemVersion("i2", "item-2", 2, ContentStatus.HIDDEN, 40, 5, 5)));
+        when(topicItemVersionRepository.findAllById(List.of("i1", "i2")))
+                .thenReturn(List.of(
+                        itemVersion("i1", "item-1", 1, ContentStatus.PUBLISHED, 12, 2, 1),
+                        itemVersion("i2", "item-2", 2, ContentStatus.HIDDEN, 40, 5, 5)));
 
         TopicPageResponse page = service.getAvailableTopics(request(null, null, null, null, null));
         TopicSummaryResponse card = page.getItems().get(0);
@@ -303,8 +307,8 @@ class TopicBrowseServiceImplTest {
     void aTopicWhoseReleasePointerIsGoneIsNotListed() {
         Topic dangling = published("t1", 1, 10);
         dangling.setLatestPublishedVersion("r-missing");
-        when(topicRepository.findPublishedPage(null, null, TopicRepository.SortKey.ORDER_INDEX,
-                null, null, 21)).thenReturn(List.of(dangling));
+        when(topicRepository.findPublishedPage(null, null, TopicRepository.SortKey.ORDER_INDEX, null, null, 21))
+                .thenReturn(List.of(dangling));
         when(topicVersionRepository.findAllById(List.of("r-missing"))).thenReturn(List.of());
 
         TopicPageResponse page = service.getAvailableTopics(request(null, null, null, null, null));
@@ -322,12 +326,13 @@ class TopicBrowseServiceImplTest {
         Topic published = published("t3", 3, 30);
         published.setLatestPublishedVersion("r3");
         lenient().when(topicItemVersionRepository.findAllById(anyList())).thenReturn(List.of());
-        when(topicRepository.findPublishedPage(null, null, TopicRepository.SortKey.ORDER_INDEX,
-                null, null, 21)).thenReturn(List.of(draft, archived, published));
-        when(topicVersionRepository.findAllById(List.of("r1", "r2", "r3"))).thenReturn(List.of(
-                releaseWithStatus("r1", ContentStatus.DRAFT),
-                releaseWithStatus("r2", ContentStatus.ARCHIVED),
-                releaseWithStatus("r3", ContentStatus.PUBLISHED)));
+        when(topicRepository.findPublishedPage(null, null, TopicRepository.SortKey.ORDER_INDEX, null, null, 21))
+                .thenReturn(List.of(draft, archived, published));
+        when(topicVersionRepository.findAllById(List.of("r1", "r2", "r3")))
+                .thenReturn(List.of(
+                        releaseWithStatus("r1", ContentStatus.DRAFT),
+                        releaseWithStatus("r2", ContentStatus.ARCHIVED),
+                        releaseWithStatus("r3", ContentStatus.PUBLISHED)));
 
         TopicPageResponse page = service.getAvailableTopics(request(null, null, null, null, null));
 
@@ -353,16 +358,14 @@ class TopicBrowseServiceImplTest {
                             .filter(topic -> cursorId == null
                                     || topic.getOrderIndex() > cursorSortKey
                                     || (topic.getOrderIndex().equals(cursorSortKey)
-                                    && topic.getId().compareTo(cursorId) > 0))
+                                            && topic.getId().compareTo(cursorId) > 0))
                             .limit(limit)
                             .toList();
                 });
         when(topicVersionRepository.findAllById(anyList())).thenAnswer(invocation -> {
             List<String> ids = invocation.getArgument(0);
             return ids.stream()
-                    .map(id -> releaseWithStatus(id, id.equals("r4")
-                            ? ContentStatus.PUBLISHED
-                            : ContentStatus.DRAFT))
+                    .map(id -> releaseWithStatus(id, id.equals("r4") ? ContentStatus.PUBLISHED : ContentStatus.DRAFT))
                     .toList();
         });
         lenient().when(topicItemVersionRepository.findAllById(anyList())).thenReturn(List.of());
@@ -373,10 +376,11 @@ class TopicBrowseServiceImplTest {
         assertThat(first.isHasMore()).isTrue();
         assertThat(first.getNextCursor()).isNotNull();
 
-        TopicPageResponse second = service.getAvailableTopics(
-                request(null, null, null, 2, first.getNextCursor()));
+        TopicPageResponse second = service.getAvailableTopics(request(null, null, null, 2, first.getNextCursor()));
 
-        assertThat(second.getItems()).extracting(TopicSummaryResponse::getTopicId).containsExactly("t4");
+        assertThat(second.getItems())
+                .extracting(TopicSummaryResponse::getTopicId)
+                .containsExactly("t4");
         assertThat(second.isHasMore()).isFalse();
         assertThat(second.getNextCursor()).isNull();
     }
@@ -399,7 +403,7 @@ class TopicBrowseServiceImplTest {
                             .filter(topic -> cursorId == null
                                     || topic.getOrderIndex() > cursorSortKey
                                     || (topic.getOrderIndex().equals(cursorSortKey)
-                                    && topic.getId().compareTo(cursorId) > 0))
+                                            && topic.getId().compareTo(cursorId) > 0))
                             .limit(limit)
                             .toList();
                 });
@@ -428,7 +432,8 @@ class TopicBrowseServiceImplTest {
         when(topicVersionRepository.findById("r1"))
                 .thenReturn(Optional.of(releaseWithStatus("r1", ContentStatus.DRAFT)));
 
-        assertThatThrownBy(() -> service.getTopicDetail(GetTopicDetailRequest.builder().topicId("t1").build()))
+        assertThatThrownBy(() -> service.getTopicDetail(
+                        GetTopicDetailRequest.builder().topicId("t1").build()))
                 .isInstanceOf(TopicNotFoundException.class);
         verify(topicItemVersionRepository, never()).findAllById(anyList());
     }
@@ -440,7 +445,8 @@ class TopicBrowseServiceImplTest {
         when(topicVersionRepository.findById("r1"))
                 .thenReturn(Optional.of(releaseWithStatus("r1", ContentStatus.ARCHIVED)));
 
-        assertThatThrownBy(() -> service.getTopicDetail(GetTopicDetailRequest.builder().topicId("t1").build()))
+        assertThatThrownBy(() -> service.getTopicDetail(
+                        GetTopicDetailRequest.builder().topicId("t1").build()))
                 .isInstanceOf(TopicNotFoundException.class);
     }
 
@@ -449,17 +455,20 @@ class TopicBrowseServiceImplTest {
         Topic topic = published("t1", 1, 30);
         when(topicRepository.findById("t1")).thenReturn(Optional.of(topic));
         when(topicVersionRepository.findById("r1")).thenReturn(Optional.of(release("r1", "i3", "i1", "i2", "i4")));
-        when(topicItemVersionRepository.findAllById(anyList())).thenReturn(List.of(
-                itemVersion("i1", "item-1", 1, ContentStatus.PUBLISHED, 12, 3, 2),
-                itemVersion("i2", "item-2", 1, ContentStatus.PUBLISHED, 15, 1, 1),
-                itemVersion("i3", "item-3", 3, ContentStatus.PUBLISHED, 20, 2, 1),
-                itemVersion("i4", "item-4", 2, ContentStatus.HIDDEN, 30, 9, 9)));
+        when(topicItemVersionRepository.findAllById(anyList()))
+                .thenReturn(List.of(
+                        itemVersion("i1", "item-1", 1, ContentStatus.PUBLISHED, 12, 3, 2),
+                        itemVersion("i2", "item-2", 1, ContentStatus.PUBLISHED, 15, 1, 1),
+                        itemVersion("i3", "item-3", 3, ContentStatus.PUBLISHED, 20, 2, 1),
+                        itemVersion("i4", "item-4", 2, ContentStatus.HIDDEN, 30, 9, 9)));
 
-        var detail = service.getTopicDetail(GetTopicDetailRequest.builder().topicId("t1").build());
+        var detail = service.getTopicDetail(
+                GetTopicDetailRequest.builder().topicId("t1").build());
 
         // The manifest order was i3, i1, i2, i4; the display order comes from the item
         // versions: order 1 with i1 before i2, then order 3. The hidden item is gone.
-        assertThat(detail.getItems()).extracting(TopicItemSummaryResponse::getTopicItemId)
+        assertThat(detail.getItems())
+                .extracting(TopicItemSummaryResponse::getTopicItemId)
                 .containsExactly("item-1", "item-2", "item-3");
         assertThat(detail.getItems().get(0).getDurationMinutes()).isEqualTo(12);
         assertThat(detail.getItems().get(0).getVocabularyCount()).isEqualTo(3);
@@ -480,7 +489,8 @@ class TopicBrowseServiceImplTest {
                 block(1, 1)));
         when(topicItemVersionRepository.findAllById(anyList())).thenReturn(List.of(item));
 
-        var detail = service.getTopicDetail(GetTopicDetailRequest.builder().topicId("t1").build());
+        var detail = service.getTopicDetail(
+                GetTopicDetailRequest.builder().topicId("t1").build());
 
         assertThat(detail.getItems().get(0).getExpressionCount()).isEqualTo(7);
     }
@@ -489,7 +499,8 @@ class TopicBrowseServiceImplTest {
     void detailRefusesAnUnknownTopic() {
         when(topicRepository.findById("nope")).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.getTopicDetail(GetTopicDetailRequest.builder().topicId("nope").build()))
+        assertThatThrownBy(() -> service.getTopicDetail(
+                        GetTopicDetailRequest.builder().topicId("nope").build()))
                 .isInstanceOf(TopicNotFoundException.class);
     }
 
@@ -499,7 +510,8 @@ class TopicBrowseServiceImplTest {
         topic.setLatestPublishedVersion(null);
         when(topicRepository.findById("t1")).thenReturn(Optional.of(topic));
 
-        assertThatThrownBy(() -> service.getTopicDetail(GetTopicDetailRequest.builder().topicId("t1").build()))
+        assertThatThrownBy(() -> service.getTopicDetail(
+                        GetTopicDetailRequest.builder().topicId("t1").build()))
                 .isInstanceOf(TopicNotFoundException.class);
         verify(topicVersionRepository, never()).findById(anyString());
     }
@@ -511,13 +523,15 @@ class TopicBrowseServiceImplTest {
         when(topicRepository.findById("t1")).thenReturn(Optional.of(topic));
         when(topicVersionRepository.findById("r-missing")).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.getTopicDetail(GetTopicDetailRequest.builder().topicId("t1").build()))
+        assertThatThrownBy(() -> service.getTopicDetail(
+                        GetTopicDetailRequest.builder().topicId("t1").build()))
                 .isInstanceOf(TopicNotFoundException.class);
     }
 
     @Test
     void detailRefusesARequestWithoutATopicId() {
-        assertThatThrownBy(() -> service.getTopicDetail(GetTopicDetailRequest.builder().topicId(" ").build()))
+        assertThatThrownBy(() -> service.getTopicDetail(
+                        GetTopicDetailRequest.builder().topicId(" ").build()))
                 .isInstanceOf(InvalidBrowseRequestException.class);
     }
 
@@ -549,8 +563,8 @@ class TopicBrowseServiceImplTest {
                     Function<Topic, Integer> key = sortKey == TopicRepository.SortKey.DURATION_MINUTES
                             ? Topic::getDurationMinutes
                             : Topic::getOrderIndex;
-                    Comparator<Topic> order = Comparator
-                            .comparing(key, Comparator.nullsFirst(Comparator.naturalOrder()))
+                    Comparator<Topic> order = Comparator.comparing(
+                                    key, Comparator.nullsFirst(Comparator.naturalOrder()))
                             .thenComparing(Topic::getId);
                     return stored.stream()
                             .filter(topic -> topic.getLatestPublishedVersion() != null)
@@ -562,8 +576,8 @@ class TopicBrowseServiceImplTest {
         stubEveryReleaseAsResolvable();
     }
 
-    private static boolean followsCursor(Topic topic, Function<Topic, Integer> key,
-                                         Integer cursorSortKey, String cursorId) {
+    private static boolean followsCursor(
+            Topic topic, Function<Topic, Integer> key, Integer cursorSortKey, String cursorId) {
         if (cursorId == null) {
             return true;
         }
@@ -590,10 +604,15 @@ class TopicBrowseServiceImplTest {
         return seen;
     }
 
-    private static GetAvailableTopicRequest request(String level, String keyword, String sort,
-                                                    Integer limit, String cursor) {
+    private static GetAvailableTopicRequest request(
+            String level, String keyword, String sort, Integer limit, String cursor) {
         return GetAvailableTopicRequest.builder()
-                .level(level).keyword(keyword).sort(sort).limit(limit).cursor(cursor).build();
+                .level(level)
+                .keyword(keyword)
+                .sort(sort)
+                .limit(limit)
+                .cursor(cursor)
+                .build();
     }
 
     private static Topic published(String id, Integer orderIndex, Integer durationMinutes) {
@@ -610,7 +629,8 @@ class TopicBrowseServiceImplTest {
                 .build();
     }
 
-    private static Topic publishedWithRelease(String id, String releaseId, Integer orderIndex, Integer durationMinutes) {
+    private static Topic publishedWithRelease(
+            String id, String releaseId, Integer orderIndex, Integer durationMinutes) {
         Topic topic = published(id, orderIndex, durationMinutes);
         topic.setLatestPublishedVersion(releaseId);
         return topic;
@@ -628,9 +648,14 @@ class TopicBrowseServiceImplTest {
                 .build();
     }
 
-    private static TopicItemVersion itemVersion(String id, String topicItemId, Integer order,
-                                                ContentStatus status, int durationMinutes,
-                                                int vocabularies, int quizzes) {
+    private static TopicItemVersion itemVersion(
+            String id,
+            String topicItemId,
+            Integer order,
+            ContentStatus status,
+            int durationMinutes,
+            int vocabularies,
+            int quizzes) {
         return TopicItemVersion.builder()
                 .id(id)
                 .topicItemId(topicItemId)
@@ -645,7 +670,8 @@ class TopicBrowseServiceImplTest {
     }
 
     private static List<ItemWordVo> words(int count) {
-        return IntStream.rangeClosed(1, count).mapToObj(i -> ItemWordVo.builder().vocabId("v" + i).build())
+        return IntStream.rangeClosed(1, count)
+                .mapToObj(i -> ItemWordVo.builder().vocabId("v" + i).build())
                 .toList();
     }
 
@@ -658,13 +684,23 @@ class TopicBrowseServiceImplTest {
                         .prompt("Which reply gives directions in situation " + i + "?")
                         .explanation("The direct reply describes where to go.")
                         .options(List.of(
-                                QuizOptionVo.builder().textEn("Go straight ahead.").isCorrect(true).build(),
-                                QuizOptionVo.builder().textEn("I bought a ticket.").build(),
-                                QuizOptionVo.builder().textEn("It is six o'clock.").build(),
-                                QuizOptionVo.builder().textEn("I have a suitcase.").build()))
+                                QuizOptionVo.builder()
+                                        .textEn("Go straight ahead.")
+                                        .isCorrect(true)
+                                        .build(),
+                                QuizOptionVo.builder()
+                                        .textEn("I bought a ticket.")
+                                        .build(),
+                                QuizOptionVo.builder()
+                                        .textEn("It is six o'clock.")
+                                        .build(),
+                                QuizOptionVo.builder()
+                                        .textEn("I have a suitcase.")
+                                        .build()))
                         .build())
                 .toList();
-        return List.of(QuizModuleVo.builder().quizId("directions")
+        return List.of(QuizModuleVo.builder()
+                .quizId("directions")
                 .quizType(QuizType.SITUATIONAL_CHOICE)
                 .title("Giving directions")
                 .questions(questions)

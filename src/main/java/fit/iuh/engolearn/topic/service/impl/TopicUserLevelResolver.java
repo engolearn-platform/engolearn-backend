@@ -8,7 +8,9 @@ final class TopicUserLevelResolver {
     private TopicUserLevelResolver() {}
 
     static CefrLevel require(UserLevelLookup userLevels, String userId) {
-        return userLevels.findLevel(userId).orElseThrow(() ->
-                new TopicRequestException(409, "USER_PROFILE_REQUIRED", "A user profile is required for topic learner operations"));
+        return userLevels
+                .findLevel(userId)
+                .orElseThrow(() -> new TopicRequestException(
+                        409, "USER_PROFILE_REQUIRED", "A user profile is required for topic learner operations"));
     }
 }

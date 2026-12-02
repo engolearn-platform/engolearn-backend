@@ -17,23 +17,29 @@ public class TopicSpeakingProfileController {
     private final TopicSpeakingProfileService profiles;
 
     @GetMapping({"/speaking-profile", "/items/{itemId}/speaking-profile"})
-    public ApiResponse<TopicSpeakingProfileResponse> read(@PathVariable String topicId, @PathVariable(required = false) String itemId) {
+    public ApiResponse<TopicSpeakingProfileResponse> read(
+            @PathVariable String topicId, @PathVariable(required = false) String itemId) {
         return ApiResponse.ok(profiles.read(scope(topicId, itemId)));
     }
 
     @PutMapping({"/speaking-profile", "/items/{itemId}/speaking-profile"})
-    public ApiResponse<TopicSpeakingProfileResponse> save(@PathVariable String topicId, @PathVariable(required = false) String itemId,
-                                                          @Valid @RequestBody TopicSpeakingProfileRequest request) {
+    public ApiResponse<TopicSpeakingProfileResponse> save(
+            @PathVariable String topicId,
+            @PathVariable(required = false) String itemId,
+            @Valid @RequestBody TopicSpeakingProfileRequest request) {
         return ApiResponse.ok(profiles.save(scope(topicId, itemId), request.revision(), request.profile()));
     }
 
     @PostMapping({"/speaking-profile/publish", "/items/{itemId}/speaking-profile/publish"})
-    public ApiResponse<TopicSpeakingProfileResponse> publish(@PathVariable String topicId, @PathVariable(required = false) String itemId,
-                                                             @Valid @RequestBody TopicSpeakingProfileRequest.Publish request) {
+    public ApiResponse<TopicSpeakingProfileResponse> publish(
+            @PathVariable String topicId,
+            @PathVariable(required = false) String itemId,
+            @Valid @RequestBody TopicSpeakingProfileRequest.Publish request) {
         return ApiResponse.ok(profiles.publish(scope(topicId, itemId), request.revision()));
     }
 
     private SpeakingScopeDto scope(String topicId, String itemId) {
-        return new SpeakingScopeDto(itemId == null ? SpeakingScopeType.TOPIC : SpeakingScopeType.TOPIC_ITEM, topicId, itemId);
+        return new SpeakingScopeDto(
+                itemId == null ? SpeakingScopeType.TOPIC : SpeakingScopeType.TOPIC_ITEM, topicId, itemId);
     }
 }

@@ -18,9 +18,9 @@ public record PlacementAdminAttemptSummaryResponse(
         Integer correctCount,
         Integer totalQuestions,
         PlacementLevel level,
-        PlacementClaimStatus claimStatus
-) {
+        PlacementClaimStatus claimStatus) {
     public enum Kind {
-        USER, GUEST
+        USER,
+        GUEST
     }
 }

@@ -13,8 +13,7 @@ public record CompanionToolCall(String callId, String name, Map<String, Object> 
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Tool call name is required");
         }
-        arguments = arguments == null ? Map.of()
-                : Collections.unmodifiableMap(new LinkedHashMap<>(arguments));
+        arguments = arguments == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(arguments));
     }
 
     @Override

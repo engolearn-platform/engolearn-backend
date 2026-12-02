@@ -4,6 +4,8 @@ import fit.iuh.engolearn.shared.BaseDocument;
 import fit.iuh.engolearn.topic.model.enums.AttemptStatus;
 import fit.iuh.engolearn.topic.model.vo.FurthestReachedVo;
 import fit.iuh.engolearn.topic.model.vo.QuizProgressVo;
+import java.time.Instant;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -16,16 +18,12 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 import org.springframework.data.mongodb.core.mapping.FieldType;
 
-import java.time.Instant;
-import java.util.List;
-
 @Document("user_topic_item_attempts")
 @CompoundIndex(
         name = "one_running_learning_item_per_topic",
         def = "{'user_id': 1, 'topic_id': 1, 'attempt_type': 1, 'generation': 1}",
         unique = true,
-        partialFilter = "{'status': 'IN_PROGRESS', 'attempt_type': 'LEARNING'}"
-)
+        partialFilter = "{'status': 'IN_PROGRESS', 'attempt_type': 'LEARNING'}")
 @Getter
 @Setter
 @NoArgsConstructor

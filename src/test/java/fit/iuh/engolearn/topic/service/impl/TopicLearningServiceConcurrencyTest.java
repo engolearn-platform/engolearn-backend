@@ -1,11 +1,15 @@
 package fit.iuh.engolearn.topic.service.impl;
 
-import fit.iuh.engolearn.topic.mapper.TopicLearnerMediaMapper;
-import fit.iuh.engolearn.topic.service.TopicMediaService;
-import fit.iuh.engolearn.topic.service.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import fit.iuh.engolearn.shared.enums.CefrLevel;
 import fit.iuh.engolearn.topic.dto.request.SaveTopicItemPositionRequest;
+import fit.iuh.engolearn.topic.mapper.TopicLearnerMediaMapper;
 import fit.iuh.engolearn.topic.model.Topic;
 import fit.iuh.engolearn.topic.model.TopicItem;
 import fit.iuh.engolearn.topic.model.TopicItemVersion;
@@ -29,14 +33,9 @@ import fit.iuh.engolearn.topic.repository.UserTopicAttemptRepository;
 import fit.iuh.engolearn.topic.repository.UserTopicItemAttemptRepository;
 import fit.iuh.engolearn.topic.repository.UserTopicItemProgressRepository;
 import fit.iuh.engolearn.topic.repository.UserTopicProgressRepository;
+import fit.iuh.engolearn.topic.service.*;
+import fit.iuh.engolearn.topic.service.TopicMediaService;
 import fit.iuh.engolearn.user.contract.UserLevelLookup;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.dao.OptimisticLockingFailureException;
-
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -50,13 +49,12 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
-
-import static org.mockito.Mockito.mock;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.OptimisticLockingFailureException;
 
 /**
  * Concurrent writes to the same position of the same learner.
@@ -113,9 +111,19 @@ class TopicLearningServiceConcurrencyTest {
 
     @BeforeEach
     void setUp() {
-        service = new TopicLearningServiceImpl(topicRepository, topicVersionRepository, topicItemRepository,
-                topicItemVersionRepository, userTopicProgressRepository, userTopicItemProgressRepository,
-                userTopicAttemptRepository, userTopicItemAttemptRepository, userLevels, generations, catalog, new TopicLearnerMediaMapper(mock(TopicMediaService.class)));
+        service = new TopicLearningServiceImpl(
+                topicRepository,
+                topicVersionRepository,
+                topicItemRepository,
+                topicItemVersionRepository,
+                userTopicProgressRepository,
+                userTopicItemProgressRepository,
+                userTopicAttemptRepository,
+                userTopicItemAttemptRepository,
+                userLevels,
+                generations,
+                catalog,
+                new TopicLearnerMediaMapper(mock(TopicMediaService.class)));
     }
 
     @Test
@@ -140,15 +148,16 @@ class TopicLearningServiceConcurrencyTest {
 
             // Every request read the same state, so exactly one of them may write it.
             assertThat(failures).hasSize(requests.size() - 1);
-            assertThat(failures).allSatisfy(failure ->
-                    assertThat(failure).isInstanceOf(OptimisticLockingFailureException.class));
+            assertThat(failures)
+                    .allSatisfy(failure -> assertThat(failure).isInstanceOf(OptimisticLockingFailureException.class));
 
             UserTopicItemAttempt stored = store.itemAttempts.get(store.itemAttemptKey());
             assertThat(stored).isNotNull();
             assertThat(store.itemAttempts).hasSize(1);
             assertThat(store.attempts).hasSize(1);
             // The mark that was stored before the race is never given up.
-            assertThat(isAtLeast(stored.getFurthestReached(), LearningStage.VOCAB, 2)).isTrue();
+            assertThat(isAtLeast(stored.getFurthestReached(), LearningStage.VOCAB, 2))
+                    .isTrue();
         }
     }
 
@@ -184,20 +193,35 @@ class TopicLearningServiceConcurrencyTest {
 
     private void stubContent() {
         when(topicItemRepository.findById(anyString()))
-                .thenReturn(Optional.of(TopicItem.builder().id(ITEM_ONE).topicId(TOPIC_ID).build()));
-        when(topicRepository.findById(TOPIC_ID)).thenReturn(Optional.of(Topic.builder()
-                .id(TOPIC_ID).cefrLevel(CefrLevel.A2).latestPublishedVersion(RELEASE_ID).build()));
-        when(topicVersionRepository.findById(RELEASE_ID)).thenReturn(Optional.of(TopicVersion.builder()
-                .id(RELEASE_ID).topicId(TOPIC_ID).status(ContentStatus.PUBLISHED)
-                .itemVersionIds(List.of(VERSION_ONE)).build()));
-        when(topicItemVersionRepository.findAllById(anyList())).thenReturn(List.of(TopicItemVersion.builder()
-                .id(VERSION_ONE).topicItemId(ITEM_ONE).topicId(TOPIC_ID).version(1).order(1)
-                .status(ContentStatus.PUBLISHED).build()));
+                .thenReturn(Optional.of(
+                        TopicItem.builder().id(ITEM_ONE).topicId(TOPIC_ID).build()));
+        when(topicRepository.findById(TOPIC_ID))
+                .thenReturn(Optional.of(Topic.builder()
+                        .id(TOPIC_ID)
+                        .cefrLevel(CefrLevel.A2)
+                        .latestPublishedVersion(RELEASE_ID)
+                        .build()));
+        when(topicVersionRepository.findById(RELEASE_ID))
+                .thenReturn(Optional.of(TopicVersion.builder()
+                        .id(RELEASE_ID)
+                        .topicId(TOPIC_ID)
+                        .status(ContentStatus.PUBLISHED)
+                        .itemVersionIds(List.of(VERSION_ONE))
+                        .build()));
+        when(topicItemVersionRepository.findAllById(anyList()))
+                .thenReturn(List.of(TopicItemVersion.builder()
+                        .id(VERSION_ONE)
+                        .topicItemId(ITEM_ONE)
+                        .topicId(TOPIC_ID)
+                        .version(1)
+                        .order(1)
+                        .status(ContentStatus.PUBLISHED)
+                        .build()));
     }
 
     private void stubStore() {
-        when(userTopicAttemptRepository
-                .findByUserIdAndTopicIdAndAttemptTypeAndStatus(anyString(), anyString(), any(), any()))
+        when(userTopicAttemptRepository.findByUserIdAndTopicIdAndAttemptTypeAndStatus(
+                        anyString(), anyString(), any(), any()))
                 .thenAnswer(invocation -> {
                     UserTopicAttempt stored = store.attempts.get(store.attemptKey());
                     return stored == null ? List.of() : List.of(copyOf(stored));
@@ -224,32 +248,38 @@ class TopicLearningServiceConcurrencyTest {
                 .thenAnswer(invocation -> store.itemAttempts.values().stream()
                         .map(TopicLearningServiceConcurrencyTest::copyOf)
                         .toList());
-        when(userTopicItemAttemptRepository.save(any(UserTopicItemAttempt.class))).thenAnswer(invocation -> {
-            UserTopicItemAttempt candidate = invocation.getArgument(0);
-            return store.itemAttempts.compute(store.itemAttemptKey(), (key, stored) -> {
-                if (stored == null) {
-                    candidate.setVersion(store.nextVersion());
-                    return copyOf(candidate);
-                }
-                if (!Objects.equals(stored.getVersion(), candidate.getVersion())) {
-                    throw new OptimisticLockingFailureException("the position was changed by another request");
-                }
-                candidate.setVersion(store.nextVersion());
-                return copyOf(candidate);
-            });
-        });
+        when(userTopicItemAttemptRepository.save(any(UserTopicItemAttempt.class)))
+                .thenAnswer(invocation -> {
+                    UserTopicItemAttempt candidate = invocation.getArgument(0);
+                    return store.itemAttempts.compute(store.itemAttemptKey(), (key, stored) -> {
+                        if (stored == null) {
+                            candidate.setVersion(store.nextVersion());
+                            return copyOf(candidate);
+                        }
+                        if (!Objects.equals(stored.getVersion(), candidate.getVersion())) {
+                            throw new OptimisticLockingFailureException("the position was changed by another request");
+                        }
+                        candidate.setVersion(store.nextVersion());
+                        return copyOf(candidate);
+                    });
+                });
         when(userTopicItemProgressRepository.findByUserId(anyString()))
-                .thenAnswer(invocation -> Optional.ofNullable(
-                        store.itemProgress.get(store.itemProgressKey())).map(TopicLearningServiceConcurrencyTest::copyOf).stream().toList());
-        when(userTopicItemProgressRepository.save(any(UserTopicItemProgress.class))).thenAnswer(invocation -> {
-            UserTopicItemProgress candidate = invocation.getArgument(0);
-            candidate.setId("progress-1");
-            store.itemProgress.put(store.itemProgressKey(), copyOf(candidate));
-            return copyOf(candidate);
-        });
+                .thenAnswer(invocation -> Optional.ofNullable(store.itemProgress.get(store.itemProgressKey()))
+                        .map(TopicLearningServiceConcurrencyTest::copyOf)
+                        .stream()
+                        .toList());
+        when(userTopicItemProgressRepository.save(any(UserTopicItemProgress.class)))
+                .thenAnswer(invocation -> {
+                    UserTopicItemProgress candidate = invocation.getArgument(0);
+                    candidate.setId("progress-1");
+                    store.itemProgress.put(store.itemProgressKey(), copyOf(candidate));
+                    return copyOf(candidate);
+                });
         when(userTopicProgressRepository.findByUserId(anyString()))
-                .thenAnswer(invocation -> Optional.ofNullable(
-                        store.topicProgress.get(store.topicProgressKey())).map(TopicLearningServiceConcurrencyTest::copyOf).stream().toList());
+                .thenAnswer(invocation -> Optional.ofNullable(store.topicProgress.get(store.topicProgressKey()))
+                        .map(TopicLearningServiceConcurrencyTest::copyOf)
+                        .stream()
+                        .toList());
         when(userTopicProgressRepository.save(any(UserTopicProgress.class))).thenAnswer(invocation -> {
             UserTopicProgress candidate = invocation.getArgument(0);
             candidate.setId("topic-progress-1");
@@ -260,7 +290,10 @@ class TopicLearningServiceConcurrencyTest {
 
     private static SaveTopicItemPositionRequest request(LearningStage stage, int itemIndex) {
         return SaveTopicItemPositionRequest.builder()
-                .topicItemId(ITEM_ONE).stage(stage).itemIndex(itemIndex).build();
+                .topicItemId(ITEM_ONE)
+                .stage(stage)
+                .itemIndex(itemIndex)
+                .build();
     }
 
     /** The business order of the stages decides which mark is the further one. */
@@ -384,31 +417,38 @@ class TopicLearningServiceConcurrencyTest {
                     .topicItemId(ITEM_ONE)
                     .topicItemVersionId(VERSION_ONE)
                     .status(AttemptStatus.IN_PROGRESS)
-                    .furthestReached(FurthestReachedVo.builder().stage(stage).itemIndex(itemIndex).build())
+                    .furthestReached(FurthestReachedVo.builder()
+                            .stage(stage)
+                            .itemIndex(itemIndex)
+                            .build())
                     .startedAt(Instant.parse("2026-01-01T00:00:00Z"))
                     .lastAccessedAt(Instant.parse("2026-01-01T00:00:00Z"))
                     .build();
             itemAttempts.put(itemAttemptKey(), seeded);
-            attempts.put(attemptKey(), UserTopicAttempt.builder()
-                    .id("attempt-1")
-                    .userId(USER)
-                    .topicId(TOPIC_ID)
-                    .attemptType(AttemptType.LEARNING)
-                    .scope(AttemptScope.ITEM)
-                    .topicVersionId(RELEASE_ID)
-                    .targetTopicItemId(ITEM_ONE)
-                    .currentTopicItemId(ITEM_ONE)
-                    .status(AttemptStatus.IN_PROGRESS)
-                    .startedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                    .lastAccessedAt(Instant.parse("2026-01-01T00:00:00Z"))
-                    .build());
-            itemProgress.put(itemProgressKey(), UserTopicItemProgress.builder()
-                    .id("progress-1")
-                    .userId(USER)
-                    .topicId(TOPIC_ID)
-                    .topicItemId(ITEM_ONE)
-                    .status(ItemProgressStatus.IN_PROGRESS)
-                    .build());
+            attempts.put(
+                    attemptKey(),
+                    UserTopicAttempt.builder()
+                            .id("attempt-1")
+                            .userId(USER)
+                            .topicId(TOPIC_ID)
+                            .attemptType(AttemptType.LEARNING)
+                            .scope(AttemptScope.ITEM)
+                            .topicVersionId(RELEASE_ID)
+                            .targetTopicItemId(ITEM_ONE)
+                            .currentTopicItemId(ITEM_ONE)
+                            .status(AttemptStatus.IN_PROGRESS)
+                            .startedAt(Instant.parse("2026-01-01T00:00:00Z"))
+                            .lastAccessedAt(Instant.parse("2026-01-01T00:00:00Z"))
+                            .build());
+            itemProgress.put(
+                    itemProgressKey(),
+                    UserTopicItemProgress.builder()
+                            .id("progress-1")
+                            .userId(USER)
+                            .topicId(TOPIC_ID)
+                            .topicItemId(ITEM_ONE)
+                            .status(ItemProgressStatus.IN_PROGRESS)
+                            .build());
         }
     }
 }

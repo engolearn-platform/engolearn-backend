@@ -1,5 +1,10 @@
 package fit.iuh.engolearn.topic.controller;
 
+import static fit.iuh.engolearn.topic.support.TopicTestAuthentication.authentication;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import fit.iuh.engolearn.config.AbstractMongoIntegrationTest;
 import fit.iuh.engolearn.shared.enums.UserRole;
 import fit.iuh.engolearn.shared.security.impl.AuthenticatedUserPrincipal;
@@ -15,19 +20,19 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.testcontainers.junit.jupiter.EnabledIfDockerAvailable;
 
-import static fit.iuh.engolearn.topic.support.TopicTestAuthentication.authentication;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 @AutoConfigureMockMvc
 @EnabledIfDockerAvailable
 class TopicPublishReadinessIntegrationTest extends AbstractMongoIntegrationTest {
     private static final String BASE = "/api/management/topics";
 
-    @Autowired private MockMvc mvc;
-    @Autowired private TopicRepository topics;
-    @Autowired private TopicItemRepository items;
+    @Autowired
+    private MockMvc mvc;
+
+    @Autowired
+    private TopicRepository topics;
+
+    @Autowired
+    private TopicItemRepository items;
 
     @Test
     void readinessIsProtectedAndOnlyCountsItemsOwnedByRequestedTopic() throws Exception {
@@ -35,8 +40,7 @@ class TopicPublishReadinessIntegrationTest extends AbstractMongoIntegrationTest 
         Topic unrelated = topics.save(Topic.builder().titleEn("Other draft").build());
         items.save(TopicItem.builder().topicId(unrelated.getId()).build());
 
-        mvc.perform(get(BASE + "/{id}/readiness", requested.getId()))
-                .andExpect(status().isUnauthorized());
+        mvc.perform(get(BASE + "/{id}/readiness", requested.getId())).andExpect(status().isUnauthorized());
         mvc.perform(get(BASE + "/{id}/readiness", requested.getId()).with(role(UserRole.USER)))
                 .andExpect(status().isForbidden());
         mvc.perform(get(BASE + "/{id}/readiness", requested.getId()).with(role(UserRole.CONTENT_MANAGER)))

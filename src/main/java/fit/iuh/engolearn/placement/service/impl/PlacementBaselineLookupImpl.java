@@ -16,7 +16,9 @@ public class PlacementBaselineLookupImpl implements PlacementBaselineLookup {
     @Override
     public Optional<PlacementBaselineDto> findForUser(String userId) {
         if (userId == null || userId.isBlank()) return Optional.empty();
-        return attempts.findValidResultForUser(userId).map(result -> new PlacementBaselineDto(
-                result.getId(), CefrLevel.valueOf(result.getPlacementLevel().name())));
+        return attempts.findValidResultForUser(userId)
+                .map(result -> new PlacementBaselineDto(
+                        result.getId(),
+                        CefrLevel.valueOf(result.getPlacementLevel().name())));
     }
 }

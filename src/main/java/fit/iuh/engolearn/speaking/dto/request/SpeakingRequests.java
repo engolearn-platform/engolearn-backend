@@ -10,8 +10,14 @@ public final class SpeakingRequests {
     private SpeakingRequests() {}
 
     public record Create(@NotNull SpeakingScopeDto scope, @NotNull UUID clientRequestId) {}
-    public record Replace(@NotNull SpeakingScopeDto scope, @NotNull UUID clientRequestId,
-                          @NotBlank String sessionId, @NotNull @Positive Long controllerEpoch) {}
+
+    public record Replace(
+            @NotNull SpeakingScopeDto scope,
+            @NotNull UUID clientRequestId,
+            @NotBlank String sessionId,
+            @NotNull @Positive Long controllerEpoch) {}
+
     public record Resume(@NotNull UUID clientRequestId, @NotNull @Positive Long controllerEpoch) {}
+
     public record Control(@NotNull @Positive Long controllerEpoch) {}
 }

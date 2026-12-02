@@ -14,5 +14,4 @@ public record CreateQuestionPoolQuestionRequest(
         @NotBlank @Size(max = 50000) String prompt,
         @NotNull @Size(min = 4, max = 4) List<@NotNull @Valid QuestionPoolQuestionOptionRequest> options,
         @NotBlank @Pattern(regexp = "[A-D]") String correctOptionId,
-        @NotBlank @Size(max = 50000) String explanation) {
-}
+        @NotBlank @Size(max = 50000) String explanation) {}

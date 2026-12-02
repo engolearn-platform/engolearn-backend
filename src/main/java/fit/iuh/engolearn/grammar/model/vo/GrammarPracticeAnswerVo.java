@@ -16,10 +16,13 @@ import org.springframework.data.mongodb.core.mapping.Field;
 public class GrammarPracticeAnswerVo implements EmbeddedDocument {
     @Field("request_id")
     private String requestId;
+
     @Field("correct")
     private boolean correct;
+
     @Field("option_index")
     private Integer optionIndex;
+
     @Field("answer_preview")
     private String answerPreview;
 }

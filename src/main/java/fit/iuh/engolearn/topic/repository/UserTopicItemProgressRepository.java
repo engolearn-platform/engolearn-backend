@@ -1,11 +1,10 @@
 package fit.iuh.engolearn.topic.repository;
 
 import fit.iuh.engolearn.topic.model.UserTopicItemProgress;
-import org.springframework.data.mongodb.repository.MongoRepository;
-
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-import java.util.Collection;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
 public interface UserTopicItemProgressRepository extends MongoRepository<UserTopicItemProgress, String> {
     List<UserTopicItemProgress> findByUserId(String userId);

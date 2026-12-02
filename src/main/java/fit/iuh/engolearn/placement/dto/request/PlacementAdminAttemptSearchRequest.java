@@ -18,6 +18,4 @@ public record PlacementAdminAttemptSearchRequest(
         PlacementAttemptStatus status,
         PlacementLevel level,
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
-        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to
-) {
-}
+        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {}

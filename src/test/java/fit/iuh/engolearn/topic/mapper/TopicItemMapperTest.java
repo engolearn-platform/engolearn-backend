@@ -1,6 +1,7 @@
 package fit.iuh.engolearn.topic.mapper;
 
-import fit.iuh.engolearn.topic.dto.response.TopicContextResponse;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import fit.iuh.engolearn.topic.dto.response.TopicExpressionBlockResponse;
 import fit.iuh.engolearn.topic.dto.response.TopicExpressionExampleResponse;
 import fit.iuh.engolearn.topic.dto.response.TopicItemContentResponse;
@@ -18,12 +19,9 @@ import fit.iuh.engolearn.topic.model.vo.QuizSentenceVo;
 import fit.iuh.engolearn.topic.model.vo.TopicContextVo;
 import fit.iuh.engolearn.topic.model.vo.WordSampleVo;
 import fit.iuh.engolearn.topic.model.vo.WordSnapshotVo;
-import org.junit.jupiter.api.Test;
-
 import java.util.List;
 import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Test;
 
 class TopicItemMapperTest {
 
@@ -191,9 +189,8 @@ class TopicItemMapperTest {
                 .quizData(Map.of("options", List.of("a", "b")))
                 .answerData(Map.of("correctAnswer", "airport"))
                 .build());
-        TopicQuickCheckResponse answer = TopicItemMapper.toQuickCheckResponse(QuickCheckVo.builder()
-                .quizData(Map.of("answer", "station"))
-                .build());
+        TopicQuickCheckResponse answer = TopicItemMapper.toQuickCheckResponse(
+                QuickCheckVo.builder().quizData(Map.of("answer", "station")).build());
 
         assertThat(camelCase.getCorrectAnswer()).isEqualTo("airport");
         assertThat(answer.getCorrectAnswer()).isEqualTo("station");
@@ -202,7 +199,9 @@ class TopicItemMapperTest {
     @Test
     void quickCheckFallsBackToTheSentenceWhenNoQuestionIsStored() {
         TopicQuickCheckResponse response = TopicItemMapper.toQuickCheckResponse(QuickCheckVo.builder()
-                .sentence(QuizSentenceVo.builder().textEn("Fill in the blank: the ___").build())
+                .sentence(QuizSentenceVo.builder()
+                        .textEn("Fill in the blank: the ___")
+                        .build())
                 .quizData(Map.of("options", List.of("a", "b")))
                 .build());
 
@@ -213,7 +212,8 @@ class TopicItemMapperTest {
 
     @Test
     void quickCheckWithoutMapsHasEmptyOptions() {
-        TopicQuickCheckResponse response = TopicItemMapper.toQuickCheckResponse(QuickCheckVo.builder().build());
+        TopicQuickCheckResponse response =
+                TopicItemMapper.toQuickCheckResponse(QuickCheckVo.builder().build());
 
         assertThat(response.getQuestion()).isNull();
         assertThat(response.getOptions()).isEmpty();
@@ -231,8 +231,8 @@ class TopicItemMapperTest {
 
     @Test
     void expressionExampleMapsEveryField() {
-        TopicExpressionExampleResponse response = TopicItemMapper.toExpressionExampleResponse(
-                ExpressionExampleVo.builder()
+        TopicExpressionExampleResponse response =
+                TopicItemMapper.toExpressionExampleResponse(ExpressionExampleVo.builder()
                         .type(ExpressionType.SLOT_PATTERN)
                         .textEn("I would like ___")
                         .textVi("Toi muon ___")

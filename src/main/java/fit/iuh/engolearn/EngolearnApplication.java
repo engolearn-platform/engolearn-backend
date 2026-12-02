@@ -7,10 +7,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class EngolearnApplication {
 
-	public static void main(String[] args) {
-		SpringApplication application = new SpringApplication(EngolearnApplication.class);
-		application.addInitializers(new RuntimeProfileInitializer());
-		application.run(args);
-	}
-
+    public static void main(String[] args) {
+        SpringApplication application = new SpringApplication(EngolearnApplication.class);
+        application.addInitializers(new RuntimeProfileInitializer());
+        application.run(args);
+    }
 }

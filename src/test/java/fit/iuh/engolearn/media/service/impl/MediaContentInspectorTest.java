@@ -1,23 +1,23 @@
 package fit.iuh.engolearn.media.service.impl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import fit.iuh.engolearn.media.contract.exception.MediaUploadRejectedException;
 import fit.iuh.engolearn.media.utils.MediaPayloadTooLargeIOException;
+import java.io.ByteArrayInputStream;
+import java.util.HexFormat;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-
-import java.io.ByteArrayInputStream;
-import java.util.HexFormat;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class MediaContentInspectorTest {
 
     @Test
     void detectsPngAndReplaysTheInspectedSignatureToTheProvider() throws Exception {
         byte[] png = new byte[] {(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0};
-        var inspected = MediaContentInspector.inspect(new ByteArrayInputStream(png), "image/png", png.length, 1024, 512);
+        var inspected =
+                MediaContentInspector.inspect(new ByteArrayInputStream(png), "image/png", png.length, 1024, 512);
 
         assertThat(inspected.descriptor().contentType()).isEqualTo("image/png");
         assertThat(inspected.descriptor().format()).isEqualTo("png");
@@ -28,7 +28,8 @@ class MediaContentInspectorTest {
     @Test
     void detectsAudioAsCloudinaryVideoResource() {
         byte[] wav = new byte[] {'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'A', 'V', 'E'};
-        var inspected = MediaContentInspector.inspect(new ByteArrayInputStream(wav), "audio/x-wav", wav.length, 1024, 512);
+        var inspected =
+                MediaContentInspector.inspect(new ByteArrayInputStream(wav), "audio/x-wav", wav.length, 1024, 512);
 
         assertThat(inspected.descriptor().contentType()).isEqualTo("audio/wav");
         assertThat(inspected.descriptor().format()).isEqualTo("wav");
@@ -41,7 +42,7 @@ class MediaContentInspectorTest {
         byte[] content = HexFormat.of().parseHex(hex);
 
         assertThatThrownBy(() -> MediaContentInspector.inspect(
-                new ByteArrayInputStream(content), "application/octet-stream", content.length, 1024, 512))
+                        new ByteArrayInputStream(content), "application/octet-stream", content.length, 1024, 512))
                 .isInstanceOf(MediaUploadRejectedException.class)
                 .hasMessage("Unsupported or unrecognized media content");
     }
@@ -60,7 +61,7 @@ class MediaContentInspectorTest {
     void rejectsDeclaredMimeTypeThatDoesNotMatchTheFileSignature() {
         byte[] png = new byte[] {(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0};
         assertThatThrownBy(() -> MediaContentInspector.inspect(
-                new ByteArrayInputStream(png), "image/jpeg", png.length, 1024, 512))
+                        new ByteArrayInputStream(png), "image/jpeg", png.length, 1024, 512))
                 .isInstanceOf(MediaUploadRejectedException.class);
     }
 
@@ -68,22 +69,21 @@ class MediaContentInspectorTest {
     void rejectsUnknownContentAndDeclaredSizeAboveTheConfiguredLimit() {
         byte[] unknown = "not a media file".getBytes();
         assertThatThrownBy(() -> MediaContentInspector.inspect(
-                new ByteArrayInputStream(unknown), "application/octet-stream", unknown.length, 1024, 512))
+                        new ByteArrayInputStream(unknown), "application/octet-stream", unknown.length, 1024, 512))
                 .isInstanceOf(MediaUploadRejectedException.class);
         assertThatThrownBy(() -> MediaContentInspector.inspect(
-                new ByteArrayInputStream(unknown), "application/octet-stream", 1025, 2048, 512))
+                        new ByteArrayInputStream(unknown), "application/octet-stream", 1025, 2048, 512))
                 .isInstanceOf(MediaUploadRejectedException.class);
     }
 
     @Test
     void appliesTheSmallerImageLimitAndStopsReadingAnOversizedStream() {
         byte[] png = new byte[] {(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0, 1};
-        assertThatThrownBy(() -> MediaContentInspector.inspect(
-                new ByteArrayInputStream(png), "image/png", 13, 2048, 12))
+        assertThatThrownBy(
+                        () -> MediaContentInspector.inspect(new ByteArrayInputStream(png), "image/png", 13, 2048, 12))
                 .isInstanceOf(MediaUploadRejectedException.class);
 
-        var inspected = MediaContentInspector.inspect(
-                new ByteArrayInputStream(png), "image/png", 12, 2048, 12);
+        var inspected = MediaContentInspector.inspect(new ByteArrayInputStream(png), "image/png", 12, 2048, 12);
         assertThatThrownBy(() -> inspected.content().readAllBytes())
                 .isInstanceOf(MediaPayloadTooLargeIOException.class);
     }

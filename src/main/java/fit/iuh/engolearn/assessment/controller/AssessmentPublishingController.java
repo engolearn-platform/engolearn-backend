@@ -26,27 +26,28 @@ public class AssessmentPublishingController {
     }
 
     @PostMapping("/drafts/{series}/preview")
-    public ApiResponse<AssessmentDraftResponse> preview(@PathVariable String series,
-            @Valid @RequestBody AssessmentDraftRevisionRequest request) {
+    public ApiResponse<AssessmentDraftResponse> preview(
+            @PathVariable String series, @Valid @RequestBody AssessmentDraftRevisionRequest request) {
         return ApiResponse.ok(publishing.preview(series, request.revision()));
     }
 
     @GetMapping("/drafts/{series}/preview/audio/{unit}")
-    public ApiResponse<AssessmentMediaResponse> previewAudio(@PathVariable String series,
-            @PathVariable @Min(0) int unit, @RequestParam String revision) {
+    public ApiResponse<AssessmentMediaResponse> previewAudio(
+            @PathVariable String series, @PathVariable @Min(0) int unit, @RequestParam String revision) {
         return ApiResponse.ok(publishing.previewAudio(series, revision, unit));
     }
 
     @PostMapping("/drafts/{series}/review")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public ApiResponse<Void> review(@PathVariable String series, @Valid @RequestBody AssessmentDraftRevisionRequest request) {
+    public ApiResponse<Void> review(
+            @PathVariable String series, @Valid @RequestBody AssessmentDraftRevisionRequest request) {
         publishing.review(series, request.revision());
         return ApiResponse.ok(null);
     }
 
     @PostMapping("/drafts/{series}/publish")
-    public ApiResponse<ManagedAssessmentPaperResponse> publish(@PathVariable String series,
-            @Valid @RequestBody AssessmentDraftRevisionRequest request) {
+    public ApiResponse<ManagedAssessmentPaperResponse> publish(
+            @PathVariable String series, @Valid @RequestBody AssessmentDraftRevisionRequest request) {
         return ApiResponse.ok(publishing.publish(series, request.revision()));
     }
 
@@ -58,13 +59,14 @@ public class AssessmentPublishingController {
     }
 
     @GetMapping("/papers")
-    public ApiResponse<List<ManagedAssessmentPaperResponse>> papers(@RequestParam(defaultValue = "0") @Min(0) int page) {
+    public ApiResponse<List<ManagedAssessmentPaperResponse>> papers(
+            @RequestParam(defaultValue = "0") @Min(0) int page) {
         return ApiResponse.ok(publishing.papers(page));
     }
 
     @PostMapping("/papers/{series}/{version}/archive")
-    public ApiResponse<ManagedAssessmentPaperResponse> archive(@PathVariable String series,
-            @PathVariable @Min(1) int version) {
+    public ApiResponse<ManagedAssessmentPaperResponse> archive(
+            @PathVariable String series, @PathVariable @Min(1) int version) {
         return ApiResponse.ok(publishing.archive(series, version));
     }
 }

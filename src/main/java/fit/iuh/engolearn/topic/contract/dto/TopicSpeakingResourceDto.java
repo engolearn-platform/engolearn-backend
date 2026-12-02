@@ -5,5 +5,8 @@ public record TopicSpeakingResourceDto(String id, Type type, String textEn, Stri
         this(id, type, textEn, null, null);
     }
 
-    public enum Type { VOCABULARY, EXPRESSION }
+    public enum Type {
+        VOCABULARY,
+        EXPRESSION
+    }
 }

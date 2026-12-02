@@ -2,11 +2,6 @@ package fit.iuh.engolearn.speaking.utils;
 
 import fit.iuh.engolearn.speaking.config.SpeakingProviderProperties;
 import fit.iuh.engolearn.speaking.utils.port.SpeechStreamPort;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
-
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
@@ -14,12 +9,16 @@ import java.nio.ByteBuffer;
 import java.time.Duration;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.stream.Collectors;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @Component
 public class AssemblyAiSpeechStream implements SpeechStreamPort {
@@ -46,18 +45,29 @@ public class AssemblyAiSpeechStream implements SpeechStreamPort {
         private final AtomicInteger pendingFrames = new AtomicInteger();
         private CompletableFuture<WebSocket> outbound = CompletableFuture.completedFuture(null);
 
-        private Stream(Listener listener) { this.listener = listener; }
+        private Stream(Listener listener) {
+            this.listener = listener;
+        }
     }
 
     @Autowired
     public AssemblyAiSpeechStream(ObjectMapper mapper, SpeakingProviderProperties properties) {
-        this(mapper, properties.getAssemblyai().getApiKey(), properties.getAssemblyai().getEndpoint(),
-                properties.getAssemblyai().getModel(), properties.getAssemblyai().getConnectTimeout(),
+        this(
+                mapper,
+                properties.getAssemblyai().getApiKey(),
+                properties.getAssemblyai().getEndpoint(),
+                properties.getAssemblyai().getModel(),
+                properties.getAssemblyai().getConnectTimeout(),
                 properties.getAssemblyai().getFinalizationTimeout());
     }
 
-    AssemblyAiSpeechStream(ObjectMapper mapper, String apiKey, String endpoint, String model,
-            Duration connectTimeout, Duration finalizationTimeout) {
+    AssemblyAiSpeechStream(
+            ObjectMapper mapper,
+            String apiKey,
+            String endpoint,
+            String model,
+            Duration connectTimeout,
+            Duration finalizationTimeout) {
         this.mapper = mapper;
         this.apiKey = apiKey == null ? "" : apiKey;
         this.endpoint = endpoint;
@@ -70,19 +80,24 @@ public class AssemblyAiSpeechStream implements SpeechStreamPort {
 
     @Override
     public CompletableFuture<Void> open(String sessionId, Listener listener) {
-        if (apiKey.isBlank()) return CompletableFuture.failedFuture(
-                new IllegalStateException("AssemblyAI API key is not configured"));
+        if (apiKey.isBlank())
+            return CompletableFuture.failedFuture(new IllegalStateException("AssemblyAI API key is not configured"));
         Stream state = new Stream(listener);
         Stream previous = streams.put(sessionId, state);
         if (previous != null) terminate(previous);
         String separator = endpoint.contains("?") ? "&" : "?";
-        URI uri = URI.create(endpoint + separator
-                + "sample_rate=16000&encoding=pcm_s16le&speech_model=" + model);
-        return client().newWebSocketBuilder().connectTimeout(connectTimeout).header("Authorization", apiKey)
+        URI uri = URI.create(endpoint + separator + "sample_rate=16000&encoding=pcm_s16le&speech_model=" + model);
+        return client().newWebSocketBuilder()
+                .connectTimeout(connectTimeout)
+                .header("Authorization", apiKey)
                 .buildAsync(uri, new WebSocket.Listener() {
-                    @Override public void onOpen(WebSocket socket) { socket.request(1); }
+                    @Override
+                    public void onOpen(WebSocket socket) {
+                        socket.request(1);
+                    }
 
-                    @Override public CompletionStage<?> onText(WebSocket socket, CharSequence data, boolean last) {
+                    @Override
+                    public CompletionStage<?> onText(WebSocket socket, CharSequence data, boolean last) {
                         synchronized (state.buffer) {
                             if (state.buffer.length() + data.length() > 64 * 1024) {
                                 state.buffer.setLength(0);
@@ -101,20 +116,24 @@ public class AssemblyAiSpeechStream implements SpeechStreamPort {
                         return CompletableFuture.completedFuture(null);
                     }
 
-                    @Override public CompletionStage<?> onClose(WebSocket socket, int status, String reason) {
+                    @Override
+                    public CompletionStage<?> onClose(WebSocket socket, int status, String reason) {
                         fail(state, "STT connection closed");
                         streams.remove(sessionId, state);
                         return CompletableFuture.completedFuture(null);
                     }
 
-                    @Override public void onError(WebSocket socket, Throwable error) {
+                    @Override
+                    public void onError(WebSocket socket, Throwable error) {
                         fail(state, "STT connection failed");
                         streams.remove(sessionId, state);
                     }
-                }).thenAccept(socket -> {
+                })
+                .thenAccept(socket -> {
                     state.socket = socket;
                     if (streams.get(sessionId) != state) terminate(state);
-                }).whenComplete((ok, error) -> {
+                })
+                .whenComplete((ok, error) -> {
                     if (error != null) streams.remove(sessionId, state);
                 });
     }
@@ -160,12 +179,15 @@ public class AssemblyAiSpeechStream implements SpeechStreamPort {
     }
 
     private String combined(Stream state) {
-        String prior = state.finalized.values().stream().filter(text -> !text.isBlank()).collect(Collectors.joining(" "));
+        String prior = state.finalized.values().stream()
+                .filter(text -> !text.isBlank())
+                .collect(Collectors.joining(" "));
         if (prior.isEmpty()) return state.latest;
         return state.latest.isEmpty() ? prior : prior + " " + state.latest;
     }
 
-    @Override public void beginTurn(String sessionId) {
+    @Override
+    public void beginTurn(String sessionId) {
         Stream state = ready(sessionId);
         synchronized (state) {
             if (state.active) throw new IllegalStateException("STT turn is already active");
@@ -179,7 +201,8 @@ public class AssemblyAiSpeechStream implements SpeechStreamPort {
         }
     }
 
-    @Override public void send(String sessionId, byte[] pcm) {
+    @Override
+    public void send(String sessionId, byte[] pcm) {
         Stream state = ready(sessionId);
         if (!state.active || pcm.length == 0 || pcm.length > 6400 || pcm.length % 2 != 0) {
             throw new IllegalArgumentException("Invalid PCM frame or no active turn");
@@ -190,8 +213,7 @@ public class AssemblyAiSpeechStream implements SpeechStreamPort {
         }
         synchronized (state) {
             state.acceptedAudioFrames++;
-            state.outbound = state.outbound.thenCompose(ignored ->
-                    state.socket.sendBinary(ByteBuffer.wrap(pcm), true));
+            state.outbound = state.outbound.thenCompose(ignored -> state.socket.sendBinary(ByteBuffer.wrap(pcm), true));
             state.outbound.whenComplete((ignored, error) -> {
                 state.pendingFrames.decrementAndGet();
                 if (error != null) fail(state, "STT audio delivery failed");
@@ -199,7 +221,8 @@ public class AssemblyAiSpeechStream implements SpeechStreamPort {
         }
     }
 
-    @Override public CompletableFuture<String> endTurn(String sessionId) {
+    @Override
+    public CompletableFuture<String> endTurn(String sessionId) {
         Stream state = ready(sessionId);
         synchronized (state) {
             if (!state.active || state.ending != null) {
@@ -217,21 +240,26 @@ public class AssemblyAiSpeechStream implements SpeechStreamPort {
             state.outbound.whenComplete((ignored, error) -> {
                 if (error != null) fail(state, "STT endpoint request failed");
             });
-            return state.ending.orTimeout(finalizationTimeout.toMillis(), TimeUnit.MILLISECONDS).handle((text, error) -> {
-                synchronized (state) {
-                    state.active = false;
-                    state.ending = null;
-                    if (error == null) return text;
-                    // A provider can have already endpointed all speech before a forced endpoint.
-                    if (error instanceof java.util.concurrent.TimeoutException && state.endpointSent
-                            && state.latest.isBlank() && !combined(state).isBlank()) return combined(state);
-                    throw new java.util.concurrent.CompletionException(error);
-                }
-            });
+            return state.ending
+                    .orTimeout(finalizationTimeout.toMillis(), TimeUnit.MILLISECONDS)
+                    .handle((text, error) -> {
+                        synchronized (state) {
+                            state.active = false;
+                            state.ending = null;
+                            if (error == null) return text;
+                            // A provider can have already endpointed all speech before a forced endpoint.
+                            if (error instanceof java.util.concurrent.TimeoutException
+                                    && state.endpointSent
+                                    && state.latest.isBlank()
+                                    && !combined(state).isBlank()) return combined(state);
+                            throw new java.util.concurrent.CompletionException(error);
+                        }
+                    });
         }
     }
 
-    @Override public void cancelTurn(String sessionId) {
+    @Override
+    public void cancelTurn(String sessionId) {
         Stream state = ready(sessionId);
         synchronized (state) {
             state.active = false;
@@ -242,7 +270,8 @@ public class AssemblyAiSpeechStream implements SpeechStreamPort {
         state.socket.sendText("{\"type\":\"ForceEndpoint\"}", true);
     }
 
-    @Override public void close(String sessionId) {
+    @Override
+    public void close(String sessionId) {
         Stream state = streams.remove(sessionId);
         if (state != null) terminate(state);
     }
@@ -252,7 +281,8 @@ public class AssemblyAiSpeechStream implements SpeechStreamPort {
         state.active = false;
         if (socket == null) return;
         synchronized (state) {
-            state.outbound.handle((ignored, failure) -> socket)
+            state.outbound
+                    .handle((ignored, failure) -> socket)
                     .thenCompose(active -> active.sendText("{\"type\":\"Terminate\"}", true))
                     .orTimeout(2, TimeUnit.SECONDS)
                     .whenComplete((ignored, error) -> {
@@ -272,7 +302,10 @@ public class AssemblyAiSpeechStream implements SpeechStreamPort {
         HttpClient current = client;
         if (current == null) {
             synchronized (this) {
-                if (client == null) client = HttpClient.newBuilder().connectTimeout(connectTimeout).build();
+                if (client == null)
+                    client = HttpClient.newBuilder()
+                            .connectTimeout(connectTimeout)
+                            .build();
                 current = client;
             }
         }

@@ -17,13 +17,17 @@ import org.springframework.stereotype.Repository;
 import tools.jackson.databind.ObjectMapper;
 
 @Repository
-@ConditionalOnProperty(prefix = "engolearn.placement.persistence", name = "mode",
-        havingValue = "sample", matchIfMissing = true)
+@ConditionalOnProperty(
+        prefix = "engolearn.placement.persistence",
+        name = "mode",
+        havingValue = "sample",
+        matchIfMissing = true)
 public class SamplePlacementTestSetRepository implements PlacementTestSetRepository, PlacementAttemptTestSetRepository {
     private final PlacementTestSet sample;
 
-    public SamplePlacementTestSetRepository(@Value("classpath:placement/sample-test-set.json") Resource resource,
-                                             ObjectMapper mapper) throws IOException {
+    public SamplePlacementTestSetRepository(
+            @Value("classpath:placement/sample-test-set.json") Resource resource, ObjectMapper mapper)
+            throws IOException {
         this.sample = mapper.readValue(resource.getInputStream(), PlacementTestSet.class);
         validate(sample);
     }
@@ -31,19 +35,22 @@ public class SamplePlacementTestSetRepository implements PlacementTestSetReposit
     @Override
     public Optional<PlacementTestSet> findPublished() {
         return sample.getStatus() == PlacementTestSetStatus.PUBLISHED
-                ? Optional.of(PlacementCopies.testSet(sample)) : Optional.empty();
+                ? Optional.of(PlacementCopies.testSet(sample))
+                : Optional.empty();
     }
 
     @Override
     public Optional<PlacementTestSet> findVersion(String id, int version) {
         return sample.getId().equals(id) && sample.getVersion() == version
-                ? Optional.of(PlacementCopies.testSet(sample)) : Optional.empty();
+                ? Optional.of(PlacementCopies.testSet(sample))
+                : Optional.empty();
     }
 
     @Override
     public List<PlacementAttemptTestSetVersion> findVersionsByCode(String code, Integer version) {
         return sample.getCode().equalsIgnoreCase(code) && (version == null || version == sample.getVersion())
-                ? List.of(summary()) : List.of();
+                ? List.of(summary())
+                : List.of();
     }
 
     @Override
@@ -52,13 +59,19 @@ public class SamplePlacementTestSetRepository implements PlacementTestSetReposit
     }
 
     private PlacementAttemptTestSetVersion summary() {
-        return new PlacementAttemptTestSetVersion(sample.getId(), sample.getVersion(),
-                sample.getCode(), sample.getItems().size());
+        return new PlacementAttemptTestSetVersion(
+                sample.getId(),
+                sample.getVersion(),
+                sample.getCode(),
+                sample.getItems().size());
     }
 
     private static void validate(PlacementTestSet set) {
-        if (set.getStatus() != PlacementTestSetStatus.PUBLISHED || set.getId() == null
-                || set.getVersion() < 1 || set.getItems() == null || set.getItems().size() != 20) {
+        if (set.getStatus() != PlacementTestSetStatus.PUBLISHED
+                || set.getId() == null
+                || set.getVersion() < 1
+                || set.getItems() == null
+                || set.getItems().size() != 20) {
             throw new IllegalStateException("Invalid published Placement sample set");
         }
         Map<PlacementLevel, int[]> blueprint = new HashMap<>();
@@ -66,17 +79,27 @@ public class SamplePlacementTestSetRepository implements PlacementTestSetReposit
         for (int i = 0; i < 20; i++) {
             PlacementSnapshotItemVo item = set.getItems().get(i);
             PlacementSkill requiredSkill = i < 14 ? PlacementSkill.READING : PlacementSkill.LISTENING;
-            if (item.getOrder() != i + 1 || item.getSkill() != requiredSkill || item.getLevel() == null
-                    || item.getId() == null || !ids.add(item.getId()) || item.getPrompt() == null
-                    || item.getPrompt().isBlank() || item.getOptions() == null || item.getOptions().size() != 4
+            if (item.getOrder() != i + 1
+                    || item.getSkill() != requiredSkill
+                    || item.getLevel() == null
+                    || item.getId() == null
+                    || !ids.add(item.getId())
+                    || item.getPrompt() == null
+                    || item.getPrompt().isBlank()
+                    || item.getOptions() == null
+                    || item.getOptions().size() != 4
                     || (requiredSkill == PlacementSkill.LISTENING && item.getAudio() == null)) {
                 throw new IllegalStateException("Invalid Placement sample question at order " + (i + 1));
             }
             Set<String> optionIds = new HashSet<>();
             Set<String> labels = new HashSet<>();
             item.getOptions().forEach(o -> {
-                if (o.getId() == null || !optionIds.add(o.getId()) || o.getLabel() == null
-                        || !labels.add(o.getLabel()) || o.getText() == null || o.getText().isBlank()) {
+                if (o.getId() == null
+                        || !optionIds.add(o.getId())
+                        || o.getLabel() == null
+                        || !labels.add(o.getLabel())
+                        || o.getText() == null
+                        || o.getText().isBlank()) {
                     throw new IllegalStateException("Invalid Placement sample option");
                 }
             });

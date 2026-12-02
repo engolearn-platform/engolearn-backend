@@ -8,20 +8,19 @@ import fit.iuh.engolearn.speaking.dto.response.SpeakingHistoryResponse.Groups;
 import fit.iuh.engolearn.speaking.dto.response.SpeakingHistoryResponse.ParentSessions;
 import fit.iuh.engolearn.speaking.dto.response.SpeakingResponses.*;
 import fit.iuh.engolearn.speaking.exception.SpeakingException;
-import fit.iuh.engolearn.speaking.service.SpeakingHistory;
-import fit.iuh.engolearn.speaking.service.SpeakingSessions;
-import fit.iuh.engolearn.speaking.service.SpeakingRealtime;
 import fit.iuh.engolearn.speaking.model.enums.SpeakingSessionStatus;
+import fit.iuh.engolearn.speaking.service.SpeakingHistory;
+import fit.iuh.engolearn.speaking.service.SpeakingRealtime;
+import fit.iuh.engolearn.speaking.service.SpeakingSessions;
 import fit.iuh.engolearn.topic.contract.dto.SpeakingScopeDto;
 import fit.iuh.engolearn.topic.contract.enums.SpeakingScopeType;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.Set;
 
 @RestController
 @RequestMapping("/api/v1/speaking")
@@ -36,9 +35,10 @@ public class SpeakingController {
     private final SpeakingHistory speakingHistory;
 
     @GetMapping("/availability")
-    public ApiResponse<Availability> availability(@RequestParam(required = false) SpeakingScopeType scopeType,
-                                                  @RequestParam(required = false) String topicId,
-                                                  @RequestParam(required = false) String topicItemId) {
+    public ApiResponse<Availability> availability(
+            @RequestParam(required = false) SpeakingScopeType scopeType,
+            @RequestParam(required = false) String topicId,
+            @RequestParam(required = false) String topicItemId) {
         return ApiResponse.ok(sessions.availability(new SpeakingScopeDto(scopeType, topicId, topicItemId)));
     }
 
@@ -90,19 +90,23 @@ public class SpeakingController {
     }
 
     @GetMapping("/sessions")
-    public ApiResponse<Page<Session>> history(@RequestParam(required = false) String scopeType,
-                                              @RequestParam(required = false) String topicId,
-                                              @RequestParam(required = false) String topicItemId,
-                                              @RequestParam(defaultValue = "0") int page,
-                                              @RequestParam(defaultValue = "20") int size,
-                                              @RequestParam MultiValueMap<String, String> query) {
-        if (query.containsKey("group") || query.containsKey("parentTopicId")
-                || duplicate(query, "page") || duplicate(query, "size")) {
+    public ApiResponse<Page<Session>> history(
+            @RequestParam(required = false) String scopeType,
+            @RequestParam(required = false) String topicId,
+            @RequestParam(required = false) String topicItemId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam MultiValueMap<String, String> query) {
+        if (query.containsKey("group")
+                || query.containsKey("parentTopicId")
+                || duplicate(query, "page")
+                || duplicate(query, "size")) {
             throw invalidHistoryQuery();
         }
         if (SCOPE_FILTERS.stream().anyMatch(field -> duplicate(query, field))) throw invalidScope();
         SpeakingScopeDto scope = scopeType == null && topicId == null && topicItemId == null
-                ? null : new SpeakingScopeDto(historyScopeType(scopeType), topicId, topicItemId);
+                ? null
+                : new SpeakingScopeDto(historyScopeType(scopeType), topicId, topicItemId);
         return ApiResponse.ok(sessions.history(scope, page, size));
     }
 
@@ -116,26 +120,30 @@ public class SpeakingController {
     }
 
     @GetMapping("/history/topics")
-    public ApiResponse<Groups> historyTopics(@RequestParam(required = false) Group group,
-                                             @RequestParam(defaultValue = "0") int page,
-                                             @RequestParam(defaultValue = "20") int size,
-                                             @RequestParam MultiValueMap<String, String> query) {
+    public ApiResponse<Groups> historyTopics(
+            @RequestParam(required = false) Group group,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam MultiValueMap<String, String> query) {
         validateHistoryQuery(query, GROUP_PARAMETERS);
         return ApiResponse.ok(speakingHistory.topics(group, page, size));
     }
 
     @GetMapping("/history/topics/{topicId}/sessions")
-    public ApiResponse<ParentSessions> historyParent(@PathVariable String topicId,
-                                                     @RequestParam(defaultValue = "0") int page,
-                                                     @RequestParam(defaultValue = "20") int size,
-                                                     @RequestParam MultiValueMap<String, String> query) {
+    public ApiResponse<ParentSessions> historyParent(
+            @PathVariable String topicId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam MultiValueMap<String, String> query) {
         validateHistoryQuery(query, PARENT_PARAMETERS);
         return ApiResponse.ok(speakingHistory.parent(topicId, page, size));
     }
 
     private static void validateHistoryQuery(MultiValueMap<String, String> query, Set<String> allowed) {
-        if (query.entrySet().stream().anyMatch(entry -> !allowed.contains(entry.getKey())
-                || entry.getValue().size() != 1 || entry.getValue().getFirst().isBlank())) {
+        if (query.entrySet().stream()
+                .anyMatch(entry -> !allowed.contains(entry.getKey())
+                        || entry.getValue().size() != 1
+                        || entry.getValue().getFirst().isBlank())) {
             throw invalidHistoryQuery();
         }
     }
@@ -145,7 +153,8 @@ public class SpeakingController {
     }
 
     private static SpeakingException invalidHistoryQuery() {
-        return new SpeakingException(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Invalid Speaking history query", false);
+        return new SpeakingException(
+                HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Invalid Speaking history query", false);
     }
 
     private static SpeakingException invalidScope() {
@@ -153,8 +162,10 @@ public class SpeakingController {
     }
 
     @GetMapping("/sessions/{id}/turns")
-    public ApiResponse<Page<Turn>> turns(@PathVariable String id, @RequestParam(defaultValue = "0") int page,
-                                        @RequestParam(defaultValue = "20") int size) {
+    public ApiResponse<Page<Turn>> turns(
+            @PathVariable String id,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
         return ApiResponse.ok(sessions.turns(id, page, size));
     }
 
@@ -178,7 +189,8 @@ public class SpeakingController {
     }
 
     @GetMapping("/sessions/{id}/turns/{turnId}/audio/{kind}")
-    public ApiResponse<Audio> turnAudio(@PathVariable String id, @PathVariable String turnId, @PathVariable String kind) {
+    public ApiResponse<Audio> turnAudio(
+            @PathVariable String id, @PathVariable String turnId, @PathVariable String kind) {
         return ApiResponse.ok(sessions.turnAudio(id, turnId, kind));
     }
 

@@ -2,8 +2,6 @@ package fit.iuh.engolearn.learningpath.utils;
 
 import fit.iuh.engolearn.learningpath.model.enums.LearningPathDayStatus;
 import fit.iuh.engolearn.learningpath.model.enums.LearningPathWeekStatus;
-
-import fit.iuh.engolearn.learningpath.model.LearningPath;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathDay;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathDayItem;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathProgress;
@@ -23,10 +21,8 @@ public class LearningPlanGenerator {
 
     private static final ZoneOffset LEARNING_ZONE = ZoneOffset.ofHours(7);
 
-    public List<LearningPathWeek> generate(List<String> skills,
-                                            Map<String, List<Document>> selected,
-                                            Date createdAt,
-                                            LocalDate createdDate) {
+    public List<LearningPathWeek> generate(
+            List<String> skills, Map<String, List<Document>> selected, Date createdAt, LocalDate createdDate) {
         int k = skills.size();
         if (k < 1 || k > 5) {
             throw new IllegalArgumentException("Learning Path needs 1 to 5 micro-skills");
@@ -39,7 +35,8 @@ public class LearningPlanGenerator {
             }
             for (Document question : questions) {
                 String questionId = question.getString("question_id");
-                if (questionId == null || !skill.equals(question.getString("micro_skill"))
+                if (questionId == null
+                        || !skill.equals(question.getString("micro_skill"))
                         || !questionIds.add(questionId)) {
                     throw new IllegalStateException("Question Pool contains duplicate or mismatched questions");
                 }
@@ -94,8 +91,8 @@ public class LearningPlanGenerator {
             week.setStatus(weekIndex == 0 ? LearningPathWeekStatus.OPEN : LearningPathWeekStatus.LOCKED);
             if (weekIndex == 0) {
                 week.setOpenedAt(createdAt);
-                week.setCloseAt(Date.from(createdDate.plusDays(7)
-                        .atStartOfDay(LEARNING_ZONE).toInstant()));
+                week.setCloseAt(Date.from(
+                        createdDate.plusDays(7).atStartOfDay(LEARNING_ZONE).toInstant()));
             }
             week.setProgress(progress(k * 10));
             week.setDays(days);

@@ -18,7 +18,8 @@ public class AssessmentAudioAdminController {
     private final AssessmentCloudAudio audio;
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ApiResponse<Map<String, String>> upload(@RequestParam MultipartFile file,
+    public ApiResponse<Map<String, String>> upload(
+            @RequestParam MultipartFile file,
             @RequestParam(required = false) @Pattern(regexp = "[0-9a-fA-F]{64}") String sha256,
             @RequestParam(defaultValue = "false") boolean soundCheck) {
         try (var stream = file.getInputStream()) {

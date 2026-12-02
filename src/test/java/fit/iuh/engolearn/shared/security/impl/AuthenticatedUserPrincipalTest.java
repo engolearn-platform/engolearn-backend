@@ -1,12 +1,11 @@
 package fit.iuh.engolearn.shared.security.impl;
 
-import fit.iuh.engolearn.shared.enums.UserRole;
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
 
+import fit.iuh.engolearn.shared.enums.UserRole;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Test;
 
 class AuthenticatedUserPrincipalTest {
 
@@ -27,10 +26,10 @@ class AuthenticatedUserPrincipalTest {
 
     @Test
     void adminRoleGetsTheFullSupersetOfAuthorities() {
-        AuthenticatedUserPrincipal principal = new AuthenticatedUserPrincipal("id", "admin@example.com", UserRole.ADMIN);
+        AuthenticatedUserPrincipal principal =
+                new AuthenticatedUserPrincipal("id", "admin@example.com", UserRole.ADMIN);
 
-        assertThat(authorities(principal))
-                .containsExactlyInAnyOrder("ROLE_USER", "ROLE_CONTENT_MANAGER", "ROLE_ADMIN");
+        assertThat(authorities(principal)).containsExactlyInAnyOrder("ROLE_USER", "ROLE_CONTENT_MANAGER", "ROLE_ADMIN");
     }
 
     private Set<String> authorities(AuthenticatedUserPrincipal principal) {

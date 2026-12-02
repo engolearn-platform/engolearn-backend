@@ -9,7 +9,15 @@ public final class UserRoster {
     private UserRoster() {}
 
     public record Filter(String search, UserRole role, ManagementStatus status, String sort, int page, int size) {}
-    public record Entry(String id, String name, String email, UserRole role, ManagementStatus status,
-                        Instant createdAt, long revision) {}
+
+    public record Entry(
+            String id,
+            String name,
+            String email,
+            UserRole role,
+            ManagementStatus status,
+            Instant createdAt,
+            long revision) {}
+
     public record Page(List<Entry> items, long total) {}
 }

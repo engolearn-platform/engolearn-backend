@@ -1,10 +1,8 @@
 package fit.iuh.engolearn.learningpath.service;
 
+import fit.iuh.engolearn.learningpath.model.LearningPath;
 import fit.iuh.engolearn.learningpath.model.enums.LearningPathDayStatus;
 import fit.iuh.engolearn.learningpath.model.enums.LearningPathWeekStatus;
-
-import fit.iuh.engolearn.learningpath.model.LearningPath;
-import fit.iuh.engolearn.learningpath.model.vo.LearningPathDay;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathDayItem;
 import fit.iuh.engolearn.learningpath.repository.LearningPathLifecycleRepository;
 import fit.iuh.engolearn.learningpath.repository.LearningPathQuestionRepository;
@@ -31,8 +29,8 @@ public class LearningPathLifecycleService {
     private final LearningPathQuestionRepository questions;
     private final LearningPathLifecycleEngine engine = new LearningPathLifecycleEngine();
 
-    public LearningPathLifecycleService(LearningPathLifecycleRepository repository,
-                                        LearningPathQuestionRepository questions) {
+    public LearningPathLifecycleService(
+            LearningPathLifecycleRepository repository, LearningPathQuestionRepository questions) {
         this.repository = repository;
         this.questions = questions;
     }
@@ -57,15 +55,16 @@ public class LearningPathLifecycleService {
     private void processPath(ObjectId id, Instant now) {
         for (int attempt = 0; attempt < MAX_TRANSITIONS_PER_PATH; attempt++) {
             LearningPath path = repository.findById(id).orElse(null);
-            if (path == null || !Boolean.TRUE.equals(path.getActive())
+            if (path == null
+                    || !Boolean.TRUE.equals(path.getActive())
                     || path.getNextRunAt() == null
                     || path.getNextRunAt().toInstant().isAfter(now)) {
                 return;
             }
             String expectedStatus = path.getStatus().name();
             Date expectedNextRunAt = path.getNextRunAt();
-            Integer expectedAnswered = path.getProgress() == null
-                    ? null : path.getProgress().getAnswered();
+            Integer expectedAnswered =
+                    path.getProgress() == null ? null : path.getProgress().getAnswered();
             Map<String, Object> changes = engine.advance(path, now, answerKeys(path));
             if (changes.size() == 1 && expectedNextRunAt.equals(changes.get("next_run_at"))) {
                 throw new IllegalStateException("Learning Path deadline did not advance: " + id);

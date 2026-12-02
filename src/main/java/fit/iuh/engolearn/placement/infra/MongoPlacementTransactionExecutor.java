@@ -21,8 +21,9 @@ public class MongoPlacementTransactionExecutor implements PlacementTransactionEx
                 return transactions.execute(status -> action.get());
             } catch (RuntimeException failure) {
                 if (attempt + 1 >= MAX_ATTEMPTS || !retryable(failure)) throw failure;
-                try { Thread.sleep(20L * (attempt + 1)); }
-                catch (InterruptedException interrupted) {
+                try {
+                    Thread.sleep(20L * (attempt + 1));
+                } catch (InterruptedException interrupted) {
                     Thread.currentThread().interrupt();
                     throw new IllegalStateException("Placement transaction retry interrupted", interrupted);
                 }
@@ -32,9 +33,11 @@ public class MongoPlacementTransactionExecutor implements PlacementTransactionEx
 
     private boolean retryable(Throwable failure) {
         for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
-            if (cause instanceof MongoException mongo && (mongo.hasErrorLabel("TransientTransactionError")
-                    || mongo.hasErrorLabel("UnknownTransactionCommitResult") || mongo.getCode() == 112
-                    || mongo.getCode() == 251)) return true;
+            if (cause instanceof MongoException mongo
+                    && (mongo.hasErrorLabel("TransientTransactionError")
+                            || mongo.hasErrorLabel("UnknownTransactionCommitResult")
+                            || mongo.getCode() == 112
+                            || mongo.getCode() == 251)) return true;
         }
         return false;
     }

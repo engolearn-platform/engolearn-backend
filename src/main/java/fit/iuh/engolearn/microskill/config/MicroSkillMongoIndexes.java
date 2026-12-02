@@ -11,10 +11,14 @@ import org.springframework.data.mongodb.core.index.MongoPersistentEntityIndexRes
 @Configuration
 public class MicroSkillMongoIndexes {
     @Bean
-    @ConditionalOnProperty(prefix = "engolearn.microskill.indexes", name = "enabled",
-            havingValue = "true", matchIfMissing = true)
+    @ConditionalOnProperty(
+            prefix = "engolearn.microskill.indexes",
+            name = "enabled",
+            havingValue = "true",
+            matchIfMissing = true)
     InitializingBean microSkillIndexes(MongoTemplate mongo) {
         return () -> new MongoPersistentEntityIndexResolver(mongo.getConverter().getMappingContext())
-                .resolveIndexFor(MicroSkill.class).forEach(mongo.indexOps(MicroSkill.class)::createIndex);
+                .resolveIndexFor(MicroSkill.class)
+                .forEach(mongo.indexOps(MicroSkill.class)::createIndex);
     }
 }

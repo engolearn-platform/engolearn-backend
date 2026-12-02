@@ -1,10 +1,9 @@
 package fit.iuh.engolearn.topic.service.impl;
 
-import fit.iuh.engolearn.user.contract.UserLevelLookup;
-import fit.iuh.engolearn.topic.service.*;
-import lombok.RequiredArgsConstructor;
-
 import fit.iuh.engolearn.topic.dto.response.TopicViewerResponse;
+import fit.iuh.engolearn.topic.service.*;
+import fit.iuh.engolearn.user.contract.UserLevelLookup;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service

@@ -12,5 +12,4 @@ public record UpdateQuestionPoolPassageRequest(
         CefrLevel level,
         @Size(max = 200) String title,
         @Size(max = 50000) String text,
-        @Size(max = 50000) String transcript) {
-}
+        @Size(max = 50000) String transcript) {}

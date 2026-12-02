@@ -1,10 +1,12 @@
 package fit.iuh.engolearn.user.service.impl;
 
-import fit.iuh.engolearn.user.dto.request.ManagementRequests.*;
-import fit.iuh.engolearn.user.dto.response.ManagementResponses.*;
+import static fit.iuh.engolearn.user.exception.UserManagementFailure.Reason.*;
+
 import com.mongodb.MongoException;
 import fit.iuh.engolearn.shared.enums.UserRole;
 import fit.iuh.engolearn.shared.security.CurrentUserProvider;
+import fit.iuh.engolearn.user.dto.request.ManagementRequests.*;
+import fit.iuh.engolearn.user.dto.response.ManagementResponses.*;
 import fit.iuh.engolearn.user.exception.UserManagementFailure;
 import fit.iuh.engolearn.user.model.*;
 import fit.iuh.engolearn.user.model.enums.*;
@@ -22,7 +24,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
-import static fit.iuh.engolearn.user.exception.UserManagementFailure.Reason.*;
 
 @Service
 @RequiredArgsConstructor
@@ -34,24 +35,34 @@ public class UserManagementServiceImpl implements UserManagementService {
     public long managementAccountCount() {
         return users.countManagementAccounts();
     }
+
     private final UserRegistrationService registration;
     private final PasswordEncoder encoder;
     private final CurrentUserProvider caller;
     private final ObjectProvider<MongoTransactionManager> transactions;
 
     public ListResponse list(ListRequest q) {
-        if (q.search() == null || q.search().length() > 100 || q.status() == ManagementStatus.DELETED
-                || !Set.of("createdAt,asc","createdAt,desc","name,asc","name,desc").contains(q.sort())
-                || q.size() < 1 || q.size() > 100 || q.page() < 0 || q.page() > 100000 / q.size()) throw invalid();
+        if (q.search() == null
+                || q.search().length() > 100
+                || q.status() == ManagementStatus.DELETED
+                || !Set.of("createdAt,asc", "createdAt,desc", "name,asc", "name,desc")
+                        .contains(q.sort())
+                || q.size() < 1
+                || q.size() > 100
+                || q.page() < 0
+                || q.page() > 100000 / q.size()) throw invalid();
         var page = users.list(new UserRoster.Filter(q.search(), q.role(), q.status(), q.sort(), q.page(), q.size()));
-        var items = page.items().stream().map(row -> new SummaryResponse(row.id(), row.name(), row.email(), row.role(),
-                row.status(), row.createdAt())).toList();
+        var items = page.items().stream()
+                .map(row -> new SummaryResponse(
+                        row.id(), row.name(), row.email(), row.role(), row.status(), row.createdAt()))
+                .toList();
         return new ListResponse(items, q.page(), q.size(), page.total(), (page.total() + q.size() - 1) / q.size());
     }
 
     public DetailResponse detail(String id) {
         var row = load(id);
-        return new DetailResponse(row.id(), row.name(), row.email(), row.role(), row.status(), row.createdAt(), row.revision());
+        return new DetailResponse(
+                row.id(), row.name(), row.email(), row.role(), row.status(), row.createdAt(), row.revision());
     }
 
     public DetailResponse create(CreateRequest request) {
@@ -65,15 +76,29 @@ public class UserManagementServiceImpl implements UserManagementService {
         } catch (AuthFailure failure) {
             throw invalid();
         }
-        var user = User.builder().email(email).passwordHash(encoder.encode(request.initialPassword())).role(request.role()).build();
+        var user = User.builder()
+                .email(email)
+                .passwordHash(encoder.encode(request.initialPassword()))
+                .role(request.role())
+                .build();
         try {
             return RegistrationTransactionRetry.run(() -> transaction(() -> {
                 User saved;
-                try { saved = registration.register(user); }
-                catch (DuplicateKeyException duplicate) { throw new UserManagementFailure(EMAIL_ALREADY_EXISTS); }
+                try {
+                    saved = registration.register(user);
+                } catch (DuplicateKeyException duplicate) {
+                    throw new UserManagementFailure(EMAIL_ALREADY_EXISTS);
+                }
                 var now = Instant.now();
                 if (!users.rename(saved.getId(), null, name, now)) throw conflict();
-                audit(actor, saved.getId(), ManagementAction.CREATE, null, request.role(), ManagementStatus.ACTIVE, now);
+                audit(
+                        actor,
+                        saved.getId(),
+                        ManagementAction.CREATE,
+                        null,
+                        request.role(),
+                        ManagementStatus.ACTIVE,
+                        now);
                 return detail(saved.getId());
             }));
         } catch (AuthFailure unavailable) {
@@ -82,7 +107,13 @@ public class UserManagementServiceImpl implements UserManagementService {
     }
 
     public DetailResponse edit(String id, EditRequest request) {
-        return change(id, request.expectedRevision(), ManagementAction.EDIT_NAME, null, request.expectedName(), name(request.name()));
+        return change(
+                id,
+                request.expectedRevision(),
+                ManagementAction.EDIT_NAME,
+                null,
+                request.expectedName(),
+                name(request.name()));
     }
 
     public DetailResponse role(String id, RoleRequest request) {
@@ -92,8 +123,13 @@ public class UserManagementServiceImpl implements UserManagementService {
 
     public DetailResponse status(String id, StatusRequest request) {
         if (request.status() == null || request.status() == ManagementStatus.DELETED) throw invalid();
-        return change(id, request.expectedRevision(), request.status() == ManagementStatus.ACTIVE
-                ? ManagementAction.ENABLE : ManagementAction.DISABLE, null, null, null);
+        return change(
+                id,
+                request.expectedRevision(),
+                request.status() == ManagementStatus.ACTIVE ? ManagementAction.ENABLE : ManagementAction.DISABLE,
+                null,
+                null,
+                null);
     }
 
     public DeletedResponse delete(String id, long revision) {
@@ -101,27 +137,31 @@ public class UserManagementServiceImpl implements UserManagementService {
         return new DeletedResponse(id);
     }
 
-    private DetailResponse change(String id, long revision, ManagementAction action, UserRole newRole,
-                                  String expectedName, String newName) {
+    private DetailResponse change(
+            String id, long revision, ManagementAction action, UserRole newRole, String expectedName, String newName) {
         if (revision < 0) throw invalid();
         String actor = caller.requireCurrentUserId();
         try {
             return transaction(() -> {
                 var before = mutable(id);
                 if (before.revision() != revision) throw conflict();
-                var nextStatus = switch (action) {
-                    case DELETE -> ManagementStatus.DELETED;
-                    case ENABLE -> ManagementStatus.ACTIVE;
-                    case DISABLE -> ManagementStatus.DISABLED;
-                    default -> before.status();
-                };
+                var nextStatus =
+                        switch (action) {
+                            case DELETE -> ManagementStatus.DELETED;
+                            case ENABLE -> ManagementStatus.ACTIVE;
+                            case DISABLE -> ManagementStatus.DISABLED;
+                            default -> before.status();
+                        };
                 var nextRole = newRole == null ? before.role() : newRole;
                 if (action == ManagementAction.CHANGE_ROLE && nextRole == before.role()
-                        || (action == ManagementAction.ENABLE || action == ManagementAction.DISABLE) && nextStatus == before.status()
-                        || action == ManagementAction.EDIT_NAME && !Objects.equals(expectedName, before.name())) throw conflict();
+                        || (action == ManagementAction.ENABLE || action == ManagementAction.DISABLE)
+                                && nextStatus == before.status()
+                        || action == ManagementAction.EDIT_NAME && !Objects.equals(expectedName, before.name()))
+                    throw conflict();
                 var now = Instant.now();
                 if (!users.update(before, action, nextRole, now)) throw conflict();
-                if (action == ManagementAction.EDIT_NAME && !users.rename(id, expectedName, newName, now)) throw conflict();
+                if (action == ManagementAction.EDIT_NAME && !users.rename(id, expectedName, newName, now))
+                    throw conflict();
                 audit(actor, id, action, before, nextRole, nextStatus, now);
                 return action == ManagementAction.DELETE ? null : detail(id);
             });
@@ -155,20 +195,40 @@ public class UserManagementServiceImpl implements UserManagementService {
         return before;
     }
 
-    private void audit(String actor, String id, ManagementAction action, UserRoster.Entry before,
-                       UserRole role, ManagementStatus status, Instant now) {
-        users.append(UserManagementAudit.builder().actorId(actor).targetId(id).action(action).createdAt(now)
-                .beforeRole(before == null ? null : before.role()).beforeStatus(before == null ? null : before.status())
-                .afterRole(role).afterStatus(status).build());
+    private void audit(
+            String actor,
+            String id,
+            ManagementAction action,
+            UserRoster.Entry before,
+            UserRole role,
+            ManagementStatus status,
+            Instant now) {
+        users.append(UserManagementAudit.builder()
+                .actorId(actor)
+                .targetId(id)
+                .action(action)
+                .createdAt(now)
+                .beforeRole(before == null ? null : before.role())
+                .beforeStatus(before == null ? null : before.status())
+                .afterRole(role)
+                .afterStatus(status)
+                .build());
     }
 
     private static String name(String value) {
         if (value == null || value.isBlank() || value.strip().length() > 80) throw invalid();
         return value.strip();
     }
+
     private static void manageableRole(UserRole role) {
         if (role != UserRole.USER && role != UserRole.CONTENT_MANAGER) throw invalid();
     }
-    private static UserManagementFailure invalid() { return new UserManagementFailure(VALIDATION_ERROR); }
-    private static UserManagementFailure conflict() { return new UserManagementFailure(USER_STATE_CONFLICT); }
+
+    private static UserManagementFailure invalid() {
+        return new UserManagementFailure(VALIDATION_ERROR);
+    }
+
+    private static UserManagementFailure conflict() {
+        return new UserManagementFailure(USER_STATE_CONFLICT);
+    }
 }

@@ -15,7 +15,12 @@ public class GeminiSpeakingGeneration implements ConversationGenerationPort {
     @Override
     public String generate(Prompt prompt) {
         var gemini = properties.getGemini();
-        return generation.generateStructured(prompt.system(), prompt.data(), prompt.messages(), SpeakingConversation.SCHEMA,
-                prompt.opening() ? gemini.getOpeningTimeout() : gemini.getConversationTimeout(), 1200);
+        return generation.generateStructured(
+                prompt.system(),
+                prompt.data(),
+                prompt.messages(),
+                SpeakingConversation.SCHEMA,
+                prompt.opening() ? gemini.getOpeningTimeout() : gemini.getConversationTimeout(),
+                1200);
     }
 }

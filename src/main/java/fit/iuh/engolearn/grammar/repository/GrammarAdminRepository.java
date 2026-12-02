@@ -4,16 +4,15 @@ import fit.iuh.engolearn.grammar.model.GrammarAuditEntry;
 import fit.iuh.engolearn.grammar.model.GrammarPublishedRevision;
 import fit.iuh.engolearn.grammar.model.GrammarTopic;
 import fit.iuh.engolearn.grammar.model.enums.GrammarLevel;
-
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 
 public interface GrammarAdminRepository {
-    record TopicPage(List<GrammarTopic> topics, long total) { }
+    record TopicPage(List<GrammarTopic> topics, long total) {}
 
-    record TopicCounts(long published, long inProgress, long draft, long archived) { }
+    record TopicCounts(long published, long inProgress, long draft, long archived) {}
 
     TopicPage search(String search, GrammarLevel level, String status, int page, int size);
 

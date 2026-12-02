@@ -1,6 +1,7 @@
 package fit.iuh.engolearn.topic.model;
 
 import fit.iuh.engolearn.shared.BaseDocument;
+import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -10,8 +11,6 @@ import lombok.experimental.SuperBuilder;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 import org.springframework.data.mongodb.core.mapping.FieldType;
-
-import java.time.Instant;
 
 @Document("user_topic_progress")
 @Getter

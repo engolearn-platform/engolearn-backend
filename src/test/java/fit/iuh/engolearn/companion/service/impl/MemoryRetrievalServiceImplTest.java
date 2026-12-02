@@ -8,6 +8,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import fit.iuh.engolearn.companion.config.CompanionMemoryProperties;
 import fit.iuh.engolearn.companion.model.enums.MemoryCategory;
 import fit.iuh.engolearn.companion.model.enums.MemoryRetrievalMode;
 import fit.iuh.engolearn.companion.service.CompanionMemoryService;
@@ -15,7 +16,6 @@ import fit.iuh.engolearn.companion.service.MemoryEmbeddingService;
 import fit.iuh.engolearn.companion.service.MemoryRetrievalResult.MemoryReference;
 import fit.iuh.engolearn.companion.service.MemoryVectorDocument;
 import fit.iuh.engolearn.companion.service.MemoryVectorStore;
-import fit.iuh.engolearn.companion.config.CompanionMemoryProperties;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,9 +26,11 @@ class MemoryRetrievalServiceImplTest {
     private final MemoryEmbeddingService embeddings = mock(MemoryEmbeddingService.class);
     private final MemoryVectorStore vectors = mock(MemoryVectorStore.class);
     private final CompanionMemoryProperties properties = new CompanionMemoryProperties();
-    private final MemoryRetrievalServiceImpl retrieval = new MemoryRetrievalServiceImpl(memories, embeddings, vectors, properties);
+    private final MemoryRetrievalServiceImpl retrieval =
+            new MemoryRetrievalServiceImpl(memories, embeddings, vectors, properties);
     private final Instant deadline = Instant.now().plusSeconds(10);
-    private final MemoryVectorDocument always = memory("always-1", 1, MemoryRetrievalMode.ALWAYS_ON, "I live in Hanoi.");
+    private final MemoryVectorDocument always =
+            memory("always-1", 1, MemoryRetrievalMode.ALWAYS_ON, "I live in Hanoi.");
 
     @BeforeEach
     void setUp() {
@@ -42,25 +44,29 @@ class MemoryRetrievalServiceImplTest {
         MemoryVectorDocument relevant = memory("relevant-1", 4, MemoryRetrievalMode.RELEVANT, "I am learning English.");
         MemoryVectorDocument stale = memory("stale-1", 8, MemoryRetrievalMode.RELEVANT, "Old version.");
         MemoryVectorDocument alwaysMode = memory("wrong-mode", 2, MemoryRetrievalMode.ALWAYS_ON, "Not relevant mode.");
-        when(vectors.search(any(), eq("learner-a"), anyInt(), any())).thenReturn(List.of(
-                new MemoryVectorStore.VectorMatch("relevant-1", "learner-a", 4),
-                new MemoryVectorStore.VectorMatch("stale-1", "learner-a", 7),
-                new MemoryVectorStore.VectorMatch("wrong-mode", "learner-a", 2),
-                new MemoryVectorStore.VectorMatch("foreign", "learner-b", 3)));
+        when(vectors.search(any(), eq("learner-a"), anyInt(), any()))
+                .thenReturn(List.of(
+                        new MemoryVectorStore.VectorMatch("relevant-1", "learner-a", 4),
+                        new MemoryVectorStore.VectorMatch("stale-1", "learner-a", 7),
+                        new MemoryVectorStore.VectorMatch("wrong-mode", "learner-a", 2),
+                        new MemoryVectorStore.VectorMatch("foreign", "learner-b", 3)));
         when(memories.findCurrentByIds("learner-a", List.of("relevant-1", "stale-1", "wrong-mode")))
                 .thenReturn(List.of(relevant, stale, alwaysMode));
 
         var result = retrieval.retrieve("learner-a", "hello", deadline);
 
-        assertThat(result.references()).containsExactly(new MemoryReference("always-1", 1), new MemoryReference("relevant-1", 4));
-        assertThat(result.promptContext()).contains("I live in Hanoi.", "I am learning English.")
+        assertThat(result.references())
+                .containsExactly(new MemoryReference("always-1", 1), new MemoryReference("relevant-1", 4));
+        assertThat(result.promptContext())
+                .contains("I live in Hanoi.", "I am learning English.")
                 .doesNotContain("Old version.", "Not relevant mode.");
         verify(vectors).search(any(), eq("learner-a"), eq(properties.getTopK()), any());
     }
 
     @Test
     void vectorFailureFallsBackToAlwaysOnCanonicalMemories() {
-        when(vectors.search(any(), eq("learner-a"), anyInt(), any())).thenThrow(new IllegalStateException("qdrant unavailable"));
+        when(vectors.search(any(), eq("learner-a"), anyInt(), any()))
+                .thenThrow(new IllegalStateException("qdrant unavailable"));
 
         var result = retrieval.retrieve("learner-a", "hello", deadline);
 

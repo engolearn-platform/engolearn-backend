@@ -1,13 +1,12 @@
 package fit.iuh.engolearn.shared.security.impl;
 
 import fit.iuh.engolearn.shared.enums.UserRole;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
-
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 public class AuthenticatedUserPrincipal implements UserDetails {
 
@@ -22,7 +21,8 @@ public class AuthenticatedUserPrincipal implements UserDetails {
         this(id, email, role, null, 0);
     }
 
-    public AuthenticatedUserPrincipal(String id, String email, UserRole role, String sessionId, long accountSessionEpoch) {
+    public AuthenticatedUserPrincipal(
+            String id, String email, UserRole role, String sessionId, long accountSessionEpoch) {
         this.sessionId = sessionId;
         this.accountSessionEpoch = accountSessionEpoch;
         this.id = id;
@@ -45,8 +45,13 @@ public class AuthenticatedUserPrincipal implements UserDetails {
         return auths;
     }
 
-    public String getSessionId() { return sessionId; }
-    public long getAccountSessionEpoch() { return accountSessionEpoch; }
+    public String getSessionId() {
+        return sessionId;
+    }
+
+    public long getAccountSessionEpoch() {
+        return accountSessionEpoch;
+    }
 
     public String getId() {
         return id;

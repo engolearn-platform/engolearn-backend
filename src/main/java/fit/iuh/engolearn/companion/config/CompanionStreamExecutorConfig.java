@@ -20,8 +20,14 @@ public class CompanionStreamExecutorConfig {
             thread.setDaemon(true);
             return thread;
         };
-        return new ThreadPoolExecutor(0, properties.getMaxConcurrentStreams(), 60, TimeUnit.SECONDS,
-                new SynchronousQueue<>(), threadFactory, new ThreadPoolExecutor.AbortPolicy());
+        return new ThreadPoolExecutor(
+                0,
+                properties.getMaxConcurrentStreams(),
+                60,
+                TimeUnit.SECONDS,
+                new SynchronousQueue<>(),
+                threadFactory,
+                new ThreadPoolExecutor.AbortPolicy());
     }
 
     @Bean(name = "companionToolExecutor", destroyMethod = "shutdownNow")
@@ -32,7 +38,13 @@ public class CompanionStreamExecutorConfig {
             thread.setDaemon(true);
             return thread;
         };
-        return new ThreadPoolExecutor(2, 4, 30, TimeUnit.SECONDS,
-                new ArrayBlockingQueue<>(16), threadFactory, new ThreadPoolExecutor.AbortPolicy());
+        return new ThreadPoolExecutor(
+                2,
+                4,
+                30,
+                TimeUnit.SECONDS,
+                new ArrayBlockingQueue<>(16),
+                threadFactory,
+                new ThreadPoolExecutor.AbortPolicy());
     }
 }

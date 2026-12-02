@@ -27,7 +27,9 @@ public final class AssessmentWorkbook {
     private AssessmentWorkbook() {}
 
     public record Row(int line, Map<Integer, String> cells) {
-        public String cell(int index) { return cells.getOrDefault(index, "").strip(); }
+        public String cell(int index) {
+            return cells.getOrDefault(index, "").strip();
+        }
     }
 
     public static Map<String, List<Row>> read(byte[] workbook, List<String> names) {
@@ -41,12 +43,15 @@ public final class AssessmentWorkbook {
             for (var relationship : elements(relationships, "*", "Relationship")) {
                 String target = relationship.getAttribute("Target");
                 if (target.matches("(/xl/)?worksheets/[A-Za-z0-9_.-]+\\.xml")) {
-                    addresses.put(relationship.getAttribute("Id"), target.startsWith("/") ? target.substring(1) : "xl/" + target);
+                    addresses.put(
+                            relationship.getAttribute("Id"),
+                            target.startsWith("/") ? target.substring(1) : "xl/" + target);
                 }
             }
             var shared = files.containsKey("xl/sharedStrings.xml")
-                    ? elements(xml(files, "xl/sharedStrings.xml", parser), SHEET_NS, "si")
-                            .stream().map(AssessmentWorkbook::inlineText).toList()
+                    ? elements(xml(files, "xl/sharedStrings.xml", parser), SHEET_NS, "si").stream()
+                            .map(AssessmentWorkbook::inlineText)
+                            .toList()
                     : List.<String>of();
             Map<String, List<Row>> result = new LinkedHashMap<>();
             for (var sheet : elements(books, SHEET_NS, "sheet")) {
@@ -58,7 +63,10 @@ public final class AssessmentWorkbook {
             }
             for (String name : names) if (!result.containsKey(name)) throw invalid("Thiếu sheet " + name + ".");
             return result;
-        } catch (IOException | SAXException | ParserConfigurationException | IllegalArgumentException
+        } catch (IOException
+                | SAXException
+                | ParserConfigurationException
+                | IllegalArgumentException
                 | IndexOutOfBoundsException malformed) {
             throw invalid("Không đọc được .xlsx. Hãy dùng mẫu của Studio và lưu dưới dạng Excel Workbook.");
         }
@@ -83,7 +91,8 @@ public final class AssessmentWorkbook {
                 byte[] bytes = zip.readNBytes(remaining + 1);
                 remaining -= bytes.length;
                 if (remaining < 0) throw invalid("Workbook sau giải nén vượt giới hạn 8 MB.");
-                if (entries.putIfAbsent(entry.getName(), bytes) != null) throw invalid("Workbook có thành phần bị lặp.");
+                if (entries.putIfAbsent(entry.getName(), bytes) != null)
+                    throw invalid("Workbook có thành phần bị lặp.");
             }
         }
         return entries;
@@ -99,9 +108,11 @@ public final class AssessmentWorkbook {
             Map<Integer, String> cells = new HashMap<>();
             for (var cell : elements(row, SHEET_NS, "c")) {
                 String reference = cell.getAttribute("r");
-                if (!reference.matches("[A-Z]{1,3}" + number)) throw invalid(name + ", dòng " + number + ": địa chỉ ô sai.");
+                if (!reference.matches("[A-Z]{1,3}" + number))
+                    throw invalid(name + ", dòng " + number + ": địa chỉ ô sai.");
                 if (!elements(cell, SHEET_NS, "f").isEmpty()) {
-                    throw invalid(name + ", dòng " + number + " (" + reference + "): dùng giá trị, không dùng công thức.");
+                    throw invalid(
+                            name + ", dòng " + number + " (" + reference + "): dùng giá trị, không dùng công thức.");
                 }
                 int column = 0;
                 for (int i = 0; i < reference.length() && Character.isLetter(reference.charAt(i)); i++) {
@@ -110,12 +121,14 @@ public final class AssessmentWorkbook {
                 var values = elements(cell, SHEET_NS, "v");
                 String type = cell.getAttribute("t");
                 String raw = values.isEmpty() ? "" : values.getFirst().getTextContent();
-                String value = switch (type) {
-                    case "inlineStr" -> inlineText(cell);
-                    case "s" -> shared.get(Integer.parseInt(raw));
-                    case "e" -> throw invalid(name + ", dòng " + number + " (" + reference + "): ô Excel có lỗi.");
-                    default -> raw;
-                };
+                String value =
+                        switch (type) {
+                            case "inlineStr" -> inlineText(cell);
+                            case "s" -> shared.get(Integer.parseInt(raw));
+                            case "e" ->
+                                throw invalid(name + ", dòng " + number + " (" + reference + "): ô Excel có lỗi.");
+                            default -> raw;
+                        };
                 if (!value.isBlank() && cells.putIfAbsent(column - 1, value) != null) {
                     throw invalid(name + ", dòng " + number + ": ô bị lặp.");
                 }
@@ -126,7 +139,8 @@ public final class AssessmentWorkbook {
     }
 
     private static String inlineText(Element element) {
-        return elements(element, SHEET_NS, "t").stream().map(Element::getTextContent)
+        return elements(element, SHEET_NS, "t").stream()
+                .map(Element::getTextContent)
                 .collect(java.util.stream.Collectors.joining());
     }
 
@@ -138,7 +152,8 @@ public final class AssessmentWorkbook {
     }
 
     static List<Element> elements(org.w3c.dom.Node node, String namespace, String name) {
-        var list = node instanceof Document d ? d.getElementsByTagNameNS(namespace, name)
+        var list = node instanceof Document d
+                ? d.getElementsByTagNameNS(namespace, name)
                 : ((Element) node).getElementsByTagNameNS(namespace, name);
         List<Element> result = new ArrayList<>(list.getLength());
         for (int i = 0; i < list.getLength(); i++) result.add((Element) list.item(i));

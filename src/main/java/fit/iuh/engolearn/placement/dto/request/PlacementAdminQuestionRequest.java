@@ -18,8 +18,7 @@ public record PlacementAdminQuestionRequest(
         @Size(max = 20000) String explanation,
         @Size(max = 20000) String transcript,
         @Size(max = 256) String audioUrl,
-        @PositiveOrZero Long revision
-) {
-    public record OptionRequest(@Size(max = 120) String id, @Size(max = 16) String label,
-                                @Size(max = 2000) String text) {}
+        @PositiveOrZero Long revision) {
+    public record OptionRequest(
+            @Size(max = 120) String id, @Size(max = 16) String label, @Size(max = 2000) String text) {}
 }

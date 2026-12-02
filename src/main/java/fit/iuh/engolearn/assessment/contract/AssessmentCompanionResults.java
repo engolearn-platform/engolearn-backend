@@ -1,8 +1,8 @@
 package fit.iuh.engolearn.assessment.contract;
 
-import fit.iuh.engolearn.assessment.contract.dto.AssessmentCompanionSummaryDto;
 import fit.iuh.engolearn.assessment.contract.dto.AssessmentCompanionHistoryPageDto;
 import fit.iuh.engolearn.assessment.contract.dto.AssessmentCompanionHistoryQueryDto;
+import fit.iuh.engolearn.assessment.contract.dto.AssessmentCompanionSummaryDto;
 import java.util.Optional;
 
 /** Owner-scoped latest result with only account-visible skill evidence. */

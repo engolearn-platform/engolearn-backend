@@ -5,7 +5,6 @@ import fit.iuh.engolearn.topic.model.TopicItemVersion;
 import fit.iuh.engolearn.topic.model.enums.LearningStage;
 import fit.iuh.engolearn.topic.model.enums.QuizType;
 import fit.iuh.engolearn.topic.model.vo.QuizProgressVo;
-
 import java.util.List;
 import java.util.Optional;
 

@@ -1,9 +1,8 @@
 package fit.iuh.engolearn.learningpath.model.vo;
 
-import fit.iuh.engolearn.shared.EmbeddedDocument;
-
 import fit.iuh.engolearn.learningpath.model.enums.LearningPathWeekCloseReason;
 import fit.iuh.engolearn.learningpath.model.enums.LearningPathWeekStatus;
+import fit.iuh.engolearn.shared.EmbeddedDocument;
 import java.util.Date;
 import java.util.List;
 import lombok.Setter;

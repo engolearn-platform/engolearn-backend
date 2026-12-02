@@ -1,7 +1,8 @@
 package fit.iuh.engolearn.assessment.utils;
 
-import fit.iuh.engolearn.assessment.contract.AssessmentSkillCatalog;
+import static fit.iuh.engolearn.assessment.utils.AssessmentWorkbook.SHEET_NS;
 
+import fit.iuh.engolearn.assessment.contract.AssessmentSkillCatalog;
 import fit.iuh.engolearn.assessment.model.AssessmentPaper;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -17,8 +18,6 @@ import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 import org.xml.sax.SAXException;
-
-import static fit.iuh.engolearn.assessment.utils.AssessmentWorkbook.SHEET_NS;
 
 public final class AssessmentExampleWorkbook {
     private AssessmentExampleWorkbook() {}
@@ -38,7 +37,9 @@ public final class AssessmentExampleWorkbook {
                 questions.put("D" + row, AssessmentSkillCatalog.canonicalCode(question.getSkillCode()));
                 questions.put("E" + row, question.getPrompt());
                 for (int option = 0; option < 4; option++) {
-                    questions.put(String.valueOf((char) ('F' + option)) + row, question.getOptions().get(option));
+                    questions.put(
+                            String.valueOf((char) ('F' + option)) + row,
+                            question.getOptions().get(option));
                 }
                 questions.put("J" + row, String.valueOf((char) ('A' + question.getCorrectOption())));
                 questions.put("K" + row, question.getExplanation());
@@ -49,12 +50,18 @@ public final class AssessmentExampleWorkbook {
             replaceCells(files, 1, Map.of("A2", paper.getSeries(), "B2", paper.getName()));
             replaceCells(files, 2, units);
             replaceCells(files, 3, questions);
-            replaceCells(files, 4, Map.of(
-                    "B2", "Nguồn: " + paper.getSeries() + " phiên bản " + paper.getVersion()
-                            + " đã xuất bản. Đổi MaDe và TenDe để tạo đề mới. AmThuWav có thể để trống.",
-                    "B3", "Giữ số phần và loại phần. Thay đoạn đọc và tên WAV tương ứng của đề mới.",
-                    "B4", "Giữ số câu và số phần liên kết. Thay nội dung, đáp án, lời giải và transcript; giữ đúng ma trận.",
-                    "B5", "Chọn 12 WAV khớp tên ở trang Phan; chọn thêm WAV âm thử nếu khai báo trong trang De."));
+            replaceCells(
+                    files,
+                    4,
+                    Map.of(
+                            "B2",
+                                    "Nguồn: " + paper.getSeries() + " phiên bản " + paper.getVersion()
+                                            + " đã xuất bản. Đổi MaDe và TenDe để tạo đề mới. AmThuWav có thể để trống.",
+                            "B3", "Giữ số phần và loại phần. Thay đoạn đọc và tên WAV tương ứng của đề mới.",
+                            "B4",
+                                    "Giữ số câu và số phần liên kết. Thay nội dung, đáp án, lời giải và transcript; giữ đúng ma trận.",
+                            "B5",
+                                    "Chọn 12 WAV khớp tên ở trang Phan; chọn thêm WAV âm thử nếu khai báo trong trang De."));
         } catch (ParserConfigurationException | SAXException | TransformerException failure) {
             throw new IOException("Không tạo được workbook từ đề mẫu.", failure);
         }

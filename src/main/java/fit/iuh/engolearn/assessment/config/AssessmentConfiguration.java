@@ -16,8 +16,10 @@ public class AssessmentConfiguration {
     @Primary
     public AssessmentBaselineSource assessmentBaselineSource(
             PlacementBaselineLookup placement, ObjectProvider<AssessmentDevBaselineSource> dev) {
-        return user -> placement.findForUser(user)
-                .map(result -> new AssessmentBaselineDto(result.resultId(), result.level().name()))
+        return user -> placement
+                .findForUser(user)
+                .map(result -> new AssessmentBaselineDto(
+                        result.resultId(), result.level().name()))
                 .or(() -> {
                     var fixture = dev.getIfAvailable();
                     return fixture == null ? Optional.empty() : fixture.findValidBaseline(user);

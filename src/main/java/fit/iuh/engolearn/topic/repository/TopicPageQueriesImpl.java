@@ -2,16 +2,15 @@ package fit.iuh.engolearn.topic.repository;
 
 import fit.iuh.engolearn.shared.enums.CefrLevel;
 import fit.iuh.engolearn.topic.model.Topic;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Pattern;
 import org.bson.types.ObjectId;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.lang.Nullable;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.regex.Pattern;
 
 class TopicPageQueriesImpl implements TopicPageQueries {
 
@@ -21,7 +20,8 @@ class TopicPageQueriesImpl implements TopicPageQueries {
     private static final String TITLE_EN = "title_en";
     private static final String TITLE_VI = "title_vi";
 
-    private static final List<CefrLevel> SUPPORTED_LEVELS = List.of(CefrLevel.A1, CefrLevel.A2, CefrLevel.B1, CefrLevel.B2);
+    private static final List<CefrLevel> SUPPORTED_LEVELS =
+            List.of(CefrLevel.A1, CefrLevel.A2, CefrLevel.B1, CefrLevel.B2);
 
     private final MongoTemplate mongoTemplate;
 
@@ -30,23 +30,30 @@ class TopicPageQueriesImpl implements TopicPageQueries {
     }
 
     @Override
-    public List<Topic> findPublishedPage(@Nullable CefrLevel cefrLevel,
-                                         @Nullable String keyword,
-                                         TopicRepository.SortKey sortKey,
-                                         @Nullable Integer cursorSortKey,
-                                         @Nullable String cursorId,
-                                         int limit) {
+    public List<Topic> findPublishedPage(
+            @Nullable CefrLevel cefrLevel,
+            @Nullable String keyword,
+            TopicRepository.SortKey sortKey,
+            @Nullable Integer cursorSortKey,
+            @Nullable String cursorId,
+            int limit) {
         return publishedPage(cefrLevel, keyword, sortKey, cursorSortKey, cursorId, limit, false);
     }
 
     @Override
-    public List<Topic> findSupportedPublishedPage(String keyword, TopicRepository.SortKey sortKey,
-                                                   Integer cursorSortKey, String cursorId, int limit) {
+    public List<Topic> findSupportedPublishedPage(
+            String keyword, TopicRepository.SortKey sortKey, Integer cursorSortKey, String cursorId, int limit) {
         return publishedPage(null, keyword, sortKey, cursorSortKey, cursorId, limit, true);
     }
 
-    private List<Topic> publishedPage(CefrLevel cefrLevel, String keyword, TopicRepository.SortKey sortKey,
-                                      Integer cursorSortKey, String cursorId, int limit, boolean supportedOnly) {
+    private List<Topic> publishedPage(
+            CefrLevel cefrLevel,
+            String keyword,
+            TopicRepository.SortKey sortKey,
+            Integer cursorSortKey,
+            String cursorId,
+            int limit,
+            boolean supportedOnly) {
         if (sortKey == null) {
             throw new IllegalArgumentException("sortKey is required");
         }
@@ -96,28 +103,30 @@ class TopicPageQueriesImpl implements TopicPageQueries {
     }
 
     private static Criteria titleCriteria(String keyword) {
-        Pattern pattern = Pattern.compile(Pattern.quote(keyword.trim()),
-                Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
-        return new Criteria().orOperator(
-                Criteria.where(TITLE_EN).regex(pattern),
-                Criteria.where(TITLE_VI).regex(pattern));
+        Pattern pattern =
+                Pattern.compile(Pattern.quote(keyword.trim()), Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+        return new Criteria()
+                .orOperator(
+                        Criteria.where(TITLE_EN).regex(pattern),
+                        Criteria.where(TITLE_VI).regex(pattern));
     }
 
-    private static Criteria afterCursorCriteria(TopicRepository.SortKey sortKey,
-                                                @Nullable Integer cursorSortKey,
-                                                String cursorId) {
+    private static Criteria afterCursorCriteria(
+            TopicRepository.SortKey sortKey, @Nullable Integer cursorSortKey, String cursorId) {
         String field = sortKey.field();
         Criteria idAfterCursor = Criteria.where(ID_FIELD).gt(storedIdValue(cursorId));
         if (cursorSortKey == null) {
             // MongoDB orders a missing or null sort key before every present value, so only
             // other null-key rows can still follow a cursor row without a sort key.
-            return new Criteria().orOperator(
-                    new Criteria().andOperator(Criteria.where(field).is(null), idAfterCursor),
-                    Criteria.where(field).ne(null));
+            return new Criteria()
+                    .orOperator(
+                            new Criteria().andOperator(Criteria.where(field).is(null), idAfterCursor),
+                            Criteria.where(field).ne(null));
         }
-        return new Criteria().orOperator(
-                Criteria.where(field).gt(cursorSortKey),
-                new Criteria().andOperator(Criteria.where(field).is(cursorSortKey), idAfterCursor));
+        return new Criteria()
+                .orOperator(
+                        Criteria.where(field).gt(cursorSortKey),
+                        new Criteria().andOperator(Criteria.where(field).is(cursorSortKey), idAfterCursor));
     }
 
     private static Object storedIdValue(String id) {

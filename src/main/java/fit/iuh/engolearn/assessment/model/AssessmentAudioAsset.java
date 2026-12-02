@@ -13,16 +13,24 @@ import org.springframework.data.mongodb.core.mapping.Field;
 @NoArgsConstructor
 @Document("assessment_audio_assets")
 public class AssessmentAudioAsset extends BaseDocument {
-    @Field("media_id") private String mediaId;
-    @Field("duration_seconds") private double durationSeconds;
-    @Field("lease_token") private String leaseToken;
-    @Field("lease_until") private Instant leaseUntil;
+    @Field("media_id")
+    private String mediaId;
+
+    @Field("duration_seconds")
+    private double durationSeconds;
+
+    @Field("lease_token")
+    private String leaseToken;
+
+    @Field("lease_until")
+    private Instant leaseUntil;
 
     public AssessmentAudioAsset(String id, String mediaId, double durationSeconds) {
         this(id, mediaId, durationSeconds, null, null);
     }
 
-    public AssessmentAudioAsset(String id, String mediaId, double durationSeconds, String leaseToken, Instant leaseUntil) {
+    public AssessmentAudioAsset(
+            String id, String mediaId, double durationSeconds, String leaseToken, Instant leaseUntil) {
         setId(id);
         this.mediaId = mediaId;
         this.durationSeconds = durationSeconds;

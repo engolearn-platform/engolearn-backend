@@ -3,19 +3,19 @@ package fit.iuh.engolearn.user.controller;
 import fit.iuh.engolearn.shared.security.CurrentUser;
 import fit.iuh.engolearn.shared.security.CurrentUserProvider;
 import fit.iuh.engolearn.shared.web.ApiResponse;
-import fit.iuh.engolearn.user.dto.response.AuthUserResponse;
 import fit.iuh.engolearn.user.dto.request.LoginRequest;
 import fit.iuh.engolearn.user.dto.request.RegisterRequest;
+import fit.iuh.engolearn.user.dto.response.AuthUserResponse;
 import fit.iuh.engolearn.user.service.UserAuthService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.CookieValue;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -24,8 +24,10 @@ public class AuthController {
 
     private final CurrentUserProvider currentUserProvider;
     private final UserAuthService authService;
+
     public AuthController(CurrentUserProvider currentUserProvider, UserAuthService authService) {
-        this.currentUserProvider = currentUserProvider; this.authService = authService;
+        this.currentUserProvider = currentUserProvider;
+        this.authService = authService;
     }
 
     @GetMapping("/me")
@@ -37,7 +39,8 @@ public class AuthController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public ApiResponse<AuthUserResponse> register(@Valid @RequestBody RegisterRequest body, HttpServletResponse response) {
+    public ApiResponse<AuthUserResponse> register(
+            @Valid @RequestBody RegisterRequest body, HttpServletResponse response) {
         return ApiResponse.ok(authService.registerAndIssue(body.email(), body.password(), response));
     }
 
@@ -47,14 +50,17 @@ public class AuthController {
     }
 
     @PostMapping("/refresh")
-    public ApiResponse<Void> refresh(@CookieValue(name = "REFRESH_TOKEN", required = false) String oldToken, HttpServletResponse response) {
+    public ApiResponse<Void> refresh(
+            @CookieValue(name = "REFRESH_TOKEN", required = false) String oldToken, HttpServletResponse response) {
         authService.refresh(oldToken, response);
         return ApiResponse.ok(null);
     }
 
     @PostMapping("/logout")
-    public ApiResponse<Void> logout(@CookieValue(name = "ACCESS_TOKEN", required = false) String access,
-                                    @CookieValue(name = "REFRESH_TOKEN", required = false) String refresh, HttpServletResponse response) {
+    public ApiResponse<Void> logout(
+            @CookieValue(name = "ACCESS_TOKEN", required = false) String access,
+            @CookieValue(name = "REFRESH_TOKEN", required = false) String refresh,
+            HttpServletResponse response) {
         authService.logout(access, refresh, response);
         return ApiResponse.ok(null);
     }

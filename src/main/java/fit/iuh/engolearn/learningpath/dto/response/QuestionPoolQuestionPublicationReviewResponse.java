@@ -5,8 +5,12 @@ import java.time.Instant;
 import java.util.List;
 
 public record QuestionPoolQuestionPublicationReviewResponse(
-        Integer sourceRevision, String passageId, Integer passageRevision,
-        List<QuestionReviewCheck> confirmedChecks, String reviewedBy, Instant reviewedAt) {
+        Integer sourceRevision,
+        String passageId,
+        Integer passageRevision,
+        List<QuestionReviewCheck> confirmedChecks,
+        String reviewedBy,
+        Instant reviewedAt) {
     public QuestionPoolQuestionPublicationReviewResponse {
         confirmedChecks = confirmedChecks == null ? null : List.copyOf(confirmedChecks);
     }

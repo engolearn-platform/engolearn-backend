@@ -1,8 +1,8 @@
 package fit.iuh.engolearn.companion.service;
 
+import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.ZoneId;
-import java.time.DayOfWeek;
 import java.time.temporal.TemporalAdjusters;
 import java.util.Objects;
 import java.util.Set;
@@ -17,21 +17,25 @@ public final class CompanionBusinessTurnContext {
         this.asOf = Objects.requireNonNull(asOf);
     }
 
-    public Instant asOf() { return asOf; }
+    public Instant asOf() {
+        return asOf;
+    }
 
     public Instant weekStart() {
         var zone = ZoneId.of("Asia/Ho_Chi_Minh");
-        return asOf.atZone(zone).toLocalDate()
+        return asOf.atZone(zone)
+                .toLocalDate()
                 .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-                .atStartOfDay(zone).toInstant();
+                .atStartOfDay(zone)
+                .toInstant();
     }
 
     public boolean canContinue(String owner, String mode, String cursor) {
-        return cursor == null || issued.contains(new CursorScope(owner,mode,cursor));
+        return cursor == null || issued.contains(new CursorScope(owner, mode, cursor));
     }
 
     public void rememberCursor(String owner, String mode, String cursor) {
-        if (cursor != null) issued.add(new CursorScope(owner,mode,cursor));
+        if (cursor != null) issued.add(new CursorScope(owner, mode, cursor));
     }
 
     private record CursorScope(String owner, String mode, String cursor) {}

@@ -1,5 +1,7 @@
 package fit.iuh.engolearn.placement.service;
 
+import static org.assertj.core.api.Assertions.*;
+
 import fit.iuh.engolearn.config.AbstractMongoIntegrationTest;
 import fit.iuh.engolearn.config.MongoCollectionInspector;
 import fit.iuh.engolearn.placement.model.PlacementAttempt;
@@ -41,29 +43,53 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.junit.jupiter.EnabledIfDockerAvailable;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
-import static org.assertj.core.api.Assertions.*;
 
 @EnabledIfDockerAvailable
 @ActiveProfiles("dev")
-@TestPropertySource(properties = {
-        "engolearn.placement.persistence.mode=mongo", "engolearn.speaking.enabled=false", "engolearn.speaking.manager.enabled=false",
-        "engolearn.placement.test-set.allow-draft=true",
-        "engolearn.security.dev-auth.enabled=false",
-        "engolearn.security.jwt.secret=placement-level-real-http-integration-secret-32-bytes",
-        "engolearn.subscription.activation-delay-ms=3600000"
-})
+@TestPropertySource(
+        properties = {
+            "engolearn.placement.persistence.mode=mongo",
+            "engolearn.speaking.enabled=false",
+            "engolearn.speaking.manager.enabled=false",
+            "engolearn.placement.test-set.allow-draft=true",
+            "engolearn.security.dev-auth.enabled=false",
+            "engolearn.security.jwt.secret=placement-level-real-http-integration-secret-32-bytes",
+            "engolearn.subscription.activation-delay-ms=3600000"
+        })
 class PlacementUserLevelIntegrationTest extends AbstractMongoIntegrationTest {
     private static final String API = "/api/v1/placement/attempts";
-    @Autowired private ObjectMapper json;
-    @Autowired private MongoMappingContext mapping;
-    @Autowired private UserLevelPromotion promotion;
-    @Autowired private UserLevelLookup levels;
-    @Autowired private PlacementTransactionExecutor transactions;
-    @Autowired private PlacementAttemptService attempts;
-    @Autowired private PlacementDeadlineService deadlines;
-    @Autowired @Qualifier("mongoTransactionManager") private PlatformTransactionManager manager;
-    @Autowired private fit.iuh.engolearn.grammar.service.GrammarAdminService grammarAdmin;
-    @Autowired private fit.iuh.engolearn.placement.service.PlacementAdminQuestionService placementAdmin;
+
+    @Autowired
+    private ObjectMapper json;
+
+    @Autowired
+    private MongoMappingContext mapping;
+
+    @Autowired
+    private UserLevelPromotion promotion;
+
+    @Autowired
+    private UserLevelLookup levels;
+
+    @Autowired
+    private PlacementTransactionExecutor transactions;
+
+    @Autowired
+    private PlacementAttemptService attempts;
+
+    @Autowired
+    private PlacementDeadlineService deadlines;
+
+    @Autowired
+    @Qualifier("mongoTransactionManager")
+    private PlatformTransactionManager manager;
+
+    @Autowired
+    private fit.iuh.engolearn.grammar.service.GrammarAdminService grammarAdmin;
+
+    @Autowired
+    private fit.iuh.engolearn.placement.service.PlacementAdminQuestionService placementAdmin;
+
     private Map<String, String> canonicalAnswers;
 
     @BeforeEach
@@ -71,14 +97,18 @@ class PlacementUserLevelIntegrationTest extends AbstractMongoIntegrationTest {
         new MongoCollectionInspector(mongoTemplate, mapping).inspectAndCreateMissing();
         var indexes = new MongoPersistentEntityIndexResolver(mapping);
         for (Class<?> type : List.of(PlacementAttempt.class, PlacementTestSet.class, User.class)) {
-            indexes.resolveIndexFor(type).forEach(index -> mongoTemplate.indexOps(type).createIndex(index));
+            indexes.resolveIndexFor(type)
+                    .forEach(index -> mongoTemplate.indexOps(type).createIndex(index));
         }
         // Actual shared importer input, unchanged DRAFT snapshot; no mock paper or fabricated API response.
-        Document root = Document.parse(Files.readString(Path.of("tools/mongo-json-importer/samples/placement/legacy/placement-v3-test-sets-v2.importer.json")));
+        Document root = Document.parse(Files.readString(
+                Path.of("tools/mongo-json-importer/samples/placement/legacy/placement-v3-test-sets-v2.importer.json")));
         var sets = root.get("collections", Document.class).getList("placement_test_sets", Document.class);
         mongoTemplate.getCollection("placement_test_sets").insertMany(sets);
         canonicalAnswers = new HashMap<>();
-        sets.getFirst().getList("items", Document.class).forEach(q -> canonicalAnswers.put(q.getString("id"), q.getString("correct_option_id")));
+        sets.getFirst()
+                .getList("items", Document.class)
+                .forEach(q -> canonicalAnswers.put(q.getString("id"), q.getString("correct_option_id")));
     }
 
     @Test
@@ -86,7 +116,9 @@ class PlacementUserLevelIntegrationTest extends AbstractMongoIntegrationTest {
         Browser user = register();
         request(user.client(), "PATCH", "/api/v1/profile/me", Map.of("displayName", "Placement Learner"), 200);
         assertThat(request(user.client(), "GET", "/api/v1/profile/me", null, 200)
-                .path("cefrLevel").asText()).isEqualTo("A1");
+                        .path("cefrLevel")
+                        .asText())
+                .isEqualTo("A1");
 
         String attempt = answeredAttempt(user.client());
         request(user.client(), "POST", API + "/" + attempt + "/submit", null, 200);
@@ -95,20 +127,32 @@ class PlacementUserLevelIntegrationTest extends AbstractMongoIntegrationTest {
         assertThat(profile.path("displayName").asText()).isEqualTo("Placement Learner");
         // Registration exposes a String ID, while raw Mongo stores the generated ID as BSON ObjectId.
         var storedId = new org.bson.types.ObjectId(user.id());
-        Document stored = mongoTemplate.getCollection("user_profiles").find(new Document("_id", storedId)).first();
+        Document stored = mongoTemplate
+                .getCollection("user_profiles")
+                .find(new Document("_id", storedId))
+                .first();
         assertThat(stored).isNotNull();
         assertThat(stored.getString("cefr_level")).isEqualTo("A2");
         assertThat(stored.getString("display_name")).isEqualTo("Placement Learner");
-        assertThat(mongoTemplate.getCollection("users").find(new Document("_id", storedId)).first())
+        assertThat(mongoTemplate
+                        .getCollection("users")
+                        .find(new Document("_id", storedId))
+                        .first())
                 .doesNotContainKeys("cefr_level", "cefrLevel");
 
-        JsonNode renamed = request(user.client(), "PATCH", "/api/v1/profile/me",
-                Map.of("displayName", "Updated Learner"), 200);
+        JsonNode renamed =
+                request(user.client(), "PATCH", "/api/v1/profile/me", Map.of("displayName", "Updated Learner"), 200);
         assertThat(renamed.path("cefrLevel").asText()).isEqualTo("A2");
         assertThat(request(user.client(), "GET", "/api/v1/grammar/roadmap", null, 200)
-                .path("currentLevel").asText()).isEqualTo("A2");
-        assertThat(mongoTemplate.getCollection("user_profiles").find(new Document("_id", storedId)).first()
-                .getString("display_name")).isEqualTo("Updated Learner");
+                        .path("currentLevel")
+                        .asText())
+                .isEqualTo("A2");
+        assertThat(mongoTemplate
+                        .getCollection("user_profiles")
+                        .find(new Document("_id", storedId))
+                        .first()
+                        .getString("display_name"))
+                .isEqualTo("Updated Learner");
     }
 
     @Test
@@ -118,14 +162,24 @@ class PlacementUserLevelIntegrationTest extends AbstractMongoIntegrationTest {
         request(user.client(), "POST", API + "/" + id + "/submit", null, 200);
         assertThat(viewer(user.client())).isEqualTo("A2");
         var created = mongoTemplate.findById(user.id(), UserProfile.class).getCreatedAt();
-        assertThat(transactions.execute(() -> promotion.promote(user.id(), CefrLevel.C1))).isEqualTo(CefrLevel.C1);
+        assertThat(transactions.execute(() -> promotion.promote(user.id(), CefrLevel.C1)))
+                .isEqualTo(CefrLevel.C1);
         var updated = mongoTemplate.findById(user.id(), UserProfile.class).getUpdatedAt();
-        assertThat(request(user.client(), "POST", API + "/" + id + "/learning", null, 200).path("profileLevel").asText()).isEqualTo("C1");
+        assertThat(request(user.client(), "POST", API + "/" + id + "/learning", null, 200)
+                        .path("profileLevel")
+                        .asText())
+                .isEqualTo("C1");
         assertThat(viewer(user.client())).isEqualTo("C1");
-        assertThat(mongoTemplate.findById(user.id(), UserProfile.class).getUpdatedAt()).isEqualTo(updated);
-        assertThat(transactions.execute(() -> promotion.promote(user.id(), CefrLevel.C2))).isEqualTo(CefrLevel.C2);
-        assertThat(request(user.client(), "POST", API + "/" + id + "/learning", null, 200).path("profileLevel").asText()).isEqualTo("C2");
-        assertThat(mongoTemplate.findById(user.id(), UserProfile.class).getCreatedAt()).isEqualTo(created);
+        assertThat(mongoTemplate.findById(user.id(), UserProfile.class).getUpdatedAt())
+                .isEqualTo(updated);
+        assertThat(transactions.execute(() -> promotion.promote(user.id(), CefrLevel.C2)))
+                .isEqualTo(CefrLevel.C2);
+        assertThat(request(user.client(), "POST", API + "/" + id + "/learning", null, 200)
+                        .path("profileLevel")
+                        .asText())
+                .isEqualTo("C2");
+        assertThat(mongoTemplate.findById(user.id(), UserProfile.class).getCreatedAt())
+                .isEqualTo(created);
     }
 
     @Test
@@ -141,7 +195,9 @@ class PlacementUserLevelIntegrationTest extends AbstractMongoIntegrationTest {
             assertThat(high.get(30, TimeUnit.SECONDS)).isEqualTo(CefrLevel.C1);
             assertThat(viewer(user.client())).isEqualTo("C1");
             assertThat(calls.get()).isGreaterThan(2);
-        } finally { pool.shutdownNow(); }
+        } finally {
+            pool.shutdownNow();
+        }
     }
 
     @Test
@@ -150,11 +206,16 @@ class PlacementUserLevelIntegrationTest extends AbstractMongoIntegrationTest {
         String id = answeredAttempt(user.client());
         long revision = mongoTemplate.findById(id, PlacementAttempt.class).getRevision();
         assertThatThrownBy(() -> new TransactionTemplate(manager).execute(status -> {
-            attempts.submit(id, new PlacementAccessContext(user.id(), null));
-            throw new IllegalStateException("force outer rollback");
-        })).hasMessage("force outer rollback");
-        assertThat(request(user.client(), "GET", API + "/" + id, null, 200).path("status").asText()).isEqualTo("IN_PROGRESS");
-        assertThat(mongoTemplate.findById(id, PlacementAttempt.class).getRevision()).isEqualTo(revision);
+                    attempts.submit(id, new PlacementAccessContext(user.id(), null));
+                    throw new IllegalStateException("force outer rollback");
+                }))
+                .hasMessage("force outer rollback");
+        assertThat(request(user.client(), "GET", API + "/" + id, null, 200)
+                        .path("status")
+                        .asText())
+                .isEqualTo("IN_PROGRESS");
+        assertThat(mongoTemplate.findById(id, PlacementAttempt.class).getRevision())
+                .isEqualTo(revision);
         assertThat(viewer(user.client())).isEqualTo("A1");
         request(user.client(), "POST", API + "/" + id + "/submit", null, 200);
         assertThat(viewer(user.client())).isEqualTo("A2");
@@ -165,7 +226,10 @@ class PlacementUserLevelIntegrationTest extends AbstractMongoIntegrationTest {
         Browser user = register();
         String id = answeredAttempt(user.client());
         request(user.client(), "POST", API + "/" + id + "/learning", null, 404);
-        assertThat(request(user.client(), "GET", API + "/" + id, null, 200).path("status").asText()).isEqualTo("IN_PROGRESS");
+        assertThat(request(user.client(), "GET", API + "/" + id, null, 200)
+                        .path("status")
+                        .asText())
+                .isEqualTo("IN_PROGRESS");
         assertThat(viewer(user.client())).isEqualTo("A1");
     }
 
@@ -181,9 +245,14 @@ class PlacementUserLevelIntegrationTest extends AbstractMongoIntegrationTest {
             request(user.client(), "PATCH", API + "/" + id + "/answers", body, 200);
         }
         // The caller checked answers on an older revision; its retry must recheck that precondition.
-        assertThat(deadlines.submitBeforeDeadline(validated, java.time.Instant.now())).isNull();
+        assertThat(deadlines.submitBeforeDeadline(validated, java.time.Instant.now()))
+                .isNull();
         request(user.client(), "POST", API + "/" + id + "/submit", null, 422);
-        assertThat(mongoTemplate.findById(id, PlacementAttempt.class).getStatus().name()).isEqualTo("IN_PROGRESS");
+        assertThat(mongoTemplate
+                        .findById(id, PlacementAttempt.class)
+                        .getStatus()
+                        .name())
+                .isEqualTo("IN_PROGRESS");
         assertThat(viewer(user.client())).isEqualTo("A1");
     }
 
@@ -217,12 +286,16 @@ class PlacementUserLevelIntegrationTest extends AbstractMongoIntegrationTest {
 
     @Test
     void springServiceProxiesRejectMissingAuthenticationBeforeReadingContent() {
-        assertThat(org.springframework.aop.support.AopUtils.isAopProxy(grammarAdmin)).isTrue();
-        assertThat(org.springframework.aop.support.AopUtils.isAopProxy(placementAdmin)).isTrue();
+        assertThat(org.springframework.aop.support.AopUtils.isAopProxy(grammarAdmin))
+                .isTrue();
+        assertThat(org.springframework.aop.support.AopUtils.isAopProxy(placementAdmin))
+                .isTrue();
         assertThatThrownBy(() -> grammarAdmin.list(null, null, null, 0, 20))
-                .isInstanceOf(org.springframework.security.authentication.AuthenticationCredentialsNotFoundException.class);
+                .isInstanceOf(
+                        org.springframework.security.authentication.AuthenticationCredentialsNotFoundException.class);
         assertThatThrownBy(() -> placementAdmin.search("", "", "", "", 0, 20))
-                .isInstanceOf(org.springframework.security.authentication.AuthenticationCredentialsNotFoundException.class);
+                .isInstanceOf(
+                        org.springframework.security.authentication.AuthenticationCredentialsNotFoundException.class);
     }
 
     @Test
@@ -246,14 +319,20 @@ class PlacementUserLevelIntegrationTest extends AbstractMongoIntegrationTest {
         assertThat(roadmap.path("levels").get(1).path("unlocked").asBoolean()).isTrue();
         assertThat(roadmap.path("levels").get(2).path("unlocked").asBoolean()).isFalse();
         assertThat(roadmap.path("newlyUnlockedLevels").toString()).contains("A2");
-        var grant = mongoTemplate.getCollection("grammar_level_unlocks")
-                .find(new Document("user_id", user.id()).append("level", "A2")).first();
+        var grant = mongoTemplate
+                .getCollection("grammar_level_unlocks")
+                .find(new Document("user_id", user.id()).append("level", "A2"))
+                .first();
         assertThat(grant).isNotNull();
         assertThat(grant.getString("reason")).isEqualTo("PLACEMENT");
         assertThat(request(user.client(), "GET", "/api/v1/grammar/roadmap", null, 200)
-                .path("newlyUnlockedLevels").isEmpty()).isTrue();
-        assertThat(mongoTemplate.getCollection("grammar_lesson_progress")
-                .countDocuments(new Document("user_id", user.id()))).isZero();
+                        .path("newlyUnlockedLevels")
+                        .isEmpty())
+                .isTrue();
+        assertThat(mongoTemplate
+                        .getCollection("grammar_lesson_progress")
+                        .countDocuments(new Document("user_id", user.id())))
+                .isZero();
         assertThat(viewer(user.client())).isEqualTo("A2");
     }
 
@@ -269,22 +348,27 @@ class PlacementUserLevelIntegrationTest extends AbstractMongoIntegrationTest {
         assertThat(viewer(user.client())).isEqualTo("C1");
         transactions.execute(() -> promotion.promote(user.id(), CefrLevel.C2));
         assertThat(request(user.client(), "GET", "/api/v1/grammar/roadmap", null, 200)
-                .path("newlyUnlockedLevels").isEmpty()).isTrue();
+                        .path("newlyUnlockedLevels")
+                        .isEmpty())
+                .isTrue();
         assertThat(viewer(user.client())).isEqualTo("C2");
     }
 
     private String publishedCanonicalA2Topic(Browser user) throws Exception {
-        Document collections = Document.parse(Files.readString(Path.of(
-                "tools/mongo-json-importer/samples/grammar/grammar-cefr-a1-b2.v2.importer.json")))
+        Document collections = Document.parse(Files.readString(
+                        Path.of("tools/mongo-json-importer/samples/grammar/grammar-cefr-a1-b2.v2.importer.json")))
                 .get("collections", Document.class);
         Document topic = collections.getList("grammar_topics", Document.class).stream()
-                .filter(t -> "A2".equals(t.getString("level"))).findFirst().orElseThrow();
+                .filter(t -> "A2".equals(t.getString("level")))
+                .findFirst()
+                .orElseThrow();
         String topicId = topic.getString("_id");
         // Exercise the existing Admin publication flow using the portable catalog's content.
         topic.put("status", "DRAFT");
         mongoTemplate.getCollection("grammar_topics").insertOne(topic);
         var lessons = collections.getList("grammar_lessons", Document.class).stream()
-                .filter(l -> topicId.equals(l.getString("topic_id"))).toList();
+                .filter(l -> topicId.equals(l.getString("topic_id")))
+                .toList();
         for (Document lesson : lessons) {
             if (lesson.get("draft") == null) lesson.put("draft", lesson.remove("published"));
             lesson.put("status", "DRAFT");
@@ -300,11 +384,20 @@ class PlacementUserLevelIntegrationTest extends AbstractMongoIntegrationTest {
         for (Document lesson : lessons) {
             String lessonPath = path + "/lessons/" + lesson.getString("_id");
             JsonNode current = request(user.client(), "GET", lessonPath, null, 200);
-            request(user.client(), "POST", lessonPath + "/ready",
-                    Map.of("version", current.path("version").asLong()), 200);
+            request(
+                    user.client(),
+                    "POST",
+                    lessonPath + "/ready",
+                    Map.of("version", current.path("version").asLong()),
+                    200);
         }
         JsonNode current = request(user.client(), "GET", path, null, 200);
-        request(user.client(), "POST", path + "/publish", Map.of("version", current.path("version").asLong()), 200);
+        request(
+                user.client(),
+                "POST",
+                path + "/publish",
+                Map.of("version", current.path("version").asLong()),
+                200);
         account.setRole(fit.iuh.engolearn.shared.enums.UserRole.USER);
         mongoTemplate.save(account);
         return topicId;
@@ -313,7 +406,8 @@ class PlacementUserLevelIntegrationTest extends AbstractMongoIntegrationTest {
     @Test
     void inheritedLearnerRolesCanSubmitAndReadOnlyTheirOwnPlacement() throws Exception {
         var anonymous = HttpClient.newHttpClient();
-        for (var role : List.of(fit.iuh.engolearn.shared.enums.UserRole.CONTENT_MANAGER,
+        for (var role : List.of(
+                fit.iuh.engolearn.shared.enums.UserRole.CONTENT_MANAGER,
                 fit.iuh.engolearn.shared.enums.UserRole.ADMIN)) {
             Browser learner = register();
             var account = mongoTemplate.findById(learner.id(), User.class);
@@ -323,7 +417,9 @@ class PlacementUserLevelIntegrationTest extends AbstractMongoIntegrationTest {
             request(learner.client(), "POST", API + "/" + id + "/submit", null, 200);
             assertThat(viewer(learner.client())).isEqualTo("A2");
             assertThat(request(learner.client(), "GET", API + "/" + id + "/result", null, 200)
-                    .path("placementLevel").asText()).isEqualTo("A2");
+                            .path("placementLevel")
+                            .asText())
+                    .isEqualTo("A2");
             request(learner.client(), "GET", API + "/" + id + "/review", null, 200);
             request(learner.client(), "POST", API + "/" + id + "/learning", null, 200);
             request(anonymous, "GET", API + "/" + id + "/result", null, 401);
@@ -343,16 +439,26 @@ class PlacementUserLevelIntegrationTest extends AbstractMongoIntegrationTest {
             calls.incrementAndGet();
             if (first.getAndSet(false)) {
                 assertThat(levels.findLevel(userId)).contains(CefrLevel.A1);
-                try { barrier.await(10, TimeUnit.SECONDS); }
-                catch (Exception failure) { throw new IllegalStateException(failure); }
+                try {
+                    barrier.await(10, TimeUnit.SECONDS);
+                } catch (Exception failure) {
+                    throw new IllegalStateException(failure);
+                }
             }
             return promotion.promote(userId, target);
         });
     }
 
     private Browser register() throws Exception {
-        HttpClient client = HttpClient.newBuilder().cookieHandler(new CookieManager(null, CookiePolicy.ACCEPT_ALL)).build();
-        JsonNode user = request(client, "POST", "/api/v1/auth/register", Map.of("email", "level-it-" + UUID.randomUUID() + "@example.test", "password", "LevelCheck-Only-2026!"), 201);
+        HttpClient client = HttpClient.newBuilder()
+                .cookieHandler(new CookieManager(null, CookiePolicy.ACCEPT_ALL))
+                .build();
+        JsonNode user = request(
+                client,
+                "POST",
+                "/api/v1/auth/register",
+                Map.of("email", "level-it-" + UUID.randomUUID() + "@example.test", "password", "LevelCheck-Only-2026!"),
+                201);
         assertThat(viewer(client)).isEqualTo("A1");
         return new Browser(client, user.path("id").asText());
     }
@@ -362,19 +468,31 @@ class PlacementUserLevelIntegrationTest extends AbstractMongoIntegrationTest {
         JsonNode questions = request(client, "GET", API + "/" + id, null, 200).path("questions");
         for (int i = 0; i < 8; i++) {
             String q = questions.get(i).path("id").asText();
-            request(client, "PATCH", API + "/" + id + "/answers", Map.of("questionId", q, "selectedOptionId", canonicalAnswers.get(q)), 200);
+            request(
+                    client,
+                    "PATCH",
+                    API + "/" + id + "/answers",
+                    Map.of("questionId", q, "selectedOptionId", canonicalAnswers.get(q)),
+                    200);
         }
         return id;
     }
 
     private String viewer(HttpClient client) throws Exception {
-        return request(client, "GET", "/api/v1/topic-learning/viewer", null, 200).path("cefrLevel").asText();
+        return request(client, "GET", "/api/v1/topic-learning/viewer", null, 200)
+                .path("cefrLevel")
+                .asText();
     }
 
-    private JsonNode request(HttpClient client, String method, String path, Object body, int expected) throws Exception {
-        var payload = body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body));
+    private JsonNode request(HttpClient client, String method, String path, Object body, int expected)
+            throws Exception {
+        var payload = body == null
+                ? HttpRequest.BodyPublishers.noBody()
+                : HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body));
         var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
-                .header("Content-Type", "application/json").method(method, payload).build();
+                .header("Content-Type", "application/json")
+                .method(method, payload)
+                .build();
         var response = client.send(request, HttpResponse.BodyHandlers.ofString());
         assertThat(response.statusCode()).as(response.body()).isEqualTo(expected);
         return json.readTree(response.body()).path("data");

@@ -6,5 +6,9 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 
 @Configuration
 @EnableScheduling
-@ConditionalOnProperty(prefix = "engolearn.ai-companion.memory", name = "enabled", havingValue = "true", matchIfMissing = true)
-public class CompanionMemorySchedulingConfig { }
+@ConditionalOnProperty(
+        prefix = "engolearn.ai-companion.memory",
+        name = "enabled",
+        havingValue = "true",
+        matchIfMissing = true)
+public class CompanionMemorySchedulingConfig {}

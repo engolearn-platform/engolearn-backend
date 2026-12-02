@@ -20,18 +20,9 @@ import fit.iuh.engolearn.topic.repository.TopicItemVersionRepository;
 import fit.iuh.engolearn.topic.repository.TopicVersionRepository;
 import fit.iuh.engolearn.topic.repository.UserTopicItemAttemptRepository;
 import fit.iuh.engolearn.topic.repository.UserTopicItemProgressRepository;
+import fit.iuh.engolearn.topic.service.TopicItemDraftMutationGuard;
 import fit.iuh.engolearn.topic.service.TopicManagementItemMutationService;
 import fit.iuh.engolearn.topic.service.TopicManagementReadService;
-import fit.iuh.engolearn.topic.service.TopicItemDraftMutationGuard;
-import lombok.RequiredArgsConstructor;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.data.mongodb.core.MongoTemplate;
-import org.springframework.data.mongodb.core.query.Criteria;
-import org.springframework.data.mongodb.core.query.Query;
-import org.springframework.data.mongodb.core.query.Update;
-
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -39,14 +30,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('CONTENT_MANAGER')")
 @Transactional
 public class TopicManagementItemMutationServiceImpl implements TopicManagementItemMutationService {
-    private static final Comparator<TopicItemVersion> VERSION_ORDER = Comparator
-            .comparing(TopicItemVersion::getVersion, Comparator.nullsFirst(Comparator.naturalOrder()))
+    private static final Comparator<TopicItemVersion> VERSION_ORDER = Comparator.comparing(
+                    TopicItemVersion::getVersion, Comparator.nullsFirst(Comparator.naturalOrder()))
             .thenComparing(TopicItemVersion::getUpdatedAt, Comparator.nullsFirst(Comparator.naturalOrder()))
             .thenComparing(TopicItemVersion::getId, Comparator.nullsFirst(Comparator.naturalOrder()));
 
@@ -67,14 +66,25 @@ public class TopicManagementItemMutationServiceImpl implements TopicManagementIt
         Integer duration = nullableInteger(request.durationMinutes(), "durationMinutes");
         validateMetadata(request.description(), duration);
         List<TopicItemVersion> history = versions.findManagementMetadata(List.of(topicId));
-        int nextOrder = history.stream().map(TopicItemVersion::getOrder).filter(Objects::nonNull)
-                .max(Integer::compareTo).orElse(0) + 1;
+        int nextOrder = history.stream()
+                        .map(TopicItemVersion::getOrder)
+                        .filter(Objects::nonNull)
+                        .max(Integer::compareTo)
+                        .orElse(0)
+                + 1;
         Topic updatedTopic = draftGuard.advanceRevision(topicId, revision);
 
         TopicItem item = items.save(TopicItem.builder().topicId(topicId).build());
-        versions.save(TopicItemVersion.builder().topicId(topicId).topicItemId(item.getId())
-                .version(1).title(title).description(request.description()).durationMinutes(duration)
-                .order(nextOrder).status(ContentStatus.DRAFT).build());
+        versions.save(TopicItemVersion.builder()
+                .topicId(topicId)
+                .topicItemId(item.getId())
+                .version(1)
+                .title(title)
+                .description(request.description())
+                .durationMinutes(duration)
+                .order(nextOrder)
+                .status(ContentStatus.DRAFT)
+                .build());
         return snapshot(updatedTopic);
     }
 
@@ -85,7 +95,8 @@ public class TopicManagementItemMutationServiceImpl implements TopicManagementIt
         requireItem(topicId, itemId);
         TopicItemVersion working = draftGuard.requireWritableDraft(topicId, itemId);
         validateUpdateFields(request);
-        if (!request.containsKey("title") && !request.containsKey("description")
+        if (!request.containsKey("title")
+                && !request.containsKey("description")
                 && !request.containsKey("durationMinutes")) {
             throw blocked("ITEM_UPDATE_BLOCKED", "An item update must include at least one metadata field.");
         }
@@ -105,8 +116,10 @@ public class TopicManagementItemMutationServiceImpl implements TopicManagementIt
         if (request.containsKey("title")) update.set("title", working.getTitle());
         if (request.containsKey("description")) update.set("description", working.getDescription());
         if (request.containsKey("durationMinutes")) update.set("durationMinutes", working.getDurationMinutes());
-        if (mongoTemplate.updateFirst(versionQuery(working, ContentStatus.DRAFT), update, TopicItemVersion.class)
-                .getModifiedCount() != 1) throw new TopicRevisionConflictException();
+        if (mongoTemplate
+                        .updateFirst(versionQuery(working, ContentStatus.DRAFT), update, TopicItemVersion.class)
+                        .getModifiedCount()
+                != 1) throw new TopicRevisionConflictException();
         return snapshot(updatedTopic);
     }
 
@@ -119,21 +132,29 @@ public class TopicManagementItemMutationServiceImpl implements TopicManagementIt
         }
         List<TopicItem> topicItems = items.findAllByTopicId(topicId);
         List<String> requestedIds = request.itemIds();
-        if (requestedIds == null || requestedIds.size() != topicItems.size()
+        if (requestedIds == null
+                || requestedIds.size() != topicItems.size()
                 || new HashSet<>(requestedIds).size() != requestedIds.size()
-                || !new HashSet<>(requestedIds).equals(topicItems.stream().map(TopicItem::getId).collect(java.util.stream.Collectors.toSet()))) {
+                || !new HashSet<>(requestedIds)
+                        .equals(topicItems.stream()
+                                .map(TopicItem::getId)
+                                .collect(java.util.stream.Collectors.toSet()))) {
             throw blocked("ITEM_REORDER_BLOCKED", "The requested order must contain every Topic Item exactly once.");
         }
-        List<TopicItemVersion> working = requestedIds.stream().map(id -> {
-            requireItem(topicId, id);
-            return draftGuard.requireWritableDraft(topicId, id);
-        }).toList();
+        List<TopicItemVersion> working = requestedIds.stream()
+                .map(id -> {
+                    requireItem(topicId, id);
+                    return draftGuard.requireWritableDraft(topicId, id);
+                })
+                .toList();
         Topic updatedTopic = draftGuard.advanceRevision(topicId, revision);
         for (int index = 0; index < working.size(); index++) {
             TopicItemVersion version = working.get(index);
             Update update = new Update().set("order", index + 1).set("updatedAt", Instant.now());
-            if (mongoTemplate.updateFirst(versionQuery(version, version.getStatus()), update, TopicItemVersion.class)
-                    .getModifiedCount() != 1) throw new TopicRevisionConflictException();
+            if (mongoTemplate
+                            .updateFirst(versionQuery(version, version.getStatus()), update, TopicItemVersion.class)
+                            .getModifiedCount()
+                    != 1) throw new TopicRevisionConflictException();
         }
         return snapshot(updatedTopic);
     }
@@ -145,12 +166,15 @@ public class TopicManagementItemMutationServiceImpl implements TopicManagementIt
         requireItem(topicId, itemId);
         if (!(request.hidden() instanceof Boolean hidden)) throw invalid("hidden", "hidden must be true or false.");
         TopicItemVersion target = requireVisibilityTarget(topic, topicId, itemId, hidden);
-        ContentStatus nextStatus = hidden ? ContentStatus.HIDDEN
+        ContentStatus nextStatus = hidden
+                ? ContentStatus.HIDDEN
                 : isCurrentManifestVersion(topic, target.getId()) ? ContentStatus.PUBLISHED : ContentStatus.DRAFT;
         Topic updatedTopic = draftGuard.advanceRevision(topicId, revision);
         Update update = new Update().set("status", nextStatus).set("updatedAt", Instant.now());
-        if (mongoTemplate.updateFirst(versionQuery(target, target.getStatus()), update, TopicItemVersion.class)
-                .getModifiedCount() != 1) throw new TopicRevisionConflictException();
+        if (mongoTemplate
+                        .updateFirst(versionQuery(target, target.getStatus()), update, TopicItemVersion.class)
+                        .getModifiedCount()
+                != 1) throw new TopicRevisionConflictException();
         return snapshot(updatedTopic);
     }
 
@@ -160,11 +184,14 @@ public class TopicManagementItemMutationServiceImpl implements TopicManagementIt
         validateRevision(revision);
         TopicItem item = requireItem(topicId, itemId);
         List<TopicItemVersion> history = versions.findAllByTopicIdAndTopicItemId(topicId, itemId);
-        if (!isSafeToDelete(history) || history.stream().anyMatch(version ->
-                releases.existsByItemVersionIdsContaining(version.getId()))
-                || progress.existsByTopicItemId(itemId) || attempts.existsByTopicItemId(itemId)
+        if (!isSafeToDelete(history)
+                || history.stream().anyMatch(version -> releases.existsByItemVersionIdsContaining(version.getId()))
+                || progress.existsByTopicItemId(itemId)
+                || attempts.existsByTopicItemId(itemId)
                 || hasLearnerSnapshot(itemId)) {
-            throw blocked("ITEM_DELETE_BLOCKED", "This item may have learner or published history. Hide it to preserve progress.");
+            throw blocked(
+                    "ITEM_DELETE_BLOCKED",
+                    "This item may have learner or published history. Hide it to preserve progress.");
         }
         Topic updatedTopic = draftGuard.advanceRevision(topicId, revision);
         versions.delete(history.getFirst());
@@ -173,15 +200,18 @@ public class TopicManagementItemMutationServiceImpl implements TopicManagementIt
     }
 
     private boolean hasLearnerSnapshot(String itemId) {
-        Query topicAttempt = Query.query(new Criteria().orOperator(
-                Criteria.where("itemsSnapshot.topicItemId").is(itemId),
-                Criteria.where("targetTopicItemId").is(itemId),
-                Criteria.where("currentTopicItemId").is(itemId)));
-        Query retry = Query.query(new Criteria().orOperator(
-                Criteria.where("itemsSnapshot.topicItemId").is(itemId),
-                Criteria.where("currentAttempt.topicItemId").is(itemId),
-                Criteria.where("completedItemIds").is(itemId)));
-        return mongoTemplate.exists(topicAttempt, UserTopicAttempt.class) || mongoTemplate.exists(retry, TopicRetryRuntime.class);
+        Query topicAttempt = Query.query(new Criteria()
+                .orOperator(
+                        Criteria.where("itemsSnapshot.topicItemId").is(itemId),
+                        Criteria.where("targetTopicItemId").is(itemId),
+                        Criteria.where("currentTopicItemId").is(itemId)));
+        Query retry = Query.query(new Criteria()
+                .orOperator(
+                        Criteria.where("itemsSnapshot.topicItemId").is(itemId),
+                        Criteria.where("currentAttempt.topicItemId").is(itemId),
+                        Criteria.where("completedItemIds").is(itemId)));
+        return mongoTemplate.exists(topicAttempt, UserTopicAttempt.class)
+                || mongoTemplate.exists(retry, TopicRetryRuntime.class);
     }
 
     private TopicItemVersion requireVisibilityTarget(Topic topic, String topicId, String itemId, boolean hide) {
@@ -191,7 +221,9 @@ public class TopicManagementItemMutationServiceImpl implements TopicManagementIt
         if (activeVersion != null) {
             TopicItemVersion latest = history.stream().max(VERSION_ORDER).orElseThrow();
             if (!Objects.equals(latest.getId(), activeVersion.getId())) {
-                throw blocked("ITEM_VISIBILITY_BLOCKED", "This item has a newer working version; visibility of the active release is ambiguous.");
+                throw blocked(
+                        "ITEM_VISIBILITY_BLOCKED",
+                        "This item has a newer working version; visibility of the active release is ambiguous.");
             }
             if (hide && activeVersion.getStatus() == ContentStatus.PUBLISHED) {
                 if (visiblePublishedItems(topic) <= 5) {
@@ -200,14 +232,22 @@ public class TopicManagementItemMutationServiceImpl implements TopicManagementIt
                 return activeVersion;
             }
             if (!hide && activeVersion.getStatus() == ContentStatus.HIDDEN) return activeVersion;
-            throw blocked("ITEM_VISIBILITY_BLOCKED", "The active published item is already in the requested visibility state.");
+            throw blocked(
+                    "ITEM_VISIBILITY_BLOCKED",
+                    "The active published item is already in the requested visibility state.");
         }
         TopicItemVersion latest = history.stream().max(VERSION_ORDER).orElseThrow();
         boolean latestReferenced = releases.existsByItemVersionIdsContaining(latest.getId());
-        if (hide && latest.getStatus() == ContentStatus.DRAFT && !latestReferenced
-                && latest.getPublishedAt() == null && latest.getTopicVersionId() == null) return latest;
-        if (!hide && latest.getStatus() == ContentStatus.HIDDEN && !latestReferenced
-                && latest.getPublishedAt() == null && latest.getTopicVersionId() == null) return latest;
+        if (hide
+                && latest.getStatus() == ContentStatus.DRAFT
+                && !latestReferenced
+                && latest.getPublishedAt() == null
+                && latest.getTopicVersionId() == null) return latest;
+        if (!hide
+                && latest.getStatus() == ContentStatus.HIDDEN
+                && !latestReferenced
+                && latest.getPublishedAt() == null
+                && latest.getTopicVersionId() == null) return latest;
         throw blocked("ITEM_VISIBILITY_BLOCKED", "This item version is historical or has ambiguous publication state.");
     }
 
@@ -216,7 +256,8 @@ public class TopicManagementItemMutationServiceImpl implements TopicManagementIt
         return releases.findById(topic.getLatestPublishedVersion())
                 .filter(release -> Objects.equals(release.getTopicId(), topic.getId()))
                 .filter(release -> release.getStatus() == ContentStatus.PUBLISHED)
-                .map(release -> release.getItemVersionIds() != null && release.getItemVersionIds().contains(versionId))
+                .map(release -> release.getItemVersionIds() != null
+                        && release.getItemVersionIds().contains(versionId))
                 .orElse(false);
     }
 
@@ -229,7 +270,8 @@ public class TopicManagementItemMutationServiceImpl implements TopicManagementIt
         if (release == null || release.getItemVersionIds() == null) return null;
         List<TopicItemVersion> matches = versions.findAllById(release.getItemVersionIds()).stream()
                 .filter(version -> Objects.equals(version.getTopicId(), topic.getId()))
-                .filter(version -> Objects.equals(version.getTopicItemId(), itemId)).toList();
+                .filter(version -> Objects.equals(version.getTopicItemId(), itemId))
+                .toList();
         if (matches.size() > 1) {
             throw blocked("ITEM_VISIBILITY_BLOCKED", "The active release contains ambiguous versions for this item.");
         }
@@ -245,22 +287,24 @@ public class TopicManagementItemMutationServiceImpl implements TopicManagementIt
         if (release == null || release.getItemVersionIds() == null) return 0;
         return (int) versions.findAllById(release.getItemVersionIds()).stream()
                 .filter(version -> Objects.equals(version.getTopicId(), topic.getId()))
-                .filter(version -> version.getStatus() == ContentStatus.PUBLISHED).count();
+                .filter(version -> version.getStatus() == ContentStatus.PUBLISHED)
+                .count();
     }
 
     private static Query versionQuery(TopicItemVersion version, ContentStatus status) {
-        return new Query(new Criteria().andOperator(
-                Criteria.where("_id").is(version.getId()),
-                Criteria.where("topic_id").is(version.getTopicId()),
-                Criteria.where("topic_item_id").is(version.getTopicItemId()),
-                Criteria.where("status").is(status)));
+        return new Query(new Criteria()
+                .andOperator(
+                        Criteria.where("_id").is(version.getId()),
+                        Criteria.where("topic_id").is(version.getTopicId()),
+                        Criteria.where("topic_item_id").is(version.getTopicItemId()),
+                        Criteria.where("status").is(status)));
     }
 
     private boolean hasPublishedRelease(Topic topic) {
         return topic.getLatestPublishedVersion() != null
                 || releases.findAllByTopicId(topic.getId()).stream()
-                .anyMatch(release -> release.getStatus() == ContentStatus.PUBLISHED
-                        || release.getStatus() == ContentStatus.HIDDEN);
+                        .anyMatch(release -> release.getStatus() == ContentStatus.PUBLISHED
+                                || release.getStatus() == ContentStatus.HIDDEN);
     }
 
     private static boolean isSafeToDelete(List<TopicItemVersion> history) {
@@ -280,7 +324,8 @@ public class TopicManagementItemMutationServiceImpl implements TopicManagementIt
     }
 
     private TopicItemsMutationResponse snapshot(Topic topic) {
-        return new TopicItemsMutationResponse(topic.getRevision() == null ? 0 : topic.getRevision(), reads.items(topic.getId()));
+        return new TopicItemsMutationResponse(
+                topic.getRevision() == null ? 0 : topic.getRevision(), reads.items(topic.getId()));
     }
 
     private static void validateRevision(Long revision) {

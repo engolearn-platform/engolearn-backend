@@ -1,9 +1,9 @@
 package fit.iuh.engolearn.quota.infra.event;
 
-import fit.iuh.engolearn.shared.messaging.*;
 import fit.iuh.engolearn.quota.repository.QuotaMessageRepository;
 import fit.iuh.engolearn.quota.service.QuotaActivationService;
 import fit.iuh.engolearn.quota.service.QuotaEntitlements;
+import fit.iuh.engolearn.shared.messaging.*;
 import fit.iuh.engolearn.subscription.contract.event.*;
 import java.time.Clock;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +21,11 @@ public class SubscriptionQuotaMessageConsumer implements MessageConsumer {
     private final QuotaActivationService activation;
     private final ObjectMapper mapper;
     private final Clock clock;
-    public String recipient() { return "quota.subscription"; }
+
+    public String recipient() {
+        return "quota.subscription";
+    }
+
     public void consume(MessageEnvelopeDto envelope) {
         if (!recipient().equals(envelope.recipient()) || envelope.schemaVersion() != 1)
             throw new IllegalArgumentException("Unsupported recipient or message version");
@@ -35,7 +39,8 @@ public class SubscriptionQuotaMessageConsumer implements MessageConsumer {
                     entitlements.onEntitlementChanged(event);
                 }
                 case "QUOTA_POLICY_ACTIVATED" -> {
-                    QuotaPolicyActivatedEvent event = mapper.readValue(envelope.payload(), QuotaPolicyActivatedEvent.class);
+                    QuotaPolicyActivatedEvent event =
+                            mapper.readValue(envelope.payload(), QuotaPolicyActivatedEvent.class);
                     if (!envelope.aggregateId().equals(event.activationId()))
                         throw new IllegalArgumentException("Policy activation correlation mismatch");
                     activation.onPolicyActivated(event);

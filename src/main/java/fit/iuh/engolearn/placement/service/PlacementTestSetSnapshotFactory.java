@@ -10,13 +10,23 @@ public final class PlacementTestSetSnapshotFactory {
     private static final int TOTAL = 20;
     private static final int READING = 14;
 
-    private PlacementTestSetSnapshotFactory() {
-    }
+    private PlacementTestSetSnapshotFactory() {}
 
-    public static PlacementTestSet assemble(String id, String code, String name, int version,
-                                            PlacementTestSetStatus status, List<PlacementQuestion> questions) {
-        if (id == null || id.isBlank() || code == null || code.isBlank()
-                || name == null || name.isBlank() || version < 1 || status == null) {
+    public static PlacementTestSet assemble(
+            String id,
+            String code,
+            String name,
+            int version,
+            PlacementTestSetStatus status,
+            List<PlacementQuestion> questions) {
+        if (id == null
+                || id.isBlank()
+                || code == null
+                || code.isBlank()
+                || name == null
+                || name.isBlank()
+                || version < 1
+                || status == null) {
             throw new IllegalArgumentException("Invalid Placement test set metadata");
         }
         if (questions == null || questions.size() != TOTAL) {
@@ -36,7 +46,8 @@ public final class PlacementTestSetSnapshotFactory {
             if (question.getSkill() != requiredSkill) {
                 throw new IllegalArgumentException("Placement question " + question.getId() + " has the wrong section");
             }
-            if (question.getLevel() == PlacementLevel.B2 && question.getProvenance() != null
+            if (question.getLevel() == PlacementLevel.B2
+                    && question.getProvenance() != null
                     && question.getProvenance().getSemanticFamilyId() != null
                     && !b2SemanticFamilies.add(question.getProvenance().getSemanticFamilyId())) {
                 throw new IllegalArgumentException("Duplicate B2 semantic family "
@@ -46,14 +57,25 @@ public final class PlacementTestSetSnapshotFactory {
             items.add(toSnapshotItem(question, i + 1, requiredSkill));
         }
         validateBlueprint(blueprint);
-        return PlacementTestSet.builder().id(id).code(code).name(name).version(version)
-                .status(status).items(List.copyOf(items)).build();
+        return PlacementTestSet.builder()
+                .id(id)
+                .code(code)
+                .name(name)
+                .version(version)
+                .status(status)
+                .items(List.copyOf(items))
+                .build();
     }
 
     private static void validateQuestion(PlacementQuestion question, int index, PlacementTestSetStatus testSetStatus) {
-        if (question == null || question.getId() == null || question.getPrompt() == null
-                || question.getPrompt().isBlank() || question.getLevel() == null || question.getSkill() == null
-                || question.getOptions() == null || question.getOptions().size() != 4
+        if (question == null
+                || question.getId() == null
+                || question.getPrompt() == null
+                || question.getPrompt().isBlank()
+                || question.getLevel() == null
+                || question.getSkill() == null
+                || question.getOptions() == null
+                || question.getOptions().size() != 4
                 || question.getCorrectOptionId() == null) {
             throw new IllegalArgumentException("Invalid Placement question at order " + (index + 1));
         }
@@ -61,23 +83,29 @@ public final class PlacementTestSetSnapshotFactory {
                 && question.getStatus() != PlacementQuestionStatus.ACTIVE) {
             throw new IllegalArgumentException("Published Placement test sets require ACTIVE questions");
         }
-        if (testSetStatus == PlacementTestSetStatus.DRAFT && question.getStatus() != PlacementQuestionStatus.DRAFT
+        if (testSetStatus == PlacementTestSetStatus.DRAFT
+                && question.getStatus() != PlacementQuestionStatus.DRAFT
                 && question.getStatus() != PlacementQuestionStatus.ACTIVE) {
             throw new IllegalArgumentException("Draft Placement test sets require DRAFT or ACTIVE questions");
         }
         Set<String> optionIds = new HashSet<>();
         Set<String> labels = new HashSet<>();
         for (PlacementQuestionOptionVo option : question.getOptions()) {
-            if (option == null || option.getId() == null || !optionIds.add(option.getId())
-                    || option.getLabel() == null || !labels.add(option.getLabel())
-                    || option.getText() == null || option.getText().isBlank()) {
+            if (option == null
+                    || option.getId() == null
+                    || !optionIds.add(option.getId())
+                    || option.getLabel() == null
+                    || !labels.add(option.getLabel())
+                    || option.getText() == null
+                    || option.getText().isBlank()) {
                 throw new IllegalArgumentException("Invalid Placement option for " + question.getId());
             }
         }
         if (!labels.equals(Set.of("A", "B", "C", "D")) || !optionIds.contains(question.getCorrectOptionId())) {
             throw new IllegalArgumentException("Invalid Placement correct option for " + question.getId());
         }
-        if (index < READING && (question.getPassage() == null || question.getPassage().isBlank())) {
+        if (index < READING
+                && (question.getPassage() == null || question.getPassage().isBlank())) {
             throw new IllegalArgumentException("Reading question " + question.getId() + " has no passage");
         }
         if (index >= READING) {
@@ -88,21 +116,35 @@ public final class PlacementTestSetSnapshotFactory {
         }
     }
 
-    private static PlacementSnapshotItemVo toSnapshotItem(PlacementQuestion question, int order,
-                                                          PlacementSkill requiredSkill) {
+    private static PlacementSnapshotItemVo toSnapshotItem(
+            PlacementQuestion question, int order, PlacementSkill requiredSkill) {
         List<PlacementOptionVo> options = question.getOptions().stream()
                 .map(option -> new PlacementOptionVo(option.getId(), option.getLabel(), option.getText()))
                 .toList();
         PlacementAudioVo audio = requiredSkill == PlacementSkill.LISTENING
-                ? new PlacementAudioVo(question.getAudioMediaId() == null ? question.getAudioUrl() : null, audioDuration(question), question.getAudioMediaId())
+                ? new PlacementAudioVo(
+                        question.getAudioMediaId() == null ? question.getAudioUrl() : null,
+                        audioDuration(question),
+                        question.getAudioMediaId())
                 : null;
-        String label = question.getProvenance() == null ? null : question.getProvenance().getTitle();
-        return PlacementSnapshotItemVo.builder().id(question.getId()).code(question.getCode()).order(order)
-                .skill(question.getSkill()).level(question.getLevel()).label(label)
-                .prompt(question.getPrompt()).passage(question.getPassage())
-                .options(options).correctOptionId(question.getCorrectOptionId())
-                .explanation(question.getExplanation()).transcript(question.getTranscript())
-                .audio(audio).build();
+        String label = question.getProvenance() == null
+                ? null
+                : question.getProvenance().getTitle();
+        return PlacementSnapshotItemVo.builder()
+                .id(question.getId())
+                .code(question.getCode())
+                .order(order)
+                .skill(question.getSkill())
+                .level(question.getLevel())
+                .label(label)
+                .prompt(question.getPrompt())
+                .passage(question.getPassage())
+                .options(options)
+                .correctOptionId(question.getCorrectOptionId())
+                .explanation(question.getExplanation())
+                .transcript(question.getTranscript())
+                .audio(audio)
+                .build();
     }
 
     private static double audioDuration(PlacementQuestion question) {

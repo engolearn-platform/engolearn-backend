@@ -25,6 +25,4 @@ public record PlacementAdminAttemptDetailResponse(
         PlacementLevel level,
         PlacementClaimStatus claimStatus,
         List<PlacementAdminAttemptQuestionResponse> snapshot,
-        Map<String, String> answers
-) {
-}
+        Map<String, String> answers) {}

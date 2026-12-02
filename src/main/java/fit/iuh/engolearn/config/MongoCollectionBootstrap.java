@@ -3,6 +3,8 @@ package fit.iuh.engolearn.config;
 import fit.iuh.engolearn.config.MongoCollectionInspector.Issue;
 import fit.iuh.engolearn.config.MongoCollectionInspector.Kind;
 import fit.iuh.engolearn.config.MongoCollectionInspector.Report;
+import java.util.ArrayList;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationRunner;
@@ -13,9 +15,6 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.MongoMappingContext;
 import org.springframework.data.mongodb.core.mapping.MongoPersistentEntity;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Runs the collection guard once at startup; every failure is logged and the boot continues.
@@ -29,10 +28,13 @@ public class MongoCollectionBootstrap {
     private static final int MAX_WARN_LINES = 20;
 
     @Bean
-    @ConditionalOnProperty(prefix = "engolearn.mongodb.bootstrap", name = "enabled",
-            havingValue = "true", matchIfMissing = true)
-    public ApplicationRunner mongoCollectionBootstrapRunner(MongoTemplate mongoTemplate,
-                                                            MongoMappingContext mongoMappingContext) {
+    @ConditionalOnProperty(
+            prefix = "engolearn.mongodb.bootstrap",
+            name = "enabled",
+            havingValue = "true",
+            matchIfMissing = true)
+    public ApplicationRunner mongoCollectionBootstrapRunner(
+            MongoTemplate mongoTemplate, MongoMappingContext mongoMappingContext) {
         return args -> runOnce(mongoTemplate, mongoMappingContext);
     }
 
@@ -49,12 +51,17 @@ public class MongoCollectionBootstrap {
             log.warn("mongo collection check skipped: {}", report.skipReason());
             return;
         }
-        log.info("mongo collection check: {} entities / {} collections / created {} / issues {}",
-                countMappedEntities(mongoMappingContext), countMappedCollections(mongoMappingContext),
-                report.collectionsCreated().size(), report.issues().size());
+        log.info(
+                "mongo collection check: {} entities / {} collections / created {} / issues {}",
+                countMappedEntities(mongoMappingContext),
+                countMappedCollections(mongoMappingContext),
+                report.collectionsCreated().size(),
+                report.issues().size());
         renderedIssueLines(report.issues()).forEach(log::warn);
-        inspector.unmappedCollections().forEach(name ->
-                log.debug("mongo collection check: collection '{}' is not mapped by any entity", name));
+        inspector
+                .unmappedCollections()
+                .forEach(
+                        name -> log.debug("mongo collection check: collection '{}' is not mapped by any entity", name));
     }
 
     // A create that succeeded needs no WARN, and a create that failed already surfaces as
@@ -64,7 +71,8 @@ public class MongoCollectionBootstrap {
                 .filter(issue -> issue.kind() != Kind.COLLECTION_MISSING)
                 .toList();
         List<String> lines = new ArrayList<>();
-        warnable.stream().limit(MAX_WARN_LINES)
+        warnable.stream()
+                .limit(MAX_WARN_LINES)
                 .map(MongoCollectionBootstrap::renderIssueLine)
                 .forEach(lines::add);
         if (warnable.size() > MAX_WARN_LINES) {
@@ -75,11 +83,10 @@ public class MongoCollectionBootstrap {
 
     private static String renderIssueLine(Issue issue) {
         if (issue.field() == null) {
-            return "mongo collection check: [" + issue.kind() + "] " + issue.collection()
-                    + ": " + issue.detail();
+            return "mongo collection check: [" + issue.kind() + "] " + issue.collection() + ": " + issue.detail();
         }
-        return "mongo collection check: [" + issue.kind() + "] " + issue.collection()
-                + " field " + issue.field() + ": " + issue.detail();
+        return "mongo collection check: [" + issue.kind() + "] " + issue.collection() + " field " + issue.field() + ": "
+                + issue.detail();
     }
 
     private static long countMappedEntities(MongoMappingContext context) {

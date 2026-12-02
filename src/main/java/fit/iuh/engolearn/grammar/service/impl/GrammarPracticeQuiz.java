@@ -10,31 +10,37 @@ import fit.iuh.engolearn.grammar.model.vo.GrammarPracticeAnswerVo;
 import fit.iuh.engolearn.grammar.model.vo.GrammarPracticeOrderVo;
 import fit.iuh.engolearn.grammar.model.vo.GrammarQuestionVo;
 import fit.iuh.engolearn.grammar.utils.GrammarAnswerNormalizer;
-import org.springframework.http.HttpStatus;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.IntStream;
+import org.springframework.http.HttpStatus;
 
 final class GrammarPracticeQuiz {
     private static final int ANSWER_PREVIEW_LIMIT = 1024;
 
-    private GrammarPracticeQuiz() {
-    }
+    private GrammarPracticeQuiz() {}
 
     static List<GrammarPracticeOrderVo> questionOrder(GrammarLessonContentVo content, boolean shuffle) {
         var questions = content.getQuestions();
-        var indices = new ArrayList<>(IntStream.range(0, questions.size()).boxed().toList());
+        var indices =
+                new ArrayList<>(IntStream.range(0, questions.size()).boxed().toList());
         if (shuffle) {
             Collections.shuffle(indices);
         }
-        return indices.stream().map(index -> GrammarPracticeOrderVo.builder()
-                .questionIndex(index).optionOrder(optionOrder(questions.get(index), shuffle)).build()).toList();
+        return indices.stream()
+                .map(index -> GrammarPracticeOrderVo.builder()
+                        .questionIndex(index)
+                        .optionOrder(optionOrder(questions.get(index), shuffle))
+                        .build())
+                .toList();
     }
 
-    static GrammarPracticeAnswerVo grade(GrammarPracticeSession session, GrammarPracticeOrderVo order,
-                                         GrammarLessonContentVo content, GrammarSubmitAnswerRequest request) {
+    static GrammarPracticeAnswerVo grade(
+            GrammarPracticeSession session,
+            GrammarPracticeOrderVo order,
+            GrammarLessonContentVo content,
+            GrammarSubmitAnswerRequest request) {
         int questionIndex = order.getQuestionIndex();
         var question = content.getQuestions().get(questionIndex);
         var answer = GrammarPracticeAnswerVo.builder().requestId(request.requestId());
@@ -42,16 +48,21 @@ final class GrammarPracticeQuiz {
             int selected = order.getOptionOrder().stream()
                     .filter(index -> GrammarPracticeMapper.optionId(session.getId(), questionIndex, index)
                             .equals(request.answer()))
-                    .findFirst().orElseThrow(() -> new GrammarRequestException(HttpStatus.BAD_REQUEST,
-                            "GRAMMAR_INVALID_ANSWER", "Phương án không thuộc câu hỏi này."));
-            return answer.optionIndex(selected).correct(selected == question.getCorrectIndex()).build();
+                    .findFirst()
+                    .orElseThrow(() -> new GrammarRequestException(
+                            HttpStatus.BAD_REQUEST, "GRAMMAR_INVALID_ANSWER", "Phương án không thuộc câu hỏi này."));
+            return answer.optionIndex(selected)
+                    .correct(selected == question.getCorrectIndex())
+                    .build();
         }
 
         String entered = GrammarAnswerNormalizer.normalize(request.answer());
         List<String> accepted = question.getAcceptedAnswers();
         boolean matched = entered.equals(GrammarAnswerNormalizer.normalize(question.getCorrectAnswer()))
-                || (accepted != null && accepted.stream().map(GrammarAnswerNormalizer::normalize)
-                        .anyMatch(entered::equals));
+                || (accepted != null
+                        && accepted.stream()
+                                .map(GrammarAnswerNormalizer::normalize)
+                                .anyMatch(entered::equals));
         return answer.answerPreview(preview(request.answer())).correct(matched).build();
     }
 
@@ -67,7 +78,8 @@ final class GrammarPracticeQuiz {
         if (question.getType() != GrammarQuestionType.MULTIPLE_CHOICE) {
             return List.of();
         }
-        var order = new ArrayList<>(IntStream.range(0, question.getOptions().size()).boxed().toList());
+        var order = new ArrayList<>(
+                IntStream.range(0, question.getOptions().size()).boxed().toList());
         if (shuffle) {
             Collections.shuffle(order);
         }

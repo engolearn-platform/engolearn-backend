@@ -6,6 +6,8 @@ import fit.iuh.engolearn.learningpath.dto.response.LearningPathListResponse;
 
 public interface LearningPathService {
     LearningPathListResponse getByUserId(String userId, LearningPathListStatus status);
+
     LearningPathListResponse search(String userId, String keyword);
+
     LearningPathDetailResponse getDetail(String pathId, String userId);
 }

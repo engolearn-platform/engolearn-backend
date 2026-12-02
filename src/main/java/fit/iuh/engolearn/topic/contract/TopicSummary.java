@@ -1,7 +1,6 @@
 package fit.iuh.engolearn.topic.contract;
 
 import fit.iuh.engolearn.topic.contract.dto.TopicSummaryDto;
-
 import java.util.Optional;
 
 /**

@@ -1,17 +1,24 @@
 package fit.iuh.engolearn.topic.service.impl;
 
-import fit.iuh.engolearn.topic.mapper.TopicLearnerMediaMapper;
-import fit.iuh.engolearn.topic.service.TopicMediaService;
-import fit.iuh.engolearn.topic.service.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import fit.iuh.engolearn.topic.dto.request.AnswerQuizRequest;
 import fit.iuh.engolearn.topic.dto.response.QuizAnswerResponse;
 import fit.iuh.engolearn.topic.dto.response.TopicCatalogPolicy;
 import fit.iuh.engolearn.topic.exception.TopicRequestException;
+import fit.iuh.engolearn.topic.mapper.TopicAttemptMapper;
+import fit.iuh.engolearn.topic.mapper.TopicLearnerMediaMapper;
 import fit.iuh.engolearn.topic.mapper.TopicQuizMapper;
 import fit.iuh.engolearn.topic.mapper.TopicRetrySessionMapper;
-import fit.iuh.engolearn.topic.repository.TopicAttemptMutationRepository;
-import fit.iuh.engolearn.topic.mapper.TopicAttemptMapper;
 import fit.iuh.engolearn.topic.model.Topic;
 import fit.iuh.engolearn.topic.model.TopicItemVersion;
 import fit.iuh.engolearn.topic.model.TopicVersion;
@@ -31,11 +38,18 @@ import fit.iuh.engolearn.topic.model.vo.QuizQuestionVo;
 import fit.iuh.engolearn.topic.model.vo.QuizSentenceVo;
 import fit.iuh.engolearn.topic.model.vo.QuizSubmissionVo;
 import fit.iuh.engolearn.topic.model.vo.TopicContextVo;
+import fit.iuh.engolearn.topic.repository.TopicAttemptMutationRepository;
 import fit.iuh.engolearn.topic.repository.TopicItemRepository;
 import fit.iuh.engolearn.topic.repository.TopicItemVersionRepository;
 import fit.iuh.engolearn.topic.repository.TopicRepository;
 import fit.iuh.engolearn.topic.repository.TopicVersionRepository;
 import fit.iuh.engolearn.topic.repository.UserTopicItemAttemptRepository;
+import fit.iuh.engolearn.topic.service.*;
+import fit.iuh.engolearn.topic.service.TopicMediaService;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import org.bson.Document;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -48,22 +62,6 @@ import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
-
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-
-import static org.mockito.Mockito.mock;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowableOfType;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class TopicQuizAnswerTest {
@@ -125,8 +123,22 @@ class TopicQuizAnswerTest {
 
     @BeforeEach
     void setUp() {
-        service = new TopicAttemptServiceImpl( catalog, attempts, versions, new TopicAttemptMutationRepository(mongo), topicItems, learning, quizMapper,
-                topics, releases, generations, retries, attemptMapper, quizProgress, new TopicRetrySessionMapper(), new TopicLearnerMediaMapper(mock(TopicMediaService.class)));
+        service = new TopicAttemptServiceImpl(
+                catalog,
+                attempts,
+                versions,
+                new TopicAttemptMutationRepository(mongo),
+                topicItems,
+                learning,
+                quizMapper,
+                topics,
+                releases,
+                generations,
+                retries,
+                attemptMapper,
+                quizProgress,
+                new TopicRetrySessionMapper(),
+                new TopicLearnerMediaMapper(mock(TopicMediaService.class)));
     }
 
     @Test
@@ -134,8 +146,12 @@ class TopicQuizAnswerTest {
         givenAttempt(attempt(AttemptStatus.IN_PROGRESS, LearningStage.FILL_BLANK, 0, List.of()));
         when(versions.findById("iv1")).thenReturn(Optional.of(pinned()));
         givenVisibleItem();
-        when(mongo.findAndModify(any(Query.class), any(Update.class), any(FindAndModifyOptions.class),
-                eq(UserTopicItemAttempt.class))).thenReturn(committed(LearningStage.FILL_BLANK, 1));
+        when(mongo.findAndModify(
+                        any(Query.class),
+                        any(Update.class),
+                        any(FindAndModifyOptions.class),
+                        eq(UserTopicItemAttempt.class)))
+                .thenReturn(committed(LearningStage.FILL_BLANK, 1));
 
         QuizAnswerResponse response = service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, FIRST_CORRECT), KEY);
 
@@ -151,7 +167,8 @@ class TopicQuizAnswerTest {
 
         Update update = singleCommit();
         Document set = setOf(update);
-        assertThat(set.keySet()).containsExactlyInAnyOrder("quiz_progress", "version", "last_accessed_at", "furthest_reached");
+        assertThat(set.keySet())
+                .containsExactlyInAnyOrder("quiz_progress", "version", "last_accessed_at", "furthest_reached");
         assertThat(set.get("version")).isEqualTo(4L);
         FurthestReachedVo frontier = (FurthestReachedVo) set.get("furthest_reached");
         assertThat(frontier.getStage()).isEqualTo(LearningStage.FILL_BLANK);
@@ -180,8 +197,12 @@ class TopicQuizAnswerTest {
         givenAttempt(attempt(AttemptStatus.IN_PROGRESS, LearningStage.FILL_BLANK, 0, List.of()));
         when(versions.findById("iv1")).thenReturn(Optional.of(pinned()));
         givenVisibleItem();
-        when(mongo.findAndModify(any(Query.class), any(Update.class), any(FindAndModifyOptions.class),
-                eq(UserTopicItemAttempt.class))).thenReturn(committed(LearningStage.FILL_BLANK, 0));
+        when(mongo.findAndModify(
+                        any(Query.class),
+                        any(Update.class),
+                        any(FindAndModifyOptions.class),
+                        eq(UserTopicItemAttempt.class)))
+                .thenReturn(committed(LearningStage.FILL_BLANK, 0));
 
         QuizAnswerResponse response = service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, FIRST_WRONG), KEY);
 
@@ -211,13 +232,20 @@ class TopicQuizAnswerTest {
     @Test
     void wrongThenCorrectAppendsSecondSubmissionWithoutTouchingTheLoadedAttempt() {
         List<QuizSubmissionVo> loadedSubmissions = new ArrayList<>(List.of(submission(FIRST_WRONG, false)));
-        QuizProgressVo loadedState = QuizProgressVo.builder().quizId(FIRST).submissions(loadedSubmissions).build();
-        givenAttempt(attempt(AttemptStatus.IN_PROGRESS, LearningStage.FILL_BLANK, 0,
-                new ArrayList<>(List.of(loadedState))));
+        QuizProgressVo loadedState = QuizProgressVo.builder()
+                .quizId(FIRST)
+                .submissions(loadedSubmissions)
+                .build();
+        givenAttempt(
+                attempt(AttemptStatus.IN_PROGRESS, LearningStage.FILL_BLANK, 0, new ArrayList<>(List.of(loadedState))));
         when(versions.findById("iv1")).thenReturn(Optional.of(pinned()));
         givenVisibleItem();
-        when(mongo.findAndModify(any(Query.class), any(Update.class), any(FindAndModifyOptions.class),
-                eq(UserTopicItemAttempt.class))).thenReturn(committed(LearningStage.FILL_BLANK, 1));
+        when(mongo.findAndModify(
+                        any(Query.class),
+                        any(Update.class),
+                        any(FindAndModifyOptions.class),
+                        eq(UserTopicItemAttempt.class)))
+                .thenReturn(committed(LearningStage.FILL_BLANK, 1));
 
         QuizAnswerResponse response = service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, FIRST_CORRECT), KEY);
 
@@ -241,8 +269,11 @@ class TopicQuizAnswerTest {
 
     @Test
     void correctLastQuestionCompletesTheAttemptAndRecordsTheResultInOneWrite() {
-        givenAttempt(attempt(AttemptStatus.IN_PROGRESS, LearningStage.SITUATIONAL_CHOICE, 1, List.of(
-                answered(FIRST), answered(SECOND), answered(FIRST_SITUATIONAL))));
+        givenAttempt(attempt(
+                AttemptStatus.IN_PROGRESS,
+                LearningStage.SITUATIONAL_CHOICE,
+                1,
+                List.of(answered(FIRST), answered(SECOND), answered(FIRST_SITUATIONAL))));
         TopicItemVersion version = pinned();
         version.setTitle("At the counter");
         when(versions.findById("iv1")).thenReturn(Optional.of(version));
@@ -250,8 +281,12 @@ class TopicQuizAnswerTest {
         UserTopicItemAttempt completed = committed(null, 0);
         completed.setStatus(AttemptStatus.COMPLETED);
         completed.setCompletedAt(SAVED_AT);
-        when(mongo.findAndModify(any(Query.class), any(Update.class), any(FindAndModifyOptions.class),
-                eq(UserTopicItemAttempt.class))).thenReturn(completed);
+        when(mongo.findAndModify(
+                        any(Query.class),
+                        any(Update.class),
+                        any(FindAndModifyOptions.class),
+                        eq(UserTopicItemAttempt.class)))
+                .thenReturn(completed);
 
         QuizAnswerResponse response = service.answerQuiz(USER_ID, ATTEMPT_ID, LAST, body(3L, LAST_CORRECT), KEY);
 
@@ -265,15 +300,26 @@ class TopicQuizAnswerTest {
 
         Update update = singleCommit();
         Document set = setOf(update);
-        assertThat(set.keySet()).containsExactlyInAnyOrder("quiz_progress", "version", "last_accessed_at",
-                "status", "furthest_reached", "completed_at", "completion_result");
+        assertThat(set.keySet())
+                .containsExactlyInAnyOrder(
+                        "quiz_progress",
+                        "version",
+                        "last_accessed_at",
+                        "status",
+                        "furthest_reached",
+                        "completed_at",
+                        "completion_result");
         assertThat(set.get("status")).isEqualTo(AttemptStatus.COMPLETED);
         assertThat(set.get("furthest_reached")).isNull();
         assertThat(set.get("version")).isEqualTo(4L);
         assertThat(set.get("completed_at")).isEqualTo(set.get("last_accessed_at"));
         assertThat(set.get("completed_at")).isInstanceOf(Instant.class);
-        assertThat(set.get("completion_result")).isEqualTo(CompletionResultVo.builder()
-                .title("At the counter").firstTryCorrectCount(4).totalQuizCount(4).build());
+        assertThat(set.get("completion_result"))
+                .isEqualTo(CompletionResultVo.builder()
+                        .title("At the counter")
+                        .firstTryCorrectCount(4)
+                        .totalQuizCount(4)
+                        .build());
         ContentMutationReceiptVo receipt = receiptOf(pushOf(update));
         assertThat(receipt.getKey()).isEqualTo(KEY);
         assertThat(receipt.getRevision()).isEqualTo(4L);
@@ -293,8 +339,12 @@ class TopicQuizAnswerTest {
         givenAttempt(attempt(AttemptStatus.IN_PROGRESS, LearningStage.FILL_BLANK, 0, List.of(answered(FIRST))));
         when(versions.findById("iv1")).thenReturn(Optional.of(pinned()));
         givenVisibleItem();
-        when(mongo.findAndModify(any(Query.class), any(Update.class), any(FindAndModifyOptions.class),
-                eq(UserTopicItemAttempt.class))).thenReturn(committed(LearningStage.SITUATIONAL_CHOICE, 0));
+        when(mongo.findAndModify(
+                        any(Query.class),
+                        any(Update.class),
+                        any(FindAndModifyOptions.class),
+                        eq(UserTopicItemAttempt.class)))
+                .thenReturn(committed(LearningStage.SITUATIONAL_CHOICE, 0));
 
         QuizAnswerResponse response = service.answerQuiz(USER_ID, ATTEMPT_ID, SECOND, body(3L, SECOND_CORRECT), KEY);
 
@@ -302,7 +352,8 @@ class TopicQuizAnswerTest {
         assertThat(response.attempt().position()).isEqualTo(new TopicCatalogPolicy.Position("SITUATIONAL_CHOICE", 0));
 
         Document set = setOf(singleCommit());
-        assertThat(set.keySet()).containsExactlyInAnyOrder("quiz_progress", "version", "last_accessed_at", "furthest_reached");
+        assertThat(set.keySet())
+                .containsExactlyInAnyOrder("quiz_progress", "version", "last_accessed_at", "furthest_reached");
         FurthestReachedVo frontier = (FurthestReachedVo) set.get("furthest_reached");
         assertThat(frontier.getStage()).isEqualTo(LearningStage.SITUATIONAL_CHOICE);
         assertThat(frontier.getItemIndex()).isZero();
@@ -315,7 +366,8 @@ class TopicQuizAnswerTest {
         givenVisibleItem();
 
         TopicRequestException error = catchThrowableOfType(
-                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(2L, FIRST_CORRECT), KEY), TopicRequestException.class);
+                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(2L, FIRST_CORRECT), KEY),
+                TopicRequestException.class);
 
         assertThat(error.getStatus()).isEqualTo(409);
         assertThat(error.getCode()).isEqualTo("STATE_CHANGED");
@@ -329,7 +381,8 @@ class TopicQuizAnswerTest {
         givenVisibleItem();
 
         TopicRequestException error = catchThrowableOfType(
-                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, FIRST_CORRECT), KEY), TopicRequestException.class);
+                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, FIRST_CORRECT), KEY),
+                TopicRequestException.class);
 
         assertThat(error.getStatus()).isEqualTo(409);
         assertThat(error.getCode()).isEqualTo("STATE_CHANGED");
@@ -339,21 +392,25 @@ class TopicQuizAnswerTest {
 
     @Test
     void replayBeforeQuizFrontierStillReturnsTheCommittedAnswer() {
-        UserTopicItemAttempt attempt = attempt(AttemptStatus.IN_PROGRESS, LearningStage.CONTEXT, 0,
-                new ArrayList<>(List.of(QuizProgressVo.builder().quizId(FIRST)
+        UserTopicItemAttempt attempt = attempt(
+                AttemptStatus.IN_PROGRESS,
+                LearningStage.CONTEXT,
+                0,
+                new ArrayList<>(List.of(QuizProgressVo.builder()
+                        .quizId(FIRST)
                         .submissions(new ArrayList<>(List.of(submission(FIRST_CORRECT, true))))
-                        .completedAt(SAVED_AT).build())));
+                        .completedAt(SAVED_AT)
+                        .build())));
         attempt.setVersion(5L);
         attempt.setLastAccessedAt(SAVED_AT);
-        attempt.setMutationReceipts(new ArrayList<>(List.of(
-                ContentMutationReceiptVo.builder()
-                        .key(KEY)
-                        .fingerprint(answerFingerprint(3L))
-                        .stage(LearningStage.FILL_BLANK)
-                        .itemIndex(1)
-                        .revision(4L)
-                        .accessedAt(SAVED_AT)
-                        .build())));
+        attempt.setMutationReceipts(new ArrayList<>(List.of(ContentMutationReceiptVo.builder()
+                .key(KEY)
+                .fingerprint(answerFingerprint(3L))
+                .stage(LearningStage.FILL_BLANK)
+                .itemIndex(1)
+                .revision(4L)
+                .accessedAt(SAVED_AT)
+                .build())));
         givenAttempt(attempt);
         when(versions.findById("iv1")).thenReturn(Optional.of(pinned()));
 
@@ -365,8 +422,12 @@ class TopicQuizAnswerTest {
         assertThat(response.attempt().revision()).isEqualTo(4L);
         assertThat(response.attempt().position()).isEqualTo(new TopicCatalogPolicy.Position("FILL_BLANK", 1));
 
-        verify(mongo, never()).findAndModify(any(Query.class), any(Update.class), any(FindAndModifyOptions.class),
-                eq(UserTopicItemAttempt.class));
+        verify(mongo, never())
+                .findAndModify(
+                        any(Query.class),
+                        any(Update.class),
+                        any(FindAndModifyOptions.class),
+                        eq(UserTopicItemAttempt.class));
         verifyNoInteractions(topics, releases);
         assertNoRepositoryWrite();
         assertThat(attempt.getMutationReceipts()).hasSize(1);
@@ -374,21 +435,25 @@ class TopicQuizAnswerTest {
 
     @Test
     void replaySameKeyAndFingerprintSkipsRevisionAndVisibilityChecks() {
-        UserTopicItemAttempt attempt = attempt(AttemptStatus.IN_PROGRESS, LearningStage.FILL_BLANK, 0,
-                new ArrayList<>(List.of(QuizProgressVo.builder().quizId(FIRST)
+        UserTopicItemAttempt attempt = attempt(
+                AttemptStatus.IN_PROGRESS,
+                LearningStage.FILL_BLANK,
+                0,
+                new ArrayList<>(List.of(QuizProgressVo.builder()
+                        .quizId(FIRST)
                         .submissions(new ArrayList<>(List.of(submission(FIRST_CORRECT, true))))
-                        .completedAt(SAVED_AT).build())));
+                        .completedAt(SAVED_AT)
+                        .build())));
         attempt.setVersion(5L);
         attempt.setLastAccessedAt(SAVED_AT);
-        attempt.setMutationReceipts(new ArrayList<>(List.of(
-                ContentMutationReceiptVo.builder()
-                        .key(KEY)
-                        .fingerprint(answerFingerprint(3L))
-                        .stage(LearningStage.FILL_BLANK)
-                        .itemIndex(1)
-                        .revision(4L)
-                        .accessedAt(SAVED_AT)
-                        .build())));
+        attempt.setMutationReceipts(new ArrayList<>(List.of(ContentMutationReceiptVo.builder()
+                .key(KEY)
+                .fingerprint(answerFingerprint(3L))
+                .stage(LearningStage.FILL_BLANK)
+                .itemIndex(1)
+                .revision(4L)
+                .accessedAt(SAVED_AT)
+                .build())));
         givenAttempt(attempt);
         when(versions.findById("iv1")).thenReturn(Optional.of(pinned()));
 
@@ -401,8 +466,12 @@ class TopicQuizAnswerTest {
         assertThat(response.attempt().position()).isEqualTo(new TopicCatalogPolicy.Position("FILL_BLANK", 1));
         assertThat(response.attempt().lastAccessedAt()).isEqualTo(SAVED_AT);
 
-        verify(mongo, never()).findAndModify(any(Query.class), any(Update.class), any(FindAndModifyOptions.class),
-                eq(UserTopicItemAttempt.class));
+        verify(mongo, never())
+                .findAndModify(
+                        any(Query.class),
+                        any(Update.class),
+                        any(FindAndModifyOptions.class),
+                        eq(UserTopicItemAttempt.class));
         verify(attempts, times(1)).findById(ATTEMPT_ID);
         verifyNoInteractions(topics, releases);
         assertNoRepositoryWrite();
@@ -414,19 +483,19 @@ class TopicQuizAnswerTest {
     @Test
     void replaySameKeyDifferentPayloadIsRejected() {
         UserTopicItemAttempt attempt = attempt(AttemptStatus.IN_PROGRESS, LearningStage.FILL_BLANK, 0, List.of());
-        attempt.setMutationReceipts(new ArrayList<>(List.of(
-                ContentMutationReceiptVo.builder()
-                        .key(KEY)
-                        .fingerprint(answerFingerprint(9L))
-                        .stage(LearningStage.FILL_BLANK)
-                        .itemIndex(1)
-                        .revision(9L)
-                        .accessedAt(SAVED_AT)
-                        .build())));
+        attempt.setMutationReceipts(new ArrayList<>(List.of(ContentMutationReceiptVo.builder()
+                .key(KEY)
+                .fingerprint(answerFingerprint(9L))
+                .stage(LearningStage.FILL_BLANK)
+                .itemIndex(1)
+                .revision(9L)
+                .accessedAt(SAVED_AT)
+                .build())));
         givenAttempt(attempt);
 
         TopicRequestException error = catchThrowableOfType(
-                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, FIRST_CORRECT), KEY), TopicRequestException.class);
+                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, FIRST_CORRECT), KEY),
+                TopicRequestException.class);
 
         assertThat(error.getStatus()).isEqualTo(409);
         assertThat(error.getCode()).isEqualTo("IDEMPOTENCY_KEY_REUSED");
@@ -439,9 +508,11 @@ class TopicQuizAnswerTest {
         givenAttempt(attempt(AttemptStatus.IN_PROGRESS, LearningStage.FILL_BLANK, 0, List.of()));
 
         TopicRequestException missing = catchThrowableOfType(
-                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, FIRST_CORRECT), null), TopicRequestException.class);
+                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, FIRST_CORRECT), null),
+                TopicRequestException.class);
         TopicRequestException blank = catchThrowableOfType(
-                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, FIRST_CORRECT), "  "), TopicRequestException.class);
+                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, FIRST_CORRECT), "  "),
+                TopicRequestException.class);
         TopicRequestException oversized = catchThrowableOfType(
                 () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, FIRST_CORRECT), "k".repeat(129)),
                 TopicRequestException.class);
@@ -461,7 +532,8 @@ class TopicQuizAnswerTest {
         when(attempts.findById(ATTEMPT_ID)).thenReturn(Optional.of(foreign));
 
         TopicRequestException error = catchThrowableOfType(
-                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, FIRST_CORRECT), KEY), TopicRequestException.class);
+                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, FIRST_CORRECT), KEY),
+                TopicRequestException.class);
 
         assertThat(error.getStatus()).isEqualTo(404);
         assertThat(error.getCode()).isEqualTo("CONTENT_UNAVAILABLE");
@@ -491,7 +563,8 @@ class TopicQuizAnswerTest {
         givenVisibleItem();
 
         TopicRequestException error = catchThrowableOfType(
-                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, SECOND, body(3L, SECOND_CORRECT), KEY), TopicRequestException.class);
+                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, SECOND, body(3L, SECOND_CORRECT), KEY),
+                TopicRequestException.class);
 
         assertThat(error.getStatus()).isEqualTo(409);
         assertThat(error.getCode()).isEqualTo("STATE_CHANGED");
@@ -505,11 +578,14 @@ class TopicQuizAnswerTest {
         givenVisibleItem();
 
         TopicRequestException unknownFormat = catchThrowableOfType(
-                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, "not-an-option"), KEY), TopicRequestException.class);
+                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, "not-an-option"), KEY),
+                TopicRequestException.class);
         TopicRequestException nonNumeric = catchThrowableOfType(
-                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, FIRST + ":option:x"), KEY), TopicRequestException.class);
+                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, FIRST + ":option:x"), KEY),
+                TopicRequestException.class);
         TopicRequestException wrongQuizPrefix = catchThrowableOfType(
-                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, SECOND + ":option:1"), KEY), TopicRequestException.class);
+                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, SECOND + ":option:1"), KEY),
+                TopicRequestException.class);
 
         assertThat(unknownFormat.getStatus()).isEqualTo(400);
         assertThat(unknownFormat.getCode()).isEqualTo("INVALID_REQUEST");
@@ -525,7 +601,8 @@ class TopicQuizAnswerTest {
         givenVisibleItem();
 
         TopicRequestException error = catchThrowableOfType(
-                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, FIRST + ":option:4"), KEY), TopicRequestException.class);
+                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, FIRST + ":option:4"), KEY),
+                TopicRequestException.class);
 
         assertThat(error.getStatus()).isEqualTo(400);
         assertThat(error.getCode()).isEqualTo("INVALID_REQUEST");
@@ -535,11 +612,12 @@ class TopicQuizAnswerTest {
     @Test
     void hiddenItemIs410BeforeAnyWrite() {
         givenAttempt(attempt(AttemptStatus.IN_PROGRESS, LearningStage.FILL_BLANK, 0, List.of()));
-        when(versions.findById("iv1")).thenReturn(
-                Optional.of(pinned(ContentStatus.HIDDEN, fillBlankModule(0), situationalModule(1))));
+        when(versions.findById("iv1"))
+                .thenReturn(Optional.of(pinned(ContentStatus.HIDDEN, fillBlankModule(0), situationalModule(1))));
 
         TopicRequestException error = catchThrowableOfType(
-                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, FIRST_CORRECT), KEY), TopicRequestException.class);
+                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, FIRST_CORRECT), KEY),
+                TopicRequestException.class);
 
         assertThat(error.getStatus()).isEqualTo(410);
         assertThat(error.getCode()).isEqualTo("ITEM_HIDDEN");
@@ -553,7 +631,8 @@ class TopicQuizAnswerTest {
         when(versions.findById("iv1")).thenReturn(Optional.of(pinned()));
 
         TopicRequestException error = catchThrowableOfType(
-                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, FIRST_CORRECT), KEY), TopicRequestException.class);
+                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, FIRST_CORRECT), KEY),
+                TopicRequestException.class);
 
         assertThat(error.getStatus()).isEqualTo(409);
         assertThat(error.getCode()).isEqualTo("STATE_CHANGED");
@@ -564,21 +643,25 @@ class TopicQuizAnswerTest {
     @Test
     void lostCasWithAConcurrentReceiptReplaysTheCommittedAnswer() {
         UserTopicItemAttempt stale = attempt(AttemptStatus.IN_PROGRESS, LearningStage.FILL_BLANK, 0, List.of());
-        UserTopicItemAttempt latest = attempt(AttemptStatus.IN_PROGRESS, LearningStage.FILL_BLANK, 1,
-                new ArrayList<>(List.of(QuizProgressVo.builder().quizId(FIRST)
+        UserTopicItemAttempt latest = attempt(
+                AttemptStatus.IN_PROGRESS,
+                LearningStage.FILL_BLANK,
+                1,
+                new ArrayList<>(List.of(QuizProgressVo.builder()
+                        .quizId(FIRST)
                         .submissions(new ArrayList<>(List.of(submission(FIRST_CORRECT, true))))
-                        .completedAt(SAVED_AT).build())));
+                        .completedAt(SAVED_AT)
+                        .build())));
         latest.setVersion(4L);
         latest.setLastAccessedAt(SAVED_AT);
-        latest.setMutationReceipts(new ArrayList<>(List.of(
-                ContentMutationReceiptVo.builder()
-                        .key(KEY)
-                        .fingerprint(answerFingerprint(3L))
-                        .stage(LearningStage.FILL_BLANK)
-                        .itemIndex(1)
-                        .revision(4L)
-                        .accessedAt(SAVED_AT)
-                        .build())));
+        latest.setMutationReceipts(new ArrayList<>(List.of(ContentMutationReceiptVo.builder()
+                .key(KEY)
+                .fingerprint(answerFingerprint(3L))
+                .stage(LearningStage.FILL_BLANK)
+                .itemIndex(1)
+                .revision(4L)
+                .accessedAt(SAVED_AT)
+                .build())));
         when(attempts.findById(ATTEMPT_ID)).thenReturn(Optional.of(stale), Optional.of(latest));
         when(versions.findById("iv1")).thenReturn(Optional.of(pinned()));
         givenVisibleItem();
@@ -591,8 +674,12 @@ class TopicQuizAnswerTest {
         assertThat(response.attempt().position()).isEqualTo(new TopicCatalogPolicy.Position("FILL_BLANK", 1));
         assertThat(response.attempt().lastAccessedAt()).isEqualTo(SAVED_AT);
 
-        verify(mongo, times(1)).findAndModify(any(Query.class), any(Update.class), any(FindAndModifyOptions.class),
-                eq(UserTopicItemAttempt.class));
+        verify(mongo, times(1))
+                .findAndModify(
+                        any(Query.class),
+                        any(Update.class),
+                        any(FindAndModifyOptions.class),
+                        eq(UserTopicItemAttempt.class));
         verify(attempts, times(2)).findById(ATTEMPT_ID);
         assertNoRepositoryWrite();
     }
@@ -604,12 +691,17 @@ class TopicQuizAnswerTest {
         givenVisibleItem();
 
         TopicRequestException error = catchThrowableOfType(
-                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, FIRST_CORRECT), KEY), TopicRequestException.class);
+                () -> service.answerQuiz(USER_ID, ATTEMPT_ID, FIRST, body(3L, FIRST_CORRECT), KEY),
+                TopicRequestException.class);
 
         assertThat(error.getStatus()).isEqualTo(409);
         assertThat(error.getCode()).isEqualTo("STATE_CHANGED");
-        verify(mongo, times(1)).findAndModify(any(Query.class), any(Update.class), any(FindAndModifyOptions.class),
-                eq(UserTopicItemAttempt.class));
+        verify(mongo, times(1))
+                .findAndModify(
+                        any(Query.class),
+                        any(Update.class),
+                        any(FindAndModifyOptions.class),
+                        eq(UserTopicItemAttempt.class));
         verify(attempts, times(2)).findById(ATTEMPT_ID);
         assertNoRepositoryWrite();
     }
@@ -619,25 +711,42 @@ class TopicQuizAnswerTest {
     }
 
     private void givenVisibleItem() {
-        when(topics.findById("t1")).thenReturn(Optional.of(Topic.builder().latestPublishedVersion("tv1").build()));
-        when(releases.findById("tv1")).thenReturn(Optional.of(TopicVersion.builder().status(ContentStatus.PUBLISHED)
-                .itemVersionIds(List.of("iv1")).build()));
+        when(topics.findById("t1"))
+                .thenReturn(Optional.of(
+                        Topic.builder().latestPublishedVersion("tv1").build()));
+        when(releases.findById("tv1"))
+                .thenReturn(Optional.of(TopicVersion.builder()
+                        .status(ContentStatus.PUBLISHED)
+                        .itemVersionIds(List.of("iv1"))
+                        .build()));
         when(versions.findAllById(List.of("iv1")))
-                .thenReturn(List.of(TopicItemVersion.builder().id("iv-live").version(2).topicItemId("i1")
-                        .status(ContentStatus.PUBLISHED).build()));
+                .thenReturn(List.of(TopicItemVersion.builder()
+                        .id("iv-live")
+                        .version(2)
+                        .topicItemId("i1")
+                        .status(ContentStatus.PUBLISHED)
+                        .build()));
     }
 
     private Update singleCommit() {
         ArgumentCaptor<Update> captor = ArgumentCaptor.forClass(Update.class);
-        verify(mongo, times(1)).findAndModify(any(Query.class), captor.capture(), any(FindAndModifyOptions.class),
-                eq(UserTopicItemAttempt.class));
+        verify(mongo, times(1))
+                .findAndModify(
+                        any(Query.class),
+                        captor.capture(),
+                        any(FindAndModifyOptions.class),
+                        eq(UserTopicItemAttempt.class));
         assertNoRepositoryWrite();
         return captor.getValue();
     }
 
     private void assertNoWrite() {
-        verify(mongo, never()).findAndModify(any(Query.class), any(Update.class), any(FindAndModifyOptions.class),
-                eq(UserTopicItemAttempt.class));
+        verify(mongo, never())
+                .findAndModify(
+                        any(Query.class),
+                        any(Update.class),
+                        any(FindAndModifyOptions.class),
+                        eq(UserTopicItemAttempt.class));
         assertNoRepositoryWrite();
     }
 
@@ -673,16 +782,27 @@ class TopicQuizAnswerTest {
         return "answer|" + revision + "|" + FIRST + "|" + FIRST_CORRECT;
     }
 
-    private static UserTopicItemAttempt attempt(AttemptStatus status, LearningStage stage, int index,
-            List<QuizProgressVo> progress) {
+    private static UserTopicItemAttempt attempt(
+            AttemptStatus status, LearningStage stage, int index, List<QuizProgressVo> progress) {
         return UserTopicItemAttempt.builder()
-                .id(ATTEMPT_ID).userId(USER_ID).topicId("t1").topicItemId("i1").topicItemVersionId("iv1")
+                .id(ATTEMPT_ID)
+                .userId(USER_ID)
+                .topicId("t1")
+                .topicItemId("i1")
+                .topicItemVersionId("iv1")
                 .attemptType(AttemptType.LEARNING)
                 .status(status)
-                .furthestReached(stage == null ? null : FurthestReachedVo.builder().stage(stage).itemIndex(index).build())
+                .furthestReached(
+                        stage == null
+                                ? null
+                                : FurthestReachedVo.builder()
+                                        .stage(stage)
+                                        .itemIndex(index)
+                                        .build())
                 .quizProgress(progress)
                 .version(3L)
-                .startedAt(LOADED_AT).lastAccessedAt(LOADED_AT)
+                .startedAt(LOADED_AT)
+                .lastAccessedAt(LOADED_AT)
                 .build();
     }
 
@@ -694,14 +814,19 @@ class TopicQuizAnswerTest {
     }
 
     private static QuizProgressVo answered(String quizId) {
-        return QuizProgressVo.builder().quizId(quizId)
+        return QuizProgressVo.builder()
+                .quizId(quizId)
                 .submissions(new ArrayList<>(List.of(submission("stored", true))))
                 .completedAt(LOADED_AT)
                 .build();
     }
 
     private static QuizSubmissionVo submission(String answer, boolean correct) {
-        return QuizSubmissionVo.builder().answer(answer).isCorrect(correct).submittedAt(LOADED_AT).build();
+        return QuizSubmissionVo.builder()
+                .answer(answer)
+                .isCorrect(correct)
+                .submittedAt(LOADED_AT)
+                .build();
     }
 
     private static TopicItemVersion pinned() {
@@ -710,8 +835,13 @@ class TopicQuizAnswerTest {
 
     private static TopicItemVersion pinned(ContentStatus status, QuizModuleVo... modules) {
         return TopicItemVersion.builder()
-                .id("iv1").version(1).topicItemId("i1").status(status)
-                .context(TopicContextVo.builder().scenarioDescription("At the counter").build())
+                .id("iv1")
+                .version(1)
+                .topicItemId("i1")
+                .status(status)
+                .context(TopicContextVo.builder()
+                        .scenarioDescription("At the counter")
+                        .build())
                 .vocabularies(List.of())
                 .expressions(List.of())
                 .quizzes(List.of(modules))
@@ -724,12 +854,18 @@ class TopicQuizAnswerTest {
                 .orderIndex(orderIndex)
                 .title("Fill blank")
                 .questions(List.of(
-                        fillBlankQuestion("I would like to reserve a ticket today.",
-                                option("d", "buy", false), option("c", "reserve", true),
-                                option("b", "take", false), option("a", "make", false)),
-                        fillBlankQuestion("The train leaves at six o'clock.",
-                                option("d", "comes", false), option("c", "leaves", true),
-                                option("b", "goes", false), option("a", "arrives", false))))
+                        fillBlankQuestion(
+                                "I would like to reserve a ticket today.",
+                                option("d", "buy", false),
+                                option("c", "reserve", true),
+                                option("b", "take", false),
+                                option("a", "make", false)),
+                        fillBlankQuestion(
+                                "The train leaves at six o'clock.",
+                                option("d", "comes", false),
+                                option("c", "leaves", true),
+                                option("b", "goes", false),
+                                option("a", "arrives", false))))
                 .build();
     }
 
@@ -751,7 +887,10 @@ class TopicQuizAnswerTest {
                 .tips("Read the whole sentence")
                 .explanation("Choose the verb that fits")
                 .options(List.of(options))
-                .sentence(QuizSentenceVo.builder().textEn(sentence).meaningVi("Nghĩa tiếng Việt").build())
+                .sentence(QuizSentenceVo.builder()
+                        .textEn(sentence)
+                        .meaningVi("Nghĩa tiếng Việt")
+                        .build())
                 .build();
     }
 
@@ -768,6 +907,10 @@ class TopicQuizAnswerTest {
     }
 
     private static QuizOptionVo option(String label, String text, boolean correct) {
-        return QuizOptionVo.builder().label(label).textEn(text).isCorrect(correct).build();
+        return QuizOptionVo.builder()
+                .label(label)
+                .textEn(text)
+                .isCorrect(correct)
+                .build();
     }
 }

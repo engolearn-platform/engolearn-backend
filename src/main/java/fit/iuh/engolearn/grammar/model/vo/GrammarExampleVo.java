@@ -18,8 +18,10 @@ import org.springframework.data.mongodb.core.mapping.Field;
 public class GrammarExampleVo implements EmbeddedDocument {
     @Field("english")
     private String english;
+
     @Field("vietnamese")
     private String vietnamese;
+
     @Field("analysis")
     private String analysis;
 }

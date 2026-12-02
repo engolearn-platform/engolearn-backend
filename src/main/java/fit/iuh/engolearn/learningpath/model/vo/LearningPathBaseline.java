@@ -16,12 +16,16 @@ import org.springframework.data.mongodb.core.mapping.Field;
 public class LearningPathBaseline implements EmbeddedDocument {
     @Field("correct")
     private Integer correct;
+
     @Field("total")
     private Integer total;
+
     @Field("percent")
     private Double percent;
+
     @Field("band")
     private String band;
+
     @Field("skill_code")
     private String skillCode;
 }

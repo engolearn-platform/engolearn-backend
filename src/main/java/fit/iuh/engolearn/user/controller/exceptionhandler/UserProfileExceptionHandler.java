@@ -1,8 +1,8 @@
 package fit.iuh.engolearn.user.controller.exceptionhandler;
 
 import fit.iuh.engolearn.user.controller.UserProfileController;
-import fit.iuh.engolearn.user.exception.ProfileNotFoundException;
 import fit.iuh.engolearn.user.exception.InvalidDisplayNameException;
+import fit.iuh.engolearn.user.exception.ProfileNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;

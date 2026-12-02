@@ -6,5 +6,6 @@ import fit.iuh.engolearn.placement.dto.response.PlacementAdminAttemptPageRespons
 
 public interface PlacementAdminAttemptService {
     PlacementAdminAttemptPageResponse search(PlacementAdminAttemptSearchRequest request);
+
     PlacementAdminAttemptDetailResponse getDetail(String id);
 }

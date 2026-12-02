@@ -18,8 +18,12 @@ public class QuestionPoolTransactionTemplate extends TransactionTemplate impleme
     }
 
     @Override
-    public String getQualifier() { return null; }
+    public String getQualifier() {
+        return null;
+    }
 
     @Override
-    public boolean rollbackOn(Throwable failure) { return true; }
+    public boolean rollbackOn(Throwable failure) {
+        return true;
+    }
 }

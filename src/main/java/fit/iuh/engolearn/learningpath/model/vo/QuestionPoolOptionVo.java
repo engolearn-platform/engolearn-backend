@@ -12,6 +12,7 @@ import org.springframework.data.mongodb.core.mapping.Field;
 public class QuestionPoolOptionVo implements EmbeddedDocument {
     @Field("option_id")
     private String optionId;
+
     @Field("text")
     private String text;
 }

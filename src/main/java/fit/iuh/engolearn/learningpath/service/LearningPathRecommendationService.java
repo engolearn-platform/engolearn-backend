@@ -4,5 +4,6 @@ import fit.iuh.engolearn.learningpath.dto.response.LearningPathRecommendationRes
 
 public interface LearningPathRecommendationService {
     LearningPathRecommendationResponse recommend(String userId, String assessmentAttemptId);
+
     LearningPathRecommendationResponse recommendForAssessment(String userId, String assessmentAttemptId);
 }

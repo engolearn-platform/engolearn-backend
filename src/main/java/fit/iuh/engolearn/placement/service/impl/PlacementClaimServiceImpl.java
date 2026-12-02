@@ -29,7 +29,7 @@ public class PlacementClaimServiceImpl implements PlacementClaimService {
 
     @Override
     public PlacementClaimGateResponse getClaimGate(String attemptId, PlacementAccessContext access) {
-        for (;;) {
+        for (; ; ) {
             Instant now = placementClock.instant();
             PlacementAttempt attempt = attempts.findById(attemptId).orElseThrow(PlacementClaimServiceImpl::notFound);
             requireOwner(attempt, access);
@@ -37,21 +37,25 @@ public class PlacementClaimServiceImpl implements PlacementClaimService {
             requireOwner(attempt, access);
 
             if (attempt.getStatus() == PlacementAttemptStatus.IN_PROGRESS) {
-                throw new PlacementRequestException(HttpStatus.CONFLICT, "PLACEMENT_ATTEMPT_IN_PROGRESS",
-                        "Placement attempt has not ended");
+                throw new PlacementRequestException(
+                        HttpStatus.CONFLICT, "PLACEMENT_ATTEMPT_IN_PROGRESS", "Placement attempt has not ended");
             }
             if (attempt.getStatus() == PlacementAttemptStatus.EXPIRED) {
                 return response(attempt, PlacementClaimStatus.NO_RESULT, now, null);
             }
             if (attempt.getCorrectCount() == null || attempt.getPlacementLevel() == null) {
-                throw new PlacementRequestException(HttpStatus.CONFLICT, "PLACEMENT_RESULT_UNAVAILABLE",
+                throw new PlacementRequestException(
+                        HttpStatus.CONFLICT,
+                        "PLACEMENT_RESULT_UNAVAILABLE",
                         "Placement attempt does not have a valid result");
             }
             if (attempt.getUserId() != null) {
                 return response(attempt, PlacementClaimStatus.ALREADY_CLAIMED, now, attempt.getId());
             }
             if (attempt.getClaimExpiresAt() == null) {
-                throw new PlacementRequestException(HttpStatus.CONFLICT, "PLACEMENT_CLAIM_WINDOW_UNAVAILABLE",
+                throw new PlacementRequestException(
+                        HttpStatus.CONFLICT,
+                        "PLACEMENT_CLAIM_WINDOW_UNAVAILABLE",
                         "Placement claim window is unavailable");
             }
             if (!now.isBefore(attempt.getClaimExpiresAt())) {
@@ -60,22 +64,30 @@ public class PlacementClaimServiceImpl implements PlacementClaimService {
             if (access.currentUserId() == null) {
                 return response(attempt, PlacementClaimStatus.CLAIMABLE, now, null);
             }
-            Optional<PlacementClaimSelection> claimed = attempts.claimIfEligible(attempt.getId(), attempt.getRevision(),
-                    access.guestSessionId(), access.currentUserId(), now);
+            Optional<PlacementClaimSelection> claimed = attempts.claimIfEligible(
+                    attempt.getId(), attempt.getRevision(), access.guestSessionId(), access.currentUserId(), now);
             if (claimed.isPresent()) {
                 PlacementClaimSelection selection = claimed.get();
                 if (selection.outcome() == PlacementClaimOutcome.USER_HAS_RESULT) {
-                    return response(attempt, PlacementClaimStatus.USER_HAS_RESULT, now,
+                    return response(
+                            attempt,
+                            PlacementClaimStatus.USER_HAS_RESULT,
+                            now,
                             selection.existingUserResult().getId());
                 }
                 if (selection.outcome() == PlacementClaimOutcome.ACTIVE_ATTEMPT_EXISTS) {
                     if (resolveActiveUserAttempt(selection.activeUserAttempt(), now)) {
-                        throw new PlacementRequestException(HttpStatus.CONFLICT, "PLACEMENT_ACTIVE_ATTEMPT_EXISTS",
+                        throw new PlacementRequestException(
+                                HttpStatus.CONFLICT,
+                                "PLACEMENT_ACTIVE_ATTEMPT_EXISTS",
                                 "User has an active Placement attempt");
                     }
                     continue;
                 }
-                return response(selection.attempt(), PlacementClaimStatus.ALREADY_CLAIMED, now,
+                return response(
+                        selection.attempt(),
+                        PlacementClaimStatus.ALREADY_CLAIMED,
+                        now,
                         selection.attempt().getId());
             }
         }
@@ -92,19 +104,20 @@ public class PlacementClaimServiceImpl implements PlacementClaimService {
         return resolved.getStatus() == PlacementAttemptStatus.IN_PROGRESS;
     }
 
-    private static PlacementClaimGateResponse response(PlacementAttempt attempt, PlacementClaimStatus status,
-                                                       Instant now, String resultAttemptId) {
-        return new PlacementClaimGateResponse(attempt.getId(), attempt.getStatus(), status,
-                attempt.getClaimExpiresAt(), now, resultAttemptId);
+    private static PlacementClaimGateResponse response(
+            PlacementAttempt attempt, PlacementClaimStatus status, Instant now, String resultAttemptId) {
+        return new PlacementClaimGateResponse(
+                attempt.getId(), attempt.getStatus(), status, attempt.getClaimExpiresAt(), now, resultAttemptId);
     }
 
     private static void requireOwner(PlacementAttempt attempt, PlacementAccessContext access) {
-        if (attempt.getUserId() != null ? !attempt.getUserId().equals(access.currentUserId())
+        if (attempt.getUserId() != null
+                ? !attempt.getUserId().equals(access.currentUserId())
                 : !attempt.getGuestSessionId().equals(access.guestSessionId())) throw notFound();
     }
 
     private static PlacementRequestException notFound() {
-        return new PlacementRequestException(HttpStatus.NOT_FOUND, "PLACEMENT_ATTEMPT_NOT_FOUND",
-                "Placement attempt not found");
+        return new PlacementRequestException(
+                HttpStatus.NOT_FOUND, "PLACEMENT_ATTEMPT_NOT_FOUND", "Placement attempt not found");
     }
 }

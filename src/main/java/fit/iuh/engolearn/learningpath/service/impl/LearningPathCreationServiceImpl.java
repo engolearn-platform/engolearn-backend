@@ -1,21 +1,15 @@
 package fit.iuh.engolearn.learningpath.service.impl;
 
-import fit.iuh.engolearn.microskill.contract.MicroSkillLookup;
-import fit.iuh.engolearn.learningpath.service.LearningPathCreationService;
-import fit.iuh.engolearn.learningpath.service.LearningPathAudioService;
 import fit.iuh.engolearn.assessment.contract.AssessmentResults;
-import fit.iuh.engolearn.learningpath.mapper.LearningPathAssessmentMapper;
-import fit.iuh.engolearn.learningpath.service.LearningPathRecommendationService;
-import fit.iuh.engolearn.learningpath.utils.LearningPlanGenerator;
-
-import fit.iuh.engolearn.learningpath.model.enums.LearningPathStatus;
-
-import fit.iuh.engolearn.learningpath.dto.request.CreateLearningPathRequest;
 import fit.iuh.engolearn.learningpath.dto.request.CreateLearningPathByAssessmentRequest;
+import fit.iuh.engolearn.learningpath.dto.request.CreateLearningPathRequest;
 import fit.iuh.engolearn.learningpath.dto.response.CreateLearningPathResponse;
 import fit.iuh.engolearn.learningpath.dto.response.LearningPathRecommendationResponse;
 import fit.iuh.engolearn.learningpath.exception.RecommendationChangedException;
+import fit.iuh.engolearn.learningpath.mapper.LearningPathAssessmentMapper;
 import fit.iuh.engolearn.learningpath.model.LearningPath;
+import fit.iuh.engolearn.learningpath.model.PeriodicTestSnapshot;
+import fit.iuh.engolearn.learningpath.model.enums.LearningPathStatus;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathBaseline;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathBaselineTotal;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathConfig;
@@ -24,10 +18,13 @@ import fit.iuh.engolearn.learningpath.model.vo.LearningPathMicroSkillSnapshot;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathProgress;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathSource;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathWeek;
-import fit.iuh.engolearn.learningpath.model.PeriodicTestSnapshot;
 import fit.iuh.engolearn.learningpath.repository.LearningPathRepository;
-
 import fit.iuh.engolearn.learningpath.repository.QuestionPoolRepository;
+import fit.iuh.engolearn.learningpath.service.LearningPathAudioService;
+import fit.iuh.engolearn.learningpath.service.LearningPathCreationService;
+import fit.iuh.engolearn.learningpath.service.LearningPathRecommendationService;
+import fit.iuh.engolearn.learningpath.utils.LearningPlanGenerator;
+import fit.iuh.engolearn.microskill.contract.MicroSkillLookup;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -60,31 +57,37 @@ public class LearningPathCreationServiceImpl implements LearningPathCreationServ
     private final LearningPathAudioService audio;
     private final LearningPlanGenerator planGenerator = new LearningPlanGenerator();
 
-    public CreateLearningPathResponse createForAssessment(CreateLearningPathByAssessmentRequest request,
-                                                          String actorUserId) {
-        return create(new CreateLearningPathRequest(request.assessmentAttemptId(), request.microSkills(), request.level()), actorUserId);
+    public CreateLearningPathResponse createForAssessment(
+            CreateLearningPathByAssessmentRequest request, String actorUserId) {
+        return create(
+                new CreateLearningPathRequest(request.assessmentAttemptId(), request.microSkills(), request.level()),
+                actorUserId);
     }
 
     public CreateLearningPathResponse create(CreateLearningPathRequest request, String actorUserId) {
         String userId = actorUserId;
-        String attemptId = assessmentResults.findCompleted(userId, request.attemptId()).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy bài kiểm tra định kì của người học")).attemptId();
+        String attemptId = assessmentResults
+                .findCompleted(userId, request.attemptId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Không tìm thấy bài kiểm tra định kì của người học"))
+                .attemptId();
         LearningPath existing = paths.findBySourceAssessmentAttemptId(attemptId).orElse(null);
         if (existing != null) {
             if (!userId.equals(existing.getUserId())) {
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "Không tìm thấy bài kiểm tra định kì của người học");
+                throw new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Không tìm thấy bài kiểm tra định kì của người học");
             }
             return new CreateLearningPathResponse(existing.getId(), false);
         }
         try {
             return createPath(request, userId, attemptId);
         } catch (DuplicateKeyException exception) {
-            LearningPath created = paths.findBySourceAssessmentAttemptId(attemptId).orElse(null);
+            LearningPath created =
+                    paths.findBySourceAssessmentAttemptId(attemptId).orElse(null);
             if (created != null) {
                 if (!userId.equals(created.getUserId())) {
-                    throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-                            "Không tìm thấy bài kiểm tra định kì của người học");
+                    throw new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "Không tìm thấy bài kiểm tra định kì của người học");
                 }
                 return new CreateLearningPathResponse(created.getId(), false);
             }
@@ -92,8 +95,7 @@ public class LearningPathCreationServiceImpl implements LearningPathCreationServ
         }
     }
 
-    private CreateLearningPathResponse createPath(CreateLearningPathRequest request,
-                                                  String userId, String attemptId) {
+    private CreateLearningPathResponse createPath(CreateLearningPathRequest request, String userId, String attemptId) {
         LearningPathRecommendationResponse current = recommendations.recommend(userId, attemptId);
         if (current.state() == LearningPathRecommendationResponse.State.ALREADY_CREATED) {
             return new CreateLearningPathResponse(current.existingPathId(), false);
@@ -109,13 +111,13 @@ public class LearningPathCreationServiceImpl implements LearningPathCreationServ
             throw new RecommendationChangedException(current);
         }
 
-        var resultDto = assessmentResults.findCompleted(userId, attemptId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "Không tìm thấy bài kiểm tra định kì"));
+        var resultDto = assessmentResults
+                .findCompleted(userId, attemptId)
+                .orElseThrow(
+                        () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy bài kiểm tra định kì"));
         PeriodicTestSnapshot test = LearningPathAssessmentMapper.from(resultDto, userId);
         Map<String, PeriodicTestSnapshot.MicroSkillResult> results = test.results().stream()
-                .collect(Collectors.toMap(PeriodicTestSnapshot.MicroSkillResult::microSkill,
-                        result -> result));
+                .collect(Collectors.toMap(PeriodicTestSnapshot.MicroSkillResult::microSkill, result -> result));
         Map<String, List<Document>> selected = new LinkedHashMap<>();
         List<Document> allQuestions = new ArrayList<>();
         for (LearningPathRecommendationResponse.MicroSkill skill : current.microSkills()) {
@@ -141,11 +143,13 @@ public class LearningPathCreationServiceImpl implements LearningPathCreationServ
         return new CreateLearningPathResponse(path.getId(), true);
     }
 
-    private LearningPath buildPath(PeriodicTestSnapshot test,
-                                   LearningPathRecommendationResponse recommendation,
-                                   Map<String, PeriodicTestSnapshot.MicroSkillResult> results,
-                                   Map<String, List<Document>> selected,
-                                   Date createdAt, LocalDate createdDate) {
+    private LearningPath buildPath(
+            PeriodicTestSnapshot test,
+            LearningPathRecommendationResponse recommendation,
+            Map<String, PeriodicTestSnapshot.MicroSkillResult> results,
+            Map<String, List<Document>> selected,
+            Date createdAt,
+            LocalDate createdDate) {
         List<String> skills = recommendation.microSkills().stream()
                 .map(LearningPathRecommendationResponse.MicroSkill::name)
                 .toList();
@@ -184,9 +188,12 @@ public class LearningPathCreationServiceImpl implements LearningPathCreationServ
             baseline.setSkillCode(result.code());
             LearningPathMicroSkillSnapshot snapshot = new LearningPathMicroSkillSnapshot();
             snapshot.setMicroSkill(skill);
-            snapshot.setMicroSkillId(microSkills.retainActive(skill)
+            snapshot.setMicroSkillId(microSkills
+                    .retainActive(skill)
                     .filter(value -> value.skill().equals(result.skill()))
-                    .orElseThrow(() -> new RecommendationChangedException(recommendations.recommend(test.userId(), test.attemptId()))).id());
+                    .orElseThrow(() -> new RecommendationChangedException(
+                            recommendations.recommend(test.userId(), test.attemptId())))
+                    .id());
             snapshot.setSkill(result.skill());
             snapshot.setBaseline(baseline);
             baselineSkills.add(snapshot);
@@ -197,8 +204,7 @@ public class LearningPathCreationServiceImpl implements LearningPathCreationServ
         LearningPathBaselineTotal baselineTotalSnapshot = new LearningPathBaselineTotal();
         baselineTotalSnapshot.setCorrect(baselineCorrect);
         baselineTotalSnapshot.setTotal(baselineTotal);
-        baselineTotalSnapshot.setPercent(baselineTotal == 0 ? null
-                : 100.0 * baselineCorrect / baselineTotal);
+        baselineTotalSnapshot.setPercent(baselineTotal == 0 ? null : 100.0 * baselineCorrect / baselineTotal);
         path.setBaselineTotal(baselineTotalSnapshot);
 
         LearningPathProgress progress = new LearningPathProgress();
@@ -209,12 +215,11 @@ public class LearningPathCreationServiceImpl implements LearningPathCreationServ
 
         LearningPathInactivity inactivity = new LearningPathInactivity();
         inactivity.setAnchorDate(createdDate.toString());
-        inactivity.setCancelAt(Date.from(createdDate.plusDays(15)
-                .atStartOfDay(LEARNING_ZONE).toInstant()));
+        inactivity.setCancelAt(
+                Date.from(createdDate.plusDays(15).atStartOfDay(LEARNING_ZONE).toInstant()));
         path.setInactivity(inactivity);
 
-        List<LearningPathWeek> weeks = planGenerator.generate(skills, selected,
-                createdAt, createdDate);
+        List<LearningPathWeek> weeks = planGenerator.generate(skills, selected, createdAt, createdDate);
         path.setWeeks(weeks);
         path.setNextRunAt(weeks.getFirst().getCloseAt());
         return path;

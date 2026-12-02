@@ -1,8 +1,5 @@
 package fit.iuh.engolearn.topic.service.impl;
 
-import fit.iuh.engolearn.topic.service.*;
-import lombok.RequiredArgsConstructor;
-
 import fit.iuh.engolearn.shared.enums.CefrLevel;
 import fit.iuh.engolearn.topic.contract.dto.SpeakingScopeDto;
 import fit.iuh.engolearn.topic.contract.dto.TopicSpeakingAccessDto.Reason;
@@ -45,10 +42,8 @@ import fit.iuh.engolearn.topic.repository.UserTopicAttemptRepository;
 import fit.iuh.engolearn.topic.repository.UserTopicItemAttemptRepository;
 import fit.iuh.engolearn.topic.repository.UserTopicItemProgressRepository;
 import fit.iuh.engolearn.topic.repository.UserTopicProgressRepository;
+import fit.iuh.engolearn.topic.service.*;
 import fit.iuh.engolearn.user.contract.UserLevelLookup;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -57,19 +52,21 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
 public class TopicLearningServiceImpl implements TopicLearningService, TopicSpeakingOpenability {
 
-    private static final Comparator<TopicItemVersion> ITEM_ORDER =
-            Comparator.comparing(TopicItemVersion::getOrder, Comparator.nullsLast(Comparator.naturalOrder()))
-                    .thenComparing(TopicItemVersion::getTopicItemId, Comparator.nullsLast(Comparator.naturalOrder()))
-                    .thenComparing(TopicItemVersion::getId, Comparator.nullsLast(Comparator.naturalOrder()));
+    private static final Comparator<TopicItemVersion> ITEM_ORDER = Comparator.comparing(
+                    TopicItemVersion::getOrder, Comparator.nullsLast(Comparator.naturalOrder()))
+            .thenComparing(TopicItemVersion::getTopicItemId, Comparator.nullsLast(Comparator.naturalOrder()))
+            .thenComparing(TopicItemVersion::getId, Comparator.nullsLast(Comparator.naturalOrder()));
 
-    private static final Comparator<UserTopicItemAttempt> LAST_ACCESSED =
-            Comparator.comparing(UserTopicItemAttempt::getLastAccessedAt,
-                    Comparator.nullsFirst(Comparator.naturalOrder()));
+    private static final Comparator<UserTopicItemAttempt> LAST_ACCESSED = Comparator.comparing(
+            UserTopicItemAttempt::getLastAccessedAt, Comparator.nullsFirst(Comparator.naturalOrder()));
 
     private final TopicRepository topicRepository;
     private final TopicVersionRepository topicVersionRepository;
@@ -99,7 +96,9 @@ public class TopicLearningServiceImpl implements TopicLearningService, TopicSpea
             String itemId = scope.topicItemId();
             ItemContext item = resolvePublishedItem(learnerId, itemId);
             if (!scope.topicId().equals(item.topic().getId())) return Decision.denied(Reason.SCOPE_FORBIDDEN);
-            Decision decision = speakingDecision(learnerId, item.topic(),
+            Decision decision = speakingDecision(
+                    learnerId,
+                    item.topic(),
                     speakingRelease(item.topic(), item.release(), item.visibleItems(), itemId));
             if (decision.reason() != null) return decision;
             UserTopicItemAttempt attempt = findActiveItemAttempt(learnerId, itemId, item.generation());
@@ -128,7 +127,10 @@ public class TopicLearningServiceImpl implements TopicLearningService, TopicSpea
     @Override
     public ReleasedScope releasedScope(SpeakingScopeDto scope) {
         Topic topic = speakingTopic(scope.topicId());
-        if (scope.topicItemId() != null && topicItemRepository.findByIdAndTopicId(scope.topicItemId(), topic.getId()).isEmpty()) {
+        if (scope.topicItemId() != null
+                && topicItemRepository
+                        .findByIdAndTopicId(scope.topicItemId(), topic.getId())
+                        .isEmpty()) {
             throw new TopicItemNotFoundException("Topic item was not found");
         }
         try {
@@ -143,23 +145,30 @@ public class TopicLearningServiceImpl implements TopicLearningService, TopicSpea
         return topicRepository.findById(topicId).orElseThrow(() -> new TopicNotFoundException("Topic was not found"));
     }
 
-    private ReleasedScope speakingRelease(Topic topic, TopicVersion release, List<TopicItemVersion> visible, String itemId) {
+    private ReleasedScope speakingRelease(
+            Topic topic, TopicVersion release, List<TopicItemVersion> visible, String itemId) {
         if (!topic.getId().equals(release.getTopicId())) return null;
         List<TopicItemVersion> published = visible.stream()
-                .filter(item -> item.getStatus() == ContentStatus.PUBLISHED && topic.getId().equals(item.getTopicId()))
+                .filter(item -> item.getStatus() == ContentStatus.PUBLISHED
+                        && topic.getId().equals(item.getTopicId()))
                 .toList();
         if (itemId == null) {
             return new ReleasedScope(topic.getTitleEn(), topic.getTitleEn(), null, release.getId(), published);
         }
-        return published.stream().filter(item -> itemId.equals(item.getTopicItemId())).findFirst()
-                .map(item -> new ReleasedScope(item.getTitle(), topic.getTitleEn(), item.getTitle(), item.getId(), List.of(item)))
+        return published.stream()
+                .filter(item -> itemId.equals(item.getTopicItemId()))
+                .findFirst()
+                .map(item -> new ReleasedScope(
+                        item.getTitle(), topic.getTitleEn(), item.getTitle(), item.getId(), List.of(item)))
                 .orElse(null);
     }
 
     private boolean catalogAllowsReview(String learnerId, String itemId, ItemContext item) {
         TopicDetailResponse detail = catalog.detail(learnerId, item.topic().getId());
-        return detail.getGeneration() == item.generation() && detail.getItems().stream()
-                .anyMatch(entry -> itemId.equals(entry.getTopicItemId()) && entry.getActions().review().allowed());
+        return detail.getGeneration() == item.generation()
+                && detail.getItems().stream()
+                        .anyMatch(entry -> itemId.equals(entry.getTopicItemId())
+                                && entry.getActions().review().allowed());
     }
 
     @Override
@@ -231,8 +240,8 @@ public class TopicLearningServiceImpl implements TopicLearningService, TopicSpea
         Instant now = Instant.now();
         UserTopicAttempt attempt = resolveLearningAttempt(userId, item, topicItemId, now);
         TopicItemVersion version = resolveVersionForItemAttempt(item, topicItemId, attempt, itemAttempt);
-        UserTopicItemAttempt savedItemAttempt = upsertItemAttempt(userId, attempt, topicItemId, version,
-                stage, itemIndex, now);
+        UserTopicItemAttempt savedItemAttempt =
+                upsertItemAttempt(userId, attempt, topicItemId, version, stage, itemIndex, now);
         upsertItemProgress(userId, item.topic().getId(), topicItemId, now, item.generation());
         upsertTopicProgress(userId, item.topic().getId(), topicItemId, now, item.generation());
         generations.require(userId, item.topic().getId(), item.generation());
@@ -256,7 +265,8 @@ public class TopicLearningServiceImpl implements TopicLearningService, TopicSpea
 
         String topicId = request.getTopicId();
         long generation = generation(userId, topicId);
-        Topic topic = topicRepository.findById(topicId)
+        Topic topic = topicRepository
+                .findById(topicId)
                 .orElseThrow(() -> new TopicNotFoundException("Topic " + topicId + " was not found"));
         TopicVersion release = resolvePublishedRelease(topic);
         List<TopicItemVersion> visibleItems = visibleItems(release);
@@ -315,12 +325,12 @@ public class TopicLearningServiceImpl implements TopicLearningService, TopicSpea
      * versions of that release. Hidden items are not part of the visible sequence.
      */
     private ItemContext resolvePublishedItem(String userId, String topicItemId) {
-        TopicItem item = topicItemRepository.findById(topicItemId)
-                .orElseThrow(() -> new TopicItemNotFoundException(
-                        "Topic item " + topicItemId + " was not found"));
-        Topic topic = topicRepository.findById(item.getTopicId())
-                .orElseThrow(() -> new TopicItemNotFoundException(
-                        "Topic item " + topicItemId + " was not found"));
+        TopicItem item = topicItemRepository
+                .findById(topicItemId)
+                .orElseThrow(() -> new TopicItemNotFoundException("Topic item " + topicItemId + " was not found"));
+        Topic topic = topicRepository
+                .findById(item.getTopicId())
+                .orElseThrow(() -> new TopicItemNotFoundException("Topic item " + topicItemId + " was not found"));
         TopicVersion release;
         try {
             release = resolvePublishedRelease(topic);
@@ -332,8 +342,7 @@ public class TopicLearningServiceImpl implements TopicLearningService, TopicSpea
         TopicItemVersion published = items.stream()
                 .filter(candidate -> topicItemId.equals(candidate.getTopicItemId()))
                 .findFirst()
-                .orElseThrow(() -> new TopicItemNotFoundException(
-                        "Topic item " + topicItemId + " was not found"));
+                .orElseThrow(() -> new TopicItemNotFoundException("Topic item " + topicItemId + " was not found"));
         return new ItemContext(topic, release, published, items, generation(userId, topic.getId()));
     }
 
@@ -342,7 +351,8 @@ public class TopicLearningServiceImpl implements TopicLearningService, TopicSpea
         if (releaseId == null || releaseId.isBlank()) {
             throw new TopicNotFoundException("Topic " + topic.getId() + " was not found");
         }
-        TopicVersion release = topicVersionRepository.findById(releaseId)
+        TopicVersion release = topicVersionRepository
+                .findById(releaseId)
                 .orElseThrow(() -> new TopicNotFoundException("Topic " + topic.getId() + " was not found"));
         if (release.getStatus() != ContentStatus.PUBLISHED) {
             throw new TopicNotFoundException("Topic " + topic.getId() + " was not found");
@@ -372,8 +382,8 @@ public class TopicLearningServiceImpl implements TopicLearningService, TopicSpea
      */
     private TopicItemVersion resolveLearningVersion(ItemContext item, UserTopicItemAttempt itemAttempt) {
         if (itemAttempt != null && itemAttempt.getTopicItemVersionId() != null) {
-            Optional<TopicItemVersion> pinned = topicItemVersionRepository
-                    .findById(itemAttempt.getTopicItemVersionId());
+            Optional<TopicItemVersion> pinned =
+                    topicItemVersionRepository.findById(itemAttempt.getTopicItemVersionId());
             if (pinned.isPresent()) {
                 return pinned.get();
             }
@@ -385,19 +395,19 @@ public class TopicLearningServiceImpl implements TopicLearningService, TopicSpea
      * The version a new item attempt freezes: the one the learning attempt publishes, so the
      * item attempt always points at a version of the release its attempt froze.
      */
-    private TopicItemVersion resolveVersionForItemAttempt(ItemContext item, String topicItemId,
-                                                           UserTopicAttempt attempt,
-                                                           UserTopicItemAttempt existingItemAttempt) {
+    private TopicItemVersion resolveVersionForItemAttempt(
+            ItemContext item, String topicItemId, UserTopicAttempt attempt, UserTopicItemAttempt existingItemAttempt) {
         if (existingItemAttempt != null && existingItemAttempt.getTopicItemVersionId() != null) {
-            Optional<TopicItemVersion> pinned = topicItemVersionRepository
-                    .findById(existingItemAttempt.getTopicItemVersionId());
+            Optional<TopicItemVersion> pinned =
+                    topicItemVersionRepository.findById(existingItemAttempt.getTopicItemVersionId());
             if (pinned.isPresent()) {
                 return pinned.get();
             }
         }
         String releaseId = attempt == null ? null : attempt.getTopicVersionId();
         if (releaseId != null && !releaseId.equals(item.release().getId())) {
-            TopicVersion pinnedRelease = topicVersionRepository.findById(releaseId).orElse(null);
+            TopicVersion pinnedRelease =
+                    topicVersionRepository.findById(releaseId).orElse(null);
             if (pinnedRelease != null) {
                 TopicItemVersion version = visibleItems(pinnedRelease).stream()
                         .filter(candidate -> topicItemId.equals(candidate.getTopicItemId()))
@@ -429,7 +439,9 @@ public class TopicLearningServiceImpl implements TopicLearningService, TopicSpea
 
     /** A topic holds at most one item being learned, so a new item cannot start beside it. */
     private void requireNoOtherItemInProgress(String userId, ItemContext item, String topicItemId) {
-        for (UserTopicItemProgress progress : itemProgressByItem(userId, item.topic().getId(), item.generation()).values()) {
+        for (UserTopicItemProgress progress : itemProgressByItem(
+                        userId, item.topic().getId(), item.generation())
+                .values()) {
             if (progress.getStatus() == ItemProgressStatus.IN_PROGRESS
                     && !topicItemId.equals(progress.getTopicItemId())) {
                 throw new LearningPreconditionFailedException(
@@ -440,7 +452,8 @@ public class TopicLearningServiceImpl implements TopicLearningService, TopicSpea
 
     /** Items before the current one in the topic must be completed; hidden ones do not count. */
     private void requirePredecessorsCompleted(String userId, ItemContext item, String topicItemId) {
-        Map<String, UserTopicItemProgress> progressByItem = itemProgressByItem(userId, item.topic().getId(), item.generation());
+        Map<String, UserTopicItemProgress> progressByItem =
+                itemProgressByItem(userId, item.topic().getId(), item.generation());
         for (TopicItemVersion candidate : item.visibleItems()) {
             if (topicItemId.equals(candidate.getTopicItemId())) {
                 return;
@@ -459,14 +472,13 @@ public class TopicLearningServiceImpl implements TopicLearningService, TopicSpea
      * The learning attempt of the topic. One attempt is running per topic and per learner;
      * it belongs to the item the learner is working on and keeps the release it froze.
      */
-    private UserTopicAttempt resolveLearningAttempt(String userId, ItemContext item, String topicItemId,
-                                                     Instant now) {
-        List<UserTopicAttempt> running = userTopicAttemptRepository
-                .findByUserIdAndTopicIdAndAttemptTypeAndStatus(userId, item.topic().getId(),
-                        AttemptType.LEARNING, AttemptStatus.IN_PROGRESS);
-        UserTopicAttempt attempt = running.stream().filter(row -> row.getGeneration() == item.generation())
-                .max(Comparator.comparing(UserTopicAttempt::getStartedAt,
-                        Comparator.nullsFirst(Comparator.naturalOrder())))
+    private UserTopicAttempt resolveLearningAttempt(String userId, ItemContext item, String topicItemId, Instant now) {
+        List<UserTopicAttempt> running = userTopicAttemptRepository.findByUserIdAndTopicIdAndAttemptTypeAndStatus(
+                userId, item.topic().getId(), AttemptType.LEARNING, AttemptStatus.IN_PROGRESS);
+        UserTopicAttempt attempt = running.stream()
+                .filter(row -> row.getGeneration() == item.generation())
+                .max(Comparator.comparing(
+                        UserTopicAttempt::getStartedAt, Comparator.nullsFirst(Comparator.naturalOrder())))
                 .orElse(null);
         if (attempt == null) {
             return userTopicAttemptRepository.save(UserTopicAttempt.builder()
@@ -496,11 +508,16 @@ public class TopicLearningServiceImpl implements TopicLearningService, TopicSpea
      * The item attempt holds the position of the learner. Its mark only moves forward:
      * looking back at earlier content must not pull the resume point behind.
      */
-    private UserTopicItemAttempt upsertItemAttempt(String userId, UserTopicAttempt attempt,
-                                                    String topicItemId, TopicItemVersion version,
-                                                    LearningStage stage, int itemIndex, Instant now) {
-        Optional<UserTopicItemAttempt> existing = userTopicItemAttemptRepository
-                .findByUserTopicAttemptIdAndTopicItemId(attempt.getId(), topicItemId);
+    private UserTopicItemAttempt upsertItemAttempt(
+            String userId,
+            UserTopicAttempt attempt,
+            String topicItemId,
+            TopicItemVersion version,
+            LearningStage stage,
+            int itemIndex,
+            Instant now) {
+        Optional<UserTopicItemAttempt> existing =
+                userTopicItemAttemptRepository.findByUserTopicAttemptIdAndTopicItemId(attempt.getId(), topicItemId);
         UserTopicItemAttempt itemAttempt = existing.orElseGet(() -> UserTopicItemAttempt.builder()
                 .userTopicAttemptId(attempt.getId())
                 .generation(attempt.getGeneration())
@@ -518,8 +535,8 @@ public class TopicLearningServiceImpl implements TopicLearningService, TopicSpea
         return userTopicItemAttemptRepository.save(itemAttempt);
     }
 
-    private UserTopicItemProgress upsertItemProgress(String userId, String topicId, String topicItemId,
-                                                     Instant now, long generation) {
+    private UserTopicItemProgress upsertItemProgress(
+            String userId, String topicId, String topicItemId, Instant now, long generation) {
         UserTopicItemProgress progress = findItemProgress(userId, topicItemId, generation);
         if (progress == null) {
             return userTopicItemProgressRepository.save(UserTopicItemProgress.builder()
@@ -539,12 +556,16 @@ public class TopicLearningServiceImpl implements TopicLearningService, TopicSpea
         return userTopicItemProgressRepository.save(progress);
     }
 
-    private UserTopicProgress upsertTopicProgress(String userId, String topicId, String topicItemId,
-                                                   Instant now, long generation) {
+    private UserTopicProgress upsertTopicProgress(
+            String userId, String topicId, String topicItemId, Instant now, long generation) {
         UserTopicProgress topicProgress = findTopicProgress(userId, topicId, generation);
-        if (topicProgress == null) topicProgress = UserTopicProgress.builder()
-                .id(progressId(userId, topicId, "topic-progress", generation))
-                .generation(generation).userId(userId).topicId(topicId).build();
+        if (topicProgress == null)
+            topicProgress = UserTopicProgress.builder()
+                    .id(progressId(userId, topicId, "topic-progress", generation))
+                    .generation(generation)
+                    .userId(userId)
+                    .topicId(topicId)
+                    .build();
         topicProgress.setLastTopicItemId(topicItemId);
         topicProgress.setLastAccessedAt(now);
         return userTopicProgressRepository.save(topicProgress);
@@ -554,7 +575,9 @@ public class TopicLearningServiceImpl implements TopicLearningService, TopicSpea
 
     private UserTopicItemProgress findItemProgress(String userId, String topicItemId, long generation) {
         return userTopicItemProgressRepository.findByUserId(userId).stream()
-                .filter(row -> topicItemId.equals(row.getTopicItemId()) && row.getGeneration() == generation).findFirst().orElse(null);
+                .filter(row -> topicItemId.equals(row.getTopicItemId()) && row.getGeneration() == generation)
+                .findFirst()
+                .orElse(null);
     }
 
     private Map<String, UserTopicItemProgress> itemProgressByItem(String userId, String topicId, long generation) {
@@ -581,24 +604,31 @@ public class TopicLearningServiceImpl implements TopicLearningService, TopicSpea
 
     /** The running item attempt of an item, the source of truth for the position. */
     private UserTopicItemAttempt findActiveItemAttempt(String userId, String topicItemId, long generation) {
-        List<UserTopicItemAttempt> attempts = userTopicItemAttemptRepository
-                .findByUserIdAndTopicItemId(userId, topicItemId);
+        List<UserTopicItemAttempt> attempts =
+                userTopicItemAttemptRepository.findByUserIdAndTopicItemId(userId, topicItemId);
         if (attempts == null || attempts.isEmpty()) {
             return null;
         }
         return attempts.stream()
-                .filter(attempt -> attempt.getGeneration() == generation && attempt.getStatus() == AttemptStatus.IN_PROGRESS)
+                .filter(attempt ->
+                        attempt.getGeneration() == generation && attempt.getStatus() == AttemptStatus.IN_PROGRESS)
                 .max(LAST_ACCESSED)
                 .orElse(null);
     }
 
-    private long generation(String userId, String topicId) { return generations.current(userId, topicId); }
+    private long generation(String userId, String topicId) {
+        return generations.current(userId, topicId);
+    }
+
     private String progressId(String userId, String topicId, String kind, long generation) {
         return generation == 0 ? null : generations.id(userId, topicId + "|" + kind + "|" + generation);
     }
+
     private UserTopicProgress findTopicProgress(String userId, String topicId, long generation) {
         return userTopicProgressRepository.findByUserId(userId).stream()
-                .filter(row -> topicId.equals(row.getTopicId()) && row.getGeneration() == generation).findFirst().orElse(null);
+                .filter(row -> topicId.equals(row.getTopicId()) && row.getGeneration() == generation)
+                .findFirst()
+                .orElse(null);
     }
 
     // --- guards ------------------------------------------------------------------------
@@ -625,8 +655,7 @@ public class TopicLearningServiceImpl implements TopicLearningService, TopicSpea
     }
 
     /** A completed item keeps its result; otherwise a running attempt means it is in progress. */
-    private ItemProgressStatus resolveStatus(UserTopicItemProgress progress,
-                                              UserTopicItemAttempt itemAttempt) {
+    private ItemProgressStatus resolveStatus(UserTopicItemProgress progress, UserTopicItemAttempt itemAttempt) {
         if (progress != null && progress.getStatus() == ItemProgressStatus.COMPLETED) {
             return ItemProgressStatus.COMPLETED;
         }
@@ -640,9 +669,10 @@ public class TopicLearningServiceImpl implements TopicLearningService, TopicSpea
     }
 
     /** The published item, the release that shows it and the visible sequence of that release. */
-    private record ItemContext(Topic topic,
-                                TopicVersion release,
-                                TopicItemVersion publishedVersion,
-                                List<TopicItemVersion> visibleItems, long generation) {
-    }
+    private record ItemContext(
+            Topic topic,
+            TopicVersion release,
+            TopicItemVersion publishedVersion,
+            List<TopicItemVersion> visibleItems,
+            long generation) {}
 }

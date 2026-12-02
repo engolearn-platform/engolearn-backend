@@ -12,28 +12,30 @@ import fit.iuh.engolearn.topic.model.vo.QuizModuleVo;
 import fit.iuh.engolearn.topic.model.vo.QuizOptionVo;
 import fit.iuh.engolearn.topic.model.vo.QuizQuestionVo;
 import fit.iuh.engolearn.topic.model.vo.QuizSentenceVo;
-import org.springframework.stereotype.Component;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import org.springframework.stereotype.Component;
 
 @Component
 public class TopicQuizMapper {
 
-    public record QuizEntry(String quizId, QuizType type, int indexInType, int totalInType,
-                            QuizModuleVo module, QuizQuestionVo question, int questionIndexInModule) {
-    }
+    public record QuizEntry(
+            String quizId,
+            QuizType type,
+            int indexInType,
+            int totalInType,
+            QuizModuleVo module,
+            QuizQuestionVo question,
+            int questionIndexInModule) {}
 
-    private record ModuleRef(int arrayIndex, QuizModuleVo module) {
-    }
+    private record ModuleRef(int arrayIndex, QuizModuleVo module) {}
 
-    private record RawEntry(String quizId, int indexInType, ModuleRef ref,
-                            QuizQuestionVo question, int questionIndex) {
-    }
+    private record RawEntry(
+            String quizId, int indexInType, ModuleRef ref, QuizQuestionVo question, int questionIndex) {}
 
     public List<QuizEntry> sequence(TopicItemVersion version) {
         List<QuizModuleVo> quizzes = version.getQuizzes() == null ? List.of() : version.getQuizzes();
@@ -49,9 +51,11 @@ public class TopicQuizMapper {
                     ref.module().getOrderIndex() != null ? ref.module().getOrderIndex() : ref.arrayIndex()));
             List<RawEntry> raw = new ArrayList<>();
             for (ModuleRef ref : modules) {
-                int moduleKey = ref.module().getOrderIndex() != null ? ref.module().getOrderIndex() : ref.arrayIndex();
+                int moduleKey =
+                        ref.module().getOrderIndex() != null ? ref.module().getOrderIndex() : ref.arrayIndex();
                 List<QuizQuestionVo> questions = ref.module().getQuestions() == null
-                        ? List.of() : ref.module().getQuestions();
+                        ? List.of()
+                        : ref.module().getQuestions();
                 for (int questionIndex = 0; questionIndex < questions.size(); questionIndex++) {
                     QuizQuestionVo question = questions.get(questionIndex);
                     if (question == null) continue;
@@ -63,8 +67,14 @@ public class TopicQuizMapper {
                 if (!seenQuizIds.add(rawEntry.quizId())) {
                     throw unavailable("duplicate quizId", rawEntry.quizId());
                 }
-                entries.add(new QuizEntry(rawEntry.quizId(), type, rawEntry.indexInType(), raw.size(),
-                        rawEntry.ref().module(), rawEntry.question(), rawEntry.questionIndex()));
+                entries.add(new QuizEntry(
+                        rawEntry.quizId(),
+                        type,
+                        rawEntry.indexInType(),
+                        raw.size(),
+                        rawEntry.ref().module(),
+                        rawEntry.question(),
+                        rawEntry.questionIndex()));
             }
         }
         return List.copyOf(entries);
@@ -84,14 +94,34 @@ public class TopicQuizMapper {
         String promptAudioUrl = entry.question().getAudioUrl();
         if (entry.type() == QuizType.FILL_BLANK) {
             String[] parts = splitAtAnswer(entry);
-            return new QuizFillBlankResponse(entry.quizId(), title, entry.indexInType(), entry.totalInType(),
-                    situationVi, null, tips, promptAudioUrl, "FILL_BLANK", parts[0], parts[1], options);
+            return new QuizFillBlankResponse(
+                    entry.quizId(),
+                    title,
+                    entry.indexInType(),
+                    entry.totalInType(),
+                    situationVi,
+                    null,
+                    tips,
+                    promptAudioUrl,
+                    "FILL_BLANK",
+                    parts[0],
+                    parts[1],
+                    options);
         }
         if (entry.type() == QuizType.SITUATIONAL_CHOICE) {
             if (isBlank(entry.question().getPrompt())) throw unavailable("question.prompt", entry.quizId());
-            return new QuizSituationalChoiceResponse(entry.quizId(), title, entry.indexInType(), entry.totalInType(),
-                    situationVi, null, tips, promptAudioUrl, "SITUATIONAL_CHOICE",
-                    entry.question().getPrompt(), options);
+            return new QuizSituationalChoiceResponse(
+                    entry.quizId(),
+                    title,
+                    entry.indexInType(),
+                    entry.totalInType(),
+                    situationVi,
+                    null,
+                    tips,
+                    promptAudioUrl,
+                    "SITUATIONAL_CHOICE",
+                    entry.question().getPrompt(),
+                    options);
         }
         throw new IllegalStateException("Unsupported quiz type " + entry.type());
     }
@@ -99,12 +129,17 @@ public class TopicQuizMapper {
     public QuizFeedbackResponse feedback(QuizEntry entry) {
         requireExplanation(entry);
         QuizSentenceVo sentence = entry.question().getSentence();
-        String completedSentenceEn = entry.type() == QuizType.SITUATIONAL_CHOICE || sentence == null
-                ? null : sentence.getTextEn();
+        String completedSentenceEn =
+                entry.type() == QuizType.SITUATIONAL_CHOICE || sentence == null ? null : sentence.getTextEn();
         String translationVi = sentence == null ? null : sentence.getMeaningVi();
         String audioUrl = sentence == null ? null : sentence.getAudioUrl();
-        return new QuizFeedbackResponse(correctOptionId(entry), completedSentenceEn, translationVi,
-                entry.question().getExplanation(), null, audioUrl);
+        return new QuizFeedbackResponse(
+                correctOptionId(entry),
+                completedSentenceEn,
+                translationVi,
+                entry.question().getExplanation(),
+                null,
+                audioUrl);
     }
 
     public String correctOptionId(QuizEntry entry) {
@@ -123,7 +158,7 @@ public class TopicQuizMapper {
             throw unavailable("sentence.textEn occurrence count of correct answer = " + occurrences, entry.quizId());
         }
         int start = text.indexOf(answer);
-        return new String[]{text.substring(0, start), text.substring(start + answer.length())};
+        return new String[] {text.substring(0, start), text.substring(start + answer.length())};
     }
 
     private List<QuizOptionResponse> options(QuizEntry entry) {
@@ -168,7 +203,9 @@ public class TopicQuizMapper {
     }
 
     private List<QuizOptionVo> optionsOf(QuizEntry entry) {
-        return entry.question().getOptions() == null ? List.of() : entry.question().getOptions();
+        return entry.question().getOptions() == null
+                ? List.of()
+                : entry.question().getOptions();
     }
 
     private void requireExplanation(QuizEntry entry) {

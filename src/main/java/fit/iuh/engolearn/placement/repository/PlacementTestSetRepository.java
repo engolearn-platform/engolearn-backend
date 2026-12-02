@@ -5,5 +5,6 @@ import java.util.Optional;
 
 public interface PlacementTestSetRepository {
     Optional<PlacementTestSet> findPublished();
+
     Optional<PlacementTestSet> findVersion(String id, int version);
 }

@@ -3,6 +3,12 @@ package fit.iuh.engolearn.grammar.repository;
 import fit.iuh.engolearn.grammar.mapper.GrammarLessonStorageMapper;
 import fit.iuh.engolearn.grammar.model.GrammarLessonDocument;
 import fit.iuh.engolearn.grammar.model.GrammarTopic;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.bson.Document;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -17,13 +23,6 @@ import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
-
 @Repository
 @RequiredArgsConstructor
 public class GrammarTopicStorageRepository {
@@ -35,9 +34,11 @@ public class GrammarTopicStorageRepository {
         if (query.getSkip() > 0) pipeline.add(raw(new Document("$skip", query.getSkip())));
         if (query.getLimit() > 0) pipeline.add(raw(new Document("$limit", query.getLimit())));
         if (!query.getFieldsObject().isEmpty()) pipeline.add(raw(new Document("$project", query.getFieldsObject())));
-        var topics = mongo.aggregate(Aggregation.newAggregation(pipeline), GrammarTopic.class, GrammarTopic.class).getMappedResults();
+        var topics = mongo.aggregate(Aggregation.newAggregation(pipeline), GrammarTopic.class, GrammarTopic.class)
+                .getMappedResults();
         for (var topic : topics) {
-            topic.getLessons().sort(Comparator.comparing(lesson -> lesson.getOrder(), Comparator.nullsLast(Integer::compareTo)));
+            topic.getLessons()
+                    .sort(Comparator.comparing(lesson -> lesson.getOrder(), Comparator.nullsLast(Integer::compareTo)));
             topic.setLessonsLoaded(query.getFieldsObject().isEmpty());
         }
         return topics;
@@ -46,21 +47,45 @@ public class GrammarTopicStorageRepository {
     long count(Query query) {
         var pipeline = pipeline(query);
         pipeline.add(raw(new Document("$count", "total")));
-        var result = mongo.aggregate(Aggregation.newAggregation(pipeline), GrammarTopic.class, Document.class).getUniqueMappedResult();
+        var result = mongo.aggregate(Aggregation.newAggregation(pipeline), GrammarTopic.class, Document.class)
+                .getUniqueMappedResult();
         return result == null ? 0 : ((Number) result.get("total")).longValue();
     }
 
     private List<AggregationOperation> pipeline(Query query) {
         var steps = new ArrayList<AggregationOperation>();
-        steps.add(raw(new Document("$lookup", new Document("from", "grammar_lessons")
-                .append("localField", "_id").append("foreignField", "topic_id").append("as", "__grammar_children"))));
-        var separate = new Document("$map", new Document("input", "$__grammar_children").append("as", "lesson")
-                .append("in", new Document("$mergeObjects", List.of("$$lesson", new Document("lesson_id", "$$lesson._id")))));
-        var selected = new Document("$cond", List.of(new Document("$eq", List.of("$schema_version", 2)),
-                separate, new Document("$ifNull", List.of("$lessons", List.of()))));
+        steps.add(raw(new Document(
+                "$lookup",
+                new Document("from", "grammar_lessons")
+                        .append("localField", "_id")
+                        .append("foreignField", "topic_id")
+                        .append("as", "__grammar_children"))));
+        var separate = new Document(
+                "$map",
+                new Document("input", "$__grammar_children")
+                        .append("as", "lesson")
+                        .append(
+                                "in",
+                                new Document(
+                                        "$mergeObjects",
+                                        List.of("$$lesson", new Document("lesson_id", "$$lesson._id")))));
+        var selected = new Document(
+                "$cond",
+                List.of(
+                        new Document("$eq", List.of("$schema_version", 2)),
+                        separate,
+                        new Document("$ifNull", List.of("$lessons", List.of()))));
         steps.add(raw(new Document("$set", new Document("lessons", selected))));
-        steps.add(raw(new Document("$unset", List.of("__grammar_children", "lessons._id", "lessons._class",
-                "lessons.topic_id", "lessons.schema_version", "lessons.created_at", "lessons.updated_at"))));
+        steps.add(raw(new Document(
+                "$unset",
+                List.of(
+                        "__grammar_children",
+                        "lessons._id",
+                        "lessons._class",
+                        "lessons.topic_id",
+                        "lessons.schema_version",
+                        "lessons.created_at",
+                        "lessons.updated_at"))));
         if (!query.getQueryObject().isEmpty()) {
             var entity = mongo.getConverter().getMappingContext().getPersistentEntity(GrammarTopic.class);
             var match = new QueryMapper(mongo.getConverter()).getMappedObject(query.getQueryObject(), entity);
@@ -125,7 +150,8 @@ public class GrammarTopicStorageRepository {
     private void saveChildren(GrammarTopic topic, Instant now) {
         var ids = new HashSet<String>();
         for (var lesson : topic.getLessons()) {
-            if (lesson.getId() == null || !ids.add(lesson.getId())) throw new DataIntegrityViolationException("Missing or duplicate lesson ID");
+            if (lesson.getId() == null || !ids.add(lesson.getId()))
+                throw new DataIntegrityViolationException("Missing or duplicate lesson ID");
             var previous = mongo.findById(lesson.getId(), GrammarLessonDocument.class);
             if (previous != null && !previous.getTopicId().equals(topic.getId())) {
                 throw new DataIntegrityViolationException("Lesson ID already belongs to another Grammar topic");
@@ -148,7 +174,8 @@ public class GrammarTopicStorageRepository {
     }
 
     private static Query versionQuery(GrammarTopic topic) {
-        return Query.query(Criteria.where("_id").is(topic.getId()).and("version").is(topic.getVersion()));
+        return Query.query(
+                Criteria.where("_id").is(topic.getId()).and("version").is(topic.getVersion()));
     }
 
     private static void requireTransaction() {

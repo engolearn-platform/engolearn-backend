@@ -1,4 +1,3 @@
-
 package fit.iuh.engolearn.learningpath.model;
 
 import fit.iuh.engolearn.learningpath.model.enums.LearningPathStatus;
@@ -28,10 +27,16 @@ import org.springframework.data.mongodb.core.mapping.Field;
 @AllArgsConstructor
 @SuperBuilder
 @CompoundIndexes({
-    @CompoundIndex(name = "uq_learning_path_assessment_attempt", def = "{'source.assessment_attempt_id':1}",
-            unique = true, partialFilter = "{'source.assessment_attempt_id':{'$type':'string'}}"),
-    @CompoundIndex(name = "uq_active_path_user_micro_skill", def = "{'user_id':1,'micro_skills.micro_skill':1}",
-            unique = true, partialFilter = "{'is_active':true}")
+    @CompoundIndex(
+            name = "uq_learning_path_assessment_attempt",
+            def = "{'source.assessment_attempt_id':1}",
+            unique = true,
+            partialFilter = "{'source.assessment_attempt_id':{'$type':'string'}}"),
+    @CompoundIndex(
+            name = "uq_active_path_user_micro_skill",
+            def = "{'user_id':1,'micro_skills.micro_skill':1}",
+            unique = true,
+            partialFilter = "{'is_active':true}")
 })
 public class LearningPath extends BaseDocument {
 
@@ -52,8 +57,10 @@ public class LearningPath extends BaseDocument {
 
     @Field("level")
     private String level;
+
     @Field("k")
     private Integer k;
+
     @Field("status")
     private LearningPathStatus status;
 
@@ -83,9 +90,10 @@ public class LearningPath extends BaseDocument {
 
     @Field("weeks")
     private List<LearningPathWeek> weeks;
+
     @Field("summary")
     private LearningPathSummary summary;
+
     @Field("cancel")
     private LearningPathCancel cancel;
-
 }

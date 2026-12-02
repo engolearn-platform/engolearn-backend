@@ -8,5 +8,4 @@ import java.util.Set;
 
 public record PublishQuestionPoolQuestionRequest(
         @NotNull @Min(1) Integer revision,
-        @NotNull @Size(max = 9) Set<@NotNull QuestionReviewCheck> confirmedReviewChecks) {
-}
+        @NotNull @Size(max = 9) Set<@NotNull QuestionReviewCheck> confirmedReviewChecks) {}

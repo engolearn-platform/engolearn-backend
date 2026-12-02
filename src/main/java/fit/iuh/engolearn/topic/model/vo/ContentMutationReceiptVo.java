@@ -2,6 +2,7 @@ package fit.iuh.engolearn.topic.model.vo;
 
 import fit.iuh.engolearn.shared.EmbeddedDocument;
 import fit.iuh.engolearn.topic.model.enums.LearningStage;
+import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
@@ -10,8 +11,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 import org.springframework.data.mongodb.core.mapping.Field;
-
-import java.time.Instant;
 
 @Getter
 @Setter

@@ -28,15 +28,33 @@ public class TopicHomeSummaryServiceImpl implements TopicHomeSummaryService {
         }
         var detail = catalog.detail(owner, page.items().getFirst().getTopicId());
         var current = detail.getItems().stream()
-                .filter(item -> item.getLearningAttempt() != null && item.getActions() != null
+                .filter(item -> item.getLearningAttempt() != null
+                        && item.getActions() != null
                         && item.getActions().continueAction().allowed())
-                .findFirst().map(item -> new Item(item.getTopicItemId(), item.getTitle())).orElse(null);
-        var next = current != null ? null : detail.getItems().stream()
-                .filter(item -> "NOT_STARTED".equals(item.getLearningStatus()) && item.getActions() != null
-                        && item.getActions().start().allowed())
-                .findFirst().map(item -> new Item(item.getTopicItemId(), item.getTitle())).orElse(null);
-        return new TopicHomeSummaryResponse(asOf, "AVAILABLE", page.counts(),
-                new CurrentTopic(detail.getTopicId(), detail.getTitleEn(), detail.getTitleVi(), detail.getCoverUrl(),
-                        detail.getCefrLevel(), detail.getProgress(), current, next));
+                .findFirst()
+                .map(item -> new Item(item.getTopicItemId(), item.getTitle()))
+                .orElse(null);
+        var next = current != null
+                ? null
+                : detail.getItems().stream()
+                        .filter(item -> "NOT_STARTED".equals(item.getLearningStatus())
+                                && item.getActions() != null
+                                && item.getActions().start().allowed())
+                        .findFirst()
+                        .map(item -> new Item(item.getTopicItemId(), item.getTitle()))
+                        .orElse(null);
+        return new TopicHomeSummaryResponse(
+                asOf,
+                "AVAILABLE",
+                page.counts(),
+                new CurrentTopic(
+                        detail.getTopicId(),
+                        detail.getTitleEn(),
+                        detail.getTitleVi(),
+                        detail.getCoverUrl(),
+                        detail.getCefrLevel(),
+                        detail.getProgress(),
+                        current,
+                        next));
     }
 }

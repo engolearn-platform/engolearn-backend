@@ -1,3 +1,7 @@
 package fit.iuh.engolearn.topic.contract.enums;
 
-public enum TopicContextStage { CONTEXT, VOCAB, EXPRESSIONS }
+public enum TopicContextStage {
+    CONTEXT,
+    VOCAB,
+    EXPRESSIONS
+}

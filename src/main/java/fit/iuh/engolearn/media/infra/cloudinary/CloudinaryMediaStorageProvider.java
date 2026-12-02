@@ -11,14 +11,13 @@ import fit.iuh.engolearn.media.utils.MediaFileDescriptor;
 import fit.iuh.engolearn.media.utils.MediaPayloadTooLargeIOException;
 import fit.iuh.engolearn.media.utils.MediaStorageProvider;
 import fit.iuh.engolearn.shared.media.CloudinaryMediaClient;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
-
 import java.io.InputStream;
 import java.net.URI;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 @Component
 @Slf4j
@@ -32,21 +31,23 @@ public class CloudinaryMediaStorageProvider implements MediaStorageProvider {
 
     @Override
     public MediaStorageMetadataVo upload(
-            String publicId,
-            MediaFileDescriptor descriptor,
-            MediaAccessPolicy accessPolicy,
-            InputStream content) {
+            String publicId, MediaFileDescriptor descriptor, MediaAccessPolicy accessPolicy, InputStream content) {
         requireConfigured();
         MediaDeliveryType deliveryType = deliveryType(accessPolicy);
         try {
             // cloudinary-http5 2.5.0 upload(Object, Map) does not accept InputStream.
             // uploadLarge accepts streams and sends bounded chunks without buffering the entire file.
             Map<String, Object> options = new HashMap<>(Map.of(
-                    "resource_type", descriptor.resourceType().cloudinaryValue(),
-                    "type", deliveryType.cloudinaryValue(),
-                    "public_id", publicId,
-                    "overwrite", false,
-                    "filename", "media." + descriptor.format()));
+                    "resource_type",
+                    descriptor.resourceType().cloudinaryValue(),
+                    "type",
+                    deliveryType.cloudinaryValue(),
+                    "public_id",
+                    publicId,
+                    "overwrite",
+                    false,
+                    "filename",
+                    "media." + descriptor.format()));
             if (!isProtectedWav(deliveryType, descriptor.format())) {
                 options.put("format", descriptor.format());
             }
@@ -66,13 +67,19 @@ public class CloudinaryMediaStorageProvider implements MediaStorageProvider {
                     .build();
         } catch (Exception ex) {
             if (hasCause(ex, MediaPayloadTooLargeIOException.class)) {
-                log.warn("Cloudinary upload rejected because media exceeded its size limit: publicId={}, resourceType={}",
-                        publicId, descriptor.resourceType());
+                log.warn(
+                        "Cloudinary upload rejected because media exceeded its size limit: publicId={}, resourceType={}",
+                        publicId,
+                        descriptor.resourceType());
                 cleanupPartialUpload(publicId, descriptor.resourceType(), deliveryType);
                 throw new MediaUploadRejectedException("Media exceeds the configured upload limit", ex);
             }
-            log.error("Cloudinary upload failed: publicId={}, resourceType={}, deliveryType={}",
-                    publicId, descriptor.resourceType(), deliveryType, ex);
+            log.error(
+                    "Cloudinary upload failed: publicId={}, resourceType={}, deliveryType={}",
+                    publicId,
+                    descriptor.resourceType(),
+                    deliveryType,
+                    ex);
             cleanupPartialUpload(publicId, descriptor.resourceType(), deliveryType);
             throw new MediaStorageUnavailableException("Cloudinary media upload failed", ex);
         }
@@ -82,7 +89,8 @@ public class CloudinaryMediaStorageProvider implements MediaStorageProvider {
     public URI publicUrl(MediaStorageMetadataVo storage) {
         requireConfigured();
         try {
-            String url = client.cloudinary().url()
+            String url = client.cloudinary()
+                    .url()
                     .secure(true)
                     .resourceType(storage.getResourceType().cloudinaryValue())
                     .type(storage.getDeliveryType().cloudinaryValue())
@@ -99,10 +107,14 @@ public class CloudinaryMediaStorageProvider implements MediaStorageProvider {
         requireConfigured();
         try {
             String format = isProtectedWav(storage.getDeliveryType(), storage.getFormat()) ? null : storage.getFormat();
-            String url = client.cloudinary().privateDownload(storage.getPublicId(), format, Map.of(
-                    "resource_type", storage.getResourceType().cloudinaryValue(),
-                    "type", storage.getDeliveryType().cloudinaryValue(),
-                    "expires_at", expiresAt.getEpochSecond()));
+            String url = client.cloudinary()
+                    .privateDownload(
+                            storage.getPublicId(),
+                            format,
+                            Map.of(
+                                    "resource_type", storage.getResourceType().cloudinaryValue(),
+                                    "type", storage.getDeliveryType().cloudinaryValue(),
+                                    "expires_at", expiresAt.getEpochSecond()));
             return URI.create(url);
         } catch (Exception ex) {
             throw new MediaStorageUnavailableException("Cloudinary protected URL generation failed", ex);
@@ -117,8 +129,13 @@ public class CloudinaryMediaStorageProvider implements MediaStorageProvider {
         }
         requireConfigured();
         try {
-            var url = client.cloudinary().url().secure(true).resourceType("video")
-                    .type("authenticated").format("wav").signed(true);
+            var url = client.cloudinary()
+                    .url()
+                    .secure(true)
+                    .resourceType("video")
+                    .type("authenticated")
+                    .format("wav")
+                    .signed(true);
             if (storage.getVersion() != null) url.version(storage.getVersion());
             return URI.create(url.generate(storage.getPublicId()));
         } catch (Exception ex) {
@@ -130,22 +147,29 @@ public class CloudinaryMediaStorageProvider implements MediaStorageProvider {
     public void destroy(MediaStorageMetadataVo storage) {
         requireConfigured();
         try {
-            client.cloudinary().uploader().destroy(storage.getPublicId(), Map.of(
-                    "resource_type", storage.getResourceType().cloudinaryValue(),
-                    "type", storage.getDeliveryType().cloudinaryValue(),
-                    "invalidate", true));
+            client.cloudinary()
+                    .uploader()
+                    .destroy(
+                            storage.getPublicId(),
+                            Map.of(
+                                    "resource_type", storage.getResourceType().cloudinaryValue(),
+                                    "type", storage.getDeliveryType().cloudinaryValue(),
+                                    "invalidate", true));
         } catch (Exception ex) {
             throw new MediaStorageUnavailableException("Cloudinary compensation cleanup failed", ex);
         }
     }
 
-    private void cleanupPartialUpload(String publicId, MediaResourceType resourceType,
-                                      MediaDeliveryType deliveryType) {
+    private void cleanupPartialUpload(String publicId, MediaResourceType resourceType, MediaDeliveryType deliveryType) {
         try {
-            client.cloudinary().uploader().destroy(publicId, Map.of(
-                    "resource_type", resourceType.cloudinaryValue(),
-                    "type", deliveryType.cloudinaryValue(),
-                    "invalidate", true));
+            client.cloudinary()
+                    .uploader()
+                    .destroy(
+                            publicId,
+                            Map.of(
+                                    "resource_type", resourceType.cloudinaryValue(),
+                                    "type", deliveryType.cloudinaryValue(),
+                                    "invalidate", true));
         } catch (Exception cleanupFailure) {
             log.warn("Cloudinary partial-upload cleanup failed for publicId={}", publicId, cleanupFailure);
         }

@@ -1,12 +1,12 @@
 package fit.iuh.engolearn.microskill.model;
 
-import fit.iuh.engolearn.shared.BaseDocument;
 import fit.iuh.engolearn.microskill.model.enums.*;
+import fit.iuh.engolearn.shared.BaseDocument;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
-import org.springframework.data.mongodb.core.index.Indexed;
 
 @Document("micro_skills")
 @Getter

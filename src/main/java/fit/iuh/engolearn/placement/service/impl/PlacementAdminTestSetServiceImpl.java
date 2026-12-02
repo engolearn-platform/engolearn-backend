@@ -17,6 +17,7 @@ import fit.iuh.engolearn.placement.repository.PlacementAdminTestSetRepository;
 import fit.iuh.engolearn.placement.repository.PlacementQuestionRepository;
 import fit.iuh.engolearn.placement.service.PlacementAdminQuestionMedia;
 import fit.iuh.engolearn.placement.service.PlacementAdminTestSetService;
+import fit.iuh.engolearn.placement.service.PlacementAudioDelivery;
 import fit.iuh.engolearn.placement.service.PlacementTestSetSnapshotFactory;
 import fit.iuh.engolearn.placement.service.PlacementTransactionExecutor;
 import java.time.Clock;
@@ -35,9 +36,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import fit.iuh.engolearn.placement.service.PlacementAudioDelivery;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Service;
 
 @Service
 @PreAuthorize("hasRole('ADMIN')")
@@ -55,7 +55,9 @@ public class PlacementAdminTestSetServiceImpl implements PlacementAdminTestSetSe
     @Override
     public PlacementAdminTestSetPageResponse list(String search, PlacementTestSetStatus status, int page, int size) {
         var result = sets.list(search, status, page, size);
-        var items = result.items().stream().map(set -> PlacementAdminTestSetMapper.toResponse(set, List.of())).toList();
+        var items = result.items().stream()
+                .map(set -> PlacementAdminTestSetMapper.toResponse(set, List.of()))
+                .toList();
         return new PlacementAdminTestSetPageResponse(items, result.total(), page, size);
     }
 
@@ -72,8 +74,8 @@ public class PlacementAdminTestSetServiceImpl implements PlacementAdminTestSetSe
     public PlacementAdminTestSetResponse create(CreatePlacementTestSetRequest request) {
         String id = UUID.randomUUID().toString();
         String code = "PLT-" + id.replace("-", "").substring(0, 12).toUpperCase(Locale.ROOT);
-        return PlacementAdminTestSetMapper.toResponse(insertDraft(id, code, request.name().strip(), 1, List.of()),
-                List.of());
+        return PlacementAdminTestSetMapper.toResponse(
+                insertDraft(id, code, request.name().strip(), 1, List.of()), List.of());
     }
 
     @Override
@@ -82,8 +84,9 @@ public class PlacementAdminTestSetServiceImpl implements PlacementAdminTestSetSe
         List<PlacementQuestion> ordered = requireOrderedQuestions(request.questionIds());
         validateDraftSelection(ordered, Set.copyOf(draft.orderedQuestionIds()));
         List<QuestionResponse> preview = liveSnapshot(ordered);
-        PlacementTestSet saved = sets.saveDraft(id, request.revision(), request.name().strip(), request.questionIds(),
-                placementClock.instant()).orElseThrow(PlacementAdminTestSetServiceImpl::staleRevision);
+        PlacementTestSet saved = sets.saveDraft(
+                        id, request.revision(), request.name().strip(), request.questionIds(), placementClock.instant())
+                .orElseThrow(PlacementAdminTestSetServiceImpl::staleRevision);
         return PlacementAdminTestSetMapper.toResponse(saved, preview);
     }
 
@@ -93,7 +96,8 @@ public class PlacementAdminTestSetServiceImpl implements PlacementAdminTestSetSe
         return transactions.execute(() -> {
             // The transaction executor can retry after an ambiguous commit outcome.
             PlacementTestSet previousResult = publication.get();
-            if (previousResult != null && sets.findById(id).filter(previousResult::equals).isPresent()) {
+            if (previousResult != null
+                    && sets.findById(id).filter(previousResult::equals).isPresent()) {
                 return snapshot(previousResult);
             }
             PlacementTestSet draft = requireEditableDraft(id, request.revision());
@@ -112,13 +116,22 @@ public class PlacementAdminTestSetServiceImpl implements PlacementAdminTestSetSe
                 }
             }
             PlacementTestSet assembled = assemble(draft, request.name().strip(), ordered);
-            ordered.stream().sorted(Comparator.comparing(PlacementQuestion::getId)).forEach(question -> {
-                if (!sets.guardActiveQuestion(question)) {
-                    throw conflict("PLACEMENT_TEST_SET_QUESTION_CHANGED", "A selected question changed during publication");
-                }
-            });
-            PlacementTestSet published = sets.publish(id, request.revision(), assembled.getName(), request.questionIds(),
-                    assembled.getItems(), placementClock.instant())
+            ordered.stream()
+                    .sorted(Comparator.comparing(PlacementQuestion::getId))
+                    .forEach(question -> {
+                        if (!sets.guardActiveQuestion(question)) {
+                            throw conflict(
+                                    "PLACEMENT_TEST_SET_QUESTION_CHANGED",
+                                    "A selected question changed during publication");
+                        }
+                    });
+            PlacementTestSet published = sets.publish(
+                            id,
+                            request.revision(),
+                            assembled.getName(),
+                            request.questionIds(),
+                            assembled.getItems(),
+                            placementClock.instant())
                     .orElseThrow(PlacementAdminTestSetServiceImpl::staleRevision);
             publication.set(published);
             return snapshot(published);
@@ -136,8 +149,12 @@ public class PlacementAdminTestSetServiceImpl implements PlacementAdminTestSetSe
         }
         List<String> ids = source.orderedQuestionIds();
         List<QuestionResponse> preview = liveSnapshot(orderedQuestions(ids));
-        PlacementTestSet draft = insertDraft(UUID.randomUUID().toString(), source.getCode(), source.getName(),
-                sets.latestVersion(source.getCode()) + 1, ids);
+        PlacementTestSet draft = insertDraft(
+                UUID.randomUUID().toString(),
+                source.getCode(),
+                source.getName(),
+                sets.latestVersion(source.getCode()) + 1,
+                ids);
         return PlacementAdminTestSetMapper.toResponse(draft, preview);
     }
 
@@ -161,17 +178,26 @@ public class PlacementAdminTestSetServiceImpl implements PlacementAdminTestSetSe
     private PlacementTestSet insertDraft(String id, String code, String name, int version, List<String> questionIds) {
         Instant now = placementClock.instant();
         try {
-            return sets.insert(PlacementTestSet.builder().id(id).code(code).name(name).version(version)
-                    .status(PlacementTestSetStatus.DRAFT).questionIds(questionIds).revision(0)
-                    .createdAt(now).updatedAt(now).build());
+            return sets.insert(PlacementTestSet.builder()
+                    .id(id)
+                    .code(code)
+                    .name(name)
+                    .version(version)
+                    .status(PlacementTestSetStatus.DRAFT)
+                    .questionIds(questionIds)
+                    .revision(0)
+                    .createdAt(now)
+                    .updatedAt(now)
+                    .build());
         } catch (DuplicateKeyException exception) {
             throw conflict("PLACEMENT_TEST_SET_VERSION_EXISTS", "A draft or version with this code already exists");
         }
     }
 
     private PlacementTestSet requireSet(String id) {
-        return sets.findById(id).orElseThrow(() -> new PlacementRequestException(HttpStatus.NOT_FOUND,
-                "PLACEMENT_TEST_SET_NOT_FOUND", "Test set does not exist"));
+        return sets.findById(id)
+                .orElseThrow(() -> new PlacementRequestException(
+                        HttpStatus.NOT_FOUND, "PLACEMENT_TEST_SET_NOT_FOUND", "Test set does not exist"));
     }
 
     private PlacementTestSet requireEditableDraft(String id, long revision) {
@@ -181,7 +207,9 @@ public class PlacementAdminTestSetServiceImpl implements PlacementAdminTestSetSe
             throw conflict("PLACEMENT_TEST_SET_NOT_DRAFT", "Only a draft can be edited, published or deleted");
         }
         if (PlacementLegacySeed.matches(set) || sets.hasAttempts(set)) {
-            throw conflict("PLACEMENT_TEST_SET_SNAPSHOT_PROTECTED", "This test set snapshot is preserved for learner attempts");
+            throw conflict(
+                    "PLACEMENT_TEST_SET_SNAPSHOT_PROTECTED",
+                    "This test set snapshot is preserved for learner attempts");
         }
         return set;
     }
@@ -219,8 +247,13 @@ public class PlacementAdminTestSetServiceImpl implements PlacementAdminTestSetSe
 
     private static PlacementTestSet assemble(PlacementTestSet draft, String name, List<PlacementQuestion> ordered) {
         try {
-            return PlacementTestSetSnapshotFactory.assemble(draft.getId(), draft.getCode(), name, draft.getVersion(),
-                    PlacementTestSetStatus.PUBLISHED, ordered);
+            return PlacementTestSetSnapshotFactory.assemble(
+                    draft.getId(),
+                    draft.getCode(),
+                    name,
+                    draft.getVersion(),
+                    PlacementTestSetStatus.PUBLISHED,
+                    ordered);
         } catch (IllegalArgumentException exception) {
             throw invalid(exception.getMessage());
         }
@@ -228,13 +261,18 @@ public class PlacementAdminTestSetServiceImpl implements PlacementAdminTestSetSe
 
     private PlacementAdminTestSetResponse snapshot(PlacementTestSet set) {
         PlacementQuestionStatus status = set.getStatus() == PlacementTestSetStatus.DRAFT
-                ? PlacementQuestionStatus.DRAFT : PlacementQuestionStatus.ACTIVE;
-        return PlacementAdminTestSetMapper.toResponse(set, audioDelivery.prepare(set).orderedItems().stream()
-                .map(item -> PlacementAdminTestSetMapper.snapshotQuestion(item, status)).toList());
+                ? PlacementQuestionStatus.DRAFT
+                : PlacementQuestionStatus.ACTIVE;
+        return PlacementAdminTestSetMapper.toResponse(
+                set,
+                audioDelivery.prepare(set).orderedItems().stream()
+                        .map(item -> PlacementAdminTestSetMapper.snapshotQuestion(item, status))
+                        .toList());
     }
 
     private List<QuestionResponse> liveSnapshot(List<PlacementQuestion> ordered) {
-        return ordered.stream().map(question -> PlacementAdminTestSetMapper.liveQuestion(question, media.resolve(question)))
+        return ordered.stream()
+                .map(question -> PlacementAdminTestSetMapper.liveQuestion(question, media.resolve(question)))
                 .toList();
     }
 

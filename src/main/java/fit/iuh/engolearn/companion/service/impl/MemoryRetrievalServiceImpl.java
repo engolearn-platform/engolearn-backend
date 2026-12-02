@@ -1,13 +1,13 @@
 package fit.iuh.engolearn.companion.service.impl;
 
+import fit.iuh.engolearn.companion.config.CompanionMemoryProperties;
 import fit.iuh.engolearn.companion.model.enums.MemoryRetrievalMode;
 import fit.iuh.engolearn.companion.service.CompanionMemoryService;
 import fit.iuh.engolearn.companion.service.MemoryEmbeddingService;
-import fit.iuh.engolearn.companion.service.MemoryVectorDocument;
 import fit.iuh.engolearn.companion.service.MemoryRetrievalResult;
 import fit.iuh.engolearn.companion.service.MemoryRetrievalService;
+import fit.iuh.engolearn.companion.service.MemoryVectorDocument;
 import fit.iuh.engolearn.companion.service.MemoryVectorStore;
-import fit.iuh.engolearn.companion.config.CompanionMemoryProperties;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -40,21 +40,27 @@ public class MemoryRetrievalServiceImpl implements MemoryRetrievalService {
             List<Float> queryVector = embeddings.embedQuery(query, budget);
             budget = requestBudget(deadline);
             if (budget.isZero()) return result(selected.values());
-            List<MemoryVectorStore.VectorMatch> matches = vectors.search(queryVector, learnerId, properties.getTopK(), budget);
-            List<String> ids = matches.stream().filter(match -> learnerId.equals(match.learnerId()))
-                    .map(MemoryVectorStore.VectorMatch::pointId).distinct().toList();
+            List<MemoryVectorStore.VectorMatch> matches =
+                    vectors.search(queryVector, learnerId, properties.getTopK(), budget);
+            List<String> ids = matches.stream()
+                    .filter(match -> learnerId.equals(match.learnerId()))
+                    .map(MemoryVectorStore.VectorMatch::pointId)
+                    .distinct()
+                    .toList();
             Map<String, MemoryVectorDocument> current = new LinkedHashMap<>();
             memories.findCurrentByIds(learnerId, ids).forEach(memory -> current.put(memory.id(), memory));
             for (MemoryVectorStore.VectorMatch match : matches) {
                 MemoryVectorDocument memory = current.get(match.pointId());
-                if (memory != null && memory.version() == match.version()
+                if (memory != null
+                        && memory.version() == match.version()
                         && memory.retrievalMode() == MemoryRetrievalMode.RELEVANT) {
                     selected.putIfAbsent(memory.id(), memory);
                 }
             }
         } catch (RuntimeException failure) {
             // Existing ALWAYS_ON records remain usable while the derived vector index is unavailable.
-            log.debug("Relevant memory retrieval degraded: {}", failure.getClass().getSimpleName());
+            log.debug(
+                    "Relevant memory retrieval degraded: {}", failure.getClass().getSimpleName());
         }
         return result(selected.values());
     }

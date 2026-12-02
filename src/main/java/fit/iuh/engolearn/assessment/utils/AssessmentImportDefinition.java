@@ -1,14 +1,15 @@
 package fit.iuh.engolearn.assessment.utils;
 
-import fit.iuh.engolearn.assessment.contract.AssessmentSkillCatalog;
+import static fit.iuh.engolearn.assessment.utils.AssessmentWorkbook.invalid;
 
-import fit.iuh.engolearn.assessment.service.AssessmentMicroSkillCatalog;
-import fit.iuh.engolearn.assessment.exception.AssessmentException;
+import fit.iuh.engolearn.assessment.contract.AssessmentSkillCatalog;
 import fit.iuh.engolearn.assessment.dto.request.AssessmentImportAudio;
 import fit.iuh.engolearn.assessment.dto.request.DraftContentRequest;
+import fit.iuh.engolearn.assessment.exception.AssessmentException;
 import fit.iuh.engolearn.assessment.model.AssessmentTimeline;
 import fit.iuh.engolearn.assessment.model.enums.AssessmentSection;
 import fit.iuh.engolearn.assessment.model.enums.AssessmentUnitKind;
+import fit.iuh.engolearn.assessment.service.AssessmentMicroSkillCatalog;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -17,34 +18,60 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import static fit.iuh.engolearn.assessment.utils.AssessmentWorkbook.invalid;
-
-public record AssessmentImportDefinition(String series, String name, DraftContentRequest content,
-                                         Map<Integer, String> audioFiles, String soundCheckFile,
-                                         Map<String, AssessmentImportAudio> manifest) {
+public record AssessmentImportDefinition(
+        String series,
+        String name,
+        DraftContentRequest content,
+        Map<Integer, String> audioFiles,
+        String soundCheckFile,
+        Map<String, AssessmentImportAudio> manifest) {
     private static final String FILE = "(?i)[a-z0-9][a-z0-9_.-]{0,118}\\.wav";
 
-    public static boolean validFileName(String name) { return name != null && name.matches(FILE); }
+    public static boolean validFileName(String name) {
+        return name != null && name.matches(FILE);
+    }
 
-    public static AssessmentImportDefinition read(byte[] workbook, List<AssessmentImportAudio> files,
-                                                 List<AssessmentMicroSkillCatalog.Entry> catalog, String exampleSeries) {
+    public static AssessmentImportDefinition read(
+            byte[] workbook,
+            List<AssessmentImportAudio> files,
+            List<AssessmentMicroSkillCatalog.Entry> catalog,
+            String exampleSeries) {
         var sheets = AssessmentWorkbook.read(workbook, List.of("De", "Phan", "Cau"));
-        var metadata = data(sheets, "De", List.of("MaDe", "TenDe", "AmThuWav"), 1).getFirst();
+        var metadata =
+                data(sheets, "De", List.of("MaDe", "TenDe", "AmThuWav"), 1).getFirst();
         String metaAt = at("De", metadata);
         String series = text(metadata, 0, 80, metaAt, "MaDe", true);
         if (!series.matches("[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}")) throw invalid(metaAt + "MaDe chứa ký tự không hợp lệ.");
         if (series.equalsIgnoreCase(exampleSeries)) {
-            throw new AssessmentException(409, "IMPORT_EXAMPLE_SERIES",
+            throw new AssessmentException(
+                    409,
+                    "IMPORT_EXAMPLE_SERIES",
                     "Mã " + series + " thuộc đề mẫu. Đổi mã ở ô MaDe trong trang De để tạo đề mới.");
         }
         String name = text(metadata, 1, 180, metaAt, "TenDe", true);
         String soundCheck = metadata.cell(2);
         var manifest = manifest(files);
         var units = data(sheets, "Phan", List.of("Phan", "Loai", "DoanDoc", "TepWav"), 26);
-        var rows = data(sheets, "Cau", List.of("Cau", "Phan", "Muc", "MaKyNang", "NoiDung",
-                "A", "B", "C", "D", "DapAn", "GiaiThich", "Transcript"), 50);
+        var rows = data(
+                sheets,
+                "Cau",
+                List.of(
+                        "Cau",
+                        "Phan",
+                        "Muc",
+                        "MaKyNang",
+                        "NoiDung",
+                        "A",
+                        "B",
+                        "C",
+                        "D",
+                        "DapAn",
+                        "GiaiThich",
+                        "Transcript"),
+                50);
         var definitions = new HashMap<String, AssessmentMicroSkillCatalog.Entry>();
-        catalog.stream().filter(AssessmentMicroSkillCatalog.Entry::active)
+        catalog.stream()
+                .filter(AssessmentMicroSkillCatalog.Entry::active)
                 .forEach(entry -> definitions.put(entry.code(), entry));
         Map<String, DraftContentRequest.Skill> skills = new LinkedHashMap<>();
         List<DraftContentRequest.Unit> content = new ArrayList<>();
@@ -63,8 +90,12 @@ public record AssessmentImportDefinition(String series, String name, DraftConten
             String filename = row.cell(3);
             String hash = null;
             if (listening) {
-                hash = audio(filename, selectedFiles, manifest, place, index < 10
-                        ? AssessmentTimeline.listeningSingleAudioLimitSeconds() : 120);
+                hash = audio(
+                        filename,
+                        selectedFiles,
+                        manifest,
+                        place,
+                        index < 10 ? AssessmentTimeline.listeningSingleAudioLimitSeconds() : 120);
                 audioFiles.put(index, filename);
             } else if (!filename.isEmpty()) {
                 throw invalid(place + "phần Đọc không dùng WAV.");
@@ -78,14 +109,16 @@ public record AssessmentImportDefinition(String series, String name, DraftConten
                 order(q, 0, questionIndex, questionAt, "Cau");
                 order(q, 1, index + 1, questionAt, "Phan");
                 String level = q.cell(2);
-                if (!List.of("A1", "A2", "B1", "B2").contains(level)) throw invalid(questionAt + "Muc phải là A1, A2, B1 hoặc B2.");
+                if (!List.of("A1", "A2", "B1", "B2").contains(level))
+                    throw invalid(questionAt + "Muc phải là A1, A2, B1 hoặc B2.");
                 String code = q.cell(3);
                 var skill = definitions.get(AssessmentSkillCatalog.canonicalCode(code));
                 var section = listening ? AssessmentSection.LISTENING : AssessmentSection.READING;
                 if (skill == null || !section.name().equals(skill.section())) {
                     throw invalid(questionAt + "MaKyNang " + code + " phải đang dùng trong nhóm " + section + ".");
                 }
-                skills.putIfAbsent(skill.code(), new DraftContentRequest.Skill(skill.code(), skill.label(), null, section));
+                skills.putIfAbsent(
+                        skill.code(), new DraftContentRequest.Skill(skill.code(), skill.label(), null, section));
                 String prompt = text(q, 4, 2000, questionAt, "NoiDung", true);
                 var options = new ArrayList<String>();
                 for (int option = 0; option < 4; option++) {
@@ -93,7 +126,12 @@ public record AssessmentImportDefinition(String series, String name, DraftConten
                 }
                 String answer = q.cell(9).toUpperCase(Locale.ROOT);
                 if (!answer.matches("[A-D]")) throw invalid(questionAt + "DapAn phải là A, B, C hoặc D.");
-                questions.add(new DraftContentRequest.Question(level, skill.code(), prompt, options, answer.charAt(0) - 'A',
+                questions.add(new DraftContentRequest.Question(
+                        level,
+                        skill.code(),
+                        prompt,
+                        options,
+                        answer.charAt(0) - 'A',
                         text(q, 10, 2000, questionAt, "GiaiThich", true),
                         text(q, 11, 4000, questionAt, "Transcript", listening)));
             }
@@ -108,11 +146,18 @@ public record AssessmentImportDefinition(String series, String name, DraftConten
             audio(soundCheck, selectedFiles, manifest, metaAt + "AmThuWav: ", 50);
         }
         if (!selectedFiles.equals(manifest.keySet())) {
-            var extra = manifest.keySet().stream().filter(file -> !selectedFiles.contains(file)).toList();
+            var extra = manifest.keySet().stream()
+                    .filter(file -> !selectedFiles.contains(file))
+                    .toList();
             throw invalid("WAV không được tham chiếu trong De hoặc Phan: " + String.join(", ", extra) + ".");
         }
-        return new AssessmentImportDefinition(series, name, new DraftContentRequest("import", name,
-                List.copyOf(skills.values()), content), audioFiles, soundCheck.isEmpty() ? null : soundCheck, manifest);
+        return new AssessmentImportDefinition(
+                series,
+                name,
+                new DraftContentRequest("import", name, List.copyOf(skills.values()), content),
+                audioFiles,
+                soundCheck.isEmpty() ? null : soundCheck,
+                manifest);
     }
 
     private static Map<String, AssessmentImportAudio> manifest(List<AssessmentImportAudio> files) {
@@ -120,8 +165,13 @@ public record AssessmentImportDefinition(String series, String name, DraftConten
         var names = new LinkedHashMap<String, AssessmentImportAudio>();
         var digests = new HashSet<String>();
         for (var file : files) {
-            if (file == null || !validFileName(file.name()) || file.sha256() == null || !file.sha256().matches("[a-f0-9]{64}")
-                    || !Double.isFinite(file.seconds()) || file.seconds() <= 0 || file.seconds() > 120) {
+            if (file == null
+                    || !validFileName(file.name())
+                    || file.sha256() == null
+                    || !file.sha256().matches("[a-f0-9]{64}")
+                    || !Double.isFinite(file.seconds())
+                    || file.seconds() <= 0
+                    || file.seconds() > 120) {
                 throw invalid("WAV không hợp lệ: " + (file == null ? "" : file.name()) + ".");
             }
             String name = file.name().toLowerCase(Locale.ROOT);
@@ -131,8 +181,8 @@ public record AssessmentImportDefinition(String series, String name, DraftConten
         return names;
     }
 
-    private static String audio(String name, HashSet<String> used, Map<String, AssessmentImportAudio> manifest,
-                                String place, int limit) {
+    private static String audio(
+            String name, HashSet<String> used, Map<String, AssessmentImportAudio> manifest, String place, int limit) {
         if (!validFileName(name)) throw invalid(place + "nhập tên tệp .wav đã chọn.");
         String key = name.toLowerCase(Locale.ROOT);
         var asset = manifest.get(key);
@@ -142,8 +192,8 @@ public record AssessmentImportDefinition(String series, String name, DraftConten
         return asset.sha256();
     }
 
-    private static List<AssessmentWorkbook.Row> data(Map<String, List<AssessmentWorkbook.Row>> sheets, String name,
-                                                      List<String> header, int count) {
+    private static List<AssessmentWorkbook.Row> data(
+            Map<String, List<AssessmentWorkbook.Row>> sheets, String name, List<String> header, int count) {
         var rows = sheets.get(name);
         if (rows.isEmpty() || rows.getFirst().line() != 1) throw invalid("Sheet " + name + " thiếu dòng tiêu đề.");
         for (int i = 0; i < header.size(); i++) {
@@ -170,10 +220,12 @@ public record AssessmentImportDefinition(String series, String name, DraftConten
     }
 
     private static void order(AssessmentWorkbook.Row row, int i, int expected, String place, String field) {
-        if (!String.valueOf(expected).equals(row.cell(i))) throw invalid(place + field + " phải bằng " + expected + ".");
+        if (!String.valueOf(expected).equals(row.cell(i)))
+            throw invalid(place + field + " phải bằng " + expected + ".");
     }
 
-    private static String text(AssessmentWorkbook.Row row, int i, int max, String place, String field, boolean required) {
+    private static String text(
+            AssessmentWorkbook.Row row, int i, int max, String place, String field, boolean required) {
         String value = row.cell(i);
         if (required && value.isEmpty()) throw invalid(place + "thiếu " + field + ".");
         if (value.length() > max) throw invalid(place + field + " vượt " + max + " ký tự.");

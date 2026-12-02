@@ -1,11 +1,18 @@
 package fit.iuh.engolearn.topic.service.impl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+import fit.iuh.engolearn.media.contract.MediaManagement;
 import fit.iuh.engolearn.topic.exception.TopicMutationValidationException;
 import fit.iuh.engolearn.topic.model.Topic;
 import fit.iuh.engolearn.topic.model.enums.TopicMediaKind;
 import fit.iuh.engolearn.topic.model.vo.TopicMediaReferenceVo;
 import fit.iuh.engolearn.topic.repository.TopicRepository;
-import fit.iuh.engolearn.media.contract.MediaManagement;
+import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -14,22 +21,19 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 
-import java.util.List;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
-
 @ExtendWith(MockitoExtension.class)
 class TopicMediaServiceImplTest {
     private static final String IMAGE_ID = "4f33a9e6-9331-4713-a9cb-104f8e4c2117";
     private static final String AUDIO_ID = "1cdd8f4a-a66a-4331-96db-8278aa0a4019";
 
-    @Mock private MediaManagement media;
-    @Mock private TopicRepository topics;
-    @Mock private MongoTemplate mongo;
+    @Mock
+    private MediaManagement media;
+
+    @Mock
+    private TopicRepository topics;
+
+    @Mock
+    private MongoTemplate mongo;
 
     private TopicMediaServiceImpl service;
 
@@ -50,7 +54,8 @@ class TopicMediaServiceImplTest {
                 .isInstanceOf(TopicMutationValidationException.class);
         assertThatThrownBy(() -> service.validateAudioReference(topic, "topic-media:topic-2:" + AUDIO_ID))
                 .isInstanceOf(TopicMutationValidationException.class);
-        assertThat(service.isReference(topic, "topic-media:topic-1:" + IMAGE_ID, TopicMediaKind.IMAGE)).isTrue();
+        assertThat(service.isReference(topic, "topic-media:topic-1:" + IMAGE_ID, TopicMediaKind.IMAGE))
+                .isTrue();
     }
 
     @Test
@@ -68,8 +73,11 @@ class TopicMediaServiceImplTest {
     }
 
     private static Topic topic(String id) {
-        return Topic.builder().id(id).mediaReferences(List.of(
-                new TopicMediaReferenceVo(IMAGE_ID, TopicMediaKind.IMAGE),
-                new TopicMediaReferenceVo(AUDIO_ID, TopicMediaKind.AUDIO))).build();
+        return Topic.builder()
+                .id(id)
+                .mediaReferences(List.of(
+                        new TopicMediaReferenceVo(IMAGE_ID, TopicMediaKind.IMAGE),
+                        new TopicMediaReferenceVo(AUDIO_ID, TopicMediaKind.AUDIO)))
+                .build();
     }
 }

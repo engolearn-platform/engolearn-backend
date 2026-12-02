@@ -38,7 +38,8 @@ final class MediaWavDeliveryVerifier {
             request = HttpRequest.newBuilder(uri)
                     .timeout(timeout)
                     .header("Accept-Encoding", "identity")
-                    .GET().build();
+                    .GET()
+                    .build();
         } catch (IllegalArgumentException ex) {
             throw unavailable("Provider did not return an HTTP WAV delivery URL");
         }
@@ -47,7 +48,8 @@ final class MediaWavDeliveryVerifier {
             return new DigestSubscriber(expectedBytes, retainBytes);
         });
         try {
-            var verified = download.get(timeout.toMillis(), TimeUnit.MILLISECONDS).body();
+            var verified =
+                    download.get(timeout.toMillis(), TimeUnit.MILLISECONDS).body();
             if (!MessageDigest.isEqual(expectedDigest, verified.digest())) {
                 throw unavailable("Delivered WAV does not match its registered SHA-256");
             }
@@ -84,7 +86,8 @@ final class MediaWavDeliveryVerifier {
             throw unavailable("WAV delivery did not return the original bytes");
         }
         List<String> lengths = headers.allValues("Content-Length");
-        if (lengths.size() > 1 || (!lengths.isEmpty() && !Long.toString(expectedBytes).equals(lengths.getFirst()))) {
+        if (lengths.size() > 1
+                || (!lengths.isEmpty() && !Long.toString(expectedBytes).equals(lengths.getFirst()))) {
             throw unavailable("WAV delivery length does not match the registered size");
         }
     }
@@ -121,7 +124,10 @@ final class MediaWavDeliveryVerifier {
             }
         }
 
-        @Override public CompletionStage<DownloadedWav> getBody() { return result; }
+        @Override
+        public CompletionStage<DownloadedWav> getBody() {
+            return result;
+        }
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
@@ -145,7 +151,10 @@ final class MediaWavDeliveryVerifier {
             subscription.request(1);
         }
 
-        @Override public void onError(Throwable error) { result.completeExceptionally(error); }
+        @Override
+        public void onError(Throwable error) {
+            result.completeExceptionally(error);
+        }
 
         @Override
         public void onComplete() {

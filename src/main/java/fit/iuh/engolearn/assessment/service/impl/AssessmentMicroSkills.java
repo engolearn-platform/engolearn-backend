@@ -20,8 +20,7 @@ class AssessmentMicroSkills implements AssessmentMicroSkillCatalog {
 
     @Override
     public List<Entry> list() {
-        var definitions = catalog.list().stream()
-                .collect(Collectors.toMap(MicroSkillDto::code, Function.identity()));
+        var definitions = catalog.list().stream().collect(Collectors.toMap(MicroSkillDto::code, Function.identity()));
         return Arrays.stream(AssessmentSkillCatalog.values())
                 .flatMap(mapping -> entry(mapping, definitions.get(mapping.code())).stream())
                 .toList();
@@ -30,15 +29,21 @@ class AssessmentMicroSkills implements AssessmentMicroSkillCatalog {
     @Override
     public Entry retainActive(String code) {
         return AssessmentSkillCatalog.find(code)
-                .flatMap(mapping -> catalog.retainActive(mapping.learningPathName()).flatMap(skill -> entry(mapping, skill)))
-                .orElseThrow(() -> new AssessmentException(422, "MICRO_SKILL_UNAVAILABLE",
+                .flatMap(mapping ->
+                        catalog.retainActive(mapping.learningPathName()).flatMap(skill -> entry(mapping, skill)))
+                .orElseThrow(() -> new AssessmentException(
+                        422,
+                        "MICRO_SKILL_UNAVAILABLE",
                         "Kỹ năng " + code + " chưa có trong danh mục chung, đã ngừng dùng hoặc sai nhóm."));
     }
 
     private static Optional<Entry> entry(AssessmentSkillCatalog mapping, MicroSkillDto skill) {
-        if (skill == null || !mapping.code().equals(skill.code())
-                || !mapping.learningPathName().equals(skill.canonicalName()) || !mapping.section().equals(skill.skill())
-                || skill.displayNameVi() == null || skill.displayNameVi().isBlank()) {
+        if (skill == null
+                || !mapping.code().equals(skill.code())
+                || !mapping.learningPathName().equals(skill.canonicalName())
+                || !mapping.section().equals(skill.skill())
+                || skill.displayNameVi() == null
+                || skill.displayNameVi().isBlank()) {
             return Optional.empty();
         }
         return Optional.of(new Entry(mapping.code(), skill.displayNameVi(), mapping.section(), skill.active()));

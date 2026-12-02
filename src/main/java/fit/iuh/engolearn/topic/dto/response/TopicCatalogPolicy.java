@@ -9,8 +9,13 @@ public final class TopicCatalogPolicy {
         }
     }
 
-    public record ItemActions(Availability start, @com.fasterxml.jackson.annotation.JsonProperty("continue") Availability continueAction, Availability review,
-                              Availability retry, Availability resumeRetry, Availability restartRetry) {
+    public record ItemActions(
+            Availability start,
+            @com.fasterxml.jackson.annotation.JsonProperty("continue") Availability continueAction,
+            Availability review,
+            Availability retry,
+            Availability resumeRetry,
+            Availability restartRetry) {
         public static ItemActions anonymous() {
             Availability denied = Availability.signInRequired();
             return new ItemActions(denied, denied, denied, denied, denied, denied);
@@ -18,7 +23,10 @@ public final class TopicCatalogPolicy {
     }
 
     public record ProgressSummary(String status, int completedItemCount, int totalItemCount, int percent) {}
+
     public record Position(String stage, int itemIndex) {}
+
     public record AttemptReference(String attemptId, Position position) {}
+
     public record RetrySession(String retrySessionId) {}
 }

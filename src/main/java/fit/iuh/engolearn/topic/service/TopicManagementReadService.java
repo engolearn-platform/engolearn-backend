@@ -1,16 +1,15 @@
 package fit.iuh.engolearn.topic.service;
 
+import fit.iuh.engolearn.topic.contract.TopicManagementSummaryProvider;
+import fit.iuh.engolearn.topic.dto.request.TopicManagementListQuery;
 import fit.iuh.engolearn.topic.dto.response.TopicManagementItemDetail;
 import fit.iuh.engolearn.topic.dto.response.TopicManagementItemSummary;
 import fit.iuh.engolearn.topic.dto.response.TopicManagementListResponse;
 import fit.iuh.engolearn.topic.dto.response.TopicManagementResponse;
-import fit.iuh.engolearn.topic.dto.request.TopicManagementListQuery;
 import fit.iuh.engolearn.topic.model.TopicItemVersion;
-import fit.iuh.engolearn.topic.contract.TopicManagementSummaryProvider;
 import jakarta.validation.Valid;
-import org.springframework.validation.annotation.Validated;
-
 import java.util.List;
+import org.springframework.validation.annotation.Validated;
 
 @Validated
 public interface TopicManagementReadService extends TopicManagementSummaryProvider {

@@ -4,5 +4,6 @@ import fit.iuh.engolearn.learningpath.dto.response.QuestionPoolPassageReadinessR
 
 public interface QuestionPoolPassageReadinessService {
     QuestionPoolPassageReadinessResponse checkForQuestionPublication(String passageId);
+
     QuestionPoolPassageReadinessResponse check(String passageId);
 }

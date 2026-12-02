@@ -4,8 +4,12 @@ import fit.iuh.engolearn.learningpath.model.enums.QuestionReviewCheck;
 import java.util.List;
 
 public record QuestionPoolQuestionReadinessResponse(
-        String questionId, Integer revision, String status, boolean structurallyValid,
-        String passageId, Integer passageRevision,
+        String questionId,
+        Integer revision,
+        String status,
+        boolean structurallyValid,
+        String passageId,
+        Integer passageRevision,
         List<QuestionPoolQuestionReadinessIssueResponse> blockers,
         List<QuestionPoolQuestionReadinessIssueResponse> warnings,
         List<QuestionReviewCheck> requiredReviewChecks) {

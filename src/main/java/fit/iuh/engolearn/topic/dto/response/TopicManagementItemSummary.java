@@ -2,7 +2,6 @@ package fit.iuh.engolearn.topic.dto.response;
 
 import fit.iuh.engolearn.topic.model.enums.ChangeType;
 import fit.iuh.engolearn.topic.model.enums.ContentStatus;
-
 import java.time.Instant;
 
 public record TopicManagementItemSummary(
@@ -20,5 +19,4 @@ public record TopicManagementItemSummary(
         ChangeType changeType,
         Instant createdAt,
         Instant updatedAt,
-        Instant publishedAt) {
-}
+        Instant publishedAt) {}

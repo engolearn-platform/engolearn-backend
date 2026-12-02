@@ -1,5 +1,12 @@
 package fit.iuh.engolearn.media.service.impl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
+
 import fit.iuh.engolearn.media.contract.dto.UploadMediaCommandDto;
 import fit.iuh.engolearn.media.contract.enums.MediaAccessPolicy;
 import fit.iuh.engolearn.media.contract.exception.MediaNotFoundException;
@@ -13,22 +20,14 @@ import fit.iuh.engolearn.media.repository.MediaAssetRepository;
 import fit.iuh.engolearn.media.utils.MediaFileDescriptor;
 import fit.iuh.engolearn.media.utils.MediaStorageProvider;
 import fit.iuh.engolearn.shared.security.CurrentUserProvider;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.net.URI;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class MediaManagementImplTest {
 
@@ -43,8 +42,14 @@ class MediaManagementImplTest {
         storage = mock(MediaStorageProvider.class);
         currentUserProvider = mock(CurrentUserProvider.class);
         when(currentUserProvider.getCurrentUser()).thenReturn(Optional.empty());
-        media = new MediaManagementImpl(repository, storage, currentUserProvider,
-                1024 * 1024, 512 * 1024, Duration.ofSeconds(60), Duration.ofSeconds(8));
+        media = new MediaManagementImpl(
+                repository,
+                storage,
+                currentUserProvider,
+                1024 * 1024,
+                512 * 1024,
+                Duration.ofSeconds(60),
+                Duration.ofSeconds(8));
     }
 
     @Test
@@ -59,8 +64,12 @@ class MediaManagementImplTest {
                 });
 
         var result = media.upload(new UploadMediaCommandDto(
-                "TOPIC_IMAGE", MediaAccessPolicy.PUBLIC, "cover.png", "image/png",
-                png.length, new ByteArrayInputStream(png)));
+                "TOPIC_IMAGE",
+                MediaAccessPolicy.PUBLIC,
+                "cover.png",
+                "image/png",
+                png.length,
+                new ByteArrayInputStream(png)));
 
         assertThat(result.mediaId()).isNotBlank();
         assertThat(result.accessPolicy()).isEqualTo(MediaAccessPolicy.PUBLIC);
@@ -72,8 +81,12 @@ class MediaManagementImplTest {
 
     @Test
     void resolvesPublicMediaWithoutAnExpiry() {
-        MediaAsset asset = MediaAsset.builder().id("media-public").accessPolicy(MediaAccessPolicy.PUBLIC)
-                .contentType("image/png").storage(stored(MediaDeliveryType.UPLOAD, MediaResourceType.IMAGE)).build();
+        MediaAsset asset = MediaAsset.builder()
+                .id("media-public")
+                .accessPolicy(MediaAccessPolicy.PUBLIC)
+                .contentType("image/png")
+                .storage(stored(MediaDeliveryType.UPLOAD, MediaResourceType.IMAGE))
+                .build();
         when(repository.findById("media-public")).thenReturn(Optional.of(asset));
         when(storage.publicUrl(asset.getStorage())).thenReturn(URI.create("https://cdn.example/image.png"));
 
@@ -87,8 +100,12 @@ class MediaManagementImplTest {
 
     @Test
     void resolvesProtectedMediaWithTheConfiguredExpiry() {
-        MediaAsset asset = MediaAsset.builder().id("media-protected").accessPolicy(MediaAccessPolicy.PROTECTED)
-                .contentType("audio/mpeg").storage(stored(MediaDeliveryType.AUTHENTICATED, MediaResourceType.VIDEO)).build();
+        MediaAsset asset = MediaAsset.builder()
+                .id("media-protected")
+                .accessPolicy(MediaAccessPolicy.PROTECTED)
+                .contentType("audio/mpeg")
+                .storage(stored(MediaDeliveryType.AUTHENTICATED, MediaResourceType.VIDEO))
+                .build();
         when(repository.findById("media-protected")).thenReturn(Optional.of(asset));
         when(storage.privateDownloadUrl(eq(asset.getStorage()), any(Instant.class)))
                 .thenReturn(URI.create("https://api.cloudinary.com/private-audio"));
@@ -114,8 +131,12 @@ class MediaManagementImplTest {
         when(repository.save(any(MediaAsset.class))).thenThrow(new IllegalStateException("mongo unavailable"));
 
         assertThatThrownBy(() -> media.upload(new UploadMediaCommandDto(
-                "TOPIC_IMAGE", MediaAccessPolicy.PUBLIC, "cover.png", "image/png",
-                png.length, new ByteArrayInputStream(png))))
+                        "TOPIC_IMAGE",
+                        MediaAccessPolicy.PUBLIC,
+                        "cover.png",
+                        "image/png",
+                        png.length,
+                        new ByteArrayInputStream(png))))
                 .isInstanceOf(MediaStorageUnavailableException.class);
 
         verify(storage).destroy(stored);
@@ -132,8 +153,14 @@ class MediaManagementImplTest {
     }
 
     private static MediaStorageMetadataVo stored(MediaDeliveryType delivery, MediaResourceType resource) {
-        return MediaStorageMetadataVo.builder().provider(MediaProvider.CLOUDINARY).assetId("cloudinary-asset")
-                .publicId("engolearn/media/test").resourceType(resource).deliveryType(delivery)
-                .format(resource == MediaResourceType.IMAGE ? "png" : "mp3").version(123L).build();
+        return MediaStorageMetadataVo.builder()
+                .provider(MediaProvider.CLOUDINARY)
+                .assetId("cloudinary-asset")
+                .publicId("engolearn/media/test")
+                .resourceType(resource)
+                .deliveryType(delivery)
+                .format(resource == MediaResourceType.IMAGE ? "png" : "mp3")
+                .version(123L)
+                .build();
     }
 }

@@ -22,15 +22,19 @@ public class AssessmentRefundConsumer implements MessageConsumer {
 
     @Override
     public void consume(MessageEnvelopeDto envelope) {
-        if (!recipient().equals(envelope.recipient()) || envelope.schemaVersion() != 1
+        if (!recipient().equals(envelope.recipient())
+                || envelope.schemaVersion() != 1
                 || !"PREMIUM_PERIOD_REFUNDED".equals(envelope.messageType())) {
             throw new IllegalArgumentException("Unsupported Assessment refund message");
         }
         var event = mapper.readValue(envelope.payload(), PremiumPeriodRefundedEvent.class);
-        if (!envelope.aggregateId().equals(event.userId()) || event.policySnapshotId() == null
-                || event.policySnapshotId().isBlank() || event.effectiveAt() == null) {
+        if (!envelope.aggregateId().equals(event.userId())
+                || event.policySnapshotId() == null
+                || event.policySnapshotId().isBlank()
+                || event.effectiveAt() == null) {
             throw new IllegalArgumentException("Invalid Assessment refund correlation");
         }
-        revocation.revoke(event.userId(), AssessmentAccess.sourceKey("PREMIUM", event.policySnapshotId(), event.effectiveAt()));
+        revocation.revoke(
+                event.userId(), AssessmentAccess.sourceKey("PREMIUM", event.policySnapshotId(), event.effectiveAt()));
     }
 }

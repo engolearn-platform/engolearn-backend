@@ -4,11 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyMap;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import fit.iuh.engolearn.companion.config.CompanionMemoryProperties;
 import fit.iuh.engolearn.companion.model.CompanionMemory;
 import fit.iuh.engolearn.companion.model.enums.MemoryCategory;
 import fit.iuh.engolearn.companion.model.enums.MemoryRetrievalMode;
@@ -16,8 +16,6 @@ import fit.iuh.engolearn.companion.repository.CompanionMemoryRepository;
 import fit.iuh.engolearn.companion.service.CompanionMemoryCommitted;
 import fit.iuh.engolearn.companion.service.MemoryEmbeddingService;
 import fit.iuh.engolearn.companion.service.MemoryVectorStore;
-import fit.iuh.engolearn.companion.config.CompanionMemoryProperties;
-import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
@@ -41,17 +39,22 @@ class MemoryVectorSyncWorkerTest {
         CountDownLatch bothUpsertsCompleted = new CountDownLatch(2);
         AtomicInteger embeddingCalls = new AtomicInteger();
         doAnswer(invocation -> {
-            int call = embeddingCalls.incrementAndGet();
-            if (call == 1) {
-                firstEmbeddingStarted.countDown();
-                assertThat(releaseFirstEmbedding.await(2, TimeUnit.SECONDS)).isTrue();
-            }
-            return List.of(0.1f, 0.2f);
-        }).when(embeddings).embedDocument(any(), any());
+                    int call = embeddingCalls.incrementAndGet();
+                    if (call == 1) {
+                        firstEmbeddingStarted.countDown();
+                        assertThat(releaseFirstEmbedding.await(2, TimeUnit.SECONDS))
+                                .isTrue();
+                    }
+                    return List.of(0.1f, 0.2f);
+                })
+                .when(embeddings)
+                .embedDocument(any(), any());
         doAnswer(invocation -> {
-            bothUpsertsCompleted.countDown();
-            return null;
-        }).when(vectors).upsert(any(), anyList(), anyMap(), any());
+                    bothUpsertsCompleted.countDown();
+                    return null;
+                })
+                .when(vectors)
+                .upsert(any(), anyList(), anyMap(), any());
         MemoryVectorSyncWorker worker = new MemoryVectorSyncWorker(memories, embeddings, vectors, properties);
 
         try {
@@ -74,13 +77,19 @@ class MemoryVectorSyncWorkerTest {
         MemoryVectorStore vectors = mock(MemoryVectorStore.class);
         CompanionMemoryProperties properties = new CompanionMemoryProperties();
         var cleanup = fit.iuh.engolearn.companion.model.MemoryVectorCleanup.builder()
-                .pointId("forgotten-point").learnerId("learner-a").deletionVersion(2).retryState("FAILED").build();
+                .pointId("forgotten-point")
+                .learnerId("learner-a")
+                .deletionVersion(2)
+                .retryState("FAILED")
+                .build();
         when(memories.listVectorCleanupsForReconciliation(null, properties.getReconcilePageLimit()))
                 .thenReturn(List.of(cleanup));
         when(vectors.scroll(null, properties.getReconcilePageLimit(), properties.getRequestTimeout()))
                 .thenReturn(new MemoryVectorStore.VectorPage(List.of(), null));
-        org.mockito.Mockito.doThrow(new IllegalStateException("offline")).doNothing()
-                .when(vectors).delete("forgotten-point", properties.getRequestTimeout());
+        org.mockito.Mockito.doThrow(new IllegalStateException("offline"))
+                .doNothing()
+                .when(vectors)
+                .delete("forgotten-point", properties.getRequestTimeout());
         MemoryVectorSyncWorker worker = new MemoryVectorSyncWorker(memories, embeddings, vectors, properties);
         try {
             worker.reconcile();
@@ -94,8 +103,14 @@ class MemoryVectorSyncWorkerTest {
     }
 
     private static CompanionMemory memory(String id) {
-        return CompanionMemory.builder().id(id).learnerId("learner-a").category(MemoryCategory.FACT)
-                .content("I live in Hanoi.").retrievalMode(MemoryRetrievalMode.RELEVANT)
-                .version(1).vectorSyncState("PENDING").build();
+        return CompanionMemory.builder()
+                .id(id)
+                .learnerId("learner-a")
+                .category(MemoryCategory.FACT)
+                .content("I live in Hanoi.")
+                .retrievalMode(MemoryRetrievalMode.RELEVANT)
+                .version(1)
+                .vectorSyncState("PENDING")
+                .build();
     }
 }

@@ -27,7 +27,8 @@ public class UserAuthIndexRepository {
                 checkCounter(row, "admin_revision");
                 checkCounter(row, "session_epoch");
                 Object value = row.get("email");
-                if (!(value instanceof String email) || email.isBlank()
+                if (!(value instanceof String email)
+                        || email.isBlank()
                         || !email.equals(email.trim().toLowerCase(java.util.Locale.ROOT))) {
                     throw new IllegalStateException("Resolve noncanonical users.email values before startup");
                 }
@@ -36,11 +37,16 @@ public class UserAuthIndexRepository {
         var key = new org.bson.Document("email", 1);
         boolean equivalent = false;
         for (var index : collection.listIndexes()) {
-            if (key.equals(index.get("key")) && Boolean.TRUE.equals(index.get("unique"))
-                    && !Boolean.TRUE.equals(index.get("sparse")) && !index.containsKey("partialFilterExpression")
+            if (key.equals(index.get("key"))
+                    && Boolean.TRUE.equals(index.get("unique"))
+                    && !Boolean.TRUE.equals(index.get("sparse"))
+                    && !index.containsKey("partialFilterExpression")
                     && !index.containsKey("collation")) equivalent = true;
         }
-        if (!equivalent) mongo.indexOps("users").ensureIndex(new Index().on("email", Sort.Direction.ASC).unique().named("email"));
+        if (!equivalent)
+            mongo.indexOps("users")
+                    .ensureIndex(
+                            new Index().on("email", Sort.Direction.ASC).unique().named("email"));
         if (!mongo.collectionExists("user_management_audit")) mongo.createCollection("user_management_audit");
     }
 

@@ -1,9 +1,25 @@
 package fit.iuh.engolearn.config;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import fit.iuh.engolearn.learningpath.controller.LearningPathController;
-import fit.iuh.engolearn.learningpath.service.LearningPathService;
 import fit.iuh.engolearn.learningpath.dto.request.CreateLearningPathRequest;
 import fit.iuh.engolearn.learningpath.dto.request.SaveLearningPathAnswerDraftRequest;
+import fit.iuh.engolearn.learningpath.service.LearningPathService;
+import fit.iuh.engolearn.shared.enums.CefrLevel;
 import fit.iuh.engolearn.shared.enums.UserRole;
 import fit.iuh.engolearn.shared.security.impl.JwtTokenService;
 import fit.iuh.engolearn.shared.security.impl.SecurityContextCurrentUserProvider;
@@ -14,14 +30,13 @@ import fit.iuh.engolearn.topic.service.TopicLearningService;
 import fit.iuh.engolearn.user.controller.AuthController;
 import fit.iuh.engolearn.user.controller.UserProfileController;
 import fit.iuh.engolearn.user.dto.response.UserProfileResponse;
-import fit.iuh.engolearn.user.service.UserProfileService;
-import fit.iuh.engolearn.shared.enums.CefrLevel;
-import fit.iuh.engolearn.user.service.UserAuthService;
 import fit.iuh.engolearn.user.infra.security.AccessCookieAuthFilter;
 import fit.iuh.engolearn.user.model.RefreshSession;
 import fit.iuh.engolearn.user.model.User;
 import fit.iuh.engolearn.user.repository.RefreshSessionRepository;
 import fit.iuh.engolearn.user.repository.UserRepository;
+import fit.iuh.engolearn.user.service.UserAuthService;
+import fit.iuh.engolearn.user.service.UserProfileService;
 import jakarta.servlet.http.Cookie;
 import java.time.Instant;
 import java.util.List;
@@ -36,55 +51,46 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.http.MediaType;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.mock.web.MockHttpServletRequest;
-import org.springframework.mock.web.MockHttpServletResponse;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
-@WebMvcTest(controllers = {
-        TopicBrowseController.class,
-        fit.iuh.engolearn.topic.controller.TopicHomeSummaryController.class,
-        fit.iuh.engolearn.grammar.controller.GrammarHomeSummaryController.class,
-        fit.iuh.engolearn.learningpath.controller.LearningPathHomeSummaryController.class,
-        fit.iuh.engolearn.assessment.controller.AssessmentHomeSummaryController.class,
-        fit.iuh.engolearn.speaking.controller.SpeakingHomeSummaryController.class,
-        TopicLearningController.class,
-        LearningPathController.class,
-        AuthController.class,
-        UserProfileController.class
+@WebMvcTest(
+        controllers = {
+            TopicBrowseController.class,
+            fit.iuh.engolearn.topic.controller.TopicHomeSummaryController.class,
+            fit.iuh.engolearn.grammar.controller.GrammarHomeSummaryController.class,
+            fit.iuh.engolearn.learningpath.controller.LearningPathHomeSummaryController.class,
+            fit.iuh.engolearn.assessment.controller.AssessmentHomeSummaryController.class,
+            fit.iuh.engolearn.speaking.controller.SpeakingHomeSummaryController.class,
+            TopicLearningController.class,
+            LearningPathController.class,
+            AuthController.class,
+            UserProfileController.class
+        })
+@Import({
+    SecurityConfig.class,
+    SecurityContextCurrentUserProvider.class,
+    AccessCookieAuthFilter.class,
+    JwtTokenService.class,
+    fit.iuh.engolearn.topic.service.impl.TopicHomeSummaryServiceImpl.class,
+    fit.iuh.engolearn.grammar.service.impl.GrammarLearnerServiceImpl.class,
+    fit.iuh.engolearn.learningpath.service.impl.LearningPathHomeSummaryServiceImpl.class,
+    fit.iuh.engolearn.assessment.service.impl.AssessmentHomeSummaryServiceImpl.class,
+    fit.iuh.engolearn.speaking.service.impl.SpeakingHomeSummaryServiceImpl.class
 })
-@Import({SecurityConfig.class, SecurityContextCurrentUserProvider.class,
-        AccessCookieAuthFilter.class, JwtTokenService.class,
-        fit.iuh.engolearn.topic.service.impl.TopicHomeSummaryServiceImpl.class,
-        fit.iuh.engolearn.grammar.service.impl.GrammarLearnerServiceImpl.class,
-        fit.iuh.engolearn.learningpath.service.impl.LearningPathHomeSummaryServiceImpl.class,
-        fit.iuh.engolearn.assessment.service.impl.AssessmentHomeSummaryServiceImpl.class,
-        fit.iuh.engolearn.speaking.service.impl.SpeakingHomeSummaryServiceImpl.class})
-@TestPropertySource(properties = {
-        "engolearn.security.jwt.secret=security-integration-test-key-at-least-32-bytes",
-        "engolearn.security.jwt.issuer=security-integration-test",
-        "engolearn.cors.allowed-origins=http://localhost:3000"
-})
+@TestPropertySource(
+        properties = {
+            "engolearn.security.jwt.secret=security-integration-test-key-at-least-32-bytes",
+            "engolearn.security.jwt.issuer=security-integration-test",
+            "engolearn.cors.allowed-origins=http://localhost:3000"
+        })
 class SecurityIntegrationTest {
 
     private static final String USER_ID = "68f8f3a9b9e4a12345678901";
@@ -93,9 +99,11 @@ class SecurityIntegrationTest {
     private static final String ATTEMPT_ID = "native-assessment-source";
     private static final String SESSION_ID = "security-integration-session";
     private static final String DAY_URL = "/api/learning-paths/" + PATH_ID + "/weeks/1/days/1";
-    private static final String CREATE_BODY = """
+    private static final String CREATE_BODY =
+            """
             {"attemptId":"%s","level":"A2","microSkills":["Reading for Gist"]}
-            """.formatted(ATTEMPT_ID);
+            """
+                    .formatted(ATTEMPT_ID);
 
     @Autowired
     private MockMvc mockMvc;
@@ -111,37 +119,90 @@ class SecurityIntegrationTest {
 
     @MockitoBean
     private LearningPathService learningPathService;
-    @MockitoBean private fit.iuh.engolearn.topic.service.TopicLearnerCatalogService learnerCatalogService;
-    @MockitoBean private fit.iuh.engolearn.topic.service.TopicAttemptService attemptService;
 
-    @MockitoBean private fit.iuh.engolearn.learningpath.service.LearningPathRecommendationService recommendationService;
-    @MockitoBean private fit.iuh.engolearn.learningpath.service.LearningPathCreationService creationService;
-    @MockitoBean private fit.iuh.engolearn.learningpath.service.LearningPathDayPracticeService dayPracticeService;
-    @MockitoBean private fit.iuh.engolearn.learningpath.service.LearningPathAnswerDraftService answerDraftService;
-    @MockitoBean private fit.iuh.engolearn.learningpath.service.LearningPathDaySubmissionService submissionService;
-    @MockitoBean private fit.iuh.engolearn.learningpath.service.LearningPathDayResultService dayResultService;
-    @MockitoBean private UserAuthService userAuthService;
-    @MockitoBean private UserProfileService userProfileService;
-    @Autowired private JwtTokenService jwtTokenService;
-    @MockitoBean private UserRepository userRepository;
-    @MockitoBean private RefreshSessionRepository refreshSessionRepository;
+    @MockitoBean
+    private fit.iuh.engolearn.topic.service.TopicLearnerCatalogService learnerCatalogService;
 
-    @Autowired private fit.iuh.engolearn.topic.service.TopicHomeSummaryService topicHome;
-    @Autowired private fit.iuh.engolearn.grammar.service.GrammarHomeSummaryService grammarHome;
-    @MockitoBean private fit.iuh.engolearn.grammar.repository.GrammarLearnerRepository grammarRepository;
-    @MockitoBean private fit.iuh.engolearn.user.contract.UserLevelLookup userLevels;
-    @Autowired private fit.iuh.engolearn.learningpath.service.LearningPathHomeSummaryService pathHome;
-    @MockitoBean private fit.iuh.engolearn.learningpath.repository.LearningPathRepository homePaths;
-    @MockitoBean private fit.iuh.engolearn.assessment.contract.AssessmentResults homeAssessments;
-    @MockitoBean private java.time.Clock clock;
-    @Autowired private fit.iuh.engolearn.assessment.service.AssessmentHomeSummaryService assessmentHome;
-    @MockitoBean private fit.iuh.engolearn.assessment.repository.AssessmentHomeSummaryRepository assessmentReads;
-    @MockitoBean private fit.iuh.engolearn.assessment.repository.AssessmentRepository assessmentRepository;
-    @MockitoBean private fit.iuh.engolearn.assessment.service.AssessmentAccess assessmentAccess;
-    @Autowired private fit.iuh.engolearn.speaking.service.SpeakingHomeSummaryService speakingHome;
-    @MockitoBean private fit.iuh.engolearn.speaking.repository.SpeakingHomeSummaryRepository speakingReads;
+    @MockitoBean
+    private fit.iuh.engolearn.topic.service.TopicAttemptService attemptService;
 
-    @Test void speakingHomeSummaryRequiresAuthentication() throws Exception {
+    @MockitoBean
+    private fit.iuh.engolearn.learningpath.service.LearningPathRecommendationService recommendationService;
+
+    @MockitoBean
+    private fit.iuh.engolearn.learningpath.service.LearningPathCreationService creationService;
+
+    @MockitoBean
+    private fit.iuh.engolearn.learningpath.service.LearningPathDayPracticeService dayPracticeService;
+
+    @MockitoBean
+    private fit.iuh.engolearn.learningpath.service.LearningPathAnswerDraftService answerDraftService;
+
+    @MockitoBean
+    private fit.iuh.engolearn.learningpath.service.LearningPathDaySubmissionService submissionService;
+
+    @MockitoBean
+    private fit.iuh.engolearn.learningpath.service.LearningPathDayResultService dayResultService;
+
+    @MockitoBean
+    private UserAuthService userAuthService;
+
+    @MockitoBean
+    private UserProfileService userProfileService;
+
+    @Autowired
+    private JwtTokenService jwtTokenService;
+
+    @MockitoBean
+    private UserRepository userRepository;
+
+    @MockitoBean
+    private RefreshSessionRepository refreshSessionRepository;
+
+    @Autowired
+    private fit.iuh.engolearn.topic.service.TopicHomeSummaryService topicHome;
+
+    @Autowired
+    private fit.iuh.engolearn.grammar.service.GrammarHomeSummaryService grammarHome;
+
+    @MockitoBean
+    private fit.iuh.engolearn.grammar.repository.GrammarLearnerRepository grammarRepository;
+
+    @MockitoBean
+    private fit.iuh.engolearn.user.contract.UserLevelLookup userLevels;
+
+    @Autowired
+    private fit.iuh.engolearn.learningpath.service.LearningPathHomeSummaryService pathHome;
+
+    @MockitoBean
+    private fit.iuh.engolearn.learningpath.repository.LearningPathRepository homePaths;
+
+    @MockitoBean
+    private fit.iuh.engolearn.assessment.contract.AssessmentResults homeAssessments;
+
+    @MockitoBean
+    private java.time.Clock clock;
+
+    @Autowired
+    private fit.iuh.engolearn.assessment.service.AssessmentHomeSummaryService assessmentHome;
+
+    @MockitoBean
+    private fit.iuh.engolearn.assessment.repository.AssessmentHomeSummaryRepository assessmentReads;
+
+    @MockitoBean
+    private fit.iuh.engolearn.assessment.repository.AssessmentRepository assessmentRepository;
+
+    @MockitoBean
+    private fit.iuh.engolearn.assessment.service.AssessmentAccess assessmentAccess;
+
+    @Autowired
+    private fit.iuh.engolearn.speaking.service.SpeakingHomeSummaryService speakingHome;
+
+    @MockitoBean
+    private fit.iuh.engolearn.speaking.repository.SpeakingHomeSummaryRepository speakingReads;
+
+    @Test
+    void speakingHomeSummaryRequiresAuthentication() throws Exception {
         mockMvc.perform(get("/api/v1/speaking/home-summary")).andExpect(status().isUnauthorized());
         verifyNoInteractions(speakingReads);
     }
@@ -149,15 +210,18 @@ class SecurityIntegrationTest {
     @ParameterizedTest
     @EnumSource(UserRole.class)
     void speakingHomeSummarySupportsInheritedRoles(UserRole role) throws Exception {
-        when(speakingReads.read(USER_ID)).thenReturn(
-                new fit.iuh.engolearn.speaking.repository.SpeakingHomeSummaryRepository.Summary(0, 0, null));
+        when(speakingReads.read(USER_ID))
+                .thenReturn(
+                        new fit.iuh.engolearn.speaking.repository.SpeakingHomeSummaryRepository.Summary(0, 0, null));
         mockMvc.perform(get("/api/v1/speaking/home-summary").cookie(accessCookie(role)))
-                .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(jsonPath("$.data.state").value("NOT_STARTED"));
         verify(speakingReads).read(USER_ID);
     }
 
-    @Test void assessmentHomeSummaryRequiresAuthentication() throws Exception {
+    @Test
+    void assessmentHomeSummaryRequiresAuthentication() throws Exception {
         mockMvc.perform(get("/api/v1/assessment/home-summary")).andExpect(status().isUnauthorized());
         verifyNoInteractions(assessmentReads);
     }
@@ -166,13 +230,15 @@ class SecurityIntegrationTest {
     @EnumSource(UserRole.class)
     void assessmentHomeSummarySupportsInheritedRoles(UserRole role) throws Exception {
         mockMvc.perform(get("/api/v1/assessment/home-summary").cookie(accessCookie(role)))
-                .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(jsonPath("$.data.state").value("NO_COMPLETED_ASSESSMENT"));
         verify(assessmentReads).latestReady(USER_ID, false);
         verifyNoInteractions(assessmentRepository, assessmentAccess);
     }
 
-    @Test void learningPathHomeSummaryRequiresAuthentication() throws Exception {
+    @Test
+    void learningPathHomeSummaryRequiresAuthentication() throws Exception {
         mockMvc.perform(get("/api/learning-paths/home-summary")).andExpect(status().isUnauthorized());
         verifyNoInteractions(homePaths, homeAssessments);
     }
@@ -182,14 +248,16 @@ class SecurityIntegrationTest {
     void learningPathHomeSummarySupportsInheritedRoles(UserRole role) throws Exception {
         when(clock.instant()).thenReturn(Instant.now());
         mockMvc.perform(get("/api/learning-paths/home-summary").cookie(accessCookie(role)))
-                .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(jsonPath("$.data.state").value("ASSESSMENT_REQUIRED"));
         verify(homePaths).findByUserIdAndActiveTrue(USER_ID);
         verify(homeAssessments).latest(USER_ID);
         verifyNoInteractions(recommendationService);
     }
 
-    @Test void grammarHomeSummaryRequiresAuthentication() throws Exception {
+    @Test
+    void grammarHomeSummaryRequiresAuthentication() throws Exception {
         mockMvc.perform(get("/api/v1/grammar/home-summary")).andExpect(status().isUnauthorized());
         verifyNoInteractions(grammarRepository);
     }
@@ -198,7 +266,8 @@ class SecurityIntegrationTest {
     @EnumSource(UserRole.class)
     void grammarHomeSummarySupportsInheritedRolesWithoutWrites(UserRole role) throws Exception {
         mockMvc.perform(get("/api/v1/grammar/home-summary").cookie(accessCookie(role)))
-                .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(jsonPath("$.data.state").value("NOT_STARTED"))
                 .andExpect(jsonPath("$.data.counts.completedLessons").value(0));
         verify(grammarRepository).findProgress(USER_ID);
@@ -207,29 +276,37 @@ class SecurityIntegrationTest {
         verifyNoMoreInteractions(grammarRepository);
     }
 
-    @Test void topicHomeSummaryIsProtectedBeforePublicTopicDetail() throws Exception {
-        mockMvc.perform(get("/api/v1/topics/home-summary"))
-                .andExpect(status().isUnauthorized());
+    @Test
+    void topicHomeSummaryIsProtectedBeforePublicTopicDetail() throws Exception {
+        mockMvc.perform(get("/api/v1/topics/home-summary")).andExpect(status().isUnauthorized());
         verifyNoInteractions(learnerCatalogService);
     }
 
     @ParameterizedTest
     @EnumSource(UserRole.class)
     void topicHomeSummaryUsesCookieOwnerForAllInheritedRoles(UserRole role) throws Exception {
-        when(learnerCatalogService.mine(USER_ID, "IN_PROGRESS", 1, null)).thenReturn(
-                new fit.iuh.engolearn.topic.dto.response.MyTopicPageResponse(List.of(), 0,
-                        new fit.iuh.engolearn.topic.dto.response.MyTopicPageResponse.Counts(0, 2), null, false));
+        when(learnerCatalogService.mine(USER_ID, "IN_PROGRESS", 1, null))
+                .thenReturn(new fit.iuh.engolearn.topic.dto.response.MyTopicPageResponse(
+                        List.of(),
+                        0,
+                        new fit.iuh.engolearn.topic.dto.response.MyTopicPageResponse.Counts(0, 2),
+                        null,
+                        false));
         mockMvc.perform(get("/api/v1/topics/home-summary").cookie(accessCookie(role)))
-                .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
                 .andExpect(jsonPath("$.data.state").value("NO_CURRENT_LEARNING"))
                 .andExpect(jsonPath("$.data.counts.completed").value(2));
         verify(learnerCatalogService).mine(USER_ID, "IN_PROGRESS", 1, null);
     }
 
-    @Test void topicHomeServiceRejectsInsufficientAuthorityAtProxy() {
+    @Test
+    void topicHomeServiceRejectsInsufficientAuthorityAtProxy() {
         var context = org.springframework.security.core.context.SecurityContextHolder.createEmptyContext();
         context.setAuthentication(new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
-                "outsider", "unused", List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_OTHER"))));
+                "outsider",
+                "unused",
+                List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_OTHER"))));
         org.springframework.security.core.context.SecurityContextHolder.setContext(context);
         try {
             org.assertj.core.api.Assertions.assertThatThrownBy(() -> topicHome.summary())
@@ -249,8 +326,11 @@ class SecurityIntegrationTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/api/management/topics/cafe/speaking-profile/publish",
-            "/api/management/topics/cafe/items/order/speaking-profile/publish"})
+    @ValueSource(
+            strings = {
+                "/api/management/topics/cafe/speaking-profile/publish",
+                "/api/management/topics/cafe/items/order/speaking-profile/publish"
+            })
     void speakingProfilePublicationRejectsAnonymousRequests(String path) throws Exception {
         mockMvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content("{\"revision\":1}"))
                 .andExpect(status().isUnauthorized())
@@ -260,30 +340,28 @@ class SecurityIntegrationTest {
     @ParameterizedTest
     @ValueSource(strings = {"/actuator/env", "/actuator/metrics"})
     void nonHealthActuatorPathsRejectAnonymousRequests(String path) throws Exception {
-        mockMvc.perform(get(path))
-                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get(path)).andExpect(status().isUnauthorized());
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"/actuator/env", "/actuator/metrics"})
     void nonHealthActuatorPathsRejectAuthenticatedAdmins(String path) throws Exception {
-        mockMvc.perform(get(path).cookie(accessCookie(UserRole.ADMIN)))
-                .andExpect(status().isForbidden());
+        mockMvc.perform(get(path).cookie(accessCookie(UserRole.ADMIN))).andExpect(status().isForbidden());
     }
 
     @Test
     void topicLearningEndpointsRequireAuthentication() throws Exception {
-        mockMvc.perform(get("/api/v1/topic-items/i1/content"))
-                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/topic-items/i1/content")).andExpect(status().isUnauthorized());
 
-        mockMvc.perform(get("/api/v1/topics/t1/progress"))
-                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/topics/t1/progress")).andExpect(status().isUnauthorized());
     }
 
     @ParameterizedTest
     @MethodSource("learningPathRequests")
     void learningPathEndpointsRequireAuthentication(HttpMethod method, String path, String body) throws Exception {
-        mockMvc.perform(request(method, path).contentType(MediaType.APPLICATION_JSON).content(body))
+        mockMvc.perform(request(method, path)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.code").value("AUTHENTICATION_REQUIRED"))
@@ -336,9 +414,7 @@ class SecurityIntegrationTest {
     void everySignedInRoleCanReadOnlyItsOwnProfile(UserRole role) throws Exception {
         when(userProfileService.getCurrentProfile(USER_ID)).thenReturn(new UserProfileResponse(null, CefrLevel.A2));
 
-        mockMvc.perform(get("/api/v1/profile/me")
-                        .cookie(accessCookie(role))
-                        .header("X-Dev-User-Id", OTHER_USER_ID))
+        mockMvc.perform(get("/api/v1/profile/me").cookie(accessCookie(role)).header("X-Dev-User-Id", OTHER_USER_ID))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.cefrLevel").value("A2"))
                 .andExpect(jsonPath("$.data.displayName").value(org.hamcrest.Matchers.nullValue()))
@@ -385,26 +461,21 @@ class SecurityIntegrationTest {
                         .content("{}"))
                 .andExpect(status().isBadRequest());
 
-        mockMvc.perform(post("/api/v1/auth/refresh"))
-                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/v1/auth/refresh")).andExpect(status().isOk());
 
-        mockMvc.perform(post("/api/v1/auth/logout"))
-                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/v1/auth/logout")).andExpect(status().isOk());
     }
 
     @Test
     void csrfEndpointIsRemoved() throws Exception {
-        mockMvc.perform(get("/api/v1/auth/csrf"))
-                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/v1/auth/csrf")).andExpect(status().isNotFound());
     }
 
     @Test
     void topicBrowseEndpointsStayPublicForAnonymousCallers() throws Exception {
-        mockMvc.perform(get("/api/v1/topics"))
-                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/topics")).andExpect(status().isOk());
 
-        mockMvc.perform(get("/api/v1/topics/t1"))
-                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/topics/t1")).andExpect(status().isOk());
     }
 
     @ParameterizedTest
@@ -446,22 +517,21 @@ class SecurityIntegrationTest {
                 .andExpect(jsonPath("$.data.id").value(USER_ID))
                 .andExpect(jsonPath("$.data.role").value("USER"));
 
-        mockMvc.perform(get("/api/v1/subscription/admin")
-                        .cookie(cookie)
-                        .header("X-Dev-User-Role", "ADMIN"))
+        mockMvc.perform(get("/api/v1/subscription/admin").cookie(cookie).header("X-Dev-User-Role", "ADMIN"))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("ACCESS_DENIED"));
     }
 
     @ParameterizedTest
     @MethodSource("learningPathRequests")
-    void learningPathEndpointsUseCookieIdentityDespiteClientSuppliedUserId(
-            HttpMethod method, String path, String body) throws Exception {
+    void learningPathEndpointsUseCookieIdentityDespiteClientSuppliedUserId(HttpMethod method, String path, String body)
+            throws Exception {
         mockMvc.perform(request(method, path)
                         .cookie(accessCookie(UserRole.USER))
                         .param("userId", OTHER_USER_ID)
                         .header("X-Dev-User-Id", "dev-admin")
-                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
                 .andExpect(status().isOk());
 
         String endpoint = path.split("\\?", 2)[0];
@@ -472,20 +542,21 @@ class SecurityIntegrationTest {
         } else if (endpoint.equals("/api/learning-paths/search")) {
             verify(learningPathService).search(USER_ID, "Gist");
         } else if (endpoint.equals("/api/learning-paths/by-assessment")) {
-            verify(creationService).createForAssessment(
-                    new fit.iuh.engolearn.learningpath.dto.request.CreateLearningPathByAssessmentRequest(
-                            "native-assessment-id", List.of("Reading for Gist"), "A2"), USER_ID);
+            verify(creationService)
+                    .createForAssessment(
+                            new fit.iuh.engolearn.learningpath.dto.request.CreateLearningPathByAssessmentRequest(
+                                    "native-assessment-id", List.of("Reading for Gist"), "A2"),
+                            USER_ID);
         } else if (path.equals("/api/learning-paths") && method == HttpMethod.POST) {
-            verify(creationService).create(new CreateLearningPathRequest(
-                    ATTEMPT_ID, List.of("Reading for Gist"), "A2"), USER_ID);
+            verify(creationService)
+                    .create(new CreateLearningPathRequest(ATTEMPT_ID, List.of("Reading for Gist"), "A2"), USER_ID);
         } else if (path.equals("/api/learning-paths")) {
-            verify(learningPathService).getByUserId(USER_ID,
-                    fit.iuh.engolearn.learningpath.dto.request.LearningPathListStatus.ACTIVE);
+            verify(learningPathService)
+                    .getByUserId(USER_ID, fit.iuh.engolearn.learningpath.dto.request.LearningPathListStatus.ACTIVE);
         } else if (path.endsWith("/start")) {
             verify(dayPracticeService).start(PATH_ID, 1, 1, USER_ID);
         } else if (path.endsWith("/draft")) {
-            verify(answerDraftService).save(PATH_ID, 1, 1, "q-1", USER_ID,
-                    new SaveLearningPathAnswerDraftRequest("A"));
+            verify(answerDraftService).save(PATH_ID, 1, 1, "q-1", USER_ID, new SaveLearningPathAnswerDraftRequest("A"));
         } else if (path.endsWith("/submit")) {
             verify(submissionService).submit(PATH_ID, 1, 1, USER_ID);
         } else if (path.endsWith("/result")) {
@@ -498,15 +569,16 @@ class SecurityIntegrationTest {
     @ParameterizedTest
     @ValueSource(strings = {"malformed", "expired", "refresh", "wrong-issuer", "tampered"})
     void invalidAccessTokensCannotReachLearningPath(String failure) throws Exception {
-        String token = switch (failure) {
-            case "expired" -> jwtTokenService.create(USER_ID, SESSION_ID, "access", -60);
-            case "refresh" -> jwtTokenService.create(USER_ID, SESSION_ID, "refresh", 900);
-            case "wrong-issuer" -> new JwtTokenService(
-                    "security-integration-test-key-at-least-32-bytes", "another-issuer")
-                    .create(USER_ID, SESSION_ID, "access", 900);
-            case "tampered" -> jwtTokenService.create(USER_ID, SESSION_ID, "access", 900) + "invalid";
-            default -> "invalid-token";
-        };
+        String token =
+                switch (failure) {
+                    case "expired" -> jwtTokenService.create(USER_ID, SESSION_ID, "access", -60);
+                    case "refresh" -> jwtTokenService.create(USER_ID, SESSION_ID, "refresh", 900);
+                    case "wrong-issuer" ->
+                        new JwtTokenService("security-integration-test-key-at-least-32-bytes", "another-issuer")
+                                .create(USER_ID, SESSION_ID, "access", 900);
+                    case "tampered" -> jwtTokenService.create(USER_ID, SESSION_ID, "access", 900) + "invalid";
+                    default -> "invalid-token";
+                };
         mockMvc.perform(get("/api/learning-paths").cookie(new Cookie("ACCESS_TOKEN", token)))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("AUTHENTICATION_REQUIRED"));
@@ -524,12 +596,12 @@ class SecurityIntegrationTest {
             case "expired" -> session.setExpiresAt(Instant.now().minusSeconds(60));
             case "wrong-account" -> session.setAccountId(OTHER_USER_ID);
             case "locked" -> user.setLocked(true);
-            default -> { }
+            default -> {}
         }
-        when(userRepository.findById(USER_ID)).thenReturn(
-                failure.equals("missing-user") ? Optional.empty() : Optional.of(user));
-        when(refreshSessionRepository.findBySessionId(SESSION_ID)).thenReturn(
-                failure.equals("missing-session") ? Optional.empty() : Optional.of(session));
+        when(userRepository.findById(USER_ID))
+                .thenReturn(failure.equals("missing-user") ? Optional.empty() : Optional.of(user));
+        when(refreshSessionRepository.findBySessionId(SESSION_ID))
+                .thenReturn(failure.equals("missing-session") ? Optional.empty() : Optional.of(session));
 
         mockMvc.perform(get("/api/learning-paths").cookie(tokenCookie()))
                 .andExpect(status().isUnauthorized())
@@ -541,8 +613,8 @@ class SecurityIntegrationTest {
     void accessDeniedIsReportedAsAForbiddenProblemDetail() throws Exception {
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        accessDeniedHandler.handle(new MockHttpServletRequest(), response,
-                new AccessDeniedException("Access is denied"));
+        accessDeniedHandler.handle(
+                new MockHttpServletRequest(), response, new AccessDeniedException("Access is denied"));
 
         assertThat(response.getStatus()).isEqualTo(403);
         assertThat(response.getContentType()).isEqualTo(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
@@ -573,13 +645,23 @@ class SecurityIntegrationTest {
     }
 
     private RefreshSession session() {
-        return RefreshSession.builder().sessionId(SESSION_ID).accountId(USER_ID)
-                .expiresAt(Instant.now().plusSeconds(3600)).revoked(false).build();
+        return RefreshSession.builder()
+                .sessionId(SESSION_ID)
+                .accountId(USER_ID)
+                .expiresAt(Instant.now().plusSeconds(3600))
+                .revoked(false)
+                .build();
     }
 
     private void verifyNoLearningPathCalls() {
-        verifyNoInteractions(learningPathService, recommendationService, creationService,
-                dayPracticeService, answerDraftService, submissionService, dayResultService);
+        verifyNoInteractions(
+                learningPathService,
+                recommendationService,
+                creationService,
+                dayPracticeService,
+                answerDraftService,
+                submissionService,
+                dayResultService);
     }
 
     private static Stream<Arguments> learningPathRequests() {
@@ -587,16 +669,19 @@ class SecurityIntegrationTest {
                 Arguments.of(HttpMethod.GET, "/api/learning-paths", ""),
                 Arguments.of(HttpMethod.GET, "/api/learning-paths/search?keyword=Gist", ""),
                 Arguments.of(HttpMethod.GET, "/api/learning-paths/recommendation?attemptId=" + ATTEMPT_ID, ""),
-                Arguments.of(HttpMethod.GET, "/api/learning-paths/recommendation/by-assessment?assessmentAttemptId=native-assessment-id", ""),
+                Arguments.of(
+                        HttpMethod.GET,
+                        "/api/learning-paths/recommendation/by-assessment?assessmentAttemptId=native-assessment-id",
+                        ""),
                 Arguments.of(HttpMethod.POST, "/api/learning-paths", CREATE_BODY),
-                Arguments.of(HttpMethod.POST, "/api/learning-paths/by-assessment",
+                Arguments.of(
+                        HttpMethod.POST,
+                        "/api/learning-paths/by-assessment",
                         "{\"assessmentAttemptId\":\"native-assessment-id\",\"level\":\"A2\",\"microSkills\":[\"Reading for Gist\"]}"),
                 Arguments.of(HttpMethod.GET, "/api/learning-paths/" + PATH_ID, ""),
                 Arguments.of(HttpMethod.POST, DAY_URL + "/start", ""),
                 Arguments.of(HttpMethod.PUT, DAY_URL + "/questions/q-1/draft", "{\"selectedOptionId\":\"A\"}"),
                 Arguments.of(HttpMethod.POST, DAY_URL + "/submit", ""),
-                Arguments.of(HttpMethod.GET, DAY_URL + "/result", "")
-        );
+                Arguments.of(HttpMethod.GET, DAY_URL + "/result", ""));
     }
 }
-

@@ -37,13 +37,30 @@ public class AssessmentHomeSummaryServiceImpl implements AssessmentHomeSummarySe
         var result = AssessmentMapper.result(attempt, null, full, development);
         int reading = attempt.getPaper().getUnits().stream()
                 .filter(unit -> unit.getKind().name().startsWith("READING"))
-                .mapToInt(unit -> unit.getQuestions().size()).sum();
+                .mapToInt(unit -> unit.getQuestions().size())
+                .sum();
         int listening = attempt.getPaper().getUnits().stream()
                 .filter(unit -> unit.getKind().name().startsWith("LISTENING"))
-                .mapToInt(unit -> unit.getQuestions().size()).sum();
-        var weak = result.skills().stream().filter(skill -> "NEEDS_PRACTICE".equals(skill.band())).toList();
-        return new AssessmentHomeSummaryResponse(asOf, "AVAILABLE", new AssessmentHomeSummaryResponse.Result(
-                result.id(), result.submittedAt(), result.level(), result.score(), 100, result.readingCorrect(), reading,
-                result.listeningCorrect(), listening, result.fullAnalysis(), attempt.getPaper().isDemonstration(), weak));
+                .mapToInt(unit -> unit.getQuestions().size())
+                .sum();
+        var weak = result.skills().stream()
+                .filter(skill -> "NEEDS_PRACTICE".equals(skill.band()))
+                .toList();
+        return new AssessmentHomeSummaryResponse(
+                asOf,
+                "AVAILABLE",
+                new AssessmentHomeSummaryResponse.Result(
+                        result.id(),
+                        result.submittedAt(),
+                        result.level(),
+                        result.score(),
+                        100,
+                        result.readingCorrect(),
+                        reading,
+                        result.listeningCorrect(),
+                        listening,
+                        result.fullAnalysis(),
+                        attempt.getPaper().isDemonstration(),
+                        weak));
     }
 }

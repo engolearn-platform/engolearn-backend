@@ -4,20 +4,20 @@ import fit.iuh.engolearn.speaking.model.enums.SpeakingCorrectionType;
 import fit.iuh.engolearn.speaking.model.enums.SpeakingTurnStatus;
 import fit.iuh.engolearn.speaking.model.vo.*;
 import fit.iuh.engolearn.speaking.model.vo.SpeakingMemoryVo.*;
+import java.text.Normalizer;
+import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-import java.text.Normalizer;
-import java.util.*;
-
 @Component
 @RequiredArgsConstructor
 public class SpeakingConversation {
     public static final String VERSION = "speaking-v2.1";
-    public static final String SYSTEM = """
+    public static final String SYSTEM =
+            """
             You are a friendly English conversation partner. Act according to the role and situation.
             Respond to the learner's intended meaning first. Use clear, level-appropriate English,
             normally 1–3 short sentences. Maintain continuity and avoid repeating answered questions.
@@ -40,7 +40,8 @@ public class SpeakingConversation {
             pronunciation, fluency, scores, lifecycle changes, dialogue acts, or goal evidence.
             """;
 
-    public static final String SCHEMA = """
+    public static final String SCHEMA =
+            """
             {"type":"object","required":["reply"],"properties":{
               "reply":{"type":"string"},
               "hint":{"anyOf":[{"type":"object","required":["exampleEn","explanationVi"],"properties":{
@@ -59,22 +60,45 @@ public class SpeakingConversation {
     private final ObjectMapper mapper;
 
     public record Message(String role, String text) {}
+
     public record Prompt(boolean opening, String system, String data, List<Message> messages) {}
+
     public record Result(String reply, SpeakingHintVo hint, SpeakingCorrectionVo correction, List<Delta> delta) {}
-    private record Topic(String title, String topicTitle, String topicItemTitle, Object level, String description,
-                         String aiRole, String learnerRole, List<String> suggestedTopics, List<SpeakingResourceVo> resources) {}
-    private record ContextData(String mode, Topic topic, SpeakingMemoryVo memory, Long speechDurationMs,
-                               boolean originalSttTranscript) {}
+
+    private record Topic(
+            String title,
+            String topicTitle,
+            String topicItemTitle,
+            Object level,
+            String description,
+            String aiRole,
+            String learnerRole,
+            List<String> suggestedTopics,
+            List<SpeakingResourceVo> resources) {}
+
+    private record ContextData(
+            String mode, Topic topic, SpeakingMemoryVo memory, Long speechDurationMs, boolean originalSttTranscript) {}
 
     public Prompt opening(SpeakingSnapshotVo snapshot) {
-        return new Prompt(true, SYSTEM, mapper.writeValueAsString(new ContextData("OPENING", topic(snapshot), null,
-                null, false)), List.of());
+        return new Prompt(
+                true,
+                SYSTEM,
+                mapper.writeValueAsString(new ContextData("OPENING", topic(snapshot), null, null, false)),
+                List.of());
     }
 
-    public Prompt context(SpeakingSnapshotVo snapshot, String opening, SpeakingMemoryVo memory,
-                          List<SpeakingTurnVo> history, String original, long speechDurationMs) {
-        var completed = history.stream().filter(turn -> turn.getStatus() == SpeakingTurnStatus.COMMITTED
-                && turn.getReply() != null && turn.getTranscript() != null).toList();
+    public Prompt context(
+            SpeakingSnapshotVo snapshot,
+            String opening,
+            SpeakingMemoryVo memory,
+            List<SpeakingTurnVo> history,
+            String original,
+            long speechDurationMs) {
+        var completed = history.stream()
+                .filter(turn -> turn.getStatus() == SpeakingTurnStatus.COMMITTED
+                        && turn.getReply() != null
+                        && turn.getTranscript() != null)
+                .toList();
         List<Message> messages = new ArrayList<>();
         if (completed.size() < 5 && opening != null) messages.add(new Message("assistant", opening));
         for (var turn : completed.subList(Math.max(0, completed.size() - 5), completed.size())) {
@@ -82,21 +106,33 @@ public class SpeakingConversation {
             messages.add(new Message("assistant", turn.getReply()));
         }
         messages.add(new Message("user", original));
-        return new Prompt(false, SYSTEM, mapper.writeValueAsString(new ContextData("CONVERSATION", topic(snapshot),
-                memory, speechDurationMs, true)), List.copyOf(messages));
+        return new Prompt(
+                false,
+                SYSTEM,
+                mapper.writeValueAsString(
+                        new ContextData("CONVERSATION", topic(snapshot), memory, speechDurationMs, true)),
+                List.copyOf(messages));
     }
 
     private Topic topic(SpeakingSnapshotVo snapshot) {
-        return new Topic(snapshot.getTitle(), snapshot.getTopicTitle(), snapshot.getTopicItemTitle(),
-                snapshot.getLevel(), snapshot.getDescription(), snapshot.getAiRole(), snapshot.getLearnerRole(),
-                snapshot.getSuggestedTopics(), snapshot.getResources());
+        return new Topic(
+                snapshot.getTitle(),
+                snapshot.getTopicTitle(),
+                snapshot.getTopicItemTitle(),
+                snapshot.getLevel(),
+                snapshot.getDescription(),
+                snapshot.getAiRole(),
+                snapshot.getLearnerRole(),
+                snapshot.getSuggestedTopics(),
+                snapshot.getResources());
     }
 
     public Result parse(String raw, String original) {
         if (raw == null || raw.length() > 32_768) return null;
         JsonNode root;
         try {
-            root = mapper.reader().with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+            root = mapper.reader()
+                    .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
                     .readTree(raw);
         } catch (RuntimeException malformed) {
             return null;
@@ -112,8 +148,8 @@ public class SpeakingConversation {
                 if (operation != null) operations.add(operation);
             }
         }
-        return new Result(reply, hint(root.path("hint")), correction(root.path("correction"), original),
-                List.copyOf(operations));
+        return new Result(
+                reply, hint(root.path("hint")), correction(root.path("correction"), original), List.copyOf(operations));
     }
 
     private SpeakingHintVo hint(JsonNode node) {
@@ -129,7 +165,8 @@ public class SpeakingConversation {
         String explanation = text(node.path("explanationVi"), 350);
         if (original == null || type == null || quote == null || suggested == null || explanation == null) return null;
         String normalized = normalize(quote);
-        if (normalized.isBlank() || normalized.equals(normalize(suggested))
+        if (normalized.isBlank()
+                || normalized.equals(normalize(suggested))
                 || !(" " + normalize(original) + " ").contains(" " + normalized + " ")) return null;
         return new SpeakingCorrectionVo(type, quote, suggested, explanation);
     }
@@ -144,13 +181,15 @@ public class SpeakingConversation {
             return value == null ? null : new Delta(operation, target, key, value);
         }
         return node.path("value").isNull() || node.path("value").isMissingNode()
-                ? new Delta(operation, target, key, null) : null;
+                ? new Delta(operation, target, key, null)
+                : null;
     }
 
     public static SpeakingMemoryVo replay(SpeakingMemoryVo stored, List<SpeakingTurnVo> history) {
         SpeakingMemoryVo current = stored == null ? new SpeakingMemoryVo() : stored;
         for (var turn : history) {
-            if (turn.getStatus() != SpeakingTurnStatus.COMMITTED || turn.getSequence() <= current.getProcessedThroughTurn()) continue;
+            if (turn.getStatus() != SpeakingTurnStatus.COMMITTED
+                    || turn.getSequence() <= current.getProcessedThroughTurn()) continue;
             var facts = new LinkedHashMap<>(current.getFacts());
             var topics = new LinkedHashSet<>(current.getCoveredTopics());
             var threads = new LinkedHashSet<>(current.getOpenThreads());
@@ -159,16 +198,19 @@ public class SpeakingConversation {
                     switch (delta.target()) {
                         case FACT -> {
                             if (delta.operation() == Operation.REMOVE) facts.remove(delta.key());
-                            else if (facts.size() < 30 || facts.containsKey(delta.key())) facts.put(delta.key(), delta.value());
+                            else if (facts.size() < 30 || facts.containsKey(delta.key()))
+                                facts.put(delta.key(), delta.value());
                         }
                         case COVERED_TOPIC -> membership(topics, delta, 20);
                         case OPEN_THREAD -> membership(threads, delta, 10);
                     }
                 }
             }
-            boolean changed = !facts.equals(current.getFacts()) || !topics.equals(current.getCoveredTopics())
+            boolean changed = !facts.equals(current.getFacts())
+                    || !topics.equals(current.getCoveredTopics())
                     || !threads.equals(current.getOpenThreads());
-            current = new SpeakingMemoryVo(facts, topics, threads, current.getVersion() + (changed ? 1 : 0), turn.getSequence());
+            current = new SpeakingMemoryVo(
+                    facts, topics, threads, current.getVersion() + (changed ? 1 : 0), turn.getSequence());
         }
         return current;
     }
@@ -194,7 +236,9 @@ public class SpeakingConversation {
     }
 
     private static String normalize(String original) {
-        return Normalizer.normalize(original, Normalizer.Form.NFKC).toLowerCase(Locale.ROOT)
-                .replaceAll("[^\\p{L}\\p{N}]+", " ").strip();
+        return Normalizer.normalize(original, Normalizer.Form.NFKC)
+                .toLowerCase(Locale.ROOT)
+                .replaceAll("[^\\p{L}\\p{N}]+", " ")
+                .strip();
     }
 }

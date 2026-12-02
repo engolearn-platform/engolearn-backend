@@ -7,6 +7,5 @@ public record TopicPublishReadinessResponse(boolean ready, List<Violation> viola
         violations = List.copyOf(violations);
     }
 
-    public record Violation(String path, String code, String message) {
-    }
+    public record Violation(String path, String code, String message) {}
 }

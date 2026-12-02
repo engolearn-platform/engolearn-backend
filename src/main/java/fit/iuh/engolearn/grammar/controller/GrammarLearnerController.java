@@ -47,15 +47,20 @@ public class GrammarLearnerController {
     }
 
     @PostMapping(LESSON + "/seen")
-    public ApiResponse<GrammarSeenResponse> markSeen(@PathVariable String topicId, @PathVariable String lessonId,
-                                               @Valid @RequestBody GrammarSeenRequest request) {
+    public ApiResponse<GrammarSeenResponse> markSeen(
+            @PathVariable String topicId,
+            @PathVariable String lessonId,
+            @Valid @RequestBody GrammarSeenRequest request) {
         return ApiResponse.ok(service.markSeen(topicId, lessonId, request.contentVersion()));
     }
 
     @PostMapping(LESSON + "/practice")
-    public ApiResponse<GrammarPracticeResponse> startPractice(@PathVariable String topicId, @PathVariable String lessonId,
-                                                         @Valid @RequestBody(required = false) GrammarStartPracticeRequest request) {
-        return ApiResponse.ok(service.startPractice(topicId, lessonId, request != null && Boolean.TRUE.equals(request.restart())));
+    public ApiResponse<GrammarPracticeResponse> startPractice(
+            @PathVariable String topicId,
+            @PathVariable String lessonId,
+            @Valid @RequestBody(required = false) GrammarStartPracticeRequest request) {
+        return ApiResponse.ok(
+                service.startPractice(topicId, lessonId, request != null && Boolean.TRUE.equals(request.restart())));
     }
 
     @GetMapping(PRACTICE)
@@ -64,8 +69,8 @@ public class GrammarLearnerController {
     }
 
     @PostMapping(PRACTICE + "/answers")
-    public ApiResponse<GrammarAnswerResponse> submitAnswer(@PathVariable String sessionId,
-                                                    @Valid @RequestBody GrammarSubmitAnswerRequest request) {
+    public ApiResponse<GrammarAnswerResponse> submitAnswer(
+            @PathVariable String sessionId, @Valid @RequestBody GrammarSubmitAnswerRequest request) {
         return ApiResponse.ok(service.submitAnswer(sessionId, request));
     }
 }

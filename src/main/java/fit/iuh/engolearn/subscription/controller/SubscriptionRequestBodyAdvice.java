@@ -26,23 +26,34 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestBodyAdviceAd
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-@ControllerAdvice(assignableTypes = {AdminConfigurationController.class, SubscriptionController.class, AdminRefundController.class})
+@ControllerAdvice(
+        assignableTypes = {AdminConfigurationController.class, SubscriptionController.class, AdminRefundController.class
+        })
 @RequiredArgsConstructor
 public class SubscriptionRequestBodyAdvice extends RequestBodyAdviceAdapter {
     private final ObjectMapper mapper;
     private final HttpServletRequest request;
 
     @Override
-    public boolean supports(MethodParameter parameter, Type targetType,
-            Class<? extends HttpMessageConverter<?>> converterType) {
-        return parameter.getContainingClass() == AdminRefundController.class && targetType == fit.iuh.engolearn.subscription.dto.request.RefundRequest.class ||
-                parameter.getContainingClass() == AdminConfigurationController.class && targetType == AdminPublicationRequest.class ||
-                parameter.getContainingClass() == SubscriptionController.class && (targetType == TrialActivationRequest.class || targetType == fit.iuh.engolearn.subscription.dto.request.CreatePurchaseRequest.class);
+    public boolean supports(
+            MethodParameter parameter, Type targetType, Class<? extends HttpMessageConverter<?>> converterType) {
+        return parameter.getContainingClass() == AdminRefundController.class
+                        && targetType == fit.iuh.engolearn.subscription.dto.request.RefundRequest.class
+                || parameter.getContainingClass() == AdminConfigurationController.class
+                        && targetType == AdminPublicationRequest.class
+                || parameter.getContainingClass() == SubscriptionController.class
+                        && (targetType == TrialActivationRequest.class
+                                || targetType
+                                        == fit.iuh.engolearn.subscription.dto.request.CreatePurchaseRequest.class);
     }
 
     @Override
-    public HttpInputMessage beforeBodyRead(HttpInputMessage input, MethodParameter parameter, Type targetType,
-            Class<? extends HttpMessageConverter<?>> converterType) throws IOException {
+    public HttpInputMessage beforeBodyRead(
+            HttpInputMessage input,
+            MethodParameter parameter,
+            Type targetType,
+            Class<? extends HttpMessageConverter<?>> converterType)
+            throws IOException {
         boolean admin = targetType == AdminPublicationRequest.class;
         if (admin) {
             if (parameter.getMethod().getName().equals("publish"))
@@ -73,13 +84,24 @@ public class SubscriptionRequestBodyAdvice extends RequestBodyAdviceAdapter {
             if (node == null || node.isNull() || node.size() != 0) throw SubscriptionHttpValidation.invalidTrial();
         }
         return new HttpInputMessage() {
-            @Override public InputStream getBody() { return new ByteArrayInputStream(bytes); }
-            @Override public HttpHeaders getHeaders() { return input.getHeaders(); }
+            @Override
+            public InputStream getBody() {
+                return new ByteArrayInputStream(bytes);
+            }
+
+            @Override
+            public HttpHeaders getHeaders() {
+                return input.getHeaders();
+            }
         };
     }
 
     @Override
-    public Object handleEmptyBody(Object body, HttpInputMessage input, MethodParameter parameter, Type targetType,
+    public Object handleEmptyBody(
+            Object body,
+            HttpInputMessage input,
+            MethodParameter parameter,
+            Type targetType,
             Class<? extends HttpMessageConverter<?>> converterType) {
         if (targetType == TrialActivationRequest.class) throw SubscriptionHttpValidation.invalidTrial();
         return body;
@@ -100,7 +122,9 @@ public class SubscriptionRequestBodyAdvice extends RequestBodyAdviceAdapter {
             Set<String> names = new HashSet<>();
             for (RecordComponent component : cls.getRecordComponents()) {
                 names.add(component.getName());
-                shape(node.get(component.getName()), component.getGenericType(),
+                shape(
+                        node.get(component.getName()),
+                        component.getGenericType(),
                         path.isEmpty() ? component.getName() : path + "." + component.getName());
             }
             if (node.size() != names.size()) throw shapeError(path, "Unknown fields are forbidden");
@@ -114,7 +138,10 @@ public class SubscriptionRequestBodyAdvice extends RequestBodyAdviceAdapter {
     }
 
     private SubscriptionRequestException shapeError(String field, String message) {
-        return new SubscriptionRequestException(400, "INVALID_REQUEST", "Request fields or values are invalid",
+        return new SubscriptionRequestException(
+                400,
+                "INVALID_REQUEST",
+                "Request fields or values are invalid",
                 List.of(new SubscriptionRequestException.FieldError(field, message)));
     }
 }

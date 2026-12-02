@@ -1,2 +1,5 @@
 package fit.iuh.engolearn.quota.model.enums;
-public enum ActivationState { COMPLETED }
+
+public enum ActivationState {
+    COMPLETED
+}
