@@ -32,7 +32,7 @@ import fit.iuh.engolearn.companion.service.CompanionToolCall;
 import fit.iuh.engolearn.companion.service.CompanionToolDefinition;
 import fit.iuh.engolearn.companion.service.CompanionToolResult;
 import fit.iuh.engolearn.companion.service.CompanionUsage;
-import fit.iuh.engolearn.config.CompanionProperties;
+import fit.iuh.engolearn.companion.config.CompanionProperties;
 import jakarta.annotation.PreDestroy;
 import org.springframework.beans.factory.annotation.Autowired;
 import java.io.IOException;

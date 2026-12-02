@@ -1,5 +1,7 @@
 package fit.iuh.engolearn.speaking.service.impl;
 
+import fit.iuh.engolearn.speaking.config.SpeakingSessionSettings;
+import fit.iuh.engolearn.speaking.config.SpeakingProviderProperties;
 import fit.iuh.engolearn.media.contract.MediaManagement;
 import fit.iuh.engolearn.media.contract.exception.MediaNotFoundException;
 import fit.iuh.engolearn.speaking.exception.SpeakingException;

@@ -8,7 +8,7 @@ The structure is required for new code and code being refactored. Existing code 
 
 ```text
 fit.iuh.engolearn
-├── <feature>                 current features: microskill, grammar, topic, dictionary, user, learningpath, subscription, quota, payment, placement, assessment, speaking, media, managementdashboard
+├── <feature>                 current features: microskill, grammar, topic, user, learningpath, subscription, quota, payment, placement, assessment, speaking, media, managementdashboard
 │   ├── contract              public capability interfaces
 │   │   ├── dto               public input/result DTOs
 │   │   ├── event             published facts
@@ -26,12 +26,13 @@ fit.iuh.engolearn
 │   ├── model                 feature-owned entities/documents and domain types
 │   │   ├── enums             feature-owned persisted states and classifications, when needed
 │   │   └── vo                embedded document types, when needed
+│   ├── config                feature-owned Spring wiring and typed settings
 │   ├── infra                 technical adapters
 │   │   └── scheduling        scheduled triggers, when needed
 │   ├── exception             optional; only for feature-local exceptions
 │   └── utils                 optional; feature-local helpers and their abstractions
 ├── shared                    cross-cutting types with no feature knowledge
-├── config                    application configuration and wiring
+├── config                    system-wide configuration and wiring
 └── EngolearnApplication
 ```
 
@@ -39,7 +40,9 @@ Tests mirror production packages under `src/test/java`.
 
 The `service` root contains feature-local business interfaces; their implementations and public contract implementations belong in `service.impl`. Do not add a duplicate local interface solely to mirror a public contract.
 
-Database collection access, query/BSON construction, update predicates and compare-and-set operations belong in `repository`. Scheduled trigger adapters belong in `infra.scheduling`; scheduling enablement and application wiring belong in `config`. `infra` is not a replacement for repositories or a general helper package.
+Database collection access, query/BSON construction, update predicates and compare-and-set operations belong in `repository`. Scheduled trigger adapters belong in `infra.scheduling`; feature-specific scheduling enablement, bean wiring, index initialization and typed settings belong in `<feature>.config`. `infra` is not a replacement for repositories or a general helper package.
+
+The top-level `config` package is reserved for system-wide infrastructure, security, runtime profiles and shared application wiring. A feature config is private to its owner: other features may not import it. Prefer configuration injection by type within the owner; external feature access must use the public contract. Configuration classes do not own business logic.
 
 HTTP DTOs belong in `dto.request` / `dto.response`, not as nested controller types. Embedded persistence values belong in separate files in `model.vo`, not as nested persistence declarations.
 
@@ -61,7 +64,8 @@ Create a new top-level feature only with approval and update the approved featur
 | `infra` | Owned capability interfaces, repositories, model/contract types and technical support needed by the adapter | Business rules or direct access to another feature's internals |
 | `utils` | Feature-local helper types and the abstractions they implement | Controllers, repositories, or business logic |
 | `shared` | Cross-cutting types that do not know about features | Any feature package |
-| `config` | Types needed for application wiring | Business logic that belongs in a feature |
+| `<feature>.config` | Its own feature types needed for wiring and typed settings, shared infrastructure, and approved external feature contracts | Other features' internals or business logic that belongs in services |
+| `config` | Types needed for system-wide application wiring | Feature-specific configuration or business logic |
 
 ## Two kinds of DTO
 

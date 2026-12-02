@@ -1,4 +1,4 @@
-package fit.iuh.engolearn.config;
+package fit.iuh.engolearn.assessment.config;
 import fit.iuh.engolearn.assessment.model.*;
 import java.util.List;
 import org.springframework.boot.ApplicationRunner;

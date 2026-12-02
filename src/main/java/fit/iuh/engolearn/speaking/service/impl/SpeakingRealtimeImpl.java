@@ -1,5 +1,6 @@
 package fit.iuh.engolearn.speaking.service.impl;
 
+import fit.iuh.engolearn.speaking.config.SpeakingProviderProperties;
 import fit.iuh.engolearn.speaking.dto.response.SpeakingResponses.*;
 import fit.iuh.engolearn.speaking.exception.SpeakingException;
 import fit.iuh.engolearn.speaking.mapper.SpeakingSessionMapper;

@@ -1,5 +1,6 @@
 package fit.iuh.engolearn.speaking.utils;
 
+import fit.iuh.engolearn.speaking.config.SpeakingProviderProperties;
 import fit.iuh.engolearn.speaking.utils.port.SpeechSynthesisPort;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;

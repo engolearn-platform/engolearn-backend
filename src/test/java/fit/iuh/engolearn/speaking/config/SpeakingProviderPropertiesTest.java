@@ -1,6 +1,5 @@
-package fit.iuh.engolearn.config;
+package fit.iuh.engolearn.speaking.config;
 
-import fit.iuh.engolearn.speaking.utils.SpeakingProviderProperties;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;

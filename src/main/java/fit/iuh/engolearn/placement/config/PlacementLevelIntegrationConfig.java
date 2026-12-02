@@ -1,4 +1,4 @@
-package fit.iuh.engolearn.config;
+package fit.iuh.engolearn.placement.config;
 
 import fit.iuh.engolearn.placement.infra.MongoPlacementTransactionExecutor;
 import fit.iuh.engolearn.placement.repository.PlacementAttemptRepository;

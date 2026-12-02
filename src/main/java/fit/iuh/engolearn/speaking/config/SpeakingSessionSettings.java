@@ -1,4 +1,4 @@
-package fit.iuh.engolearn.speaking.utils;
+package fit.iuh.engolearn.speaking.config;
 
 import fit.iuh.engolearn.speaking.model.vo.SpeakingLimitsVo;
 import org.springframework.boot.context.properties.ConfigurationProperties;

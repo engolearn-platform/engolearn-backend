@@ -1,4 +1,4 @@
-package fit.iuh.engolearn.config;
+package fit.iuh.engolearn.learningpath.config;
 
 import fit.iuh.engolearn.learningpath.model.LearningPath;
 import org.springframework.boot.ApplicationRunner;

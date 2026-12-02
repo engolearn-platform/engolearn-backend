@@ -3,7 +3,7 @@ package fit.iuh.engolearn.companion.infra;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import fit.iuh.engolearn.EngolearnApplication;
-import fit.iuh.engolearn.config.CompanionMemoryProperties;
+import fit.iuh.engolearn.companion.config.CompanionMemoryProperties;
 import fit.iuh.engolearn.config.RuntimeProfileInitializer;
 import fit.iuh.engolearn.companion.service.MemoryEmbeddingService;
 import fit.iuh.engolearn.companion.service.MemoryVectorStore;

@@ -1,4 +1,4 @@
-package fit.iuh.engolearn.config;
+package fit.iuh.engolearn.microskill.config;
 
 import fit.iuh.engolearn.microskill.model.MicroSkill;
 import org.springframework.beans.factory.InitializingBean;

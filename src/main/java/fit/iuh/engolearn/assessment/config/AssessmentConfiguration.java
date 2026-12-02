@@ -1,4 +1,4 @@
-package fit.iuh.engolearn.config;
+package fit.iuh.engolearn.assessment.config;
 
 import fit.iuh.engolearn.assessment.contract.AssessmentBaselineSource;
 import fit.iuh.engolearn.assessment.contract.dto.AssessmentBaselineDto;

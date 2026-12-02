@@ -78,11 +78,35 @@ class TopicManagementResourceIntegrationTest extends AbstractMongoIntegrationTes
         mvc.perform(put(BASE + "/vocabulary", f.topic.getId(), f.item.getId()).with(role(UserRole.CONTENT_MANAGER))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"revision\":1,\"vocabularies\":[]}"))
                 .andExpect(status().isBadRequest());
-        mvc.perform(put(BASE + "/vocabulary", f.topic.getId(), f.item.getId()).with(role(UserRole.CONTENT_MANAGER))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"revision\":1,\"vocabularies\":[{\"vocabId\":\"new\",\"senseId\":\"new-sense\"}]}"))
-                .andExpect(status().isBadRequest());
         assertThat(versions.findById(f.version.getId()).orElseThrow().getVocabularies()).hasSize(2);
+    }
+
+    @Test
+    void savesTopicOwnedVocabularyWithoutDictionaryAndRejectsIncompleteIdPairs() throws Exception {
+        Fixture f = fixture();
+        String existing = "{\"vocabId\":\"legacy-a\",\"senseId\":\"sense-a\",\"snapshot\":{\"word\":\"First\"}}";
+        String invalid = "{\"revision\":0,\"vocabularies\":[" + existing + ",{\"vocabId\":\"new\"}]}";
+        mvc.perform(put(BASE + "/vocabulary", f.topic.getId(), f.item.getId()).with(role(UserRole.CONTENT_MANAGER))
+                        .contentType(MediaType.APPLICATION_JSON).content(invalid))
+                .andExpect(status().isBadRequest());
+        assertThat(topics.findById(f.topic.getId()).orElseThrow().getRevision()).isZero();
+
+        String valid = "{\"revision\":0,\"vocabularies\":[" + existing
+                + ",{\"vocabId\":\"new\",\"senseId\":\"new-sense\",\"snapshot\":{\"word\":\"New word\"}}"
+                + ",{\"snapshot\":{\"word\":\"Without IDs\"}}]}";
+        mvc.perform(put(BASE + "/vocabulary", f.topic.getId(), f.item.getId()).with(role(UserRole.CONTENT_MANAGER))
+                        .contentType(MediaType.APPLICATION_JSON).content(valid))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.revision").value(1))
+                .andExpect(jsonPath("$.data.item.vocabularies[1].vocabId").value("new"))
+                .andExpect(jsonPath("$.data.item.vocabularies[1].senseId").value("new-sense"))
+                .andExpect(jsonPath("$.data.item.vocabularies[2].snapshot.word").value("Without IDs"));
+        var saved = versions.findById(f.version.getId()).orElseThrow();
+        assertThat(saved.getVocabularies()).hasSize(3);
+        assertThat(saved.getVocabularies().get(1).getSnapshot().getWord()).isEqualTo("New word");
+        assertThat(saved.getVocabularies().get(2).getVocabId()).isNull();
+        assertThat(saved.getExpressions().get(0).getPurposes().get(0).getExamples().get(0).getLinkedVocabIds())
+                .containsExactly("legacy-a");
     }
 
     @Test

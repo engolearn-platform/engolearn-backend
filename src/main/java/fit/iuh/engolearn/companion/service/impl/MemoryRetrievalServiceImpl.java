@@ -7,7 +7,7 @@ import fit.iuh.engolearn.companion.service.MemoryVectorDocument;
 import fit.iuh.engolearn.companion.service.MemoryRetrievalResult;
 import fit.iuh.engolearn.companion.service.MemoryRetrievalService;
 import fit.iuh.engolearn.companion.service.MemoryVectorStore;
-import fit.iuh.engolearn.config.CompanionMemoryProperties;
+import fit.iuh.engolearn.companion.config.CompanionMemoryProperties;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;

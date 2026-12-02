@@ -2,7 +2,7 @@ package fit.iuh.engolearn.companion.service.impl;
 
 import fit.iuh.engolearn.companion.service.CompanionHistoryMessage;
 import fit.iuh.engolearn.companion.service.CompanionPromptMessage;
-import fit.iuh.engolearn.config.CompanionProperties;
+import fit.iuh.engolearn.companion.config.CompanionProperties;
 import fit.iuh.engolearn.user.contract.UserLevelLookup;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

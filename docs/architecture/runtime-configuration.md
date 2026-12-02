@@ -34,6 +34,12 @@ and test-only inputs, not production resources. Tests that explicitly select pro
 override properties retain their current behavior; see [CI verification](../runbooks/ci-verification.md).
 Maven profiles `dev-verification` and `full-integration` remain separate build/test selectors.
 
+Java configuration is organized by owner: feature-specific beans, index initialization, scheduling enablement and typed settings live in `<feature>.config`, while top-level `config` retains system-wide infrastructure and runtime validation. This layout does not change YAML layers, environment keys or profile selection.
+
+## Local OpenAPI documentation
+
+With the dev profile, open http://localhost:8080/swagger-ui/index.html. The OpenAPI JSON is available at /v3/api-docs and /v3/api-docs/{group}; choose a feature from the Swagger UI dropdown. The single OpenApiConfig owns metadata, cookie scheme and group scanning. Payment callbacks live in payment.infra.web; Media has no standalone HTTP controller (feature endpoints expose its capabilities). Use the User group to call POST /api/v1/auth/login first; the browser retains the HttpOnly ACCESS_TOKEN cookie and sends it with same-origin API requests. Do not paste a token into Swagger's Authorize dialog. The documentation does not change endpoint authentication, role or ownership checks. WebSocket/SSE protocol details remain in the owning feature documentation. Both Swagger UI and OpenAPI JSON are disabled and their paths denied outside dev; no new deployment environment variables are required.
+
 ## Environment inputs
 
 Use [.env.example](../../.env.example) for development. Never commit filled credentials.

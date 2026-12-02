@@ -1,5 +1,5 @@
 package fit.iuh.engolearn.payment.infra.scheduling;
-import fit.iuh.engolearn.payment.infra.vnpay.VnpaySettings;
+import fit.iuh.engolearn.payment.config.VnpaySettings;
 import fit.iuh.engolearn.payment.service.VnpayService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;

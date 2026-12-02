@@ -1,4 +1,4 @@
-package fit.iuh.engolearn.speaking.utils;
+package fit.iuh.engolearn.speaking.config;
 
 import lombok.Getter;
 import lombok.Setter;

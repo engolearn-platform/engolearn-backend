@@ -4,7 +4,7 @@ import fit.iuh.engolearn.companion.dto.request.ScreenContextReferenceRequest;
 import fit.iuh.engolearn.companion.exception.CompanionException;
 import fit.iuh.engolearn.companion.model.enums.ScreenContextType;
 import fit.iuh.engolearn.companion.service.ScreenContextResolver;
-import fit.iuh.engolearn.config.CompanionProperties;
+import fit.iuh.engolearn.companion.config.CompanionProperties;
 import java.nio.charset.StandardCharsets;
 import java.util.EnumMap;
 import java.util.List;

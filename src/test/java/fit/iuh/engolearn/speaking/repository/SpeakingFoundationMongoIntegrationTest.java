@@ -1,7 +1,7 @@
 package fit.iuh.engolearn.speaking.repository;
 
 import fit.iuh.engolearn.config.AbstractMongoIntegrationTest;
-import fit.iuh.engolearn.config.SpeakingMongoIndexes;
+import fit.iuh.engolearn.speaking.config.SpeakingMongoIndexes;
 import fit.iuh.engolearn.quota.contract.dto.AvailabilityResultDto;
 import fit.iuh.engolearn.quota.service.impl.QuotaServiceImpl;
 import fit.iuh.engolearn.quota.contract.exception.QuotaUnavailableException;
@@ -106,8 +106,8 @@ class SpeakingFoundationMongoIntegrationTest extends AbstractMongoIntegrationTes
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     private fit.iuh.engolearn.media.contract.MediaManagement media;
     @Autowired private fit.iuh.engolearn.shared.security.CurrentUserProvider users;
-    @Autowired private fit.iuh.engolearn.speaking.utils.SpeakingSessionSettings settings;
-    @Autowired private fit.iuh.engolearn.speaking.utils.SpeakingProviderProperties providerProperties;
+    @Autowired private fit.iuh.engolearn.speaking.config.SpeakingSessionSettings settings;
+    @Autowired private fit.iuh.engolearn.speaking.config.SpeakingProviderProperties providerProperties;
     @Autowired private fit.iuh.engolearn.speaking.utils.SpeakingConversation conversation;
     @Autowired private java.time.Clock clock;
     @Autowired private TopicSpeakingProfileService profiles;

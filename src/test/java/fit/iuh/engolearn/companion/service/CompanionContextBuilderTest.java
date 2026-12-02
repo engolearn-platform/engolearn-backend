@@ -5,7 +5,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import fit.iuh.engolearn.companion.service.impl.CompanionContextBuilder;
-import fit.iuh.engolearn.config.CompanionProperties;
+import fit.iuh.engolearn.companion.config.CompanionProperties;
 import fit.iuh.engolearn.shared.enums.CefrLevel;
 import fit.iuh.engolearn.user.contract.UserLevelLookup;
 import java.util.List;
