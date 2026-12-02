@@ -41,7 +41,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @TestPropertySource(properties="engolearn.security.jwt.secret=user-management-test-only-secret-at-least-32-bytes")
 class UserManagementIntegrationTest extends AbstractMongoIntegrationTest {
-    private static final String PATH = "/api/v1/admin/users";
+    private static final String PATH = "/api/v1/management/users";
     private static final String EMAIL = "learner@example.test";
     private static final String PASSWORD = "fixture-password";
     @Autowired UserManagementService management;

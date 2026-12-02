@@ -12,8 +12,12 @@ import fit.iuh.engolearn.topic.controller.TopicLearningController;
 import fit.iuh.engolearn.topic.service.TopicBrowseService;
 import fit.iuh.engolearn.topic.service.TopicLearningService;
 import fit.iuh.engolearn.user.controller.AuthController;
+import fit.iuh.engolearn.user.controller.UserManagementController;
 import fit.iuh.engolearn.user.controller.UserProfileController;
+import fit.iuh.engolearn.user.dto.request.ManagementRequests.ListRequest;
+import fit.iuh.engolearn.user.dto.response.ManagementResponses.ListResponse;
 import fit.iuh.engolearn.user.dto.response.UserProfileResponse;
+import fit.iuh.engolearn.user.service.UserManagementService;
 import fit.iuh.engolearn.user.service.UserProfileService;
 import fit.iuh.engolearn.shared.enums.CefrLevel;
 import fit.iuh.engolearn.user.service.UserAuthService;
@@ -71,6 +75,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         TopicLearningController.class,
         LearningPathController.class,
         AuthController.class,
+        UserManagementController.class,
         UserProfileController.class
 })
 @Import({SecurityConfig.class, SecurityContextCurrentUserProvider.class,
@@ -92,6 +97,7 @@ class SecurityIntegrationTest {
     private static final String PATH_ID = "68f8f3a9b9e4a12345678903";
     private static final String ATTEMPT_ID = "native-assessment-source";
     private static final String SESSION_ID = "security-integration-session";
+    private static final String USER_MANAGEMENT_PATH = "/api/v1/management/users";
     private static final String DAY_URL = "/api/learning-paths/" + PATH_ID + "/weeks/1/days/1";
     private static final String CREATE_BODY = """
             {"attemptId":"%s","level":"A2","microSkills":["Reading for Gist"]}
@@ -121,6 +127,7 @@ class SecurityIntegrationTest {
     @MockitoBean private fit.iuh.engolearn.learningpath.service.LearningPathDaySubmissionService submissionService;
     @MockitoBean private fit.iuh.engolearn.learningpath.service.LearningPathDayResultService dayResultService;
     @MockitoBean private UserAuthService userAuthService;
+    @MockitoBean private UserManagementService userManagementService;
     @MockitoBean private UserProfileService userProfileService;
     @Autowired private JwtTokenService jwtTokenService;
     @MockitoBean private UserRepository userRepository;
@@ -140,6 +147,45 @@ class SecurityIntegrationTest {
     @MockitoBean private fit.iuh.engolearn.assessment.service.AssessmentAccess assessmentAccess;
     @Autowired private fit.iuh.engolearn.speaking.service.SpeakingHomeSummaryService speakingHome;
     @MockitoBean private fit.iuh.engolearn.speaking.repository.SpeakingHomeSummaryRepository speakingReads;
+
+    @Test
+    void userManagementCollectionRequiresAuthentication() throws Exception {
+        mockMvc.perform(get(USER_MANAGEMENT_PATH))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("AUTHENTICATION_REQUIRED"));
+        verifyNoInteractions(userManagementService);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = UserRole.class, names = {"USER", "CONTENT_MANAGER"})
+    void userManagementDetailRejectsLowerRoles(UserRole role) throws Exception {
+        mockMvc.perform(get(USER_MANAGEMENT_PATH + "/" + OTHER_USER_ID).cookie(accessCookie(role)))
+                .andExpect(status().isForbidden())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.code").value("ACCESS_DENIED"));
+        verifyNoInteractions(userManagementService);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "/"})
+    void adminCanUseCollectionFilters(String suffix) throws Exception {
+        var query = ListRequest.fromQuery("mei", null, null, "createdAt,desc", "0", "1");
+        when(userManagementService.list(query)).thenReturn(new ListResponse(List.of(), 0, 1, 0, 0));
+
+        mockMvc.perform(get(USER_MANAGEMENT_PATH + suffix).param("search", "mei").param("size", "1")
+                        .cookie(accessCookie(UserRole.ADMIN)))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.data.size").value(1));
+    }
+
+    @Test
+    void formerUserManagementPathHasNoHandler() throws Exception {
+        mockMvc.perform(get("/api/v1/admin/users").cookie(accessCookie(UserRole.ADMIN)))
+                .andExpect(status().isNotFound());
+        verifyNoInteractions(userManagementService);
+    }
 
     @Test void speakingHomeSummaryRequiresAuthentication() throws Exception {
         mockMvc.perform(get("/api/v1/speaking/home-summary")).andExpect(status().isUnauthorized());

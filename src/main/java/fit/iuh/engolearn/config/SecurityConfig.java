@@ -65,7 +65,7 @@ public class SecurityConfig {
                         .accessDeniedHandler(accessDeniedHandler))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/api/management/dashboard/summary").hasRole("CONTENT_MANAGER")
-                        .requestMatchers("/api/v1/admin/users", "/api/v1/admin/users/**").hasRole("ADMIN")
+                        .requestMatchers("/api/v1/management/users", "/api/v1/management/users/**").hasRole("ADMIN")
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers("/actuator/**").denyAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/auth/me").authenticated()
@@ -161,7 +161,7 @@ public class SecurityConfig {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(status,
                 exception.getMessage() == null ? status.getReasonPhrase() : exception.getMessage());
         problemDetail.setType(URI.create("about:blank"));
-        if (path.equals("/api/v1/admin/users") || path.startsWith("/api/v1/admin/users/")
+        if (path.equals("/api/v1/management/users") || path.startsWith("/api/v1/management/users/")
                 || path.equals("/api/micro-skills") || path.startsWith("/api/micro-skills/")
                 || path.equals("/api/management/micro-skills") || path.startsWith("/api/management/micro-skills/")
                 || path.startsWith("/api/v1/assessment/")

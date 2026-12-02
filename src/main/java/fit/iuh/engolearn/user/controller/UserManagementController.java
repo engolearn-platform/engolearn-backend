@@ -13,7 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/v1/admin/users")
+@RequestMapping("/api/v1/management/users")
 @RequiredArgsConstructor
 public class UserManagementController {
     private final UserManagementService service;
@@ -22,7 +22,7 @@ public class UserManagementController {
     void queryShape(HttpServletRequest request, HttpServletResponse response) {
         response.setHeader("Cache-Control", "no-store");
         var allowed = switch (request.getMethod()) {
-            case "GET", "HEAD" -> request.getRequestURI().matches(".*/api/v1/admin/users/?")
+            case "GET", "HEAD" -> request.getRequestURI().matches(".*/api/v1/management/users/?")
                     ? Set.of("search","role","status","sort","page","size") : Set.<String>of();
             case "DELETE" -> Set.of("expectedRevision");
             default -> Set.<String>of();
