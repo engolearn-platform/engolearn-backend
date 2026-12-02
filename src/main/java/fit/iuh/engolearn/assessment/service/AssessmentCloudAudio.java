@@ -8,7 +8,10 @@ public interface AssessmentCloudAudio {
     String SOUND_CHECK = "sound-check";
 
     AssessmentAudioAsset find(String digest);
+
     AssessmentMediaResponse resolve(AssessmentAudioAsset asset, int maxSeconds);
+
     void verifyWav(AssessmentAudioAsset asset, int maxSeconds);
+
     String upload(InputStream input, String expectedDigest, boolean soundCheck);
 }

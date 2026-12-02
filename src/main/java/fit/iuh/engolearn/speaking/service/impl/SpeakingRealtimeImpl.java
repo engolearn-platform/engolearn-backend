@@ -14,18 +14,17 @@ import fit.iuh.engolearn.speaking.service.SpeakingRuntime.TurnWork;
 import fit.iuh.engolearn.speaking.utils.*;
 import fit.iuh.engolearn.speaking.utils.port.*;
 import jakarta.annotation.PreDestroy;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BooleanSupplier;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.time.Clock;
-import java.util.function.BooleanSupplier;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.*;
-import java.util.concurrent.*;
 
 @Service
 @Slf4j
@@ -51,10 +50,19 @@ public class SpeakingRealtimeImpl implements SpeakingRealtime {
     private final Map<String, String> workingTurns = new ConcurrentHashMap<>();
     private final Set<String> openingRequests = ConcurrentHashMap.newKeySet();
 
-    public SpeakingRealtimeImpl(SpeakingRuntime runtime, SpeakingQuota quota, SpeakingConversation conversation,
-                                ConversationGenerationPort generation, SpeechStreamPort speech, SpeechSynthesisPort synthesis,
-                                SpeakingAudioStorage storage, SpeakingSessionRepository sessions, SpeakingTurnArchive archive,
-                                ApplicationEventPublisher events, Clock clock, SpeakingProviderProperties providers) {
+    public SpeakingRealtimeImpl(
+            SpeakingRuntime runtime,
+            SpeakingQuota quota,
+            SpeakingConversation conversation,
+            ConversationGenerationPort generation,
+            SpeechStreamPort speech,
+            SpeechSynthesisPort synthesis,
+            SpeakingAudioStorage storage,
+            SpeakingSessionRepository sessions,
+            SpeakingTurnArchive archive,
+            ApplicationEventPublisher events,
+            Clock clock,
+            SpeakingProviderProperties providers) {
         this.runtime = runtime;
         this.quota = quota;
         this.conversation = conversation;
@@ -67,11 +75,18 @@ public class SpeakingRealtimeImpl implements SpeakingRealtime {
         this.events = events;
         this.clock = clock;
         this.settings = providers.getRealtime();
-        if (settings.getMaxConnections() < 1 || settings.getMaxFramesPerSecond() < 1 || settings.getMaxCommandsPerSecond() < 1) {
+        if (settings.getMaxConnections() < 1
+                || settings.getMaxFramesPerSecond() < 1
+                || settings.getMaxCommandsPerSecond() < 1) {
             throw new IllegalArgumentException("Speaking connection and frame limits must be positive");
         }
-        this.executor = new ThreadPoolExecutor(settings.getWorkers(), settings.getWorkers(), 0, TimeUnit.SECONDS,
-                new ArrayBlockingQueue<>(settings.getQueueCapacity()), Thread.ofPlatform().name("speaking-work-", 0).factory());
+        this.executor = new ThreadPoolExecutor(
+                settings.getWorkers(),
+                settings.getWorkers(),
+                0,
+                TimeUnit.SECONDS,
+                new ArrayBlockingQueue<>(settings.getQueueCapacity()),
+                Thread.ofPlatform().name("speaking-work-", 0).factory());
         this.capacity = new Semaphore(Math.addExact(settings.getWorkers(), settings.getQueueCapacity()));
         this.connections = new Semaphore(settings.getMaxConnections());
     }
@@ -86,15 +101,20 @@ public class SpeakingRealtimeImpl implements SpeakingRealtime {
         var previous = new AtomicReference<Peer>();
         try {
             synchronized (peer.output) {
-                if (!runtime.authorized(lease)) throw new SpeakingException(HttpStatus.UNAUTHORIZED,
-                        "INVALID_TICKET", "The Speaking socket session is no longer authorized", false);
+                if (!runtime.authorized(lease))
+                    throw new SpeakingException(
+                            HttpStatus.UNAUTHORIZED,
+                            "INVALID_TICKET",
+                            "The Speaking socket session is no longer authorized",
+                            false);
                 peers.compute(lease.sessionId(), (id, old) -> {
                     runtime.state(lease);
                     previous.set(old);
                     return peer;
                 });
                 if (!peer.send("SESSION_STATE", null, null, null, runtime.state(lease))) {
-                    throw new SpeakingException(HttpStatus.CONFLICT, "CONTROLLER_CHANGED", "The Speaking controller changed", false);
+                    throw new SpeakingException(
+                            HttpStatus.CONFLICT, "CONTROLLER_CHANGED", "The Speaking controller changed", false);
                 }
             }
             if (previous.get() != null) previous.get().close();
@@ -138,9 +158,11 @@ public class SpeakingRealtimeImpl implements SpeakingRealtime {
         if (token == null) return;
         var snapshot = session.getSnapshot();
         SpeakingConversation.Result result = generate(conversation.opening(snapshot), null);
-        var opening = SpeakingOpeningVo.builder().reply(result == null ? snapshot.getFallbackReply() : result.reply())
+        var opening = SpeakingOpeningVo.builder()
+                .reply(result == null ? snapshot.getFallbackReply() : result.reply())
                 .hint(result == null || result.hint() == null ? snapshot.getFallbackHint() : result.hint())
-                .audioStatus(SpeakingAudioStatus.AUDIO_PENDING).build();
+                .audioStatus(SpeakingAudioStatus.AUDIO_PENDING)
+                .build();
         if (!runtime.completeOpening(id, token, opening)) return;
         var persisted = SpeakingSessionMapper.session(runtime.runtimeSession(id), clock.instant());
         Peer peer = peers.get(id);
@@ -151,7 +173,8 @@ public class SpeakingRealtimeImpl implements SpeakingRealtime {
         if (!runtime.openingAudio(id, token, audioStatus, media)) return;
         if (textSent) {
             if (wav == null) peer.ttsFailed(null, null, null);
-            else peer.wav(null, null, null, wav, () -> runtime.runtimeSession(id).getLastTurnSequence() == 0);
+            else
+                peer.wav(null, null, null, wav, () -> runtime.runtimeSession(id).getLastTurnSequence() == 0);
         }
     }
 
@@ -181,7 +204,8 @@ public class SpeakingRealtimeImpl implements SpeakingRealtime {
                 try {
                     action.run();
                 } catch (SpeakingException stale) {
-                    if (!Set.of("STALE_TURN", "SESSION_NOT_FOUND", "CONTROLLER_CHANGED").contains(stale.code())) {
+                    if (!Set.of("STALE_TURN", "SESSION_NOT_FOUND", "CONTROLLER_CHANGED")
+                            .contains(stale.code())) {
                         failSafely(work, sequence);
                     }
                 } catch (RuntimeException failure) {
@@ -203,24 +227,30 @@ public class SpeakingRealtimeImpl implements SpeakingRealtime {
 
     private void failSafely(TurnWork work, int sequence) {
         try {
-            String code = runtime.workState(work).getTranscript() == null ? "STT_UNAVAILABLE" : "CONVERSATION_UNAVAILABLE";
+            String code =
+                    runtime.workState(work).getTranscript() == null ? "STT_UNAVAILABLE" : "CONVERSATION_UNAVAILABLE";
             fail(work, sequence, code);
         } catch (RuntimeException deferred) {
             log.warn("Speaking turn {} will be checked by recovery", work.turnId());
         }
     }
 
-    private void transcribe(TurnWork work, int sequence, byte[] pcm,
-                            CompletableFuture<SpeakingRecording.TimedTranscript> pending, SpeakingRecording recording) {
+    private void transcribe(
+            TurnWork work,
+            int sequence,
+            byte[] pcm,
+            CompletableFuture<SpeakingRecording.TimedTranscript> pending,
+            SpeakingRecording recording) {
         try {
             runtime.finalizedAudioEvidence(work.sessionId(), work.turnId());
-            var ref = pcm.length == 0 ? null : storage.store("speaking-learner", work.turnId(), SpeakingWav.learner(pcm));
+            var ref =
+                    pcm.length == 0 ? null : storage.store("speaking-learner", work.turnId(), SpeakingWav.learner(pcm));
             try {
                 runtime.attachAudio(work, ref);
             } finally {
                 try {
-                    events.publishEvent(new FinalizedSpeakingAudio(work.sessionId(), work.turnId(), sequence,
-                            ref == null ? null : ref.getMediaId(), pcm));
+                    events.publishEvent(new FinalizedSpeakingAudio(
+                            work.sessionId(), work.turnId(), sequence, ref == null ? null : ref.getMediaId(), pcm));
                 } catch (RuntimeException unavailable) {
                     log.warn("Speaking audio listener failed for turn {}", work.turnId());
                 }
@@ -236,7 +266,8 @@ public class SpeakingRealtimeImpl implements SpeakingRealtime {
                 fail(work, sequence, "STT_UNAVAILABLE");
                 return;
             }
-            if (transcript.original() == null || transcript.original().codePoints().noneMatch(Character::isLetterOrDigit)) {
+            if (transcript.original() == null
+                    || transcript.original().codePoints().noneMatch(Character::isLetterOrDigit)) {
                 fail(work, sequence, "EMPTY_AUDIO");
                 return;
             }
@@ -262,8 +293,13 @@ public class SpeakingRealtimeImpl implements SpeakingRealtime {
         var session = runtime.runtimeSession(work.sessionId());
         var history = runtime.conversationHistory(work);
         var memory = SpeakingConversation.replay(session.getMemory(), history);
-        var prompt = conversation.context(session.getSnapshot(), session.getOpening().getReply(), memory,
-                history, turn.getTranscript(), turn.getSpeechDurationMs());
+        var prompt = conversation.context(
+                session.getSnapshot(),
+                session.getOpening().getReply(),
+                memory,
+                history,
+                turn.getTranscript(),
+                turn.getSpeechDurationMs());
         long start = System.nanoTime();
         var response = generate(prompt, turn.getTranscript());
         long elapsed = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
@@ -281,22 +317,30 @@ public class SpeakingRealtimeImpl implements SpeakingRealtime {
     }
 
     private void audioReply(TurnWork work, int sequence, String reply, Peer peer) {
-        BooleanSupplier current = () -> archive.deliveryCurrent(work.sessionId(), work.turnId(), work.token(), clock.instant());
+        BooleanSupplier current =
+                () -> archive.deliveryCurrent(work.sessionId(), work.turnId(), work.token(), clock.instant());
         if (!current.getAsBoolean()) return;
         byte[] wav = synthesize(reply);
         if (!current.getAsBoolean()) return;
         runtime.runtimeSession(work.sessionId());
         var media = wav == null ? null : storage.store("speaking-reply", work.turnId(), wav);
         runtime.runtimeSession(work.sessionId());
-        if (media != null) archive.stageAssistantAudio(work.sessionId(), work.turnId(), work.token(), media, clock.instant());
+        if (media != null)
+            archive.stageAssistantAudio(work.sessionId(), work.turnId(), work.token(), media, clock.instant());
         boolean delivered = false;
         if (peer != null && current.getAsBoolean()) {
             if (wav == null) peer.ttsFailed(null, work.turnId(), sequence);
             else delivered = peer.wav(null, work.turnId(), sequence, wav, current);
         }
-        archive.finishAudio(work.sessionId(), work.turnId(), work.token(),
-                wav == null ? SpeakingAudioStatus.AUDIO_FAILED : SpeakingAudioStatus.AUDIO_READY, media,
-                delivered ? SpeakingWav.durationMs(wav) : 0, clock.instant(), false);
+        archive.finishAudio(
+                work.sessionId(),
+                work.turnId(),
+                work.token(),
+                wav == null ? SpeakingAudioStatus.AUDIO_FAILED : SpeakingAudioStatus.AUDIO_READY,
+                media,
+                delivered ? SpeakingWav.durationMs(wav) : 0,
+                clock.instant(),
+                false);
     }
 
     private record TurnResult(String reply, Hint hint, Correction correction) {}
@@ -304,15 +348,23 @@ public class SpeakingRealtimeImpl implements SpeakingRealtime {
     private void fail(TurnWork work, int sequence, String code) {
         var previous = runtime.workState(work);
         boolean empty = "EMPTY_AUDIO".equals(code);
-        boolean retryable = "CONVERSATION_UNAVAILABLE".equals(code) && previous.getAttempt() == 0
+        boolean retryable = "CONVERSATION_UNAVAILABLE".equals(code)
+                && previous.getAttempt() == 0
                 && runtime.runtimeSession(work.sessionId()).getStatus() == SpeakingSessionStatus.ACTIVE;
         runtime.settle(work, empty ? SpeakingTurnStatus.SKIPPED : SpeakingTurnStatus.FAILED, code, null, null, null);
-        publish(work, sequence, empty ? "TURN_SKIPPED" : "TURN_FAILED",
-                new ErrorPayload(code, retryable, switch (code) {
-                    case "EMPTY_AUDIO" -> "No speech was detected";
-                    case "STT_UNAVAILABLE" -> "Speech recognition is unavailable";
-                    default -> "The conversation reply is unavailable";
-                }, null));
+        publish(
+                work,
+                sequence,
+                empty ? "TURN_SKIPPED" : "TURN_FAILED",
+                new ErrorPayload(
+                        code,
+                        retryable,
+                        switch (code) {
+                            case "EMPTY_AUDIO" -> "No speech was detected";
+                            case "STT_UNAVAILABLE" -> "Speech recognition is unavailable";
+                            default -> "The conversation reply is unavailable";
+                        },
+                        null));
     }
 
     private void recordQuota(String sessionId) {
@@ -363,8 +415,8 @@ public class SpeakingRealtimeImpl implements SpeakingRealtime {
     }
 
     private SpeakingException busy() {
-        return new SpeakingException(HttpStatus.SERVICE_UNAVAILABLE, "REQUEST_CONFLICT",
-                "Speaking is busy. Try again shortly.", true);
+        return new SpeakingException(
+                HttpStatus.SERVICE_UNAVAILABLE, "REQUEST_CONFLICT", "Speaking is busy. Try again shortly.", true);
     }
 
     @PreDestroy
@@ -402,13 +454,30 @@ public class SpeakingRealtimeImpl implements SpeakingRealtime {
                     case SYNC_SESSION -> send("SESSION_STATE", command.requestId(), null, null, runtime.state(lease));
                 }
             } catch (SpeakingException rejected) {
-                send("ERROR", command.requestId(), command.turnId() == null ? null : command.turnId().toString(),
-                        null, new ErrorPayload(rejected.code(), rejected.retryable(), rejected.getMessage(), rejected.activeSessionId()));
+                send(
+                        "ERROR",
+                        command.requestId(),
+                        command.turnId() == null ? null : command.turnId().toString(),
+                        null,
+                        new ErrorPayload(
+                                rejected.code(),
+                                rejected.retryable(),
+                                rejected.getMessage(),
+                                rejected.activeSessionId()));
                 if ("CONTROLLER_CHANGED".equals(rejected.code())) close();
-                if (Set.of("SESSION_ENDED", "DAILY_QUOTA_REACHED").contains(rejected.code())) settleConnection(lease.sessionId());
+                if (Set.of("SESSION_ENDED", "DAILY_QUOTA_REACHED").contains(rejected.code()))
+                    settleConnection(lease.sessionId());
             } catch (RuntimeException unavailable) {
-                send("ERROR", command.requestId(), null, null, new ErrorPayload("REQUEST_CONFLICT", true,
-                        "Speaking is temporarily unavailable. Try again shortly.", null));
+                send(
+                        "ERROR",
+                        command.requestId(),
+                        null,
+                        null,
+                        new ErrorPayload(
+                                "REQUEST_CONFLICT",
+                                true,
+                                "Speaking is temporarily unavailable. Try again shortly.",
+                                null));
             }
         }
 
@@ -424,19 +493,32 @@ public class SpeakingRealtimeImpl implements SpeakingRealtime {
                 accepted(command, same);
                 return;
             }
-            if (workingTurns.containsKey(lease.sessionId())) throw new SpeakingException(HttpStatus.CONFLICT,
-                    "TURN_IN_PROGRESS", "A turn is already in progress", true);
+            if (workingTurns.containsKey(lease.sessionId()))
+                throw new SpeakingException(
+                        HttpStatus.CONFLICT, "TURN_IN_PROGRESS", "A turn is already in progress", true);
             if (!capacity.tryAcquire()) throw busy();
             boolean retained = false;
             try {
                 runtime.closeRetryWindow(lease, command.clientTurnId());
                 var currentSession = runtime.runtimeSession(lease.sessionId());
-                if (!runtime.recoverDeletedObligations(currentSession.getOwnerId())) throw new SpeakingException(HttpStatus.CONFLICT,
-                        "QUOTA_SETTLEMENT_PENDING", "The preceding turn usage is still processing", true);
-                if (!quota.pendingOwner(currentSession.getOwnerId())) throw new SpeakingException(HttpStatus.CONFLICT,
-                        "QUOTA_SETTLEMENT_PENDING", "The preceding turn usage is still processing", true);
-                if (archive.hasPendingAudio(lease.sessionId())) throw new SpeakingException(HttpStatus.CONFLICT,
-                        "TURN_IN_PROGRESS", "The preceding turn audio is still processing", true);
+                if (!runtime.recoverDeletedObligations(currentSession.getOwnerId()))
+                    throw new SpeakingException(
+                            HttpStatus.CONFLICT,
+                            "QUOTA_SETTLEMENT_PENDING",
+                            "The preceding turn usage is still processing",
+                            true);
+                if (!quota.pendingOwner(currentSession.getOwnerId()))
+                    throw new SpeakingException(
+                            HttpStatus.CONFLICT,
+                            "QUOTA_SETTLEMENT_PENDING",
+                            "The preceding turn usage is still processing",
+                            true);
+                if (archive.hasPendingAudio(lease.sessionId()))
+                    throw new SpeakingException(
+                            HttpStatus.CONFLICT,
+                            "TURN_IN_PROGRESS",
+                            "The preceding turn audio is still processing",
+                            true);
                 Turn accepted = runtime.admit(lease, command.clientTurnId());
                 if (accepted.status() != SpeakingTurnStatus.RECEIVING) {
                     send("SESSION_STATE", command.requestId(), null, null, runtime.state(lease));
@@ -451,9 +533,16 @@ public class SpeakingRealtimeImpl implements SpeakingRealtime {
                 recording = new SpeakingRecording(speech, accepted.turnId(), text -> {
                     long instant = System.nanoTime();
                     if (instant - lastPartialNanos >= TimeUnit.MILLISECONDS.toNanos(100)
-                            && text != null && !text.isBlank() && validTranscriptSize(text)) {
+                            && text != null
+                            && !text.isBlank()
+                            && validTranscriptSize(text)) {
                         lastPartialNanos = instant;
-                        send("TRANSCRIPT_PARTIAL", null, accepted.turnId(), accepted.sequence(), Map.of("transcript", text));
+                        send(
+                                "TRANSCRIPT_PARTIAL",
+                                null,
+                                accepted.turnId(),
+                                accepted.sequence(),
+                                Map.of("transcript", text));
                     }
                 });
                 retained = true;
@@ -466,7 +555,11 @@ public class SpeakingRealtimeImpl implements SpeakingRealtime {
             if (turn.status() != SpeakingTurnStatus.RECEIVING) {
                 return send("SESSION_STATE", command.requestId(), null, null, runtime.state(lease));
             }
-            return send("TURN_ACCEPTED", command.requestId(), turn.turnId(), turn.sequence(),
+            return send(
+                    "TURN_ACCEPTED",
+                    command.requestId(),
+                    turn.turnId(),
+                    turn.sequence(),
                     Map.of("clientTurnId", turn.clientTurnId()));
         }
 
@@ -479,9 +572,14 @@ public class SpeakingRealtimeImpl implements SpeakingRealtime {
             }
             try {
                 var state = runtime.state(lease);
-                if (state.status() != SpeakingSessionStatus.ACTIVE || recording == null || state.activeTurn() == null
+                if (state.status() != SpeakingSessionStatus.ACTIVE
+                        || recording == null
+                        || state.activeTurn() == null
                         || !recording.turnId().equals(state.activeTurn().turnId())) throw stale();
-                recording.add(frame, state.limits().maxTurnAudioMs(), () -> runtime.recordingStarted(lease, recording.turnId()));
+                recording.add(
+                        frame,
+                        state.limits().maxTurnAudioMs(),
+                        () -> runtime.recordingStarted(lease, recording.turnId()));
             } catch (SpeakingException rejected) {
                 error(null, rejected.code(), rejected.getMessage());
                 if ("CONTROLLER_CHANGED".equals(rejected.code())) close();
@@ -502,12 +600,16 @@ public class SpeakingRealtimeImpl implements SpeakingRealtime {
         private void end(Command command) {
             var current = receiving(command.turnId());
             byte[] pcm = current.pcm();
-            var work = runtime.seal(lease, current.turnId(), null, SpeakingRecording.speechDurationMs(pcm),
-                    current.captureComplete());
+            var work = runtime.seal(
+                    lease, current.turnId(), null, SpeakingRecording.speechDurationMs(pcm), current.captureComplete());
             int sequence = recordingSequence;
             recording = null;
             var pending = SpeakingWav.containsSignal(pcm) ? current.finish() : null;
-            send("TURN_PROCESSING", command.requestId(), work.turnId(), sequence,
+            send(
+                    "TURN_PROCESSING",
+                    command.requestId(),
+                    work.turnId(),
+                    sequence,
                     Map.of("status", SpeakingTurnStatus.TRANSCRIBING));
             submit(work, sequence, () -> transcribe(work, sequence, pcm, pending, current));
         }
@@ -516,7 +618,11 @@ public class SpeakingRealtimeImpl implements SpeakingRealtime {
             var current = receiving(command.turnId());
             var turn = runtime.cancel(lease, current.turnId());
             stopReceiving();
-            send("TURN_SKIPPED", command.requestId(), turn.turnId(), turn.sequence(),
+            send(
+                    "TURN_SKIPPED",
+                    command.requestId(),
+                    turn.turnId(),
+                    turn.sequence(),
                     new ErrorPayload("TURN_CANCELLED", false, "Recording cancelled", null));
         }
 
@@ -530,7 +636,11 @@ public class SpeakingRealtimeImpl implements SpeakingRealtime {
                 throw failure;
             }
             int sequence = runtime.workState(work).getSequence();
-            send("TURN_PROCESSING", command.requestId(), work.turnId(), sequence,
+            send(
+                    "TURN_PROCESSING",
+                    command.requestId(),
+                    work.turnId(),
+                    sequence,
                     Map.of("status", SpeakingTurnStatus.GENERATING));
             submit(work, sequence, () -> generateTurn(work, sequence));
         }
@@ -552,10 +662,16 @@ public class SpeakingRealtimeImpl implements SpeakingRealtime {
                 commands = 0;
                 frames = 0;
             }
-            boolean accepted = command ? ++commands <= settings.getMaxCommandsPerSecond()
+            boolean accepted = command
+                    ? ++commands <= settings.getMaxCommandsPerSecond()
                     : ++frames <= settings.getMaxFramesPerSecond();
             if (!accepted) {
-                send("ERROR", null, null, null, new ErrorPayload("RATE_LIMIT", true, "Speaking frame rate exceeded", null));
+                send(
+                        "ERROR",
+                        null,
+                        null,
+                        null,
+                        new ErrorPayload("RATE_LIMIT", true, "Speaking frame rate exceeded", null));
                 close();
             }
             return accepted;
@@ -572,9 +688,10 @@ public class SpeakingRealtimeImpl implements SpeakingRealtime {
                 try {
                     if (closed) return false;
                     Session session = runtime.state(lease);
-                    if ("TRANSCRIPT_PARTIAL".equals(type) && (session.activeTurn() == null
-                            || !session.activeTurn().turnId().equals(turn)
-                            || session.activeTurn().status() != SpeakingTurnStatus.RECEIVING)) return false;
+                    if ("TRANSCRIPT_PARTIAL".equals(type)
+                            && (session.activeTurn() == null
+                                    || !session.activeTurn().turnId().equals(turn)
+                                    || session.activeTurn().status() != SpeakingTurnStatus.RECEIVING)) return false;
                     channel.send(new Event(type, lease.sessionId(), request, turn, sequence, payload));
                     return true;
                 } catch (IOException | RuntimeException unavailable) {
@@ -585,14 +702,15 @@ public class SpeakingRealtimeImpl implements SpeakingRealtime {
 
         private boolean wav(UUID request, String turn, Integer sequence, byte[] wav, BooleanSupplier current) {
             synchronized (output) {
-                if (!current.getAsBoolean() || !send("TTS_STARTED", request, turn, sequence, Map.of("mimeType", "audio/wav"))) return false;
+                if (!current.getAsBoolean()
+                        || !send("TTS_STARTED", request, turn, sequence, Map.of("mimeType", "audio/wav"))) return false;
                 UUID turnId = turn == null ? null : UUID.fromString(turn);
                 try {
                     for (int start = 0, index = 0; start < wav.length; start += SpeakingFrames.CHUNK, index++) {
                         if (!current.getAsBoolean()) return false;
                         runtime.state(lease);
-                        channel.send(SpeakingFrames.assistant(turnId, index, wav, start,
-                                Math.min(SpeakingFrames.CHUNK, wav.length - start)));
+                        channel.send(SpeakingFrames.assistant(
+                                turnId, index, wav, start, Math.min(SpeakingFrames.CHUNK, wav.length - start)));
                     }
                     return send("TTS_COMPLETED", request, turn, sequence, Map.of("byteLength", wav.length));
                 } catch (IOException | RuntimeException unavailable) {

@@ -1,5 +1,7 @@
 package fit.iuh.engolearn.media.repository;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import fit.iuh.engolearn.config.AbstractMongoIntegrationTest;
 import fit.iuh.engolearn.media.contract.enums.MediaAccessPolicy;
 import fit.iuh.engolearn.media.model.MediaAsset;
@@ -11,8 +13,6 @@ import org.bson.Document;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.testcontainers.junit.jupiter.EnabledIfDockerAvailable;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @EnabledIfDockerAvailable
 class MediaAssetRepositoryIntegrationTest extends AbstractMongoIntegrationTest {
@@ -43,8 +43,10 @@ class MediaAssetRepositoryIntegrationTest extends AbstractMongoIntegrationTest {
 
         repository.save(asset);
 
-        Document stored = mongoTemplate.getCollection("media_assets")
-                .find(new Document("_id", "media-integration-test")).first();
+        Document stored = mongoTemplate
+                .getCollection("media_assets")
+                .find(new Document("_id", "media-integration-test"))
+                .first();
         assertThat(stored).isNotNull();
         assertThat(stored.getString("purpose")).isEqualTo("LESSON_AUDIO");
         assertThat(stored.getString("access_policy")).isEqualTo("PROTECTED");
@@ -52,7 +54,8 @@ class MediaAssetRepositoryIntegrationTest extends AbstractMongoIntegrationTest {
         assertThat(stored.get("size_bytes")).isEqualTo(2048L);
         assertThat(stored.get("storage", Document.class).getString("public_id"))
                 .isEqualTo("engolearn/media/integration-test");
-        assertThat(stored.get("storage", Document.class).getString("resource_type")).isEqualTo("VIDEO");
+        assertThat(stored.get("storage", Document.class).getString("resource_type"))
+                .isEqualTo("VIDEO");
         assertThat(repository.findById("media-integration-test")).isPresent();
     }
 }

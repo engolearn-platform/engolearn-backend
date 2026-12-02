@@ -2,13 +2,12 @@ package fit.iuh.engolearn.speaking.utils;
 
 import fit.iuh.engolearn.speaking.utils.port.AcousticAssessmentPort.Failure;
 import fit.iuh.engolearn.speaking.utils.port.LearnerAssessmentAudioPort;
-import org.springframework.stereotype.Component;
-
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.time.Duration;
+import org.springframework.stereotype.Component;
 
 @Component
 public class SpeakingProtectedAudioReader implements LearnerAssessmentAudioPort {
@@ -25,7 +24,8 @@ public class SpeakingProtectedAudioReader implements LearnerAssessmentAudioPort 
             connection.setReadTimeout(Math.min(requestMs, 1000));
             if (connection.getResponseCode() != 200) throw unavailable();
             if (connection.getContentLengthLong() > maximumBytes) throw unsupportedLength();
-            try (var input = connection.getInputStream(); var bytes = new ByteArrayOutputStream()) {
+            try (var input = connection.getInputStream();
+                    var bytes = new ByteArrayOutputStream()) {
                 byte[] chunk = new byte[8192];
                 int count;
                 while ((count = input.read(chunk)) != -1) {

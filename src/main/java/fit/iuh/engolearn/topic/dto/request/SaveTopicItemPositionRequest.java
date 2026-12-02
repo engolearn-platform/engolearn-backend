@@ -16,8 +16,10 @@ import lombok.NoArgsConstructor;
 public class SaveTopicItemPositionRequest {
     @NotBlank
     private String topicItemId;
+
     @NotNull
     private LearningStage stage;
+
     @Min(0)
     private Integer itemIndex;
 }

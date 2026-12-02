@@ -1,5 +1,8 @@
 package fit.iuh.engolearn.assessment.service.impl;
 
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import fit.iuh.engolearn.assessment.contract.dto.*;
 import fit.iuh.engolearn.assessment.contract.enums.*;
 import fit.iuh.engolearn.assessment.contract.exception.*;
@@ -17,8 +20,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.mock.env.MockEnvironment;
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 class AssessmentCompanionHistoryTest {
     private static final Instant AT = Instant.parse("2026-11-01T00:00:00Z");
@@ -75,17 +76,21 @@ class AssessmentCompanionHistoryTest {
         verify(access, times(2)).currentGrant("owner");
         when(store.companionHistoryAnchorExists("owner", false, AT, "y")).thenReturn(true);
         when(store.companionHistory("owner", false, AT, "y", 3)).thenReturn(List.of(attempt("x", Set.of())));
-        var second = service.historyForCompanion("owner", new AssessmentCompanionHistoryQueryDto(2, first.nextCursor()));
+        var second =
+                service.historyForCompanion("owner", new AssessmentCompanionHistoryQueryDto(2, first.nextCursor()));
         assertThat(second.items()).extracting(row -> row.result().attemptId()).containsExactly("x");
         assertThat(second.hasMore()).isFalse();
         assertThat(second.nextCursor()).isNull();
-        assertThatThrownBy(() -> service.historyForCompanion("foreign", new AssessmentCompanionHistoryQueryDto(2, first.nextCursor())))
+        assertThatThrownBy(() -> service.historyForCompanion(
+                        "foreign", new AssessmentCompanionHistoryQueryDto(2, first.nextCursor())))
                 .isInstanceOf(AssessmentHistoryInvalidQueryException.class);
-        assertThatThrownBy(() -> service.historyForCompanion("owner", new AssessmentCompanionHistoryQueryDto(3, first.nextCursor())))
+        assertThatThrownBy(() -> service.historyForCompanion(
+                        "owner", new AssessmentCompanionHistoryQueryDto(3, first.nextCursor())))
                 .isInstanceOf(AssessmentHistoryInvalidQueryException.class);
-        var forged = AssessmentHistoryCursorCodec.encode("owner", false, 2,
-                new AssessmentHistoryCursorCodec.Position(AT, "foreign-or-missing"));
-        assertThatThrownBy(() -> service.historyForCompanion("owner", new AssessmentCompanionHistoryQueryDto(2, forged)))
+        var forged = AssessmentHistoryCursorCodec.encode(
+                "owner", false, 2, new AssessmentHistoryCursorCodec.Position(AT, "foreign-or-missing"));
+        assertThatThrownBy(
+                        () -> service.historyForCompanion("owner", new AssessmentCompanionHistoryQueryDto(2, forged)))
                 .isInstanceOf(AssessmentHistoryInvalidQueryException.class);
         verify(store, never()).companionHistory("foreign", false, AT, "y", 3);
         verify(store, never()).companionHistory("owner", false, AT, "foreign-or-missing", 3);
@@ -94,9 +99,12 @@ class AssessmentCompanionHistoryTest {
 
     @Test
     void invalidArgumentsNeverReadAndGrantFailureIsNotPreview() {
-        for (var query : List.of(new AssessmentCompanionHistoryQueryDto(1, null),
-                new AssessmentCompanionHistoryQueryDto(6, null), new AssessmentCompanionHistoryQueryDto(2, ""),
-                new AssessmentCompanionHistoryQueryDto(2, "x".repeat(513)), new AssessmentCompanionHistoryQueryDto(2, "bad"))) {
+        for (var query : List.of(
+                new AssessmentCompanionHistoryQueryDto(1, null),
+                new AssessmentCompanionHistoryQueryDto(6, null),
+                new AssessmentCompanionHistoryQueryDto(2, ""),
+                new AssessmentCompanionHistoryQueryDto(2, "x".repeat(513)),
+                new AssessmentCompanionHistoryQueryDto(2, "bad"))) {
             assertThatThrownBy(() -> service.historyForCompanion("owner", query))
                     .isInstanceOf(AssessmentHistoryInvalidQueryException.class);
         }
@@ -108,7 +116,8 @@ class AssessmentCompanionHistoryTest {
         when(store.companionHistory("owner", false, null, null, 3)).thenReturn(List.of(attempt("a", Set.of())));
         when(access.currentGrant("owner")).thenThrow(new IllegalStateException("internal canary"));
         assertThatThrownBy(() -> service.historyForCompanion("owner", new AssessmentCompanionHistoryQueryDto(2, null)))
-                .isInstanceOf(AssessmentHistoryUnavailableException.class).hasMessage("Assessment history unavailable");
+                .isInstanceOf(AssessmentHistoryUnavailableException.class)
+                .hasMessage("Assessment history unavailable");
         verifyNoInteractions(transactions);
     }
 
@@ -131,12 +140,21 @@ class AssessmentCompanionHistoryTest {
         result.setSubmittedAt(AT);
         result.setCorrectCount(32);
         result.setLevel("B1");
-        result.setPaper(AssessmentPaperSnapshotVo.builder().paperId("paper").version(2).rulesVersion(3).build());
+        result.setPaper(AssessmentPaperSnapshotVo.builder()
+                .paperId("paper")
+                .version(2)
+                .rulesVersion(3)
+                .build());
         result.setAnalysisGrants(grants);
         result.setSkillResults(List.of("R01", "R02", "R03", "L01", "L02").stream()
-                .map(code -> AssessmentSkillResultVo.builder().code(code).section(code.startsWith("R")
-                        ? AssessmentSection.READING : AssessmentSection.LISTENING)
-                        .correct(2).total(10).percentage(20).build()).toList());
+                .map(code -> AssessmentSkillResultVo.builder()
+                        .code(code)
+                        .section(code.startsWith("R") ? AssessmentSection.READING : AssessmentSection.LISTENING)
+                        .correct(2)
+                        .total(10)
+                        .percentage(20)
+                        .build())
+                .toList());
         return result;
     }
 }

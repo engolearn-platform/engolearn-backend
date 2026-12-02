@@ -19,10 +19,13 @@ import org.springframework.data.mongodb.core.mapping.Field;
 public class PassagePublicationReviewVo implements EmbeddedDocument {
     @Field("source_revision")
     private int sourceRevision;
+
     @Field("confirmed_checks")
     private List<PassageReviewCheck> confirmedChecks;
+
     @Field("reviewed_by")
     private String reviewedBy;
+
     @Field("reviewed_at")
     private Instant reviewedAt;
 }

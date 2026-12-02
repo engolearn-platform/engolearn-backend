@@ -1,2 +1,6 @@
 package fit.iuh.engolearn.payment.model.enums;
-public enum ProviderCheckSource { IPN, QUERYDR }
+
+public enum ProviderCheckSource {
+    IPN,
+    QUERYDR
+}

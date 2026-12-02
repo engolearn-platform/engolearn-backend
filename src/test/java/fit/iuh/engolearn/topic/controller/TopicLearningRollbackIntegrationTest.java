@@ -1,5 +1,9 @@
 package fit.iuh.engolearn.topic.controller;
 
+import static fit.iuh.engolearn.topic.support.TopicLearningFixture.seedPublishedItem;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
+
 import fit.iuh.engolearn.config.AbstractMongoIntegrationTest;
 import fit.iuh.engolearn.shared.security.impl.JwtTokenService;
 import fit.iuh.engolearn.topic.repository.TopicItemRepository;
@@ -11,6 +15,7 @@ import fit.iuh.engolearn.topic.support.TopicTestAuthentication;
 import fit.iuh.engolearn.user.repository.RefreshSessionRepository;
 import fit.iuh.engolearn.user.repository.UserProfileRepository;
 import fit.iuh.engolearn.user.repository.UserRepository;
+import java.util.UUID;
 import org.bson.Document;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,12 +25,6 @@ import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClientResponseException;
 import org.testcontainers.junit.jupiter.EnabledIfDockerAvailable;
 import tools.jackson.databind.json.JsonMapper;
-
-import java.util.UUID;
-
-import static fit.iuh.engolearn.topic.support.TopicLearningFixture.seedPublishedItem;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 /**
  * MongoDB must reject the entire attempt update if it cannot persist the new revision.
@@ -64,12 +63,17 @@ class TopicLearningRollbackIntegrationTest extends AbstractMongoIntegrationTest 
 
         HttpHeaders jsonHeaders = new HttpHeaders();
         jsonHeaders.setContentType(MediaType.APPLICATION_JSON);
-        jsonHeaders.set(HttpHeaders.COOKIE, "ACCESS_TOKEN=" + TopicTestAuthentication.persistedAccessToken(
-                userRepository, userProfileRepository, refreshSessionRepository, jwtTokenService));
+        jsonHeaders.set(
+                HttpHeaders.COOKIE,
+                "ACCESS_TOKEN="
+                        + TopicTestAuthentication.persistedAccessToken(
+                                userRepository, userProfileRepository, refreshSessionRepository, jwtTokenService));
         jsonHeaders.set("Idempotency-Key", UUID.randomUUID().toString());
         String api = "http://localhost:" + port + "/api/v1";
-        var started = restTemplate.postForEntity(api + "/topic-items/" + published.item().getId() + "/attempts",
-                new HttpEntity<>("{\"mode\":\"LEARN\"}", jsonHeaders), String.class);
+        var started = restTemplate.postForEntity(
+                api + "/topic-items/" + published.item().getId() + "/attempts",
+                new HttpEntity<>("{\"mode\":\"LEARN\"}", jsonHeaders),
+                String.class);
         assertThat(started.getStatusCode().value()).isEqualTo(200);
         var attempt = JsonMapper.builder().build().readTree(started.getBody()).get("data");
         long revision = attempt.get("revision").asLong();
@@ -78,16 +82,22 @@ class TopicLearningRollbackIntegrationTest extends AbstractMongoIntegrationTest 
         assertThat(before).isNotNull();
 
         // Allow the saved attempt but reject any write that increments its revision.
-        mongoTemplate.getDb().runCommand(new Document("collMod", storedAttempts.getNamespace().getCollectionName())
-                .append("validator", new Document("version", new Document("$lte", revision))));
+        mongoTemplate
+                .getDb()
+                .runCommand(
+                        new Document("collMod", storedAttempts.getNamespace().getCollectionName())
+                                .append("validator", new Document("version", new Document("$lte", revision))));
         jsonHeaders.set("Idempotency-Key", UUID.randomUUID().toString());
         String advanceBody = """
                 {"revision":%d,"stage":"CONTEXT","itemIndex":0}
-                """.formatted(revision);
+                """
+                .formatted(revision);
 
         RestClientResponseException exception = catchThrowableOfType(
-                () -> restTemplate.postForEntity(api + "/topic-attempts/" + attempt.get("attemptId").asString() + "/advance",
-                        new HttpEntity<>(advanceBody, jsonHeaders), String.class),
+                () -> restTemplate.postForEntity(
+                        api + "/topic-attempts/" + attempt.get("attemptId").asString() + "/advance",
+                        new HttpEntity<>(advanceBody, jsonHeaders),
+                        String.class),
                 RestClientResponseException.class);
 
         assertThat(exception.getStatusCode().is5xxServerError()).isTrue();

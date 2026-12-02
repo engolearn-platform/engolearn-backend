@@ -1,5 +1,7 @@
 package fit.iuh.engolearn.assessment;
 
+import static org.assertj.core.api.Assertions.*;
+
 import fit.iuh.engolearn.assessment.mapper.AssessmentMapper;
 import fit.iuh.engolearn.assessment.model.AssessmentAttempt;
 import fit.iuh.engolearn.assessment.model.AssessmentTimeline;
@@ -7,7 +9,6 @@ import fit.iuh.engolearn.assessment.model.enums.AssessmentPhase;
 import fit.iuh.engolearn.assessment.utils.AssessmentGrading;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
-import static org.assertj.core.api.Assertions.*;
 
 class AssessmentVersionTwoTest {
     private static final Instant START = Instant.parse("2026-11-05T00:00:00Z");
@@ -20,7 +21,8 @@ class AssessmentVersionTwoTest {
         return a;
     }
 
-    @Test void singleHasOneThirtySecondDeadlineIncludingPreparationAndPlayback() {
+    @Test
+    void singleHasOneThirtySecondDeadlineIncludingPreparationAndPlayback() {
         var a = attempt(0);
         assertThat(a.getPhase()).isEqualTo(AssessmentPhase.LISTENING_WAIT);
         assertThat(AssessmentTimeline.editable(a, 1)).isFalse();
@@ -41,11 +43,13 @@ class AssessmentVersionTwoTest {
         assertThat(AssessmentTimeline.editable(a, 1)).isFalse();
     }
 
-    @Test void groupHasOneFiveMinuteWindowAndArbitraryAnswerOrder() {
+    @Test
+    void groupHasOneFiveMinuteWindowAndArbitraryAnswerOrder() {
         var a = attempt(10);
         AssessmentTimeline.settle(a, START.plusSeconds(2));
         assertThat(a.getNextDueAt()).isEqualTo(START.plusSeconds(300));
-        for (int q : new int[]{15, 11, 14, 12, 13}) assertThat(AssessmentTimeline.editable(a, q)).isTrue();
+        for (int q : new int[] {15, 11, 14, 12, 13})
+            assertThat(AssessmentTimeline.editable(a, q)).isTrue();
         assertThat(AssessmentTimeline.editable(a, 10)).isFalse();
         assertThat(AssessmentTimeline.editable(a, 16)).isFalse();
         AssessmentTimeline.settle(a, START.plusSeconds(122));
@@ -59,7 +63,8 @@ class AssessmentVersionTwoTest {
         assertThat(AssessmentTimeline.editable(a, 15)).isFalse();
     }
 
-    @Test void earlyGroupFinishStartsFreshWaitAndDoesNotCarryUnusedTime() {
+    @Test
+    void earlyGroupFinishStartsFreshWaitAndDoesNotCarryUnusedTime() {
         var a = attempt(10);
         AssessmentTimeline.settle(a, START.plusSeconds(2));
         AssessmentTimeline.finishStage(a, START.plusSeconds(10));
@@ -69,11 +74,13 @@ class AssessmentVersionTwoTest {
         assertThat(a.getNextDueAt()).isEqualTo(START.plusSeconds(310));
     }
 
-    @Test void readingExposesThirtyQuestionsAndOneDeadlineWithoutPreview() {
+    @Test
+    void readingExposesThirtyQuestionsAndOneDeadlineWithoutPreview() {
         var a = attempt(12);
         assertThat(a.getPhase()).isEqualTo(AssessmentPhase.ANSWER);
         assertThat(a.getNextDueAt()).isEqualTo(START.plusSeconds(1800));
-        for (int q : new int[]{50, 21, 40, 30}) assertThat(AssessmentTimeline.editable(a, q)).isTrue();
+        for (int q : new int[] {50, 21, 40, 30})
+            assertThat(AssessmentTimeline.editable(a, q)).isTrue();
         assertThat(AssessmentTimeline.editable(a, 20)).isFalse();
         assertThatThrownBy(() -> AssessmentTimeline.next(a, START)).isInstanceOf(IllegalArgumentException.class);
         var state = AssessmentMapper.state(a, START, true);
@@ -84,14 +91,16 @@ class AssessmentVersionTwoTest {
         assertThat(a.getPhase()).isEqualTo(AssessmentPhase.FINISHED);
     }
 
-    @Test void delayedWorkerFinishesAt2700SecondsWithoutGrantingExtraTime() {
+    @Test
+    void delayedWorkerFinishesAt2700SecondsWithoutGrantingExtraTime() {
         var a = attempt(0);
         AssessmentTimeline.settle(a, START.plusSeconds(4000));
         assertThat(a.getPhase()).isEqualTo(AssessmentPhase.FINISHED);
         assertThat(a.getNextDueAt()).isEqualTo(START.plusSeconds(2700));
     }
 
-    @Test void gradingAndReviewUseSnapshotSectionAfterRenumbering() {
+    @Test
+    void gradingAndReviewUseSnapshotSectionAfterRenumbering() {
         var a = attempt(0);
         a.getAnswers().put("1", 1);
         a.getAnswers().put("21", 1);

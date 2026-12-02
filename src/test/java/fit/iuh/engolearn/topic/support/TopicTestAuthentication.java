@@ -10,14 +10,13 @@ import fit.iuh.engolearn.user.model.UserProfile;
 import fit.iuh.engolearn.user.repository.RefreshSessionRepository;
 import fit.iuh.engolearn.user.repository.UserProfileRepository;
 import fit.iuh.engolearn.user.repository.UserRepository;
+import java.time.Instant;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
-
-import java.time.Instant;
 
 public final class TopicTestAuthentication {
     public static final String USER_ID = "user-mock-001";
@@ -33,13 +32,17 @@ public final class TopicTestAuthentication {
         return request -> {
             var context = SecurityContextHolder.createEmptyContext();
             context.setAuthentication(authentication);
-            new RequestAttributeSecurityContextRepository().saveContext(context, request, new MockHttpServletResponse());
+            new RequestAttributeSecurityContextRepository()
+                    .saveContext(context, request, new MockHttpServletResponse());
             return request;
         };
     }
 
-    public static String persistedAccessToken(UserRepository users, UserProfileRepository profiles,
-                                              RefreshSessionRepository sessions, JwtTokenService tokens) {
+    public static String persistedAccessToken(
+            UserRepository users,
+            UserProfileRepository profiles,
+            RefreshSessionRepository sessions,
+            JwtTokenService tokens) {
         String sessionId = "topic-test-session-" + USER_ID;
         users.save(new User(USER_ID, USER_ID + "@example.test", "unused", UserRole.USER, false));
         profiles.save(UserProfile.builder().id(USER_ID).cefrLevel(CefrLevel.A1).build());

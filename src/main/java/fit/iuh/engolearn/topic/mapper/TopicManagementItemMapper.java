@@ -4,9 +4,8 @@ import fit.iuh.engolearn.topic.dto.response.TopicManagementItemDetail;
 import fit.iuh.engolearn.topic.dto.response.TopicManagementItemSummary;
 import fit.iuh.engolearn.topic.model.TopicItemVersion;
 import fit.iuh.engolearn.topic.model.vo.*;
-import org.springframework.stereotype.Component;
-
 import java.util.List;
+import org.springframework.stereotype.Component;
 
 @Component
 public class TopicManagementItemMapper {
@@ -58,8 +57,11 @@ public class TopicManagementItemMapper {
             return null;
         }
         return new TopicManagementItemDetail.Context(
-                context.getPrompt(), context.getScenarioDescription(), map(context.getDialogue(), this::map),
-                context.getDurationSec(), context.getTips());
+                context.getPrompt(),
+                context.getScenarioDescription(),
+                map(context.getDialogue(), this::map),
+                context.getDurationSec(),
+                context.getTips());
     }
 
     private TopicManagementItemDetail.DialogueTurn map(DialogueTurnVo turn) {
@@ -69,9 +71,14 @@ public class TopicManagementItemMapper {
 
     private TopicManagementItemDetail.Vocabulary map(ItemWordVo vocabulary) {
         return new TopicManagementItemDetail.Vocabulary(
-                vocabulary.getVocabId(), vocabulary.getSenseId(), map(vocabulary.getSnapshot()),
-                map(vocabulary.getSamples(), this::map), map(vocabulary.getCollocations(), this::map),
-                map(vocabulary.getQuickCheck()), vocabulary.getOrderIndex(), vocabulary.getTips());
+                vocabulary.getVocabId(),
+                vocabulary.getSenseId(),
+                map(vocabulary.getSnapshot()),
+                map(vocabulary.getSamples(), this::map),
+                map(vocabulary.getCollocations(), this::map),
+                map(vocabulary.getQuickCheck()),
+                vocabulary.getOrderIndex(),
+                vocabulary.getTips());
     }
 
     private TopicManagementItemDetail.WordSnapshot map(WordSnapshotVo snapshot) {
@@ -79,8 +86,14 @@ public class TopicManagementItemMapper {
             return null;
         }
         return new TopicManagementItemDetail.WordSnapshot(
-                snapshot.getWord(), snapshot.getPos(), snapshot.getSense(), snapshot.getDescribeVi(),
-                snapshot.getPhonetic(), snapshot.getAudioUrl(), snapshot.getAudioEnUrl(), snapshot.getAudioUsUrl());
+                snapshot.getWord(),
+                snapshot.getPos(),
+                snapshot.getSense(),
+                snapshot.getDescribeVi(),
+                snapshot.getPhonetic(),
+                snapshot.getAudioUrl(),
+                snapshot.getAudioEnUrl(),
+                snapshot.getAudioUsUrl());
     }
 
     private TopicManagementItemDetail.WordSample map(WordSampleVo sample) {
@@ -105,7 +118,9 @@ public class TopicManagementItemMapper {
             return null;
         }
         return new TopicManagementItemDetail.QuickCheck(
-                map(quickCheck.getSentence()), quickCheck.getQuizData(), quickCheck.getAnswerData(),
+                map(quickCheck.getSentence()),
+                quickCheck.getQuizData(),
+                quickCheck.getAnswerData(),
                 quickCheck.getExplanation());
     }
 
@@ -116,28 +131,47 @@ public class TopicManagementItemMapper {
 
     private TopicManagementItemDetail.ExpressionPurpose map(ExpressionPurposeVo purpose) {
         return new TopicManagementItemDetail.ExpressionPurpose(
-                purpose.getPurposeEn(), purpose.getPurposeVi(), purpose.getOrderIndex(), purpose.getGroupType(),
+                purpose.getPurposeEn(),
+                purpose.getPurposeVi(),
+                purpose.getOrderIndex(),
+                purpose.getGroupType(),
                 map(purpose.getExamples(), this::map));
     }
 
     private TopicManagementItemDetail.ExpressionExample map(ExpressionExampleVo example) {
         return new TopicManagementItemDetail.ExpressionExample(
-                example.getType(), example.getTextEn(), example.getTextVi(), example.getUsageNote(),
-                example.getAudioUrl(), example.getLinkedVocabIds(), example.getLabel());
+                example.getType(),
+                example.getTextEn(),
+                example.getTextVi(),
+                example.getUsageNote(),
+                example.getAudioUrl(),
+                example.getLinkedVocabIds(),
+                example.getLabel());
     }
 
     private TopicManagementItemDetail.QuizModule map(QuizModuleVo module) {
         return new TopicManagementItemDetail.QuizModule(
-                module.getQuizId(), module.getQuizType(), module.getTitle(), module.getInstructions(),
-                module.getOrderIndex(), map(module.getQuestions(), this::map));
+                module.getQuizId(),
+                module.getQuizType(),
+                module.getTitle(),
+                module.getInstructions(),
+                module.getOrderIndex(),
+                map(module.getQuestions(), this::map));
     }
 
     private TopicManagementItemDetail.QuizQuestion map(QuizQuestionVo question) {
         return new TopicManagementItemDetail.QuizQuestion(
-                question.getPrompt(), question.getAudioUrl(), map(question.getOptions(), this::map),
-                question.getCorrect(), question.getExplanationOk(), question.getExplanationNg(),
-                map(question.getSentence()), question.getQuizData(), question.getAnswerData(),
-                question.getExplanation(), question.getTips());
+                question.getPrompt(),
+                question.getAudioUrl(),
+                map(question.getOptions(), this::map),
+                question.getCorrect(),
+                question.getExplanationOk(),
+                question.getExplanationNg(),
+                map(question.getSentence()),
+                question.getQuizData(),
+                question.getAnswerData(),
+                question.getExplanation(),
+                question.getTips());
     }
 
     private TopicManagementItemDetail.QuizSentence map(QuizSentenceVo sentence) {
@@ -145,8 +179,12 @@ public class TopicManagementItemMapper {
             return null;
         }
         return new TopicManagementItemDetail.QuizSentence(
-                sentence.getTextEn(), sentence.getMeaningVi(), sentence.getAudioUrl(),
-                sentence.getAudioUrlSlow(), sentence.getSource(), sentence.getExternalId());
+                sentence.getTextEn(),
+                sentence.getMeaningVi(),
+                sentence.getAudioUrl(),
+                sentence.getAudioUrlSlow(),
+                sentence.getSource(),
+                sentence.getExternalId());
     }
 
     private TopicManagementItemDetail.QuizOption map(QuizOptionVo option) {

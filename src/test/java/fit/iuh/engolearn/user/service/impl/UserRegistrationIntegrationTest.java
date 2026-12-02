@@ -1,6 +1,10 @@
 package fit.iuh.engolearn.user.service.impl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import fit.iuh.engolearn.config.AbstractMongoIntegrationTest;
+import fit.iuh.engolearn.quota.service.QuotaService;
 import fit.iuh.engolearn.shared.enums.UserRole;
 import fit.iuh.engolearn.subscription.contract.SubscriptionAccountInitialization;
 import fit.iuh.engolearn.subscription.contract.dto.QuotaPolicySnapshotDto;
@@ -11,7 +15,6 @@ import fit.iuh.engolearn.subscription.model.SubscriptionAccount;
 import fit.iuh.engolearn.subscription.model.enums.AccountProvenance;
 import fit.iuh.engolearn.subscription.service.SubscriptionPublicationService;
 import fit.iuh.engolearn.subscription.service.SubscriptionService;
-import fit.iuh.engolearn.quota.service.QuotaService;
 import fit.iuh.engolearn.user.model.User;
 import fit.iuh.engolearn.user.model.UserProfile;
 import fit.iuh.engolearn.user.service.UserRegistrationService;
@@ -26,36 +29,50 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.junit.jupiter.EnabledIfDockerAvailable;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 @EnabledIfDockerAvailable
-@TestPropertySource(properties = {
-        "engolearn.security.jwt.secret=registration-test-secret-at-least-32-bytes",
-        "engolearn.subscription.activation-delay-ms=3600000"
-})
+@TestPropertySource(
+        properties = {
+            "engolearn.security.jwt.secret=registration-test-secret-at-least-32-bytes",
+            "engolearn.subscription.activation-delay-ms=3600000"
+        })
 class UserRegistrationIntegrationTest extends AbstractMongoIntegrationTest {
-    @Autowired private UserRegistrationService registration;
-    @Autowired private SubscriptionAccountInitialization initialization;
-    @Autowired private SubscriptionPublicationService publication;
-    @Autowired private SubscriptionService subscriptions;
-    @Autowired private QuotaService quota;
-    @Autowired @Qualifier("mongoTransactionManager") private PlatformTransactionManager transactionManager;
+    @Autowired
+    private UserRegistrationService registration;
+
+    @Autowired
+    private SubscriptionAccountInitialization initialization;
+
+    @Autowired
+    private SubscriptionPublicationService publication;
+
+    @Autowired
+    private SubscriptionService subscriptions;
+
+    @Autowired
+    private QuotaService quota;
+
+    @Autowired
+    @Qualifier("mongoTransactionManager")
+    private PlatformTransactionManager transactionManager;
 
     @BeforeEach
     void prepareCollectionsAndPolicies() {
         mongoTemplate.createCollection(User.class);
         mongoTemplate.createCollection(UserProfile.class);
         mongoTemplate.createCollection(SubscriptionAccount.class);
-        publication.publish(new PublicationManifestRequest("registration-test", "isolated-test", List.of(),
-                List.of(policy("FREE"), policy("TRIAL")), List.of()));
+        publication.publish(new PublicationManifestRequest(
+                "registration-test", "isolated-test", List.of(), List.of(policy("FREE"), policy("TRIAL")), List.of()));
     }
 
     private PublicationManifestRequest.PolicyRequest policy(String scope) {
         String id = "registration-" + scope;
-        return new PublicationManifestRequest.PolicyRequest(id, scope, 1, Instant.parse("2026-01-01T00:00:00Z"),
-                new QuotaPolicySnapshotDto(id, scope, 1,
-                        List.of(new QuotaRuleDto("TEST", "Test quota", 3, "ATTEMPT", "MONTHLY", 0))),
+        return new PublicationManifestRequest.PolicyRequest(
+                id,
+                scope,
+                1,
+                Instant.parse("2026-01-01T00:00:00Z"),
+                new QuotaPolicySnapshotDto(
+                        id, scope, 1, List.of(new QuotaRuleDto("TEST", "Test quota", 3, "ATTEMPT", "MONTHLY", 0))),
                 new CurrentBenefitsResponse(scope.equals("FREE") ? "FREE" : "PREMIUM", scope, id, List.of()));
     }
 
@@ -99,8 +116,8 @@ class UserRegistrationIntegrationTest extends AbstractMongoIntegrationTest {
         account.setEntitlementVersion(2);
         mongoTemplate.save(account);
 
-        new TransactionTemplate(transactionManager).executeWithoutResult(
-                status -> initialization.initializeNewAccount(user.getId()));
+        new TransactionTemplate(transactionManager)
+                .executeWithoutResult(status -> initialization.initializeNewAccount(user.getId()));
 
         SubscriptionAccount unchanged = mongoTemplate.findById(user.getId(), SubscriptionAccount.class);
         assertThat(unchanged.isTrialUsed()).isTrue();

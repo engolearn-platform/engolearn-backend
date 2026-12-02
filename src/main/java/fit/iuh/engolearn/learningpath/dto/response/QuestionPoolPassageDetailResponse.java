@@ -6,8 +6,16 @@ import fit.iuh.engolearn.shared.enums.CefrLevel;
 import java.time.Instant;
 
 public record QuestionPoolPassageDetailResponse(
-        String passageId, QuestionPoolSkill skill, CefrLevel level, String title,
-        String text, String transcript, String audioMediaId, QuestionPoolPassageAudioResponse audio,
-        QuestionPoolContentStatus status, int revision, String createdBy,
-        Instant createdAt, Instant updatedAt) {
-}
+        String passageId,
+        QuestionPoolSkill skill,
+        CefrLevel level,
+        String title,
+        String text,
+        String transcript,
+        String audioMediaId,
+        QuestionPoolPassageAudioResponse audio,
+        QuestionPoolContentStatus status,
+        int revision,
+        String createdBy,
+        Instant createdAt,
+        Instant updatedAt) {}

@@ -1,2 +1,7 @@
 package fit.iuh.engolearn.assessment.model.enums;
-public enum AssessmentSkillBand { NEEDS_PRACTICE, MONITOR, MEETS_THRESHOLD }
+
+public enum AssessmentSkillBand {
+    NEEDS_PRACTICE,
+    MONITOR,
+    MEETS_THRESHOLD
+}

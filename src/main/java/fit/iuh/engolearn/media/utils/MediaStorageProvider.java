@@ -2,7 +2,6 @@ package fit.iuh.engolearn.media.utils;
 
 import fit.iuh.engolearn.media.contract.enums.MediaAccessPolicy;
 import fit.iuh.engolearn.media.model.vo.MediaStorageMetadataVo;
-
 import java.io.InputStream;
 import java.net.URI;
 import java.time.Instant;
@@ -11,10 +10,7 @@ import java.time.Instant;
 public interface MediaStorageProvider {
 
     MediaStorageMetadataVo upload(
-            String publicId,
-            MediaFileDescriptor descriptor,
-            MediaAccessPolicy accessPolicy,
-            InputStream content);
+            String publicId, MediaFileDescriptor descriptor, MediaAccessPolicy accessPolicy, InputStream content);
 
     URI publicUrl(MediaStorageMetadataVo storage);
 

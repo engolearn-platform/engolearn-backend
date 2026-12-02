@@ -13,7 +13,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class TopicManagementPublishExceptionHandler {
     @ExceptionHandler(TopicPublishValidationException.class)
     public ProblemDetail invalid(TopicPublishValidationException exception) {
-        ProblemDetail problem = problem(HttpStatus.UNPROCESSABLE_ENTITY, "PUBLISH_VALIDATION_FAILED", exception.getMessage());
+        ProblemDetail problem =
+                problem(HttpStatus.UNPROCESSABLE_ENTITY, "PUBLISH_VALIDATION_FAILED", exception.getMessage());
         problem.setProperty("violations", exception.getViolations());
         return problem;
     }

@@ -12,9 +12,10 @@ public record StartLearningPathDayResponse(
         Date startedAt,
         Date autoCloseAt,
         List<Question> questions,
-        List<MicroSkillDto> microSkillCatalog
-) {
-    public StartLearningPathDayResponse { microSkillCatalog = List.copyOf(microSkillCatalog); }
+        List<MicroSkillDto> microSkillCatalog) {
+    public StartLearningPathDayResponse {
+        microSkillCatalog = List.copyOf(microSkillCatalog);
+    }
 
     public record Question(
             int order,
@@ -24,8 +25,7 @@ public record StartLearningPathDayResponse(
             Passage passage,
             String prompt,
             List<Option> options,
-            String selectedOptionId
-    ) {}
+            String selectedOptionId) {}
 
     public record Passage(String title, String text, LearningPathAudioResponse audio) {}
 

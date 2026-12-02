@@ -1,7 +1,6 @@
 package fit.iuh.engolearn.learningpath.model.vo;
 
 import fit.iuh.engolearn.shared.EmbeddedDocument;
-
 import lombok.Setter;
 
 @Setter

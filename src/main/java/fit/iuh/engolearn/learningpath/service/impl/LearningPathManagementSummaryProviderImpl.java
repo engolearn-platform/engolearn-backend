@@ -1,7 +1,7 @@
 package fit.iuh.engolearn.learningpath.service.impl;
 
-import fit.iuh.engolearn.learningpath.contract.dto.LearningPathManagementSummaryDto;
 import fit.iuh.engolearn.learningpath.contract.LearningPathManagementSummaryProvider;
+import fit.iuh.engolearn.learningpath.contract.dto.LearningPathManagementSummaryDto;
 import fit.iuh.engolearn.learningpath.repository.QuestionPoolPassageRepository;
 import fit.iuh.engolearn.learningpath.repository.QuestionPoolRepository;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +18,7 @@ public class LearningPathManagementSummaryProviderImpl implements LearningPathMa
     @Override
     public LearningPathManagementSummaryDto managementSummary() {
         var counts = passages.countByStatus();
-        return new LearningPathManagementSummaryDto(counts.total(), counts.active(), counts.draft(),
-                counts.retired(), questions.countAll());
+        return new LearningPathManagementSummaryDto(
+                counts.total(), counts.active(), counts.draft(), counts.retired(), questions.countAll());
     }
 }

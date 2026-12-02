@@ -11,7 +11,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class AuthExceptionHandler {
     @ExceptionHandler(AuthFailure.class)
     public ProblemDetail handle(AuthFailure failure) {
-        ProblemDetail detail = ProblemDetail.forStatusAndDetail(HttpStatus.valueOf(failure.getStatus()), failure.getMessage());
+        ProblemDetail detail =
+                ProblemDetail.forStatusAndDetail(HttpStatus.valueOf(failure.getStatus()), failure.getMessage());
         detail.setProperty("code", failure.getCode());
         return detail;
     }

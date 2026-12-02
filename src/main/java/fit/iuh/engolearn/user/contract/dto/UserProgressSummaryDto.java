@@ -7,8 +7,4 @@ import java.time.Instant;
  * contract: meant for other features, never shaped for the frontend.
  */
 public record UserProgressSummaryDto(
-        String lastTopicItemId,
-        Boolean isCompleted,
-        Instant completedAt,
-        Instant lastAccessedAt) {
-}
+        String lastTopicItemId, Boolean isCompleted, Instant completedAt, Instant lastAccessedAt) {}

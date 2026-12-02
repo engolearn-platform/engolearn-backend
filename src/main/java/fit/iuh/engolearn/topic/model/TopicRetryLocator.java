@@ -4,13 +4,12 @@ import fit.iuh.engolearn.shared.BaseDocument;
 import fit.iuh.engolearn.topic.model.enums.AttemptScope;
 import fit.iuh.engolearn.topic.model.enums.RetryLocatorKind;
 import fit.iuh.engolearn.topic.model.vo.AttemptItemSnapshotVo;
+import java.time.Instant;
+import java.util.List;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
-
-import java.time.Instant;
-import java.util.List;
 
 @Document("topic_retry_locators")
 @Getter

@@ -1,7 +1,6 @@
 package fit.iuh.engolearn.topic.service;
 
 import fit.iuh.engolearn.topic.dto.response.TopicManagementResponse;
-
 import java.util.Map;
 
 public interface TopicManagementMutationService {

@@ -26,11 +26,16 @@ public class PlacementDeadlineServiceImpl implements PlacementDeadlineService {
     @Override
     public PlacementAttempt resolve(PlacementAttempt attempt, Instant now) {
         while (attempt.getStatus() == PlacementAttemptStatus.IN_PROGRESS && !now.isBefore(attempt.getDeadlineAt())) {
-            PlacementAttempt finished = finish(attempt, attempt.getAnswers().isEmpty()
-                    ? PlacementAttemptStatus.EXPIRED : PlacementAttemptStatus.AUTO_SUBMITTED, attempt.getDeadlineAt());
+            PlacementAttempt finished = finish(
+                    attempt,
+                    attempt.getAnswers().isEmpty()
+                            ? PlacementAttemptStatus.EXPIRED
+                            : PlacementAttemptStatus.AUTO_SUBMITTED,
+                    attempt.getDeadlineAt());
             if (finished != null) return finished;
-            attempt = attempts.findById(attempt.getId()).orElseThrow(() -> new PlacementRequestException(
-                    HttpStatus.NOT_FOUND, "PLACEMENT_ATTEMPT_NOT_FOUND", "Placement attempt not found"));
+            attempt = attempts.findById(attempt.getId())
+                    .orElseThrow(() -> new PlacementRequestException(
+                            HttpStatus.NOT_FOUND, "PLACEMENT_ATTEMPT_NOT_FOUND", "Placement attempt not found"));
         }
         return attempt;
     }
@@ -41,26 +46,39 @@ public class PlacementDeadlineServiceImpl implements PlacementDeadlineService {
     }
 
     private PlacementAttempt finish(PlacementAttempt attempt, PlacementAttemptStatus status, Instant endedAt) {
-        if (status != PlacementAttemptStatus.EXPIRED && attempt.getUserId() != null
+        if (status != PlacementAttemptStatus.EXPIRED
+                && attempt.getUserId() != null
                 && attempts.findValidResultForUser(attempt.getUserId()).isPresent()) {
-            throw new PlacementRequestException(HttpStatus.CONFLICT, "PLACEMENT_USER_HAS_RESULT",
-                    "This User already has a Placement result");
+            throw new PlacementRequestException(
+                    HttpStatus.CONFLICT, "PLACEMENT_USER_HAS_RESULT", "This User already has a Placement result");
         }
         Integer score = null;
         PlacementLevel level = null;
         if (status != PlacementAttemptStatus.EXPIRED) {
             PlacementTestSet set = testSets.findVersion(attempt.getTestSetId(), attempt.getTestSetVersion())
-                    .orElseThrow(() -> new PlacementRequestException(HttpStatus.CONFLICT,
-                            "PLACEMENT_TEST_SET_UNAVAILABLE", "Assigned Placement test set version is unavailable"));
-            Map<String, String> answers = attempt.getAnswers().stream().collect(Collectors.toMap(
-                    a -> a.getQuestionId(), a -> a.getSelectedOptionId(), (first, last) -> last));
+                    .orElseThrow(() -> new PlacementRequestException(
+                            HttpStatus.CONFLICT,
+                            "PLACEMENT_TEST_SET_UNAVAILABLE",
+                            "Assigned Placement test set version is unavailable"));
+            Map<String, String> answers = attempt.getAnswers().stream()
+                    .collect(Collectors.toMap(
+                            a -> a.getQuestionId(), a -> a.getSelectedOptionId(), (first, last) -> last));
             score = (int) set.getItems().stream()
-                    .filter(item -> item.getCorrectOptionId().equals(answers.get(item.getId()))).count();
+                    .filter(item -> item.getCorrectOptionId().equals(answers.get(item.getId())))
+                    .count();
             level = levelFor(score);
         }
-        return attempts.finish(attempt.getId(), attempt.getRevision(), status, endedAt, score, level,
-                attempt.getGuestSessionId() == null || status == PlacementAttemptStatus.EXPIRED
-                        ? null : endedAt.plus(CLAIM_WINDOW)).orElse(null);
+        return attempts.finish(
+                        attempt.getId(),
+                        attempt.getRevision(),
+                        status,
+                        endedAt,
+                        score,
+                        level,
+                        attempt.getGuestSessionId() == null || status == PlacementAttemptStatus.EXPIRED
+                                ? null
+                                : endedAt.plus(CLAIM_WINDOW))
+                .orElse(null);
     }
 
     private PlacementLevel levelFor(int score) {

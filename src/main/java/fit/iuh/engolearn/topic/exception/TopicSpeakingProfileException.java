@@ -1,9 +1,9 @@
 package fit.iuh.engolearn.topic.exception;
 
-import lombok.Getter;
-import org.springframework.http.HttpStatus;
 import fit.iuh.engolearn.topic.dto.response.TopicPublishReadinessResponse.Violation;
 import java.util.List;
+import lombok.Getter;
+import org.springframework.http.HttpStatus;
 
 @Getter
 public class TopicSpeakingProfileException extends RuntimeException {

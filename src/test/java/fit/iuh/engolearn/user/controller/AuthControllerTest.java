@@ -1,15 +1,15 @@
 package fit.iuh.engolearn.user.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import fit.iuh.engolearn.shared.enums.UserRole;
 import fit.iuh.engolearn.shared.security.CurrentUser;
 import fit.iuh.engolearn.shared.security.CurrentUserProvider;
 import fit.iuh.engolearn.user.service.UserAuthService;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletResponse;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class AuthControllerTest {
     @Test

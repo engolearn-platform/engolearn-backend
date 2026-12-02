@@ -18,18 +18,27 @@ public class UserAssessmentProgressImpl implements UserAssessmentProgress {
 
     @Override
     public Optional<UserAssessmentProgressDto> find(String userId, boolean includeDevelopment) {
-        return progress.find(userId).or(() -> progress.findLegacy(userId))
+        return progress.find(userId)
+                .or(() -> progress.findLegacy(userId))
                 .filter(levels -> includeDevelopment || !levels.developmentData())
-                .map(levels -> new UserAssessmentProgressDto(levels.initialLevel(), levels.currentLevel(),
-                        levels.highestLevel(), levels.latestValidAt(), levels.latestValidAttemptId(),
+                .map(levels -> new UserAssessmentProgressDto(
+                        levels.initialLevel(),
+                        levels.currentLevel(),
+                        levels.highestLevel(),
+                        levels.latestValidAt(),
+                        levels.latestValidAttemptId(),
                         levels.developmentData()));
     }
 
     @Override
     @Transactional(transactionManager = "mongoTransactionManager", propagation = Propagation.MANDATORY)
     public void save(String userId, UserAssessmentProgressDto levels) {
-        var state = new UserAssessmentProgressVo(levels.initialLevel(), levels.currentLevel(),
-                levels.highestLevel(), levels.latestValidAt(), levels.latestValidAttemptId(),
+        var state = new UserAssessmentProgressVo(
+                levels.initialLevel(),
+                levels.currentLevel(),
+                levels.highestLevel(),
+                levels.latestValidAt(),
+                levels.latestValidAttemptId(),
                 levels.developmentData());
         if (!progress.update(userId, state)) throw new UserLevelPromotionException();
     }

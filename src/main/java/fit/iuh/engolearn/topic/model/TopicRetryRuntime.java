@@ -4,15 +4,14 @@ import fit.iuh.engolearn.shared.BaseDocument;
 import fit.iuh.engolearn.topic.model.enums.AttemptScope;
 import fit.iuh.engolearn.topic.model.enums.RetryStatus;
 import fit.iuh.engolearn.topic.model.vo.AttemptItemSnapshotVo;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 import org.springframework.data.annotation.Version;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
-
-import java.time.Instant;
-import java.util.List;
-import java.util.Map;
 
 @Document("topic_retry_runtime")
 @Getter
@@ -62,7 +61,10 @@ public class TopicRetryRuntime extends BaseDocument {
     private Map<String, UserTopicItemAttempt> officialResults;
 
     public String nextItemId() {
-        return itemsSnapshot.stream().map(AttemptItemSnapshotVo::getTopicItemId)
-                .filter(id -> !completedItemIds.contains(id)).findFirst().orElse(null);
+        return itemsSnapshot.stream()
+                .map(AttemptItemSnapshotVo::getTopicItemId)
+                .filter(id -> !completedItemIds.contains(id))
+                .findFirst()
+                .orElse(null);
     }
 }

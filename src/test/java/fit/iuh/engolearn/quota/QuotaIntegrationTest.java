@@ -1,17 +1,18 @@
 package fit.iuh.engolearn.quota;
 
+import static org.assertj.core.api.Assertions.*;
+
 import fit.iuh.engolearn.config.AbstractMongoIntegrationTest;
 import fit.iuh.engolearn.quota.contract.*;
-import fit.iuh.engolearn.quota.contract.exception.*;
-import fit.iuh.engolearn.quota.contract.exception.*;
 import fit.iuh.engolearn.quota.contract.dto.*;
+import fit.iuh.engolearn.quota.contract.exception.*;
 import fit.iuh.engolearn.quota.repository.QuotaRepository;
 import fit.iuh.engolearn.quota.service.*;
 import fit.iuh.engolearn.subscription.contract.*;
+import fit.iuh.engolearn.subscription.contract.dto.*;
 import fit.iuh.engolearn.subscription.contract.event.EntitlementChangedEvent;
 import fit.iuh.engolearn.subscription.contract.event.QuotaPolicyActivatedEvent;
 import fit.iuh.engolearn.subscription.contract.exception.SubscriptionUnavailableException;
-import fit.iuh.engolearn.subscription.contract.dto.*;
 import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
@@ -26,9 +27,6 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.junit.jupiter.EnabledIfDockerAvailable;
-
-
-import static org.assertj.core.api.Assertions.*;
 
 @EnabledIfDockerAvailable
 @Import(QuotaIntegrationTest.Fixtures.class)
@@ -47,15 +45,25 @@ class QuotaIntegrationTest extends AbstractMongoIntegrationTest {
 
     static class TestClock extends Clock {
         volatile Instant at = START;
-        public ZoneId getZone() { return ZoneOffset.UTC; }
-        public Clock withZone(ZoneId zone) { return this; }
-        public Instant instant() { return at; }
+
+        public ZoneId getZone() {
+            return ZoneOffset.UTC;
+        }
+
+        public Clock withZone(ZoneId zone) {
+            return this;
+        }
+
+        public Instant instant() {
+            return at;
+        }
     }
 
     static class TestEntitlements implements EffectiveEntitlementProvider {
         final Map<String, EffectiveEntitlementDto> users = new ConcurrentHashMap<>();
         volatile boolean fail;
         volatile java.util.function.Consumer<String> onLookup = user -> {};
+
         public EffectiveEntitlementDto resolveEffectiveEntitlement(String userId, Instant at) {
             onLookup.accept(userId);
             if (fail || !users.containsKey(userId)) throw new SubscriptionUnavailableException();
@@ -65,20 +73,48 @@ class QuotaIntegrationTest extends AbstractMongoIntegrationTest {
 
     @TestConfiguration
     static class Fixtures {
-        @Bean @Primary TestClock quotaTestClock() { return new TestClock(); }
-        @Bean @Primary TestEntitlements quotaTestEntitlements() { return new TestEntitlements(); }
+        @Bean
+        @Primary
+        TestClock quotaTestClock() {
+            return new TestClock();
+        }
+
+        @Bean
+        @Primary
+        TestEntitlements quotaTestEntitlements() {
+            return new TestEntitlements();
+        }
     }
 
-    @Autowired QuotaConsumption consumption;
-    @Autowired QuotaUsageRecording recording;
-    @Autowired QuotaAvailability availability;
-    @Autowired QuotaService service;
-    @Autowired QuotaEntitlements projections;
-    @Autowired QuotaActivationService activations;
-    @Autowired QuotaRepository store;
-    @Autowired MongoTransactionManager manager;
-    @Autowired TestClock clock;
-    @Autowired TestEntitlements provider;
+    @Autowired
+    QuotaConsumption consumption;
+
+    @Autowired
+    QuotaUsageRecording recording;
+
+    @Autowired
+    QuotaAvailability availability;
+
+    @Autowired
+    QuotaService service;
+
+    @Autowired
+    QuotaEntitlements projections;
+
+    @Autowired
+    QuotaActivationService activations;
+
+    @Autowired
+    QuotaRepository store;
+
+    @Autowired
+    MongoTransactionManager manager;
+
+    @Autowired
+    TestClock clock;
+
+    @Autowired
+    TestEntitlements provider;
 
     @BeforeEach
     void setup() {
@@ -94,22 +130,48 @@ class QuotaIntegrationTest extends AbstractMongoIntegrationTest {
     }
 
     private QuotaPolicySnapshotDto snapshot(String scope, long version, long seconds, long attempts) {
-        return new QuotaPolicySnapshotDto(scope + version, scope, version, List.of(
-                new QuotaRuleDto(SPEAKING, "Speaking", seconds, "SECOND", "DAILY", 0),
-                new QuotaRuleDto(ATTEMPT, "Assessment", attempts, "ATTEMPT", "MONTHLY", 1),
-                new QuotaRuleDto(WEEKLY, "Weekly", 5, "ATTEMPT", "WEEKLY", 2)));
+        return new QuotaPolicySnapshotDto(
+                scope + version,
+                scope,
+                version,
+                List.of(
+                        new QuotaRuleDto(SPEAKING, "Speaking", seconds, "SECOND", "DAILY", 0),
+                        new QuotaRuleDto(ATTEMPT, "Assessment", attempts, "ATTEMPT", "MONTHLY", 1),
+                        new QuotaRuleDto(WEEKLY, "Weekly", 5, "ATTEMPT", "WEEKLY", 2)));
     }
 
-    private EffectiveEntitlementDto entitlement(String user, long revision, QuotaPolicySnapshotDto policy, long sequence, Instant effective, Instant until) {
-        return new EffectiveEntitlementDto(user, revision, policy.policyScope(), policy.policySnapshotId(), policy.policyVersion(), sequence, effective, until, policy);
+    private EffectiveEntitlementDto entitlement(
+            String user,
+            long revision,
+            QuotaPolicySnapshotDto policy,
+            long sequence,
+            Instant effective,
+            Instant until) {
+        return new EffectiveEntitlementDto(
+                user,
+                revision,
+                policy.policyScope(),
+                policy.policySnapshotId(),
+                policy.policyVersion(),
+                sequence,
+                effective,
+                until,
+                policy);
     }
 
     private UsageCommandDto command(String type, long amount, String key) {
         return new UsageCommandDto("u", type, amount, "TEST_CALLER", key, "reference-" + key, null);
     }
 
-    private long count(String collection) { return mongoTemplate.getCollection(collection).countDocuments(); }
-    private Document counter(String type) { return mongoTemplate.findOne(Query.query(Criteria.where("user_id").is("u").and("quota_type").is(type)), Document.class, COUNTERS); }
+    private long count(String collection) {
+        return mongoTemplate.getCollection(collection).countDocuments();
+    }
+
+    private Document counter(String type) {
+        return mongoTemplate.findOne(
+                Query.query(Criteria.where("user_id").is("u").and("quota_type").is(type)), Document.class, COUNTERS);
+    }
+
     private void publishEntitlement(EffectiveEntitlementDto entitlement) {
         provider.users.put(entitlement.userId(), entitlement);
         projections.onEntitlementChanged(new EntitlementChangedEvent(entitlement));
@@ -123,7 +185,8 @@ class QuotaIntegrationTest extends AbstractMongoIntegrationTest {
         assertThat(count(LEDGER)).isZero();
         UsageResultDto accepted = consumption.consume(command(SPEAKING, 8, "accepted"));
         assertThat(accepted.accepted()).isTrue();
-        assertThat(consumption.consume(command(SPEAKING, 3, "denied")).accepted()).isFalse();
+        assertThat(consumption.consume(command(SPEAKING, 3, "denied")).accepted())
+                .isFalse();
         assertThat(count(LEDGER)).isEqualTo(1);
         Document original = new Document(counter(SPEAKING));
         assertThat(availability.checkAvailability("u", SPEAKING).used()).isEqualTo(8);
@@ -163,20 +226,26 @@ class QuotaIntegrationTest extends AbstractMongoIntegrationTest {
             assertThat(ready.await(10, TimeUnit.SECONDS)).isTrue();
             start.countDown();
             int accepted = 0;
-            for (Future<UsageResultDto> result : results) if (result.get(20, TimeUnit.SECONDS).accepted()) accepted++;
+            for (Future<UsageResultDto> result : results)
+                if (result.get(20, TimeUnit.SECONDS).accepted()) accepted++;
             assertThat(accepted).isEqualTo(1);
-        } finally { workers.shutdownNow(); }
+        } finally {
+            workers.shutdownNow();
+        }
     }
 
     @Test
     void acceptedReplayRetainsOriginalOutcomeAcrossMidnightAndExpiryAndRejectsChangedPayload() {
-        provider.users.put("u", entitlement("u", 1, snapshot("TRIAL", 1, 10, 2), 0, START.minusSeconds(1), START.plusSeconds(60)));
-        UsageCommandDto command = new UsageCommandDto("u", SPEAKING, 6, "SPEAKING", "turn-1", "turn", START.minusNanos(1));
+        provider.users.put(
+                "u", entitlement("u", 1, snapshot("TRIAL", 1, 10, 2), 0, START.minusSeconds(1), START.plusSeconds(60)));
+        UsageCommandDto command =
+                new UsageCommandDto("u", SPEAKING, 6, "SPEAKING", "turn-1", "turn", START.minusNanos(1));
         UsageResultDto original = recording.recordUsage(command);
         clock.at = Instant.parse("2026-10-29T17:00:00Z");
         provider.fail = true;
         assertThat(recording.recordUsage(command)).isEqualTo(original);
-        assertThatThrownBy(() -> recording.recordUsage(new UsageCommandDto("u", SPEAKING, 7, "SPEAKING", "turn-1", "turn", command.occurredAt())))
+        assertThatThrownBy(() -> recording.recordUsage(
+                        new UsageCommandDto("u", SPEAKING, 7, "SPEAKING", "turn-1", "turn", command.occurredAt())))
                 .isInstanceOf(QuotaIdempotencyConflictException.class);
         assertThatThrownBy(() -> consumption.consume(command)).isInstanceOf(QuotaIdempotencyConflictException.class);
         assertThat(count(LEDGER)).isEqualTo(1);
@@ -189,7 +258,8 @@ class QuotaIntegrationTest extends AbstractMongoIntegrationTest {
         assertThat(availability.checkAvailability("u", SPEAKING).remaining()).isEqualTo(10);
         assertThat(count(COUNTERS)).isZero();
         clock.at = Instant.parse("2026-10-28T17:01:00Z");
-        UsageCommandDto turn = new UsageCommandDto("u", SPEAKING, 25, "SPEAKING", "audio-turn-1", "turn-1", turnStarted);
+        UsageCommandDto turn =
+                new UsageCommandDto("u", SPEAKING, 25, "SPEAKING", "audio-turn-1", "turn-1", turnStarted);
         UsageResultDto first = recording.recordUsage(turn);
         assertThat(first.availability().windowStartAt()).isEqualTo(Instant.parse("2026-10-28T17:00:00Z"));
         assertThat(first.availability().used()).isEqualTo(25);
@@ -213,7 +283,9 @@ class QuotaIntegrationTest extends AbstractMongoIntegrationTest {
         assertThat(count("test_timers")).isEqualTo(1);
         assertThat(count(LEDGER)).isEqualTo(1);
         assertThat(counter(ATTEMPT).getLong("used_amount")).isEqualTo(1);
-        assertThatThrownBy(() -> caller.start("failed", true)).isInstanceOf(IllegalStateException.class).hasMessage("injected after consume");
+        assertThatThrownBy(() -> caller.start("failed", true))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("injected after consume");
         assertThat(count("test_attempts")).isEqualTo(1);
         assertThat(count("test_timers")).isEqualTo(1);
         assertThat(count(LEDGER)).isEqualTo(1);
@@ -233,10 +305,19 @@ class QuotaIntegrationTest extends AbstractMongoIntegrationTest {
                 Document existing = mongoTemplate.findById(intent, Document.class, "test_attempts");
                 if (existing != null) return existing.getString("attemptId");
                 Document preconditions = mongoTemplate.findById("u", Document.class, "test_preconditions");
-                if (preconditions != null && preconditions.getBoolean("blocked")) throw new IllegalStateException("Caller precondition");
+                if (preconditions != null && preconditions.getBoolean("blocked"))
+                    throw new IllegalStateException("Caller precondition");
                 String attemptId = UUID.randomUUID().toString();
-                mongoTemplate.insert(new Document("_id", intent).append("attemptId", attemptId).append("resource", preparedResource), "test_attempts");
-                mongoTemplate.insert(new Document("_id", intent).append("attemptId", attemptId).append("startedAt", Date.from(clock.instant())), "test_timers");
+                mongoTemplate.insert(
+                        new Document("_id", intent)
+                                .append("attemptId", attemptId)
+                                .append("resource", preparedResource),
+                        "test_attempts");
+                mongoTemplate.insert(
+                        new Document("_id", intent)
+                                .append("attemptId", attemptId)
+                                .append("startedAt", Date.from(clock.instant())),
+                        "test_timers");
                 UsageResultDto result = consumption.consume(command(ATTEMPT, 1, intent));
                 if (!result.accepted()) throw new QuotaDenied();
                 if (fail) throw new IllegalStateException("injected after consume");
@@ -244,6 +325,7 @@ class QuotaIntegrationTest extends AbstractMongoIntegrationTest {
             });
         }
     }
+
     private static class QuotaDenied extends RuntimeException {}
 
     @Test
@@ -267,7 +349,8 @@ class QuotaIntegrationTest extends AbstractMongoIntegrationTest {
         provider.users.put("u", entitlement("u", 2, snapshot("FREE", 1, 10, 2), 0, START, null));
         assertThat(availability.checkAvailability("u", SPEAKING).limit()).isEqualTo(10);
         provider.fail = true;
-        assertThatThrownBy(() -> availability.checkAvailability("missing", SPEAKING)).isInstanceOf(QuotaUnavailableException.class);
+        assertThatThrownBy(() -> availability.checkAvailability("missing", SPEAKING))
+                .isInstanceOf(QuotaUnavailableException.class);
         assertThat(count(COUNTERS)).isZero();
         assertThat(count(LEDGER)).isZero();
     }
@@ -279,9 +362,11 @@ class QuotaIntegrationTest extends AbstractMongoIntegrationTest {
         publishEntitlement(entitlement("u", 2, snapshot("PREMIUM", 1, 30, 6), 0, START, START.plusSeconds(120)));
         assertThat(availability.checkAvailability("u", SPEAKING).used()).isEqualTo(7);
         assertThat(counter(SPEAKING).getString("allowance_id")).isEqualTo(first.allowanceId());
-        projections.onEntitlementChanged(new EntitlementChangedEvent(entitlement("u", 1, snapshot("TRIAL", 1, 20, 4), 0, START, START.plusSeconds(60))));
+        projections.onEntitlementChanged(new EntitlementChangedEvent(
+                entitlement("u", 1, snapshot("TRIAL", 1, 20, 4), 0, START, START.plusSeconds(60))));
         assertThat(availability.checkAvailability("u", SPEAKING).limit()).isEqualTo(30);
-        assertThatThrownBy(() -> publishEntitlement(entitlement("u", 2, snapshot("PREMIUM", 2, 40, 8), 0, START, START.plusSeconds(120))))
+        assertThatThrownBy(() -> publishEntitlement(
+                        entitlement("u", 2, snapshot("PREMIUM", 2, 40, 8), 0, START, START.plusSeconds(120))))
                 .isInstanceOf(QuotaUnavailableException.class);
         assertThat(availability.checkAvailability("u", SPEAKING).limit()).isEqualTo(30);
     }
@@ -294,7 +379,8 @@ class QuotaIntegrationTest extends AbstractMongoIntegrationTest {
         assertThat(availability.checkAvailability("u", SPEAKING).used()).isEqualTo(7);
         assertThat(availability.checkAvailability("u", SPEAKING).status()).isEqualTo("OVER_LIMIT");
         assertThat(count(RECEIPTS)).isZero();
-        assertThatThrownBy(() -> publishEntitlement(entitlement("u", 0, snapshot("TRIAL", 1, 20, 4), 0, START, START.plusSeconds(60))))
+        assertThatThrownBy(() -> publishEntitlement(
+                        entitlement("u", 0, snapshot("TRIAL", 1, 20, 4), 0, START, START.plusSeconds(60))))
                 .isInstanceOf(QuotaUnavailableException.class);
     }
 
@@ -302,7 +388,9 @@ class QuotaIntegrationTest extends AbstractMongoIntegrationTest {
     void lateFreeActivationResetsOnlyChangedCurrentFreeRulesPreservingPostEffectiveUsageAndHistory() {
         recording.recordUsage(command(SPEAKING, 8, "before"));
         consumption.consume(command(ATTEMPT, 1, "assessment"));
-        provider.users.put("premium", entitlement("premium", 1, snapshot("PREMIUM", 1, 30, 5), 0, START, START.plus(Duration.ofDays(7))));
+        provider.users.put(
+                "premium",
+                entitlement("premium", 1, snapshot("PREMIUM", 1, 30, 5), 0, START, START.plus(Duration.ofDays(7))));
         recording.recordUsage(new UsageCommandDto("premium", SPEAKING, 6, "SPEAKING", "premium-turn", null, null));
         Instant effective = START.plusSeconds(3600);
         clock.at = effective.plusSeconds(10);
@@ -310,10 +398,12 @@ class QuotaIntegrationTest extends AbstractMongoIntegrationTest {
         provider.users.put("u", entitlement("u", 0, next, 1, effective, null));
         recording.recordUsage(command(SPEAKING, 3, "after"));
         assertThat(availability.checkAvailability("u", SPEAKING).used()).isEqualTo(11);
-        QuotaPolicyActivatedEvent event = new QuotaPolicyActivatedEvent("activation-1", "FREE", 2, 1, effective, Set.of(SPEAKING), next);
+        QuotaPolicyActivatedEvent event =
+                new QuotaPolicyActivatedEvent("activation-1", "FREE", 2, 1, effective, Set.of(SPEAKING), next);
         activations.onPolicyActivated(event);
         assertThat(availability.checkAvailability("u", SPEAKING).used()).isEqualTo(3);
-        assertThat(availability.checkAvailability("u", SPEAKING).allowanceStartAt()).isEqualTo(effective);
+        assertThat(availability.checkAvailability("u", SPEAKING).allowanceStartAt())
+                .isEqualTo(effective);
         assertThat(availability.checkAvailability("u", ATTEMPT).used()).isEqualTo(1);
         assertThat(availability.checkAvailability("premium", SPEAKING).used()).isEqualTo(6);
         assertThat(count(LEDGER)).isEqualTo(4);
@@ -323,7 +413,8 @@ class QuotaIntegrationTest extends AbstractMongoIntegrationTest {
         activations.onPolicyActivated(event);
         assertThat(availability.checkAvailability("u", SPEAKING).used()).isEqualTo(4);
         assertThat(counter(SPEAKING).getString("allowance_id")).isEqualTo(allowance);
-        activations.onPolicyActivated(new QuotaPolicyActivatedEvent("stale", "FREE", 1, 0, START, Set.of(SPEAKING), snapshot("FREE", 1, 10, 2)));
+        activations.onPolicyActivated(new QuotaPolicyActivatedEvent(
+                "stale", "FREE", 1, 0, START, Set.of(SPEAKING), snapshot("FREE", 1, 10, 2)));
         assertThat(availability.checkAvailability("u", SPEAKING).used()).isEqualTo(4);
     }
 
@@ -335,7 +426,8 @@ class QuotaIntegrationTest extends AbstractMongoIntegrationTest {
         QuotaPolicySnapshotDto next = snapshot("FREE", 2, 20, 2);
         provider.users.put("u", entitlement("u", 0, next, 1, midnight, null));
         UsageResultDto first = recording.recordUsage(command(SPEAKING, 4, "today"));
-        activations.onPolicyActivated(new QuotaPolicyActivatedEvent("midnight", "FREE", 2, 1, midnight, Set.of(SPEAKING), next));
+        activations.onPolicyActivated(
+                new QuotaPolicyActivatedEvent("midnight", "FREE", 2, 1, midnight, Set.of(SPEAKING), next));
         assertThat(availability.checkAvailability("u", SPEAKING).used()).isEqualTo(4);
         assertThat(counter(SPEAKING).getString("allowance_id")).isEqualTo(first.allowanceId());
         assertThat(count(LEDGER)).isEqualTo(2);
@@ -350,22 +442,27 @@ class QuotaIntegrationTest extends AbstractMongoIntegrationTest {
         provider.users.put("u", entitlement("u", 0, next, 1, effective, null));
         recording.recordUsage(command(SPEAKING, 4, "today"));
         Document before = new Document(counter(SPEAKING));
-        activations.onPolicyActivated(new QuotaPolicyActivatedEvent("late", "FREE", 2, 1, effective, Set.of(SPEAKING), next));
+        activations.onPolicyActivated(
+                new QuotaPolicyActivatedEvent("late", "FREE", 2, 1, effective, Set.of(SPEAKING), next));
         assertThat(counter(SPEAKING)).isEqualTo(before);
     }
 
     @Test
     void invalidCanonicalUnitOrPeriodAndCorruptCounterFailWholeSummary() {
         availability.checkAvailability("u", SPEAKING);
-        QuotaPolicySnapshotDto invalidUnit = new QuotaPolicySnapshotDto("FREE2", "FREE", 2,
-                List.of(new QuotaRuleDto(SPEAKING, "Speaking", 5, "MINUTE", "DAILY", 0)));
-        assertThatThrownBy(() -> publishEntitlement(entitlement("u", 0, invalidUnit, 1, START, null))).isInstanceOf(QuotaUnavailableException.class);
-        QuotaPolicySnapshotDto invalidPeriod = new QuotaPolicySnapshotDto("FREE2", "FREE", 2,
-                List.of(new QuotaRuleDto(SPEAKING, "Speaking", 5, "SECOND", "MONTHLY", 0)));
-        assertThatThrownBy(() -> publishEntitlement(entitlement("u", 0, invalidPeriod, 1, START, null))).isInstanceOf(QuotaUnavailableException.class);
+        QuotaPolicySnapshotDto invalidUnit = new QuotaPolicySnapshotDto(
+                "FREE2", "FREE", 2, List.of(new QuotaRuleDto(SPEAKING, "Speaking", 5, "MINUTE", "DAILY", 0)));
+        assertThatThrownBy(() -> publishEntitlement(entitlement("u", 0, invalidUnit, 1, START, null)))
+                .isInstanceOf(QuotaUnavailableException.class);
+        QuotaPolicySnapshotDto invalidPeriod = new QuotaPolicySnapshotDto(
+                "FREE2", "FREE", 2, List.of(new QuotaRuleDto(SPEAKING, "Speaking", 5, "SECOND", "MONTHLY", 0)));
+        assertThatThrownBy(() -> publishEntitlement(entitlement("u", 0, invalidPeriod, 1, START, null)))
+                .isInstanceOf(QuotaUnavailableException.class);
         recording.recordUsage(command(SPEAKING, 1, "one"));
-        mongoTemplate.updateFirst(Query.query(Criteria.where("quota_type").is(SPEAKING)),
-                new org.springframework.data.mongodb.core.query.Update().set("used_amount", -1L), COUNTERS);
+        mongoTemplate.updateFirst(
+                Query.query(Criteria.where("quota_type").is(SPEAKING)),
+                new org.springframework.data.mongodb.core.query.Update().set("used_amount", -1L),
+                COUNTERS);
         assertThatThrownBy(() -> service.usage("u")).isInstanceOf(QuotaUnavailableException.class);
         assertThat(count(LEDGER)).isEqualTo(1);
     }
@@ -396,7 +493,9 @@ class QuotaIntegrationTest extends AbstractMongoIntegrationTest {
                 handlerRead.countDown();
                 try {
                     if (!usageCommitted.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("Usage timeout");
-                } catch (InterruptedException exception) { throw new IllegalStateException(exception); }
+                } catch (InterruptedException exception) {
+                    throw new IllegalStateException(exception);
+                }
             }
         };
         ExecutorService worker = Executors.newSingleThreadExecutor(task -> new Thread(task, "activation-race"));
@@ -410,13 +509,17 @@ class QuotaIntegrationTest extends AbstractMongoIntegrationTest {
             assertThat(availability.checkAvailability("u", SPEAKING).used()).isEqualTo(4);
             assertThat(count(LEDGER)).isEqualTo(2);
             assertThat(count(RECEIPTS)).isEqualTo(2);
-        } finally { usageCommitted.countDown(); worker.shutdownNow(); }
+        } finally {
+            usageCommitted.countDown();
+            worker.shutdownNow();
+        }
     }
 
     @Test
     void failedActivationRollsBackEveryResetAndAllReceiptsAndScopeOrder() {
         recording.recordUsage(command(SPEAKING, 8, "first-user"));
-        provider.users.put("other", entitlement("other", 0, snapshot("FREE", 1, 10, 2), 0, START.minusSeconds(1), null));
+        provider.users.put(
+                "other", entitlement("other", 0, snapshot("FREE", 1, 10, 2), 0, START.minusSeconds(1), null));
         recording.recordUsage(new UsageCommandDto("other", SPEAKING, 7, "TEST", "other-key", null, null));
         Instant effective = START.plusSeconds(3600);
         clock.at = effective.plusSeconds(10);
@@ -424,9 +527,11 @@ class QuotaIntegrationTest extends AbstractMongoIntegrationTest {
         provider.users.put("u", entitlement("u", 0, next, 1, effective, null));
         provider.users.put("other", entitlement("other", 0, next, 1, effective, null));
         List<Document> before = mongoTemplate.findAll(Document.class, COUNTERS);
-        provider.onLookup = user -> { if (user.equals("other")) throw new SubscriptionUnavailableException(); };
+        provider.onLookup = user -> {
+            if (user.equals("other")) throw new SubscriptionUnavailableException();
+        };
         assertThatThrownBy(() -> activations.onPolicyActivated(
-                new QuotaPolicyActivatedEvent("failed", "FREE", 2, 1, effective, Set.of(SPEAKING), next)))
+                        new QuotaPolicyActivatedEvent("failed", "FREE", 2, 1, effective, Set.of(SPEAKING), next)))
                 .isInstanceOf(SubscriptionUnavailableException.class);
         assertThat(mongoTemplate.findAll(Document.class, COUNTERS)).containsExactlyElementsOf(before);
         assertThat(count(RECEIPTS)).isZero();

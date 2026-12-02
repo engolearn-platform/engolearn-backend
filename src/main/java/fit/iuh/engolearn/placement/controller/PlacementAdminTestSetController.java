@@ -54,18 +54,21 @@ public class PlacementAdminTestSetController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ApiResponse<PlacementAdminTestSetResponse> create(@Valid @RequestBody CreatePlacementTestSetRequest request) {
+    public ApiResponse<PlacementAdminTestSetResponse> create(
+            @Valid @RequestBody CreatePlacementTestSetRequest request) {
         return ApiResponse.ok(service.create(request));
     }
 
     @PutMapping("/{id}")
-    public ApiResponse<PlacementAdminTestSetResponse> update(@PathVariable @NotBlank @Size(max = 200) String id,
+    public ApiResponse<PlacementAdminTestSetResponse> update(
+            @PathVariable @NotBlank @Size(max = 200) String id,
             @Valid @RequestBody UpdatePlacementTestSetRequest request) {
         return ApiResponse.ok(service.update(id, request));
     }
 
     @PostMapping("/{id}/publish")
-    public ApiResponse<PlacementAdminTestSetResponse> publish(@PathVariable @NotBlank @Size(max = 200) String id,
+    public ApiResponse<PlacementAdminTestSetResponse> publish(
+            @PathVariable @NotBlank @Size(max = 200) String id,
             @Valid @RequestBody UpdatePlacementTestSetRequest request) {
         return ApiResponse.ok(service.publish(id, request));
     }
@@ -77,15 +80,16 @@ public class PlacementAdminTestSetController {
     }
 
     @PostMapping("/{id}/archive")
-    public ApiResponse<PlacementAdminTestSetResponse> archive(@PathVariable @NotBlank @Size(max = 200) String id,
+    public ApiResponse<PlacementAdminTestSetResponse> archive(
+            @PathVariable @NotBlank @Size(max = 200) String id,
             @Valid @RequestBody PlacementTestSetRevisionRequest request) {
         return ApiResponse.ok(service.archive(id, request.revision()));
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public ApiResponse<Void> delete(@PathVariable @NotBlank @Size(max = 200) String id,
-            @RequestParam @PositiveOrZero long revision) {
+    public ApiResponse<Void> delete(
+            @PathVariable @NotBlank @Size(max = 200) String id, @RequestParam @PositiveOrZero long revision) {
         service.delete(id, revision);
         return null;
     }

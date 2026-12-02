@@ -10,6 +10,8 @@ import org.springframework.context.annotation.Configuration;
 public class QuotaIndexConfig {
     @Bean
     public InitializingBean quotaIndexes(QuotaRepository repository, QuotaTransactions transactions) {
-        return () -> { if (transactions.available()) repository.ensureIndexes(); };
+        return () -> {
+            if (transactions.available()) repository.ensureIndexes();
+        };
     }
 }

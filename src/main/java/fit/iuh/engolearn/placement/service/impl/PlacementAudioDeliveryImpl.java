@@ -21,16 +21,20 @@ public class PlacementAudioDeliveryImpl implements PlacementAudioDelivery {
     public PlacementTestSet prepare(PlacementTestSet source) {
         var urls = new java.util.HashMap<String, String>();
         boolean development = environment.acceptsProfiles(Profiles.of("dev & !prod"));
-        if (source.getItems() != null) for (var item : source.getItems()) {
-            var audio = item.getAudio();
-            if (audio == null) continue;
-            if (audio.getMediaId() != null && !audio.getMediaId().isBlank()) {
-                urls.computeIfAbsent(audio.getMediaId(), id -> media.resolve(id).url().toString());
-            } else if (!development) {
-                throw new PlacementRequestException(HttpStatus.SERVICE_UNAVAILABLE,
-                        "PLACEMENT_MEDIA_MIGRATION_REQUIRED", "Placement audio needs storage migration.");
+        if (source.getItems() != null)
+            for (var item : source.getItems()) {
+                var audio = item.getAudio();
+                if (audio == null) continue;
+                if (audio.getMediaId() != null && !audio.getMediaId().isBlank()) {
+                    urls.computeIfAbsent(
+                            audio.getMediaId(), id -> media.resolve(id).url().toString());
+                } else if (!development) {
+                    throw new PlacementRequestException(
+                            HttpStatus.SERVICE_UNAVAILABLE,
+                            "PLACEMENT_MEDIA_MIGRATION_REQUIRED",
+                            "Placement audio needs storage migration.");
+                }
             }
-        }
         return PlacementSnapshotMapper.copy(source, audio -> {
             if (urls.containsKey(audio.getMediaId())) audio.setUrl(urls.get(audio.getMediaId()));
             return audio;

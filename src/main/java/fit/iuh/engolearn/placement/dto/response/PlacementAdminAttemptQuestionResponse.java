@@ -17,6 +17,4 @@ public record PlacementAdminAttemptQuestionResponse(
         String explanation,
         String transcript,
         String audioUrl,
-        PlacementQuestionStatus status
-) {
-}
+        PlacementQuestionStatus status) {}

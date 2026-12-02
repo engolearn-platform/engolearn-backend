@@ -10,12 +10,26 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 @Document(collection = "companion_first_turn_receipts")
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor @SuperBuilder
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@SuperBuilder
 public class CompanionFirstTurnReceipt extends BaseDocument {
-    public enum State { ADMITTED, CANCELLED }
+    public enum State {
+        ADMITTED,
+        CANCELLED
+    }
 
-    @Field("learner_id") private String learnerId;
-    @Field("turn_id") private String turnId;
-    @Field("state") private State state;
-    @Field("conversation_id") private String conversationId;
+    @Field("learner_id")
+    private String learnerId;
+
+    @Field("turn_id")
+    private String turnId;
+
+    @Field("state")
+    private State state;
+
+    @Field("conversation_id")
+    private String conversationId;
 }

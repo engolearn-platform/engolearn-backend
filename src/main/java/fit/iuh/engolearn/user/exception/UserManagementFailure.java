@@ -9,13 +9,20 @@ public class UserManagementFailure extends RuntimeException {
         EMAIL_ALREADY_EXISTS("Email already exists"),
         SERVICE_UNAVAILABLE("User management is temporarily unavailable");
         final String message;
-        Reason(String message) { this.message = message; }
+
+        Reason(String message) {
+            this.message = message;
+        }
     }
 
     private final Reason reason;
+
     public UserManagementFailure(Reason reason) {
         super(reason.message);
         this.reason = reason;
     }
-    public Reason reason() { return reason; }
+
+    public Reason reason() {
+        return reason;
+    }
 }

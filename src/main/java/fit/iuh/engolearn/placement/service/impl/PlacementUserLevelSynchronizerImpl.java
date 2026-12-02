@@ -15,11 +15,16 @@ public class PlacementUserLevelSynchronizerImpl implements PlacementUserLevelSyn
 
     @Override
     public void synchronize(PlacementAttempt attempt) {
-        if (attempt == null || attempt.getUserId() == null || attempt.getPlacementLevel() == null
-                || attempt.getCorrectCount() == null || attempt.getEndedAt() == null
+        if (attempt == null
+                || attempt.getUserId() == null
+                || attempt.getPlacementLevel() == null
+                || attempt.getCorrectCount() == null
+                || attempt.getEndedAt() == null
                 || (attempt.getStatus() != PlacementAttemptStatus.SUBMITTED
-                    && attempt.getStatus() != PlacementAttemptStatus.AUTO_SUBMITTED)) return;
+                        && attempt.getStatus() != PlacementAttemptStatus.AUTO_SUBMITTED)) return;
         // User owns level persistence; Placement never writes another feature's collection.
-        userLevels.promote(attempt.getUserId(), CefrLevel.valueOf(attempt.getPlacementLevel().name()));
+        userLevels.promote(
+                attempt.getUserId(),
+                CefrLevel.valueOf(attempt.getPlacementLevel().name()));
     }
 }

@@ -18,8 +18,13 @@ public class DurableMessageDispatcher {
     private final Duration backoff;
     private final int batchSize;
 
-    public DurableMessageDispatcher(List<DurableMessageRepository> outboxes, List<MessageConsumer> consumers,
-            Clock clock, Duration lease, Duration backoff, int batchSize) {
+    public DurableMessageDispatcher(
+            List<DurableMessageRepository> outboxes,
+            List<MessageConsumer> consumers,
+            Clock clock,
+            Duration lease,
+            Duration backoff,
+            int batchSize) {
         if (lease.isNegative() || lease.isZero() || backoff.isNegative() || backoff.isZero() || batchSize < 1)
             throw new IllegalArgumentException("Invalid delivery bounds");
         this.outboxes = List.copyOf(outboxes);
@@ -46,10 +51,15 @@ public class DurableMessageDispatcher {
                     if (outbox.acknowledge(message, clock.instant())) delivered++;
                 } catch (RuntimeException failure) {
                     long multiplier = 1L << Math.min(6, Math.max(0, message.getAttemptCount() - 1));
-                    outbox.retry(message, clock.instant().plus(backoff.multipliedBy(multiplier)),
+                    outbox.retry(
+                            message,
+                            clock.instant().plus(backoff.multipliedBy(multiplier)),
                             failure.getClass().getSimpleName());
-                    LOG.warn("Message delivery failed: id={}, recipient={}, attempt={}, error={}",
-                            message.getMessageId(), message.getRecipient(), message.getAttemptCount(),
+                    LOG.warn(
+                            "Message delivery failed: id={}, recipient={}, attempt={}, error={}",
+                            message.getMessageId(),
+                            message.getRecipient(),
+                            message.getAttemptCount(),
                             failure.getClass().getSimpleName());
                 }
             }

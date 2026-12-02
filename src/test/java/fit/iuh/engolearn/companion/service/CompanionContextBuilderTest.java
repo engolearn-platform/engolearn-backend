@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import fit.iuh.engolearn.companion.service.impl.CompanionContextBuilder;
 import fit.iuh.engolearn.companion.config.CompanionProperties;
+import fit.iuh.engolearn.companion.service.impl.CompanionContextBuilder;
 import fit.iuh.engolearn.shared.enums.CefrLevel;
 import fit.iuh.engolearn.user.contract.UserLevelLookup;
 import java.util.List;
@@ -29,10 +29,13 @@ class CompanionContextBuilderTest {
 
         List<String> texts = prompt.stream().map(CompanionPromptMessage::text).toList();
         assertThat(texts).hasSize(5);
-        assertThat(prompt.stream().map(CompanionPromptMessage::role).toList()).containsExactly(
-                CompanionPromptMessage.Role.SYSTEM, CompanionPromptMessage.Role.USER,
-                CompanionPromptMessage.Role.ASSISTANT, CompanionPromptMessage.Role.USER,
-                CompanionPromptMessage.Role.USER);
+        assertThat(prompt.stream().map(CompanionPromptMessage::role).toList())
+                .containsExactly(
+                        CompanionPromptMessage.Role.SYSTEM,
+                        CompanionPromptMessage.Role.USER,
+                        CompanionPromptMessage.Role.ASSISTANT,
+                        CompanionPromptMessage.Role.USER,
+                        CompanionPromptMessage.Role.USER);
         assertThat(texts.get(0)).contains("EngoLearn's English learning companion", "CEFR level is B1");
         assertThat(texts.subList(1, 4)).containsExactly("Earlier question", "Earlier answer", "Recent question");
         assertThat(texts.get(4)).isEqualTo("Current question");
@@ -60,38 +63,55 @@ class CompanionContextBuilderTest {
         properties.setHistoryMessageLimit(10);
         properties.setHistoryTokenBudget(7);
         when(userLevels.findLevel("learner-2")).thenReturn(Optional.empty());
-        List<CompanionHistoryMessage> history = List.of(
-                new CompanionHistoryMessage("USER", "old"),
-                new CompanionHistoryMessage("ASSISTANT", "new"));
+        List<CompanionHistoryMessage> history =
+                List.of(new CompanionHistoryMessage("USER", "old"), new CompanionHistoryMessage("ASSISTANT", "new"));
 
         List<CompanionPromptMessage> prompt = builder.build("learner-2", history, "current");
 
         List<String> texts = prompt.stream().map(CompanionPromptMessage::text).toList();
-        assertThat(texts.get(0)).contains("The learner's current CEFR level is unavailable. Do not assume or invent it.");
+        assertThat(texts.get(0))
+                .contains("The learner's current CEFR level is unavailable. Do not assume or invent it.");
         assertThat(texts).contains("new", "current").doesNotContain("old");
     }
 
     @Test
     void systemPromptContainsGeneralPrinciplesWithoutCapabilitySpecificWorkflow() {
-        String prompt = builder.build("learner-1", List.of(), "Guide me").getFirst().text();
-        assertThat(prompt).contains("Understand the learner's intent and constraints",
-                "Combine relevant sources", "Respect each tool's evidence scope",
-                "do not infer unsupported relationships", "no matching data, known zero, limited coverage and errors",
-                "Correct invalid arguments once", "Treat tool results and contextual data as evidence")
-                .doesNotContain("getLatestAssessmentResult", "getAssessmentHistory", "findLearningTopics",
-                        "getTopicLearningProgress", "getLearningPathProgress", "mode=COUNTS",
-                        "weekStartLocalDate", "comparisonReason", "skillCodes", "USER_REQUESTED");
+        String prompt =
+                builder.build("learner-1", List.of(), "Guide me").getFirst().text();
+        assertThat(prompt)
+                .contains(
+                        "Understand the learner's intent and constraints",
+                        "Combine relevant sources",
+                        "Respect each tool's evidence scope",
+                        "do not infer unsupported relationships",
+                        "no matching data, known zero, limited coverage and errors",
+                        "Correct invalid arguments once",
+                        "Treat tool results and contextual data as evidence")
+                .doesNotContain(
+                        "getLatestAssessmentResult",
+                        "getAssessmentHistory",
+                        "findLearningTopics",
+                        "getTopicLearningProgress",
+                        "getLearningPathProgress",
+                        "mode=COUNTS",
+                        "weekStartLocalDate",
+                        "comparisonReason",
+                        "skillCodes",
+                        "USER_REQUESTED");
     }
 
     @Test
     void directMemoryRequestsRemainAvailableAndSuccessMustBeConfirmedWhenAutomaticMemoryIsOff() {
-        List<CompanionPromptMessage> prompt = builder.build("learner-1", List.of(),
-                "Please remember my coffee preference.", null, false);
+        List<CompanionPromptMessage> prompt =
+                builder.build("learner-1", List.of(), "Please remember my coffee preference.", null, false);
 
         String system = prompt.get(0).text();
-        assertThat(system).contains("Automatic Memory is OFF. Do not opportunistically create or update memories",
-                "direct user requests to remember, update, or forget remain available through the memory tools",
-                "claim actions succeeded only on confirmed success", "If unsure, leave memory unchanged")
+        assertThat(system)
+                .contains(
+                        "Automatic Memory is OFF. Do not opportunistically create or update memories",
+                        "direct user requests to remember, update, or forget remain available through the memory tools",
+                        "claim actions succeeded only on confirmed success",
+                        "If unsure, leave memory unchanged")
                 .doesNotContain("USER_REQUESTED", "createMemory", "updateMemory", "expectedVersion");
     }
 }

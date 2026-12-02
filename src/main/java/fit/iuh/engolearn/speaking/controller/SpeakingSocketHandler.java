@@ -5,6 +5,8 @@ import fit.iuh.engolearn.speaking.service.SpeakingRealtime;
 import fit.iuh.engolearn.speaking.service.SpeakingRealtime.*;
 import fit.iuh.engolearn.speaking.service.SpeakingRuntime.Lease;
 import fit.iuh.engolearn.speaking.utils.SpeakingFrames;
+import java.io.IOException;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.*;
@@ -14,9 +16,6 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
-
-import java.io.IOException;
-import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -43,25 +42,32 @@ public class SpeakingSocketHandler extends AbstractWebSocketHandler {
         }
         try {
             socket.getAttributes().put(CONNECTION, realtime.connect(lease, new Channel() {
-                @Override public void send(Event event) throws IOException {
-                    ObjectNode json = mapper.createObjectNode().put("type", event.type()).put("sessionId", event.sessionId());
-                    if (event.requestId() != null) json.put("requestId", event.requestId().toString());
+                @Override
+                public void send(Event event) throws IOException {
+                    ObjectNode json =
+                            mapper.createObjectNode().put("type", event.type()).put("sessionId", event.sessionId());
+                    if (event.requestId() != null)
+                        json.put("requestId", event.requestId().toString());
                     if (event.turnId() != null) json.put("turnId", event.turnId());
                     if (event.sequence() != null) json.put("sequence", event.sequence());
                     JsonNode payload = mapper.valueToTree(event.payload());
-                    if (event.payload() instanceof ErrorPayload error && error.activeSessionId() == null
+                    if (event.payload() instanceof ErrorPayload error
+                            && error.activeSessionId() == null
                             && payload instanceof ObjectNode object) object.remove("activeSessionId");
                     json.set("payload", payload);
                     byte[] bytes = mapper.writeValueAsBytes(json);
-                    if (bytes.length > SpeakingFrames.MAX_TEXT) throw new IOException("Speaking event exceeds frame limit");
+                    if (bytes.length > SpeakingFrames.MAX_TEXT)
+                        throw new IOException("Speaking event exceeds frame limit");
                     socket.sendMessage(new TextMessage(bytes));
                 }
 
-                @Override public void send(byte[] frame) throws IOException {
+                @Override
+                public void send(byte[] frame) throws IOException {
                     socket.sendMessage(new BinaryMessage(frame));
                 }
 
-                @Override public void close() {
+                @Override
+                public void close() {
                     closeSocket(socket, CloseStatus.NORMAL);
                 }
             }));
@@ -83,17 +89,22 @@ public class SpeakingSocketHandler extends AbstractWebSocketHandler {
         Command command;
         try {
             var lease = (Lease) socket.getAttributes().get(LEASE);
-            JsonNode root = mapper.reader().with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+            JsonNode root = mapper.reader()
+                    .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
                     .readTree(message.asBytes());
             request = uuid(root.path("requestId"));
-            if (!root.isObject() || !lease.sessionId().equals(root.path("sessionId").asString())
-                    || !root.path("type").isString() || !root.path("payload").isObject()) throw new IllegalArgumentException();
+            if (!root.isObject()
+                    || !lease.sessionId().equals(root.path("sessionId").asString())
+                    || !root.path("type").isString()
+                    || !root.path("payload").isObject()) throw new IllegalArgumentException();
             var type = CommandType.valueOf(root.path("type").asString());
-            UUID turn = switch (type) {
-                case END_TURN, CANCEL_TURN, RETRY_TURN -> uuid(root.path("turnId"));
-                default -> null;
-            };
-            UUID client = type == CommandType.START_TURN ? uuid(root.path("payload").path("clientTurnId")) : null;
+            UUID turn =
+                    switch (type) {
+                        case END_TURN, CANCEL_TURN, RETRY_TURN -> uuid(root.path("turnId"));
+                        default -> null;
+                    };
+            UUID client =
+                    type == CommandType.START_TURN ? uuid(root.path("payload").path("clientTurnId")) : null;
             command = new Command(type, request, turn, client);
         } catch (RuntimeException invalid) {
             connection.error(request, "INVALID_FRAME", "Invalid Speaking command");

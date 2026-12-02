@@ -13,8 +13,8 @@ final class SubscriptionHttpValidation {
     }
 
     static SubscriptionRequestException invalidTrial() {
-        return new SubscriptionRequestException(400, "INVALID_REQUEST",
-                "An empty JSON object and a UUID Idempotency-Key are required");
+        return new SubscriptionRequestException(
+                400, "INVALID_REQUEST", "An empty JSON object and a UUID Idempotency-Key are required");
     }
 
     static String scope(String value) {

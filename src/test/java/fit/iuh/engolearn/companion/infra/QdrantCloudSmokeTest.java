@@ -4,9 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import fit.iuh.engolearn.EngolearnApplication;
 import fit.iuh.engolearn.companion.config.CompanionMemoryProperties;
-import fit.iuh.engolearn.config.RuntimeProfileInitializer;
 import fit.iuh.engolearn.companion.service.MemoryEmbeddingService;
 import fit.iuh.engolearn.companion.service.MemoryVectorStore;
+import fit.iuh.engolearn.config.RuntimeProfileInitializer;
 import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
@@ -31,8 +31,10 @@ class QdrantCloudSmokeTest {
             mongo.start();
             SpringApplication application = new SpringApplication(EngolearnApplication.class);
             application.addInitializers(new RuntimeProfileInitializer());
-            try (var context = application.run("--spring.profiles.active=prod",
-                    "--server.address=127.0.0.1", "--server.port=18082",
+            try (var context = application.run(
+                    "--spring.profiles.active=prod",
+                    "--server.address=127.0.0.1",
+                    "--server.port=18082",
                     "--spring.mongodb.uri=" + mongo.getReplicaSetUrl("engolearn_cloud_smoke"),
                     "--spring.mongodb.database=engolearn_cloud_smoke",
                     "--engolearn.ai-companion.memory.collection=" + collection,
@@ -41,26 +43,37 @@ class QdrantCloudSmokeTest {
                 var properties = context.getBean(CompanionMemoryProperties.class);
                 assertThat(context.getEnvironment().getActiveProfiles()).containsExactly("prod");
                 assertThat(properties.getQdrantUrl()).startsWith("https://");
-                assertThat(properties.getQdrantApiKey() != null && !properties.getQdrantApiKey().isBlank()).isTrue();
+                assertThat(properties.getQdrantApiKey() != null
+                                && !properties.getQdrantApiKey().isBlank())
+                        .isTrue();
                 assertThat(properties.getCollection()).isEqualTo(collection);
-                var health = RestClient.create("http://127.0.0.1:18082").get()
-                        .uri("/actuator/health").retrieve().body(String.class);
+                var health = RestClient.create("http://127.0.0.1:18082")
+                        .get()
+                        .uri("/actuator/health")
+                        .retrieve()
+                        .body(String.class);
                 assertThat(health).contains("\"UP\"");
                 System.out.println("CLOUD_SMOKE: prod HTTP health UP on 18082");
                 var store = context.getBean(MemoryVectorStore.class);
                 var embedding = context.getBean(MemoryEmbeddingService.class);
-                var admin = RestClient.builder().baseUrl(properties.getQdrantUrl())
-                        .defaultHeader("api-key", properties.getQdrantApiKey()).build();
+                var admin = RestClient.builder()
+                        .baseUrl(properties.getQdrantUrl())
+                        .defaultHeader("api-key", properties.getQdrantApiKey())
+                        .build();
                 try {
                     var vector = embedding.embedDocument("Synthetic learner prefers short English lessons.", timeout);
                     assertThat(vector).hasSize(properties.getDimensions());
                     System.out.println("CLOUD_SMOKE: real Gemini embedding dimensions=" + vector.size());
-                    store.upsert(point, vector, Map.of("learner_id", owner, "version", 1,
-                            "retrieval_mode", "RELEVANT"), timeout);
+                    store.upsert(
+                            point,
+                            vector,
+                            Map.of("learner_id", owner, "version", 1, "retrieval_mode", "RELEVANT"),
+                            timeout);
                     System.out.println("CLOUD_SMOKE: cloud collection created and point upserted");
                     assertThat(store.search(vector, owner, 8, timeout))
                             .containsExactly(new MemoryVectorStore.VectorMatch(point, owner, 1));
-                    assertThat(store.search(vector, "different-synthetic-owner", 8, timeout)).isEmpty();
+                    assertThat(store.search(vector, "different-synthetic-owner", 8, timeout))
+                            .isEmpty();
                     assertThat(store.scroll(null, 10, timeout).points()).hasSize(1);
                     System.out.println("CLOUD_SMOKE: search, owner isolation, scroll passed");
                     store.delete(point, timeout);
@@ -68,7 +81,10 @@ class QdrantCloudSmokeTest {
                     System.out.println("CLOUD_SMOKE: point delete verified");
                 } finally {
                     try {
-                        admin.delete().uri("/collections/" + collection).retrieve().toBodilessEntity();
+                        admin.delete()
+                                .uri("/collections/" + collection)
+                                .retrieve()
+                                .toBodilessEntity();
                         System.out.println("CLOUD_SMOKE: temporary cloud collection deleted");
                     } catch (RestClientResponseException missing) {
                         if (missing.getStatusCode().value() != 404) throw missing;

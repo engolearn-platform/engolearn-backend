@@ -10,5 +10,5 @@ public record UserAssessmentProgressVo(
         @Field("highest_level") String highestLevel,
         @Field("latest_valid_at") Instant latestValidAt,
         @Field("latest_valid_attempt_id") String latestValidAttemptId,
-        @Field("development_data") boolean developmentData
-) implements EmbeddedDocument { }
+        @Field("development_data") boolean developmentData)
+        implements EmbeddedDocument {}

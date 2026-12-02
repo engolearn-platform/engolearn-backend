@@ -39,7 +39,7 @@ public class PlacementWavMedia implements PlacementDevelopmentAudio {
 
     public PlacementWavMedia(
             @Value("${engolearn.placement.media-directory:./tools/mongo-json-importer/samples/placement-media}")
-            String directory) {
+                    String directory) {
         this.directory = Path.of(directory).toAbsolutePath().normalize();
     }
 
@@ -60,14 +60,16 @@ public class PlacementWavMedia implements PlacementDevelopmentAudio {
         if (duration == null || !Double.isFinite(duration) || duration <= 0) return null;
         ItemResponse item = inspectUrl(url);
         return item != null && Math.abs(item.durationSeconds() - duration) <= SEED_DURATION_TOLERANCE
-                ? item.audioUrl() : null;
+                ? item.audioUrl()
+                : null;
     }
 
     @Override
     public void requirePlayable(PlacementQuestion question) {
         if (question.getSkill() != PlacementSkill.LISTENING) return;
         if (question.getTranscript() == null || question.getTranscript().isBlank()) {
-            throw new PlacementQuestionValidationException(Map.of("transcript", "A Listening question needs a transcript."));
+            throw new PlacementQuestionValidationException(
+                    Map.of("transcript", "A Listening question needs a transcript."));
         }
         if (resolve(question) == null) {
             throw new PlacementQuestionValidationException(Map.of("audioUrl", "Select a verified Placement WAV."));
@@ -87,16 +89,18 @@ public class PlacementWavMedia implements PlacementDevelopmentAudio {
     public PlacementAdminQuestionMediaResponse catalog(Map<String, String> titlesByHash) {
         if (!Files.isDirectory(directory)) return new PlacementAdminQuestionMediaResponse(List.of());
         try (var entries = Files.list(directory)) {
-            return new PlacementAdminQuestionMediaResponse(entries
-                    .map(path -> path.getFileName().toString())
-                    .filter(name -> FILE_NAME.matcher(name).matches())
-                    .sorted()
-                    .map(name -> inspect(name, titlesByHash.getOrDefault(name.substring(0, 64), "")))
-                    .filter(Objects::nonNull)
-                    .toList());
+            return new PlacementAdminQuestionMediaResponse(
+                    entries.map(path -> path.getFileName().toString())
+                            .filter(name -> FILE_NAME.matcher(name).matches())
+                            .sorted()
+                            .map(name -> inspect(name, titlesByHash.getOrDefault(name.substring(0, 64), "")))
+                            .filter(Objects::nonNull)
+                            .toList());
         } catch (IOException failure) {
-            throw new PlacementRequestException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "PLACEMENT_MEDIA_UNAVAILABLE", "The Placement media catalog could not be opened.");
+            throw new PlacementRequestException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "PLACEMENT_MEDIA_UNAVAILABLE",
+                    "The Placement media catalog could not be opened.");
         }
     }
 
@@ -109,8 +113,10 @@ public class PlacementWavMedia implements PlacementDevelopmentAudio {
         if (!filename.matches()) return null;
         try {
             Path file = PlacementMediaResourceResolver.findFile(directory, name);
-            if (file == null || !filename.group(1).equals(sha256(file))
-                    || !AudioFileFormat.Type.WAVE.equals(AudioSystem.getAudioFileFormat(file.toFile()).getType())) {
+            if (file == null
+                    || !filename.group(1).equals(sha256(file))
+                    || !AudioFileFormat.Type.WAVE.equals(
+                            AudioSystem.getAudioFileFormat(file.toFile()).getType())) {
                 return null;
             }
             try (var wav = AudioSystem.getAudioInputStream(file.toFile())) {
@@ -120,8 +126,8 @@ public class PlacementWavMedia implements PlacementDevelopmentAudio {
                 long frames = wav.getFrameLength();
                 int frameSize = format.getFrameSize();
                 float frameRate = format.getFrameRate();
-                if (frames <= 0 || frameSize <= 0 || frameSize > 8192
-                        || !Float.isFinite(frameRate) || frameRate <= 0) return null;
+                if (frames <= 0 || frameSize <= 0 || frameSize > 8192 || !Float.isFinite(frameRate) || frameRate <= 0)
+                    return null;
                 byte[] buffer = new byte[8192];
                 long remaining = frames * frameSize;
                 while (remaining > 0) {
@@ -140,7 +146,7 @@ public class PlacementWavMedia implements PlacementDevelopmentAudio {
         try (InputStream stream = Files.newInputStream(file)) {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] buffer = new byte[8192];
-            for (int read; (read = stream.read(buffer)) != -1;) {
+            for (int read; (read = stream.read(buffer)) != -1; ) {
                 digest.update(buffer, 0, read);
             }
             return HexFormat.of().formatHex(digest.digest());

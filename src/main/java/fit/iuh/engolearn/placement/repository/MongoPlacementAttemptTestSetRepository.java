@@ -20,8 +20,8 @@ public class MongoPlacementAttemptTestSetRepository implements PlacementAttemptT
 
     @Override
     public List<PlacementAttemptTestSetVersion> findVersionsByCode(String code, Integer version) {
-        Criteria criteria = Criteria.where("code").regex(Pattern.compile("\\A" + Pattern.quote(code) + "\\z",
-                Pattern.CASE_INSENSITIVE));
+        Criteria criteria = Criteria.where("code")
+                .regex(Pattern.compile("\\A" + Pattern.quote(code) + "\\z", Pattern.CASE_INSENSITIVE));
         if (version != null) criteria.and("version").is(version);
         return findVersions(criteria);
     }
@@ -33,14 +33,23 @@ public class MongoPlacementAttemptTestSetRepository implements PlacementAttemptT
     }
 
     private List<PlacementAttemptTestSetVersion> findVersions(Criteria criteria) {
-        Document projection = new Document("code", 1).append("version", 1)
-                .append("question_count", new Document("$cond", List.of(new Document("$isArray", "$items"),
-                        new Document("$size", "$items"), 0)));
-        var aggregation = Aggregation.newAggregation(PlacementTestSet.class, Aggregation.match(criteria),
+        Document projection = new Document("code", 1)
+                .append("version", 1)
+                .append(
+                        "question_count",
+                        new Document(
+                                "$cond",
+                                List.of(new Document("$isArray", "$items"), new Document("$size", "$items"), 0)));
+        var aggregation = Aggregation.newAggregation(
+                PlacementTestSet.class,
+                Aggregation.match(criteria),
                 Aggregation.stage(new Document("$project", projection)));
         return mongo.aggregate(aggregation, Document.class).getMappedResults().stream()
-                .map(set -> new PlacementAttemptTestSetVersion(set.get("_id").toString(),
-                        set.getInteger("version"), set.getString("code"), set.getInteger("question_count")))
+                .map(set -> new PlacementAttemptTestSetVersion(
+                        set.get("_id").toString(),
+                        set.getInteger("version"),
+                        set.getString("code"),
+                        set.getInteger("question_count")))
                 .toList();
     }
 }

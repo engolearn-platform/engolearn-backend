@@ -2,8 +2,8 @@ package fit.iuh.engolearn.user.controller;
 
 import fit.iuh.engolearn.shared.security.CurrentUserProvider;
 import fit.iuh.engolearn.shared.web.ApiResponse;
-import fit.iuh.engolearn.user.dto.response.UserProfileResponse;
 import fit.iuh.engolearn.user.dto.request.UpdateDisplayNameRequest;
+import fit.iuh.engolearn.user.dto.response.UserProfileResponse;
 import fit.iuh.engolearn.user.service.UserProfileService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -27,8 +27,8 @@ public class UserProfileController {
     }
 
     @PatchMapping("/me")
-    public ApiResponse<UserProfileResponse> update(@RequestBody UpdateDisplayNameRequest body,
-                                                   HttpServletResponse response) {
+    public ApiResponse<UserProfileResponse> update(
+            @RequestBody UpdateDisplayNameRequest body, HttpServletResponse response) {
         response.setHeader("Cache-Control", "no-store");
         return ApiResponse.ok(profiles.updateDisplayName(users.requireCurrentUserId(), body.displayName()));
     }

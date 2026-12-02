@@ -18,7 +18,6 @@ import fit.iuh.engolearn.topic.repository.TopicItemRepository;
 import fit.iuh.engolearn.topic.repository.TopicItemVersionRepository;
 import fit.iuh.engolearn.topic.repository.TopicRepository;
 import fit.iuh.engolearn.topic.repository.TopicVersionRepository;
-
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,17 +28,15 @@ import java.util.List;
  */
 public final class TopicLearningFixture {
 
-    private TopicLearningFixture() {
-    }
+    private TopicLearningFixture() {}
 
-    public record PublishedItem(Topic topic, TopicVersion release, TopicItem item,
-                                 TopicItemVersion itemVersion) {
-    }
+    public record PublishedItem(Topic topic, TopicVersion release, TopicItem item, TopicItemVersion itemVersion) {}
 
-    public static PublishedItem seedPublishedItem(TopicRepository topicRepository,
-                                                  TopicItemRepository topicItemRepository,
-                                                  TopicVersionRepository topicVersionRepository,
-                                                  TopicItemVersionRepository topicItemVersionRepository) {
+    public static PublishedItem seedPublishedItem(
+            TopicRepository topicRepository,
+            TopicItemRepository topicItemRepository,
+            TopicVersionRepository topicVersionRepository,
+            TopicItemVersionRepository topicItemVersionRepository) {
         Topic topic = topicRepository.save(Topic.builder()
                 .titleEn("Travel topic")
                 .titleVi("Chủ đề Du lịch")
@@ -50,9 +47,8 @@ public final class TopicLearningFixture {
                 .coverUrl("https://cdn.example.test/travel.jpg")
                 .build());
 
-        TopicItem item = topicItemRepository.save(TopicItem.builder()
-                .topicId(topic.getId())
-                .build());
+        TopicItem item = topicItemRepository.save(
+                TopicItem.builder().topicId(topic.getId()).build());
 
         TopicVersion release = topicVersionRepository.save(TopicVersion.builder()
                 .topicId(topic.getId())
@@ -133,14 +129,16 @@ public final class TopicLearningFixture {
         return new PublishedItem(topic, release, item, itemVersion);
     }
 
-    public static TopicItemVersion seedItemVersion(PublishedItem published,
-                                                   TopicItemRepository topicItemRepository,
-                                                   TopicVersionRepository topicVersionRepository,
-                                                   TopicItemVersionRepository topicItemVersionRepository,
-                                                   String title, int order, ContentStatus status) {
-        TopicItem item = topicItemRepository.save(TopicItem.builder()
-                .topicId(published.topic().getId())
-                .build());
+    public static TopicItemVersion seedItemVersion(
+            PublishedItem published,
+            TopicItemRepository topicItemRepository,
+            TopicVersionRepository topicVersionRepository,
+            TopicItemVersionRepository topicItemVersionRepository,
+            String title,
+            int order,
+            ContentStatus status) {
+        TopicItem item = topicItemRepository.save(
+                TopicItem.builder().topicId(published.topic().getId()).build());
 
         TopicItemVersion itemVersion = topicItemVersionRepository.save(TopicItemVersion.builder()
                 .topicItemId(item.getId())
@@ -174,11 +172,12 @@ public final class TopicLearningFixture {
      * Publishes a MAJOR update of the same item as a new release; the topic pointer must
      * move with it, otherwise the read path still serves the previous release.
      */
-    public static TopicItemVersion seedMajorItemVersionUpdate(PublishedItem published,
-                                                               TopicRepository topicRepository,
-                                                               TopicVersionRepository topicVersionRepository,
-                                                               TopicItemVersionRepository topicItemVersionRepository,
-                                                               String title) {
+    public static TopicItemVersion seedMajorItemVersionUpdate(
+            PublishedItem published,
+            TopicRepository topicRepository,
+            TopicVersionRepository topicVersionRepository,
+            TopicItemVersionRepository topicItemVersionRepository,
+            String title) {
         TopicVersion release = topicVersionRepository.save(TopicVersion.builder()
                 .topicId(published.topic().getId())
                 .version(2)

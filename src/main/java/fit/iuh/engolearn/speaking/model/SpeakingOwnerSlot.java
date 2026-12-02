@@ -9,8 +9,16 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 
 @Document("speaking_v2_owner_slots")
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor @SuperBuilder
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@SuperBuilder
 public class SpeakingOwnerSlot extends BaseDocument {
-    @Version @Field("revision") private Long revision;
-    @Field("start") private SpeakingStartVo start;
+    @Version
+    @Field("revision")
+    private Long revision;
+
+    @Field("start")
+    private SpeakingStartVo start;
 }

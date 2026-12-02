@@ -1,8 +1,8 @@
 package fit.iuh.engolearn.topic.controller.exceptionhandler;
 
 import com.mongodb.MongoException;
-import fit.iuh.engolearn.topic.controller.TopicManagementItemMutationController;
 import fit.iuh.engolearn.topic.controller.TopicMajorWorkingDraftController;
+import fit.iuh.engolearn.topic.controller.TopicManagementItemMutationController;
 import fit.iuh.engolearn.topic.controller.TopicManagementResourceController;
 import fit.iuh.engolearn.topic.exception.TopicItemMutationBlockedException;
 import fit.iuh.engolearn.topic.exception.TopicItemNotFoundException;
@@ -15,8 +15,12 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-@RestControllerAdvice(assignableTypes = {TopicManagementItemMutationController.class, TopicManagementResourceController.class,
-        TopicMajorWorkingDraftController.class})
+@RestControllerAdvice(
+        assignableTypes = {
+            TopicManagementItemMutationController.class,
+            TopicManagementResourceController.class,
+            TopicMajorWorkingDraftController.class
+        })
 public class TopicManagementItemMutationExceptionHandler {
     @ExceptionHandler({TopicNotFoundException.class, TopicItemNotFoundException.class})
     public ProblemDetail notFound(RuntimeException exception) {
@@ -51,8 +55,8 @@ public class TopicManagementItemMutationExceptionHandler {
     private static boolean isWriteConflict(Throwable failure) {
         for (Throwable current = failure; current != null; current = current.getCause()) {
             if (current instanceof MongoException mongo
-                    && (mongo.getCode() == 112 || mongo.getMessage() != null
-                    && mongo.getMessage().contains("WriteConflict"))) return true;
+                    && (mongo.getCode() == 112
+                            || mongo.getMessage() != null && mongo.getMessage().contains("WriteConflict"))) return true;
             if (current.getMessage() != null && current.getMessage().contains("TransientTransactionError")) return true;
         }
         return false;

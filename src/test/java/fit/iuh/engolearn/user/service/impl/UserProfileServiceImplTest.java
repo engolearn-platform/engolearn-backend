@@ -1,21 +1,20 @@
 package fit.iuh.engolearn.user.service.impl;
 
-import fit.iuh.engolearn.shared.enums.CefrLevel;
-import fit.iuh.engolearn.user.exception.ProfileNotFoundException;
-import fit.iuh.engolearn.user.exception.InvalidDisplayNameException;
-import fit.iuh.engolearn.user.model.UserProfile;
-import fit.iuh.engolearn.user.repository.UserProfileRepository;
-import fit.iuh.engolearn.user.repository.UserProfileNameRepository;
-import org.junit.jupiter.api.Test;
-
-import java.util.Optional;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+import fit.iuh.engolearn.shared.enums.CefrLevel;
+import fit.iuh.engolearn.user.exception.InvalidDisplayNameException;
+import fit.iuh.engolearn.user.exception.ProfileNotFoundException;
+import fit.iuh.engolearn.user.model.UserProfile;
+import fit.iuh.engolearn.user.repository.UserProfileNameRepository;
+import fit.iuh.engolearn.user.repository.UserProfileRepository;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
 
 class UserProfileServiceImplTest {
     private final UserProfileRepository profiles = mock(UserProfileRepository.class);
@@ -24,8 +23,12 @@ class UserProfileServiceImplTest {
 
     @Test
     void readsOptionalNameAndAuthoritativeCefrLevel() {
-        when(profiles.findById("account")).thenReturn(Optional.of(UserProfile.builder()
-                .id("account").displayName("Nguyễn Minh").cefrLevel(CefrLevel.C1).build()));
+        when(profiles.findById("account"))
+                .thenReturn(Optional.of(UserProfile.builder()
+                        .id("account")
+                        .displayName("Nguyễn Minh")
+                        .cefrLevel(CefrLevel.C1)
+                        .build()));
 
         var response = service.getCurrentProfile("account");
 
@@ -35,8 +38,11 @@ class UserProfileServiceImplTest {
 
     @Test
     void existingProfileWithoutDisplayNameRemainsReadable() {
-        when(profiles.findById("older-account")).thenReturn(Optional.of(UserProfile.builder()
-                .id("older-account").cefrLevel(CefrLevel.A2).build()));
+        when(profiles.findById("older-account"))
+                .thenReturn(Optional.of(UserProfile.builder()
+                        .id("older-account")
+                        .cefrLevel(CefrLevel.A2)
+                        .build()));
 
         var response = service.getCurrentProfile("older-account");
 
@@ -48,14 +54,17 @@ class UserProfileServiceImplTest {
     void missingLegacyProfileIsNotSilentlyInitialized() {
         when(profiles.findById("missing")).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.getCurrentProfile("missing"))
-                .isInstanceOf(ProfileNotFoundException.class);
+        assertThatThrownBy(() -> service.getCurrentProfile("missing")).isInstanceOf(ProfileNotFoundException.class);
     }
 
     @Test
     void updateTrimsNameAndReturnsCurrentLevel() {
-        when(names.updateDisplayName("account", "Nguyễn Minh")).thenReturn(Optional.of(UserProfile.builder()
-                .id("account").displayName("Nguyễn Minh").cefrLevel(CefrLevel.B2).build()));
+        when(names.updateDisplayName("account", "Nguyễn Minh"))
+                .thenReturn(Optional.of(UserProfile.builder()
+                        .id("account")
+                        .displayName("Nguyễn Minh")
+                        .cefrLevel(CefrLevel.B2)
+                        .build()));
 
         var response = service.updateDisplayName("account", "  Nguyễn Minh  ");
 
@@ -66,8 +75,11 @@ class UserProfileServiceImplTest {
 
     @Test
     void nullClearsOptionalName() {
-        when(names.updateDisplayName("account", null)).thenReturn(Optional.of(UserProfile.builder()
-                .id("account").cefrLevel(CefrLevel.A1).build()));
+        when(names.updateDisplayName("account", null))
+                .thenReturn(Optional.of(UserProfile.builder()
+                        .id("account")
+                        .cefrLevel(CefrLevel.A1)
+                        .build()));
         assertThat(service.updateDisplayName("account", null).displayName()).isNull();
     }
 

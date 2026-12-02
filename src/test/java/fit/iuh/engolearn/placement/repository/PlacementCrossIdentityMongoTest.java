@@ -1,5 +1,10 @@
 package fit.iuh.engolearn.placement.repository;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import fit.iuh.engolearn.placement.dto.response.PlacementClaimGateResponse;
@@ -41,11 +46,6 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import tools.jackson.databind.ObjectMapper;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-
 class PlacementCrossIdentityMongoTest {
     private static final Instant NOW = Instant.parse("2026-11-07T10:00:00Z");
     private static MongoClient client;
@@ -62,7 +62,8 @@ class PlacementCrossIdentityMongoTest {
     static void connect() {
         client = MongoClients.create("mongodb://localhost:27017/?serverSelectionTimeoutMS=2000");
         client.getDatabase("admin").runCommand(new Document("ping", 1));
-        String db = "placement_cross_identity_it_" + UUID.randomUUID().toString().replace("-", "");
+        String db =
+                "placement_cross_identity_it_" + UUID.randomUUID().toString().replace("-", "");
         assertThat(client.listDatabaseNames().into(new ArrayList<>())).doesNotContain(db);
         mongo = new ScheduledMongo(client, db);
         System.out.println("Cross-identity isolated database: " + db);
@@ -76,21 +77,26 @@ class PlacementCrossIdentityMongoTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        mongo.beforeInsert = ignored -> { };
+        mongo.beforeInsert = ignored -> {};
         mongo.getDb().drop();
         new PlacementMongoIndexConfig().placementMongoIndexes(mongo).afterPropertiesSet();
         attempts = new MongoPlacementAttemptRepository(mongo);
-        var sets = new SamplePlacementTestSetRepository(new ClassPathResource("placement/sample-test-set.json"),
-                new ObjectMapper());
+        var sets = new SamplePlacementTestSetRepository(
+                new ClassPathResource("placement/sample-test-set.json"), new ObjectMapper());
         Clock clock = mock(Clock.class);
         when(clock.instant()).thenAnswer(ignored -> time.get());
         var deadlines = new PlacementDeadlineServiceImpl(attempts, sets);
         service = new PlacementAttemptServiceImpl(attempts, sets, clock, deadlines, source -> source);
         claims = new PlacementClaimServiceImpl(attempts, deadlines, clock);
-        mongo.insert(PlacementAttempt.builder().id("known-expired-session")
-                .guestSessionId(guest.guestSessionId()).status(PlacementAttemptStatus.EXPIRED)
-                .startedAt(NOW.minusSeconds(1800)).deadlineAt(NOW.minusSeconds(900))
-                .endedAt(NOW.minusSeconds(900)).answers(new ArrayList<>()).build());
+        mongo.insert(PlacementAttempt.builder()
+                .id("known-expired-session")
+                .guestSessionId(guest.guestSessionId())
+                .status(PlacementAttemptStatus.EXPIRED)
+                .startedAt(NOW.minusSeconds(1800))
+                .deadlineAt(NOW.minusSeconds(900))
+                .endedAt(NOW.minusSeconds(900))
+                .answers(new ArrayList<>())
+                .build());
     }
 
     @Test
@@ -124,16 +130,21 @@ class PlacementCrossIdentityMongoTest {
                 pause.release.countDown();
                 var resumed = pending.get(10, TimeUnit.SECONDS);
                 assertThat(resumed.created()).isFalse();
-                assertThat(resumed.response().attemptId()).isEqualTo(start.response().attemptId());
+                assertThat(resumed.response().attemptId())
+                        .isEqualTo(start.response().attemptId());
                 assertOneGuestAndNoUser(start);
-                assertThat(service.start(user).response().attemptId()).isEqualTo(start.response().attemptId());
-                assertThat(service.start(guest).response().attemptId()).isEqualTo(start.response().attemptId());
+                assertThat(service.start(user).response().attemptId())
+                        .isEqualTo(start.response().attemptId());
+                assertThat(service.start(guest).response().attemptId())
+                        .isEqualTo(start.response().attemptId());
                 complete(start, user);
-                assertThat(claims.getClaimGate(start.response().attemptId(), user).claimStatus())
+                assertThat(claims.getClaimGate(start.response().attemptId(), user)
+                                .claimStatus())
                         .isEqualTo(PlacementClaimStatus.ALREADY_CLAIMED);
                 assertThat(stored(start).getRevision()).isEqualTo(3);
                 assertThat(stored(start).getUserId()).isEqualTo(user.currentUserId());
-                assertThat(service.start(user).response().attemptId()).isEqualTo(start.response().attemptId());
+                assertThat(service.start(user).response().attemptId())
+                        .isEqualTo(start.response().attemptId());
                 assertThat(userDocuments()).hasSize(1);
             } finally {
                 pause.release.countDown();
@@ -154,10 +165,12 @@ class PlacementCrossIdentityMongoTest {
                 pause.release.countDown();
                 var resumed = pending.get(10, TimeUnit.SECONDS);
                 assertThat(resumed.created()).isFalse();
-                assertThat(resumed.response().attemptId()).isEqualTo(start.response().attemptId());
+                assertThat(resumed.response().attemptId())
+                        .isEqualTo(start.response().attemptId());
                 assertThat(resumed.response().status()).isEqualTo(PlacementAttemptStatus.SUBMITTED);
                 assertOneGuestAndNoUser(start);
-                assertThat(claims.getClaimGate(start.response().attemptId(), user).claimStatus())
+                assertThat(claims.getClaimGate(start.response().attemptId(), user)
+                                .claimStatus())
                         .isEqualTo(PlacementClaimStatus.ALREADY_CLAIMED);
                 assertThat(stored(start).getStartSessionKey()).isNull();
             } finally {
@@ -175,17 +188,20 @@ class PlacementCrossIdentityMongoTest {
                 assertThat(pause.reached.await(10, TimeUnit.SECONDS)).isTrue();
                 var start = service.start(guest);
                 complete(start, guest);
-                assertThat(claims.getClaimGate(start.response().attemptId(), user).claimStatus())
+                assertThat(claims.getClaimGate(start.response().attemptId(), user)
+                                .claimStatus())
                         .isEqualTo(PlacementClaimStatus.ALREADY_CLAIMED);
                 pause.release.countDown();
                 var resumed = pending.get(10, TimeUnit.SECONDS);
                 assertThat(resumed.created()).isFalse();
-                assertThat(resumed.response().attemptId()).isEqualTo(start.response().attemptId());
+                assertThat(resumed.response().attemptId())
+                        .isEqualTo(start.response().attemptId());
                 assertThat(resumed.response().status()).isEqualTo(PlacementAttemptStatus.SUBMITTED);
                 assertThat(stored(start).getUserId()).isEqualTo(user.currentUserId());
                 assertThat(stored(start).getRevision()).isEqualTo(3);
                 assertThat(userDocuments()).hasSize(1);
-                assertThat(mongo.getCollection("placement_attempts").countDocuments()).isEqualTo(2);
+                assertThat(mongo.getCollection("placement_attempts").countDocuments())
+                        .isEqualTo(2);
             } finally {
                 pause.release.countDown();
             }
@@ -207,12 +223,17 @@ class PlacementCrossIdentityMongoTest {
                 assertThat(stored(start).getStartSessionKey()).isEqualTo(guest.guestSessionId());
                 assertThat(attempts.findActiveForGuest(guest.guestSessionId())).isEmpty();
                 assertThat(userDocuments()).hasSize(1);
-                assertThat(service.start(user).response().attemptId()).isEqualTo(start.response().attemptId());
+                assertThat(service.start(user).response().attemptId())
+                        .isEqualTo(start.response().attemptId());
                 assertConflict(capture(() -> service.start(guest)));
-                assertConflict(capture(() -> service.start(new PlacementAccessContext("other-user", guest.guestSessionId()))));
+                assertConflict(
+                        capture(() -> service.start(new PlacementAccessContext("other-user", guest.guestSessionId()))));
                 assertThatThrownBy(() -> service.get(start.response().attemptId(), guest))
-                        .isInstanceOfSatisfying(PlacementRequestException.class, e -> assertThat(e.status().value()).isEqualTo(404));
-                assertThat(mongo.getCollection("placement_attempts").countDocuments()).isEqualTo(2);
+                        .isInstanceOfSatisfying(
+                                PlacementRequestException.class,
+                                e -> assertThat(e.status().value()).isEqualTo(404));
+                assertThat(mongo.getCollection("placement_attempts").countDocuments())
+                        .isEqualTo(2);
             } finally {
                 pause.release.countDown();
             }
@@ -223,11 +244,13 @@ class PlacementCrossIdentityMongoTest {
     void independentUserActivePreservesPolicyAAndGuestFirstThenUserPrecedence() throws Exception {
         var active = service.start(independentUser);
         var start = service.start(guest);
-        assertThat(service.start(user).response().attemptId()).isEqualTo(start.response().attemptId());
+        assertThat(service.start(user).response().attemptId())
+                .isEqualTo(start.response().attemptId());
         complete(start, guest);
         long revision = stored(start).getRevision();
         Instant expires = stored(start).getClaimExpiresAt();
-        assertThat(service.start(user).response().attemptId()).isEqualTo(active.response().attemptId());
+        assertThat(service.start(user).response().attemptId())
+                .isEqualTo(active.response().attemptId());
         assertConflict(capture(() -> claims.getClaimGate(start.response().attemptId(), user)));
         assertThat(stored(start).getUserId()).isNull();
         assertThat(stored(start).getRevision()).isEqualTo(revision);
@@ -246,7 +269,8 @@ class PlacementCrossIdentityMongoTest {
         assertThat(second.created()).isTrue();
         assertThat(stored(first).getStatus()).isEqualTo(PlacementAttemptStatus.IN_PROGRESS);
         assertThat(stored(second).getStatus()).isEqualTo(PlacementAttemptStatus.IN_PROGRESS);
-        assertThat(stored(first).getStartSessionKey()).isNotEqualTo(stored(second).getStartSessionKey());
+        assertThat(stored(first).getStartSessionKey())
+                .isNotEqualTo(stored(second).getStartSessionKey());
         complete(first, guest);
         complete(second, other);
         assertThat(stored(first).getStatus()).isEqualTo(PlacementAttemptStatus.SUBMITTED);
@@ -259,18 +283,22 @@ class PlacementCrossIdentityMongoTest {
         service.saveAnswer(active.response().attemptId(), "q01", "q01-a", independentUser);
         var start = service.start(guest);
         complete(start, guest);
-        var responses = simultaneously(List.of(() -> service.start(independentUser),
+        var responses = simultaneously(List.of(
+                () -> service.start(independentUser),
                 () -> claims.getClaimGate(start.response().attemptId(), user),
                 () -> service.submit(active.response().attemptId(), independentUser)));
-        assertThat(responses.get(0)).isInstanceOfSatisfying(PlacementStartOutcome.class,
-                response -> assertThat(response.response().attemptId()).isEqualTo(active.response().attemptId()));
+        assertThat(responses.get(0)).isInstanceOfSatisfying(PlacementStartOutcome.class, response -> assertThat(
+                        response.response().attemptId())
+                .isEqualTo(active.response().attemptId()));
         if (responses.get(1) instanceof PlacementRequestException) assertConflict(responses.get(1));
-        else assertThat(responses.get(1)).isInstanceOfSatisfying(
-                PlacementClaimGateResponse.class,
-                response -> assertThat(response.claimStatus()).isEqualTo(PlacementClaimStatus.USER_HAS_RESULT));
-        assertThat(responses.get(2)).isInstanceOfSatisfying(
-                PlacementSubmitResponse.class,
-                response -> assertThat(response.attemptId()).isEqualTo(active.response().attemptId()));
+        else
+            assertThat(responses.get(1))
+                    .isInstanceOfSatisfying(
+                            PlacementClaimGateResponse.class, response -> assertThat(response.claimStatus())
+                                    .isEqualTo(PlacementClaimStatus.USER_HAS_RESULT));
+        assertThat(responses.get(2))
+                .isInstanceOfSatisfying(PlacementSubmitResponse.class, response -> assertThat(response.attemptId())
+                        .isEqualTo(active.response().attemptId()));
         assertThat(stored(active).getStatus()).isEqualTo(PlacementAttemptStatus.SUBMITTED);
         assertThat(stored(active).getRevision()).isEqualTo(2);
         assertThat(stored(start).getUserId()).isNull();
@@ -278,28 +306,35 @@ class PlacementCrossIdentityMongoTest {
         assertThat(userDocuments()).hasSize(1);
         assertThat(claims.getClaimGate(start.response().attemptId(), user).claimStatus())
                 .isEqualTo(PlacementClaimStatus.USER_HAS_RESULT);
-        assertThat(attempts.saveAnswer(active.response().attemptId(), 1, "q01", "q01-b", NOW)).isEmpty();
+        assertThat(attempts.saveAnswer(active.response().attemptId(), 1, "q01", "q01-b", NOW))
+                .isEmpty();
     }
 
     @RepeatedTest(10)
     void independentUserStartRacingClaimCannotCreateTwoBlockingUserDocuments() throws Exception {
         var start = service.start(guest);
         complete(start, guest);
-        var responses = simultaneously(List.of(() -> service.start(independentUser),
+        var responses = simultaneously(List.of(
+                () -> service.start(independentUser),
                 () -> claims.getClaimGate(start.response().attemptId(), user)));
         assertThat(responses.get(0)).isInstanceOf(PlacementStartOutcome.class);
         if (responses.get(1) instanceof PlacementRequestException) assertConflict(responses.get(1));
-        else assertThat(responses.get(1)).isInstanceOfSatisfying(
-                PlacementClaimGateResponse.class,
-                response -> assertThat(response.claimStatus()).isEqualTo(PlacementClaimStatus.ALREADY_CLAIMED));
+        else
+            assertThat(responses.get(1))
+                    .isInstanceOfSatisfying(
+                            PlacementClaimGateResponse.class, response -> assertThat(response.claimStatus())
+                                    .isEqualTo(PlacementClaimStatus.ALREADY_CLAIMED));
         assertThat(userDocuments()).hasSize(1);
         var winner = userDocuments().get(0);
         if (winner.getId().equals(start.response().attemptId())) {
             assertThat(winner.getRevision()).isEqualTo(3);
             assertThat(winner.getStartSessionKey()).isNull();
-            assertThatThrownBy(() -> claims.getClaimGate(start.response().attemptId(),
-                    new PlacementAccessContext("other-user", guest.guestSessionId())))
-                    .isInstanceOfSatisfying(PlacementRequestException.class, e -> assertThat(e.status().value()).isEqualTo(404));
+            assertThatThrownBy(() -> claims.getClaimGate(
+                            start.response().attemptId(),
+                            new PlacementAccessContext("other-user", guest.guestSessionId())))
+                    .isInstanceOfSatisfying(
+                            PlacementRequestException.class,
+                            e -> assertThat(e.status().value()).isEqualTo(404));
         } else {
             assertThat(winner.getStatus()).isEqualTo(PlacementAttemptStatus.IN_PROGRESS);
             assertThat(stored(start).getUserId()).isNull();
@@ -363,7 +398,8 @@ class PlacementCrossIdentityMongoTest {
         var start = service.start(guest);
         complete(start, guest);
         Instant expires = stored(start).getClaimExpiresAt();
-        assertThat(service.start(user).response().attemptId()).isEqualTo(start.response().attemptId());
+        assertThat(service.start(user).response().attemptId())
+                .isEqualTo(start.response().attemptId());
         time.set(expires);
         var next = service.start(guest);
         assertThat(next.created()).isTrue();
@@ -384,7 +420,8 @@ class PlacementCrossIdentityMongoTest {
         assertThat(stored(start).getGuestSessionId()).isNull();
         assertThat(stored(start).getClaimExpiresAt()).isNull();
         assertThat(service.start(guest).created()).isTrue();
-        assertThat(service.start(independentUser).response().attemptId()).isEqualTo(start.response().attemptId());
+        assertThat(service.start(independentUser).response().attemptId())
+                .isEqualTo(start.response().attemptId());
         assertThat(userDocuments()).hasSize(1);
     }
 
@@ -401,7 +438,8 @@ class PlacementCrossIdentityMongoTest {
         assertThat(stored(next).getStartSessionKey()).isEqualTo(guest.guestSessionId());
         assertThat(stored(start).getUserId()).isEqualTo(user.currentUserId());
         assertThat(stored(start).getStartSessionKey()).isNull();
-        assertThat(service.start(independentUser).response().attemptId()).isEqualTo(start.response().attemptId());
+        assertThat(service.start(independentUser).response().attemptId())
+                .isEqualTo(start.response().attemptId());
         assertThat(userDocuments()).hasSize(1);
     }
 
@@ -409,13 +447,18 @@ class PlacementCrossIdentityMongoTest {
     void actualUniqueSessionIndexRejectsCrossIdentityInsertEvenWithoutPrechecks() {
         var start = service.start(guest);
         var index = mongo.indexOps(PlacementAttempt.class).getIndexInfo().stream()
-                .filter(i -> "one_reserved_start_session".equals(i.getName())).findFirst().orElseThrow();
+                .filter(i -> "one_reserved_start_session".equals(i.getName()))
+                .findFirst()
+                .orElseThrow();
         assertThat(index.isUnique()).isTrue();
         assertThat(Document.parse(index.getPartialFilterExpression()))
                 .isEqualTo(new Document("start_session_key", new Document("$type", "string")));
-        assertThatThrownBy(() -> mongo.insert(PlacementAttempt.builder().id(UUID.randomUUID().toString())
-                .userId(user.currentUserId()).startSessionKey(guest.guestSessionId())
-                .status(PlacementAttemptStatus.IN_PROGRESS).build()))
+        assertThatThrownBy(() -> mongo.insert(PlacementAttempt.builder()
+                        .id(UUID.randomUUID().toString())
+                        .userId(user.currentUserId())
+                        .startSessionKey(guest.guestSessionId())
+                        .status(PlacementAttemptStatus.IN_PROGRESS)
+                        .build()))
                 .isInstanceOf(org.springframework.dao.DuplicateKeyException.class);
         assertOneGuestAndNoUser(start);
         assertThat(mongo.getDb().listCollectionNames().into(new ArrayList<>()))
@@ -425,14 +468,23 @@ class PlacementCrossIdentityMongoTest {
 
     @Test
     void legacyBlockingGuestRequiresExplicitMigrationWithoutAutomaticBackfill() {
-        mongo.insert(PlacementAttempt.builder().id("legacy-active").guestSessionId("legacy-browser")
-                .status(PlacementAttemptStatus.IN_PROGRESS).startedAt(NOW)
-                .deadlineAt(NOW.plus(Duration.ofMinutes(15))).answers(new ArrayList<>()).build());
-        assertThatThrownBy(() -> new PlacementMongoIndexConfig().placementMongoIndexes(mongo).afterPropertiesSet())
+        mongo.insert(PlacementAttempt.builder()
+                .id("legacy-active")
+                .guestSessionId("legacy-browser")
+                .status(PlacementAttemptStatus.IN_PROGRESS)
+                .startedAt(NOW)
+                .deadlineAt(NOW.plus(Duration.ofMinutes(15)))
+                .answers(new ArrayList<>())
+                .build());
+        assertThatThrownBy(() -> new PlacementMongoIndexConfig()
+                        .placementMongoIndexes(mongo)
+                        .afterPropertiesSet())
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("explicit migration");
-        assertThat(attempts.findById("legacy-active").orElseThrow().getStartSessionKey()).isNull();
-        assertThat(attempts.findById("legacy-active").orElseThrow().getRevision()).isZero();
+        assertThat(attempts.findById("legacy-active").orElseThrow().getStartSessionKey())
+                .isNull();
+        assertThat(attempts.findById("legacy-active").orElseThrow().getRevision())
+                .isZero();
     }
 
     private PlacementAttempt stored(PlacementStartOutcome start) {
@@ -440,9 +492,15 @@ class PlacementCrossIdentityMongoTest {
     }
 
     private List<PlacementAttempt> userDocuments() {
-        return mongo.find(Query.query(Criteria.where("user_id").is(user.currentUserId())
-                .and("status").in(PlacementAttemptStatus.IN_PROGRESS, PlacementAttemptStatus.SUBMITTED,
-                        PlacementAttemptStatus.AUTO_SUBMITTED)), PlacementAttempt.class);
+        return mongo.find(
+                Query.query(Criteria.where("user_id")
+                        .is(user.currentUserId())
+                        .and("status")
+                        .in(
+                                PlacementAttemptStatus.IN_PROGRESS,
+                                PlacementAttemptStatus.SUBMITTED,
+                                PlacementAttemptStatus.AUTO_SUBMITTED)),
+                PlacementAttempt.class);
     }
 
     private void complete(PlacementStartOutcome start, PlacementAccessContext access) {
@@ -464,8 +522,10 @@ class PlacementCrossIdentityMongoTest {
         assertThat(mongo.getCollection("placement_attempts").countDocuments()).isEqualTo(2);
         assertThat(stored(start).getUserId()).isNull();
         assertThat(userDocuments()).isEmpty();
-        assertThat(mongo.count(Query.query(Criteria.where("start_session_key").is(guest.guestSessionId())),
-                PlacementAttempt.class)).isEqualTo(1);
+        assertThat(mongo.count(
+                        Query.query(Criteria.where("start_session_key").is(guest.guestSessionId())),
+                        PlacementAttempt.class))
+                .isEqualTo(1);
     }
 
     private void assertConflict(Object result) {
@@ -487,11 +547,13 @@ class PlacementCrossIdentityMongoTest {
         var ready = new CountDownLatch(operations.size());
         var fire = new CountDownLatch(1);
         try (var pool = Executors.newFixedThreadPool(operations.size())) {
-            var futures = operations.stream().map(operation -> pool.submit(() -> {
-                ready.countDown();
-                if (!fire.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("race timeout");
-                return capture(operation);
-            })).toList();
+            var futures = operations.stream()
+                    .map(operation -> pool.submit(() -> {
+                        ready.countDown();
+                        if (!fire.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("race timeout");
+                        return capture(operation);
+                    }))
+                    .toList();
             assertThat(ready.await(10, TimeUnit.SECONDS)).isTrue();
             fire.countDown();
             var results = new ArrayList<Object>();
@@ -517,10 +579,10 @@ class PlacementCrossIdentityMongoTest {
         return pause;
     }
 
-    private record Pause(CountDownLatch reached, CountDownLatch release) { }
+    private record Pause(CountDownLatch reached, CountDownLatch release) {}
 
     private static class ScheduledMongo extends MongoTemplate {
-        private volatile Consumer<PlacementAttempt> beforeInsert = ignored -> { };
+        private volatile Consumer<PlacementAttempt> beforeInsert = ignored -> {};
 
         ScheduledMongo(MongoClient client, String database) {
             super(new SimpleMongoClientDatabaseFactory(client, database));

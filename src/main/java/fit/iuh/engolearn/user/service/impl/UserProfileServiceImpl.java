@@ -1,8 +1,8 @@
 package fit.iuh.engolearn.user.service.impl;
 
 import fit.iuh.engolearn.user.dto.response.UserProfileResponse;
-import fit.iuh.engolearn.user.exception.ProfileNotFoundException;
 import fit.iuh.engolearn.user.exception.InvalidDisplayNameException;
+import fit.iuh.engolearn.user.exception.ProfileNotFoundException;
 import fit.iuh.engolearn.user.repository.UserProfileNameRepository;
 import fit.iuh.engolearn.user.repository.UserProfileRepository;
 import fit.iuh.engolearn.user.service.UserProfileService;
@@ -17,8 +17,7 @@ public class UserProfileServiceImpl implements UserProfileService {
 
     @Override
     public UserProfileResponse getCurrentProfile(String userId) {
-        var profile = profiles.findById(userId)
-                .orElseThrow(() -> new ProfileNotFoundException());
+        var profile = profiles.findById(userId).orElseThrow(() -> new ProfileNotFoundException());
         return new UserProfileResponse(profile.getDisplayName(), profile.getCefrLevel());
     }
 
@@ -28,8 +27,7 @@ public class UserProfileServiceImpl implements UserProfileService {
         if (normalized != null && (normalized.isEmpty() || normalized.length() > 80)) {
             throw new InvalidDisplayNameException();
         }
-        var profile = names.updateDisplayName(userId, normalized)
-                .orElseThrow(ProfileNotFoundException::new);
+        var profile = names.updateDisplayName(userId, normalized).orElseThrow(ProfileNotFoundException::new);
         return new UserProfileResponse(profile.getDisplayName(), profile.getCefrLevel());
     }
 }

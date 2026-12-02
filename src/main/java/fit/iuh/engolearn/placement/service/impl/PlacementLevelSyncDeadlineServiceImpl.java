@@ -44,7 +44,8 @@ public class PlacementLevelSyncDeadlineServiceImpl implements PlacementDeadlineS
     }
 
     private PlacementAttempt current(String id) {
-        return attempts.findById(id).orElseThrow(() -> new PlacementRequestException(HttpStatus.NOT_FOUND,
-                "PLACEMENT_ATTEMPT_NOT_FOUND", "Placement attempt not found"));
+        return attempts.findById(id)
+                .orElseThrow(() -> new PlacementRequestException(
+                        HttpStatus.NOT_FOUND, "PLACEMENT_ATTEMPT_NOT_FOUND", "Placement attempt not found"));
     }
 }

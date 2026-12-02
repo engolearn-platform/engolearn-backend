@@ -5,8 +5,7 @@ import java.util.Objects;
 
 /** Typed output from one streamed provider inference round. */
 public sealed interface CompanionModelEvent
-        permits CompanionModelEvent.TextDelta, CompanionModelEvent.ToolCalls,
-                CompanionModelEvent.RoundCompleted {
+        permits CompanionModelEvent.TextDelta, CompanionModelEvent.ToolCalls, CompanionModelEvent.RoundCompleted {
 
     record TextDelta(String text) implements CompanionModelEvent {
         public TextDelta {

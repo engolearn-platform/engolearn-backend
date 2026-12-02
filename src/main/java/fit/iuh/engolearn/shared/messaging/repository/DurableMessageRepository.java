@@ -7,10 +7,16 @@ import java.util.Set;
 
 public interface DurableMessageRepository {
     void ensureStorage();
+
     void append(MessageEnvelopeDto envelope);
+
     OutboxDocument claim(Set<String> recipients, Instant now, Instant leaseUntil);
+
     boolean acknowledge(OutboxDocument delivery, Instant now);
+
     void retry(OutboxDocument delivery, Instant retryAt, String errorCode);
+
     boolean received(MessageEnvelopeDto envelope);
+
     void recordReceipt(MessageEnvelopeDto envelope, Instant now);
 }

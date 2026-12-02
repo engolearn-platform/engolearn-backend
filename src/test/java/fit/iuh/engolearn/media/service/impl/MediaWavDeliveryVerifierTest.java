@@ -1,5 +1,7 @@
 package fit.iuh.engolearn.media.service.impl;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.sun.net.httpserver.HttpServer;
 import fit.iuh.engolearn.media.contract.exception.MediaStorageUnavailableException;
 import java.net.InetSocketAddress;
@@ -9,13 +11,12 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.time.Duration;
 import java.util.Arrays;
+import java.util.HexFormat;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import java.util.HexFormat;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class MediaWavDeliveryVerifierTest {
     private byte[] wav;
@@ -85,7 +86,8 @@ class MediaWavDeliveryVerifierTest {
         altered[altered.length - 1] ^= 1;
         respond(206, completeRange(), altered.length, altered);
         assertThatThrownBy(this::verify)
-                .isInstanceOf(MediaStorageUnavailableException.class).hasMessageContaining("SHA-256");
+                .isInstanceOf(MediaStorageUnavailableException.class)
+                .hasMessageContaining("SHA-256");
     }
 
     @Test
@@ -97,7 +99,8 @@ class MediaWavDeliveryVerifierTest {
             }
         });
         server.start();
-        assertThatThrownBy(this::verify).isInstanceOf(MediaStorageUnavailableException.class)
+        assertThatThrownBy(this::verify)
+                .isInstanceOf(MediaStorageUnavailableException.class)
                 .hasMessageNotContaining("secret");
     }
 
@@ -117,7 +120,8 @@ class MediaWavDeliveryVerifierTest {
         server.start();
         try {
             assertThatThrownBy(() -> MediaWavDeliveryVerifier.verify(url, wav.length, sha256, Duration.ofMillis(500)))
-                    .isInstanceOf(MediaStorageUnavailableException.class).hasMessageContaining("timed out");
+                    .isInstanceOf(MediaStorageUnavailableException.class)
+                    .hasMessageContaining("timed out");
         } finally {
             release.countDown();
         }

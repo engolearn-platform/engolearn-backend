@@ -15,7 +15,10 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1/assessment/admin/drafts")
 public class AssessmentDraftController {
     private final AssessmentDraftService drafts;
-    public AssessmentDraftController(AssessmentDraftService drafts) { this.drafts = drafts; }
+
+    public AssessmentDraftController(AssessmentDraftService drafts) {
+        this.drafts = drafts;
+    }
 
     @ModelAttribute
     void noCache(HttpServletResponse response) {
@@ -23,7 +26,7 @@ public class AssessmentDraftController {
     }
 
     @GetMapping
-    public ApiResponse<List<DraftSummaryResponse>> list(@RequestParam(defaultValue="0") @Min(0) int page) {
+    public ApiResponse<List<DraftSummaryResponse>> list(@RequestParam(defaultValue = "0") @Min(0) int page) {
         return ApiResponse.ok(drafts.list(page));
     }
 
@@ -38,13 +41,15 @@ public class AssessmentDraftController {
         return ApiResponse.ok(drafts.get(series));
     }
 
-    @PostMapping @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<AssessmentDraftResponse> create(@Valid @RequestBody CreateDraftRequest input) {
         return ApiResponse.ok(drafts.create(input));
     }
 
     @PutMapping("/{series}")
-    public ApiResponse<AssessmentDraftResponse> save(@PathVariable String series, @Valid @RequestBody DraftContentRequest input) {
+    public ApiResponse<AssessmentDraftResponse> save(
+            @PathVariable String series, @Valid @RequestBody DraftContentRequest input) {
         return ApiResponse.ok(drafts.save(series, input));
     }
 }

@@ -1,5 +1,10 @@
 package fit.iuh.engolearn.placement.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import fit.iuh.engolearn.placement.dto.response.PlacementClaimGateResponse;
 import fit.iuh.engolearn.placement.exception.PlacementRequestException;
 import fit.iuh.engolearn.placement.model.enums.PlacementAttemptStatus;
@@ -23,11 +28,6 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
 import tools.jackson.databind.ObjectMapper;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-
 class PlacementClaimServiceTest {
     private final AtomicReference<Instant> time = new AtomicReference<>(Instant.parse("2026-01-01T00:00:00Z"));
     private final PlacementAccessContext guest = new PlacementAccessContext(null, "guest-one");
@@ -41,8 +41,8 @@ class PlacementClaimServiceTest {
         Clock clock = mock(Clock.class);
         when(clock.instant()).thenAnswer(ignored -> time.get());
         attempts = new InMemoryPlacementAttemptRepository();
-        var sets = new SamplePlacementTestSetRepository(new ClassPathResource("placement/sample-test-set.json"),
-                new ObjectMapper());
+        var sets = new SamplePlacementTestSetRepository(
+                new ClassPathResource("placement/sample-test-set.json"), new ObjectMapper());
         var deadlines = new PlacementDeadlineServiceImpl(attempts, sets);
         attemptService = new PlacementAttemptServiceImpl(attempts, sets, clock, deadlines, source -> source);
         claimService = new PlacementClaimServiceImpl(attempts, deadlines, clock);
@@ -87,11 +87,20 @@ class PlacementClaimServiceTest {
         assertThat(attempts.findById(id).orElseThrow().getUserId()).isEqualTo(user.currentUserId());
         assertThat(attempts.findById(id).orElseThrow().getGuestSessionId()).isEqualTo(guest.guestSessionId());
         assertThat(attempts.findById(id).orElseThrow().getRevision()).isEqualTo(revision + 1);
-        assertThat(claimService.getClaimGate(id, new PlacementAccessContext(user.currentUserId(), null)).claimStatus())
+        assertThat(claimService
+                        .getClaimGate(id, new PlacementAccessContext(user.currentUserId(), null))
+                        .claimStatus())
                 .isEqualTo(PlacementClaimStatus.ALREADY_CLAIMED);
         assertThat(attempts.findById(id).orElseThrow().getRevision()).isEqualTo(revision + 1);
-        assertThat(attemptService.get(id, new PlacementAccessContext(user.currentUserId(), null)).claimRequired()).isFalse();
-        assertThat(attemptService.start(new PlacementAccessContext(user.currentUserId(), null)).response().claimRequired()).isFalse();
+        assertThat(attemptService
+                        .get(id, new PlacementAccessContext(user.currentUserId(), null))
+                        .claimRequired())
+                .isFalse();
+        assertThat(attemptService
+                        .start(new PlacementAccessContext(user.currentUserId(), null))
+                        .response()
+                        .claimRequired())
+                .isFalse();
         assertNotFound(() -> claimService.getClaimGate(id, guest));
         assertNotFound(() -> attemptService.get(id, guest));
     }
@@ -145,8 +154,8 @@ class PlacementClaimServiceTest {
         String id = attemptService.start(guest).response().attemptId();
         assertThat(attemptService.get(id, user).status()).isEqualTo(PlacementAttemptStatus.IN_PROGRESS);
         assertThatThrownBy(() -> claimService.getClaimGate(id, user))
-                .isInstanceOfSatisfying(PlacementRequestException.class,
-                        e -> assertThat(e.status()).isEqualTo(HttpStatus.CONFLICT));
+                .isInstanceOfSatisfying(PlacementRequestException.class, e -> assertThat(e.status())
+                        .isEqualTo(HttpStatus.CONFLICT));
         assertThat(attempts.findById(id).orElseThrow().getUserId()).isNull();
         attemptService.saveAnswer(id, "q01", "q01-a", user);
         attemptService.submit(id, user);
@@ -173,10 +182,10 @@ class PlacementClaimServiceTest {
     void simultaneousClaimsForSameUserMutateOnce() throws Exception {
         String id = completedGuest();
         long revision = attempts.findById(id).orElseThrow().getRevision();
-        var responses = race(() -> claimService.getClaimGate(id, user),
-                () -> claimService.getClaimGate(id, user));
-        assertThat(responses).allMatch(r -> r.claimStatus() == PlacementClaimStatus.ALREADY_CLAIMED
-                && id.equals(r.resultAttemptId()));
+        var responses = race(() -> claimService.getClaimGate(id, user), () -> claimService.getClaimGate(id, user));
+        assertThat(responses)
+                .allMatch(
+                        r -> r.claimStatus() == PlacementClaimStatus.ALREADY_CLAIMED && id.equals(r.resultAttemptId()));
         assertThat(attempts.findById(id).orElseThrow().getRevision()).isEqualTo(revision + 1);
     }
 
@@ -184,11 +193,14 @@ class PlacementClaimServiceTest {
     void simultaneousClaimsFromDifferentUsersNeverTransferOwnership() throws Exception {
         String id = completedGuest();
         var other = new PlacementAccessContext("user-two", "guest-one");
-        var responses = raceResult(() -> claimService.getClaimGate(id, user),
-                () -> claimService.getClaimGate(id, other));
-        assertThat(responses).filteredOn(PlacementClaimGateResponse.class::isInstance)
+        var responses =
+                raceResult(() -> claimService.getClaimGate(id, user), () -> claimService.getClaimGate(id, other));
+        assertThat(responses)
+                .filteredOn(PlacementClaimGateResponse.class::isInstance)
                 .hasSize(1);
-        assertThat(responses).filteredOn(PlacementRequestException.class::isInstance).hasSize(1);
+        assertThat(responses)
+                .filteredOn(PlacementRequestException.class::isInstance)
+                .hasSize(1);
         assertThat(attempts.findById(id).orElseThrow().getRevision()).isEqualTo(3);
     }
 
@@ -234,8 +246,8 @@ class PlacementClaimServiceTest {
         String guestId = completedGuest();
 
         assertThatThrownBy(() -> claimService.getClaimGate(guestId, user))
-                .isInstanceOfSatisfying(PlacementRequestException.class,
-                        e -> assertThat(e.code()).isEqualTo("PLACEMENT_ACTIVE_ATTEMPT_EXISTS"));
+                .isInstanceOfSatisfying(PlacementRequestException.class, e -> assertThat(e.code())
+                        .isEqualTo("PLACEMENT_ACTIVE_ATTEMPT_EXISTS"));
 
         attemptService.submit(active, userOnly);
         var response = claimService.getClaimGate(guestId, user);
@@ -288,7 +300,8 @@ class PlacementClaimServiceTest {
         assertThat(start.created()).isFalse();
         assertThat(start.response().attemptId()).isEqualTo(active);
         assertThat(start.response().status()).isEqualTo(PlacementAttemptStatus.IN_PROGRESS);
-        assertThat(start.response().deadlineAt()).isEqualTo(attempts.findById(active).orElseThrow().getDeadlineAt());
+        assertThat(start.response().deadlineAt())
+                .isEqualTo(attempts.findById(active).orElseThrow().getDeadlineAt());
         assertThat(start.response().attemptId()).isNotEqualTo(guestId);
     }
 
@@ -334,7 +347,10 @@ class PlacementClaimServiceTest {
         raceResult(() -> claimService.getClaimGate(guestId, user), () -> attemptService.submit(active, userOnly));
 
         assertThat(attempts.findActiveForUser(user.currentUserId())).isEmpty();
-        assertThat(attempts.findValidResultForUser(user.currentUserId()).orElseThrow().getId()).isEqualTo(active);
+        assertThat(attempts.findValidResultForUser(user.currentUserId())
+                        .orElseThrow()
+                        .getId())
+                .isEqualTo(active);
         assertThat(attempts.findById(guestId).orElseThrow().getUserId()).isNull();
     }
 
@@ -346,28 +362,36 @@ class PlacementClaimServiceTest {
     }
 
     private void assertNotFound(org.assertj.core.api.ThrowableAssert.ThrowingCallable operation) {
-        assertThatThrownBy(operation).isInstanceOfSatisfying(PlacementRequestException.class,
-                e -> assertThat(e.status()).isEqualTo(HttpStatus.NOT_FOUND));
+        assertThatThrownBy(operation)
+                .isInstanceOfSatisfying(PlacementRequestException.class, e -> assertThat(e.status())
+                        .isEqualTo(HttpStatus.NOT_FOUND));
     }
 
-    private List<PlacementClaimGateResponse> race(java.util.concurrent.Callable<PlacementClaimGateResponse> first,
-                                                  java.util.concurrent.Callable<PlacementClaimGateResponse> second) throws Exception {
-        return raceResult(first, second).stream().map(PlacementClaimGateResponse.class::cast).toList();
+    private List<PlacementClaimGateResponse> race(
+            java.util.concurrent.Callable<PlacementClaimGateResponse> first,
+            java.util.concurrent.Callable<PlacementClaimGateResponse> second)
+            throws Exception {
+        return raceResult(first, second).stream()
+                .map(PlacementClaimGateResponse.class::cast)
+                .toList();
     }
 
-    private List<Object> raceResult(java.util.concurrent.Callable<?> first, java.util.concurrent.Callable<?> second) throws Exception {
+    private List<Object> raceResult(java.util.concurrent.Callable<?> first, java.util.concurrent.Callable<?> second)
+            throws Exception {
         CountDownLatch ready = new CountDownLatch(2);
         CountDownLatch fire = new CountDownLatch(1);
         try (var executor = Executors.newFixedThreadPool(2)) {
-            var futures = List.of(first, second).stream().map(operation -> executor.submit(() -> {
-                ready.countDown();
-                fire.await();
-                try {
-                    return operation.call();
-                } catch (PlacementRequestException e) {
-                    return e;
-                }
-            })).toList();
+            var futures = List.of(first, second).stream()
+                    .map(operation -> executor.submit(() -> {
+                        ready.countDown();
+                        fire.await();
+                        try {
+                            return operation.call();
+                        } catch (PlacementRequestException e) {
+                            return e;
+                        }
+                    }))
+                    .toList();
             assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue();
             fire.countDown();
             return List.of(futures.get(0).get(), futures.get(1).get());

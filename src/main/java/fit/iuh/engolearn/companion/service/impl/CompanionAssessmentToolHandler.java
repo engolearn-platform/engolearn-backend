@@ -3,8 +3,8 @@ package fit.iuh.engolearn.companion.service.impl;
 import fit.iuh.engolearn.assessment.contract.AssessmentCompanionResults;
 import fit.iuh.engolearn.assessment.contract.dto.AssessmentCompanionSummaryDto;
 import fit.iuh.engolearn.companion.service.CompanionToolDefinition;
-import fit.iuh.engolearn.companion.service.CompanionToolHandler;
 import fit.iuh.engolearn.companion.service.CompanionToolExecutionContext;
+import fit.iuh.engolearn.companion.service.CompanionToolHandler;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -22,14 +22,19 @@ public class CompanionAssessmentToolHandler implements CompanionToolHandler {
 
     private final AssessmentCompanionResults assessments;
     private final ObjectMapper mapper;
+
     public CompanionAssessmentToolHandler(AssessmentCompanionResults assessments, ObjectMapper mapper) {
         this.assessments = Objects.requireNonNull(assessments, "assessments");
         this.mapper = Objects.requireNonNull(mapper, "mapper");
     }
 
-    @Override public List<CompanionToolDefinition> definitions() { return List.of(ASSESSMENT_TOOL); }
+    @Override
+    public List<CompanionToolDefinition> definitions() {
+        return List.of(ASSESSMENT_TOOL);
+    }
 
-    @Override public String execute(String name, Map<String, Object> arguments, CompanionToolExecutionContext context) {
+    @Override
+    public String execute(String name, Map<String, Object> arguments, CompanionToolExecutionContext context) {
         String learnerId = context.learnerId();
         Runnable onAssessmentLookup = context.onAssessmentLookup();
         if (!LATEST_ASSESSMENT.equals(name)) return result("ERROR", "The requested tool is unavailable.");
@@ -38,21 +43,38 @@ public class CompanionAssessmentToolHandler implements CompanionToolHandler {
         if (parsed == null) return result("INVALID_ARGUMENTS", "Tool arguments are invalid.");
         onAssessmentLookup.run();
         try {
-            AssessmentCompanionSummaryDto summary = assessments.latestForCompanion(learnerId).orElse(null);
+            AssessmentCompanionSummaryDto summary =
+                    assessments.latestForCompanion(learnerId).orElse(null);
             if (summary == null) return json(Map.of("status", "NO_DATA"));
             if (parsed.detail().equals("SUMMARY")) {
-                return json(new AssessmentSummaryResult("SUCCESS", summary.attemptId(), summary.submittedAt(),
-                        summary.officialScore(), summary.level(), summary.scope().name()));
+                return json(new AssessmentSummaryResult(
+                        "SUCCESS",
+                        summary.attemptId(),
+                        summary.submittedAt(),
+                        summary.officialScore(),
+                        summary.level(),
+                        summary.scope().name()));
             }
-            List<?> visibleSkills = parsed.skillCodes().isEmpty() ? summary.skills()
-                    : summary.skills().stream().filter(skill -> parsed.skillCodes().contains(skill.code())).toList();
+            List<?> visibleSkills = parsed.skillCodes().isEmpty()
+                    ? summary.skills()
+                    : summary.skills().stream()
+                            .filter(skill -> parsed.skillCodes().contains(skill.code()))
+                            .toList();
             if (visibleSkills.isEmpty()) {
-                return result("NO_DATA", parsed.skillCodes().isEmpty()
-                        ? "No account-visible skill details are available."
-                        : "No matching account-visible skill details were found. Retry detail=SKILLS without skillCodes.");
+                return result(
+                        "NO_DATA",
+                        parsed.skillCodes().isEmpty()
+                                ? "No account-visible skill details are available."
+                                : "No matching account-visible skill details were found. Retry detail=SKILLS without skillCodes.");
             }
-            return json(new AssessmentSkillsResult("SUCCESS", summary.attemptId(), summary.submittedAt(),
-                    summary.officialScore(), summary.level(), summary.scope().name(), visibleSkills));
+            return json(new AssessmentSkillsResult(
+                    "SUCCESS",
+                    summary.attemptId(),
+                    summary.submittedAt(),
+                    summary.officialScore(),
+                    summary.level(),
+                    summary.scope().name(),
+                    visibleSkills));
         } catch (RuntimeException failure) {
             return result("ERROR", "Assessment context is temporarily unavailable.");
         }
@@ -60,17 +82,22 @@ public class CompanionAssessmentToolHandler implements CompanionToolHandler {
 
     private ToolArguments parseArguments(Map<String, Object> arguments) {
         if (arguments == null || arguments.isEmpty()) return new ToolArguments("SUMMARY", List.of());
-        if (arguments.keySet().stream().anyMatch(key -> !key.equals("detail") && !key.equals("skillCodes"))) return null;
+        if (arguments.keySet().stream().anyMatch(key -> !key.equals("detail") && !key.equals("skillCodes")))
+            return null;
         Object rawDetail = arguments.getOrDefault("detail", "SUMMARY");
-        if (!(rawDetail instanceof String detail) || !(detail.equals("SUMMARY") || detail.equals("SKILLS"))) return null;
+        if (!(rawDetail instanceof String detail) || !(detail.equals("SUMMARY") || detail.equals("SKILLS")))
+            return null;
         Object rawSkills = arguments.get("skillCodes");
         if (detail.equals("SUMMARY") && rawSkills != null) return null;
         if (rawSkills == null) return new ToolArguments(detail, List.of());
-        if (!(rawSkills instanceof List<?> values) || values.size() > 5
-                || values.stream().anyMatch(item -> !(item instanceof String code) || code.isBlank() || code.length() > 80)) {
+        if (!(rawSkills instanceof List<?> values)
+                || values.size() > 5
+                || values.stream()
+                        .anyMatch(item -> !(item instanceof String code) || code.isBlank() || code.length() > 80)) {
             return null;
         }
-        return new ToolArguments(detail, values.stream().map(String.class::cast).distinct().toList());
+        return new ToolArguments(
+                detail, values.stream().map(String.class::cast).distinct().toList());
     }
 
     private String result(String status, String message) {
@@ -86,8 +113,21 @@ public class CompanionAssessmentToolHandler implements CompanionToolHandler {
     }
 
     private record ToolArguments(String detail, List<String> skillCodes) {}
-    private record AssessmentSummaryResult(String status, String attemptId, java.time.Instant submittedAt,
-            Integer officialScore, String level, String scope) {}
-    private record AssessmentSkillsResult(String status, String attemptId, java.time.Instant submittedAt,
-            Integer officialScore, String level, String scope, List<?> skills) {}
+
+    private record AssessmentSummaryResult(
+            String status,
+            String attemptId,
+            java.time.Instant submittedAt,
+            Integer officialScore,
+            String level,
+            String scope) {}
+
+    private record AssessmentSkillsResult(
+            String status,
+            String attemptId,
+            java.time.Instant submittedAt,
+            Integer officialScore,
+            String level,
+            String scope,
+            List<?> skills) {}
 }

@@ -11,12 +11,28 @@ import org.springframework.data.mongodb.core.mapping.Field;
 
 @Document("subscription_product_versions")
 @CompoundIndex(name = "product_version_unique", def = "{'plan_code':1,'version':1}", unique = true)
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor @SuperBuilder @EqualsAndHashCode(callSuper = true)
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@SuperBuilder
+@EqualsAndHashCode(callSuper = true)
 public class SubscriptionProductVersion extends BaseDocument {
-    @Field("plan_code") private String planCode;
-    @Field("version") private long version;
-    @Field("effective_at") private Instant effectiveAt;
-    @Field("managed") private boolean managed;
-    @Field("content") private ProductContentVo content;
-    @Field("legacy_schedule_status") private String legacyScheduleStatus;
+    @Field("plan_code")
+    private String planCode;
+
+    @Field("version")
+    private long version;
+
+    @Field("effective_at")
+    private Instant effectiveAt;
+
+    @Field("managed")
+    private boolean managed;
+
+    @Field("content")
+    private ProductContentVo content;
+
+    @Field("legacy_schedule_status")
+    private String legacyScheduleStatus;
 }

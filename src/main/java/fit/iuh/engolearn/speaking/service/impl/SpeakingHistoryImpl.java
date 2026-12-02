@@ -11,6 +11,10 @@ import fit.iuh.engolearn.speaking.service.SpeakingHistory;
 import fit.iuh.engolearn.topic.contract.TopicSpeakingHistory;
 import fit.iuh.engolearn.topic.contract.dto.TopicSpeakingHistoryDto;
 import fit.iuh.engolearn.topic.contract.dto.TopicSpeakingHistoryDto.LearningStatus;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;
@@ -19,18 +23,13 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class SpeakingHistoryImpl implements SpeakingHistory {
     private static final int METADATA_BATCH_SIZE = 100;
-    private static final TopicSpeakingHistoryDto UNKNOWN = new TopicSpeakingHistoryDto(
-            LearningStatus.UNKNOWN, null, null, null);
+    private static final TopicSpeakingHistoryDto UNKNOWN =
+            new TopicSpeakingHistoryDto(LearningStatus.UNKNOWN, null, null, null);
 
     private final CurrentUserProvider users;
     private final SpeakingHistoryQueries queries;
@@ -50,7 +49,8 @@ public class SpeakingHistoryImpl implements SpeakingHistory {
             while (groups.hasNext()) {
                 List<ParentGroup> batch = new ArrayList<>(METADATA_BATCH_SIZE);
                 while (batch.size() < METADATA_BATCH_SIZE && groups.hasNext()) batch.add(groups.next());
-                var metadata = topicHistory.summaries(owner, batch.stream().map(ParentGroup::topicId).toList());
+                var metadata = topicHistory.summaries(
+                        owner, batch.stream().map(ParentGroup::topicId).toList());
                 for (ParentGroup row : batch) {
                     var current = metadata.getOrDefault(row.topicId(), UNKNOWN);
                     Group classified = classify(current.learningStatus());
@@ -60,16 +60,31 @@ public class SpeakingHistoryImpl implements SpeakingHistory {
                     }
                 }
             }
-            Map<String, String> covers = selected.isEmpty() ? Map.of() : topicHistory.publishedCovers(selected.stream()
-                    .filter(row -> row.current().learningProgress() != null).map(row -> row.saved().topicId()).toList());
-            List<Topic> items = selected.stream().map(row -> row.summary(covers.get(row.saved().topicId()))).toList();
-            return new Groups(items, page, size, totals.getOrDefault(group, 0L) > offset + size,
-                    new Totals(totals.getOrDefault(Group.IN_PROGRESS, 0L),
-                            totals.getOrDefault(Group.COMPLETED, 0L), totals.getOrDefault(Group.OTHER, 0L)));
+            Map<String, String> covers = selected.isEmpty()
+                    ? Map.of()
+                    : topicHistory.publishedCovers(selected.stream()
+                            .filter(row -> row.current().learningProgress() != null)
+                            .map(row -> row.saved().topicId())
+                            .toList());
+            List<Topic> items = selected.stream()
+                    .map(row -> row.summary(covers.get(row.saved().topicId())))
+                    .toList();
+            return new Groups(
+                    items,
+                    page,
+                    size,
+                    totals.getOrDefault(group, 0L) > offset + size,
+                    new Totals(
+                            totals.getOrDefault(Group.IN_PROGRESS, 0L),
+                            totals.getOrDefault(Group.COMPLETED, 0L),
+                            totals.getOrDefault(Group.OTHER, 0L)));
         } catch (DataAccessException | com.mongodb.MongoException failure) {
             log.warn("Unable to read Speaking history groups", failure);
-            throw new SpeakingException(HttpStatus.SERVICE_UNAVAILABLE, "HISTORY_UNAVAILABLE",
-                    "Speaking history groups are temporarily unavailable", true);
+            throw new SpeakingException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "HISTORY_UNAVAILABLE",
+                    "Speaking history groups are temporarily unavailable",
+                    true);
         }
     }
 
@@ -82,9 +97,10 @@ public class SpeakingHistoryImpl implements SpeakingHistory {
         long count = queries.parentCount(owner, topicId);
         if (count == 0) return new ParentSessions(List.of(), page, size, false, topicId, null, 0);
 
-        List<SpeakingSession> rows = (long) page * size >= count ? List.of()
-                : queries.parentRows(owner, topicId, page, size);
-        List<Session> items = rows.stream().limit(size).map(SpeakingHistoryImpl::session).toList();
+        List<SpeakingSession> rows =
+                (long) page * size >= count ? List.of() : queries.parentRows(owner, topicId, page, size);
+        List<Session> items =
+                rows.stream().limit(size).map(SpeakingHistoryImpl::session).toList();
         String title = null;
         try {
             title = topicHistory.publishedTitle(topicId);
@@ -97,9 +113,15 @@ public class SpeakingHistoryImpl implements SpeakingHistory {
 
     private static Session session(SpeakingSession row) {
         var saved = row.getSnapshot();
-        return new Session(row.getId(), SpeakingSessionMapper.scope(saved),
-                new Context(saved.getTitle(), saved.getTopicTitle(), saved.getTopicItemTitle()), row.getCreatedAt(),
-                row.getCommittedTurnCount(), row.getSpeechDurationMs(), row.getStatus(), row.getAssessmentStatus());
+        return new Session(
+                row.getId(),
+                SpeakingSessionMapper.scope(saved),
+                new Context(saved.getTitle(), saved.getTopicTitle(), saved.getTopicItemTitle()),
+                row.getCreatedAt(),
+                row.getCommittedTurnCount(),
+                row.getSpeechDurationMs(),
+                row.getStatus(),
+                row.getAssessmentStatus());
     }
 
     private static Group classify(LearningStatus status) {
@@ -125,9 +147,18 @@ public class SpeakingHistoryImpl implements SpeakingHistory {
             String title = StringUtils.hasText(current.title()) ? current.title() : saved.savedTitle();
             var level = current.level() == null ? saved.savedLevel() : current.level();
             var progress = current.learningProgress();
-            return new Topic(saved.topicId(), title, level, cover, current.learningStatus(),
-                    progress == null ? null : new Progress(progress.completedItemCount(), progress.totalItemCount(),
-                            progress.percent()), saved.sessionCount(), saved.latestCreatedAt());
+            return new Topic(
+                    saved.topicId(),
+                    title,
+                    level,
+                    cover,
+                    current.learningStatus(),
+                    progress == null
+                            ? null
+                            : new Progress(
+                                    progress.completedItemCount(), progress.totalItemCount(), progress.percent()),
+                    saved.sessionCount(),
+                    saved.latestCreatedAt());
         }
     }
 }

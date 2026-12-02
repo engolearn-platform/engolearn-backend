@@ -1,8 +1,6 @@
 package fit.iuh.engolearn.assessment.service.impl;
 
 import fit.iuh.engolearn.assessment.contract.AssessmentSkillCatalog;
-
-import fit.iuh.engolearn.assessment.service.AssessmentMicroSkillCatalog;
 import fit.iuh.engolearn.assessment.dto.response.AssessmentDraftResponse;
 import fit.iuh.engolearn.assessment.dto.response.AssessmentMediaResponse;
 import fit.iuh.engolearn.assessment.dto.response.ManagedAssessmentPaperResponse;
@@ -16,8 +14,9 @@ import fit.iuh.engolearn.assessment.model.enums.AssessmentUnitKind;
 import fit.iuh.engolearn.assessment.model.vo.AssessmentSkillVo;
 import fit.iuh.engolearn.assessment.repository.AssessmentDraftRepository;
 import fit.iuh.engolearn.assessment.service.AssessmentMedia;
-import fit.iuh.engolearn.assessment.service.AssessmentPublishing;
+import fit.iuh.engolearn.assessment.service.AssessmentMicroSkillCatalog;
 import fit.iuh.engolearn.assessment.service.AssessmentPaperSelection;
+import fit.iuh.engolearn.assessment.service.AssessmentPublishing;
 import fit.iuh.engolearn.assessment.service.AssessmentTransactions;
 import fit.iuh.engolearn.shared.security.CurrentUserProvider;
 import java.util.List;
@@ -45,19 +44,25 @@ public class AssessmentPublishingService implements AssessmentPublishing {
 
     public AssessmentMediaResponse previewAudio(String series, String revision, int index) {
         var draft = requireDraft(series, revision);
-        if (index < 0 || index >= draft.getUnits().size() || !draft.getUnits().get(index).hasAudio()) {
+        if (index < 0
+                || index >= draft.getUnits().size()
+                || !draft.getUnits().get(index).hasAudio()) {
             throw new AssessmentException(404, "AUDIO_NOT_FOUND", "Phần này không có audio.");
         }
         var unit = draft.getUnits().get(index);
-        return audio.delivery(unit, unit.getKind() == AssessmentUnitKind.LISTENING_SINGLE
-                ? AssessmentTimeline.listeningSingleAudioLimitSeconds() : 120);
+        return audio.delivery(
+                unit,
+                unit.getKind() == AssessmentUnitKind.LISTENING_SINGLE
+                        ? AssessmentTimeline.listeningSingleAudioLimitSeconds()
+                        : 120);
     }
 
     public void review(String series, String revision) {
         var draft = requireDraft(series, revision);
         String reviewer = users.requireCurrentUserId();
         if (draft.getPreviewedBy() == null || !draft.getPreviewedBy().contains(reviewer)) {
-            throw new AssessmentException(409, "DRAFT_PREVIEW_REQUIRED", "Hãy xem thử đúng bản nháp trước khi xác nhận.");
+            throw new AssessmentException(
+                    409, "DRAFT_PREVIEW_REQUIRED", "Hãy xem thử đúng bản nháp trước khi xác nhận.");
         }
         if (!drafts.markReviewed(draft, reviewer)) throw stale();
     }
@@ -72,8 +77,9 @@ public class AssessmentPublishingService implements AssessmentPublishing {
             paper.setUnits(AssessmentMapper.snapshot(paper).getUnits());
             for (var unit : paper.getUnits()) {
                 unit.setAudioMediaId(audio.durableReference(unit));
-                unit.getQuestions().forEach(question -> question.setSkillCode(
-                        AssessmentSkillCatalog.canonicalCode(question.getSkillCode())));
+                unit.getQuestions()
+                        .forEach(question ->
+                                question.setSkillCode(AssessmentSkillCatalog.canonicalCode(question.getSkillCode())));
             }
         } catch (AssessmentException ex) {
             released = drafts.publishedFromRevision(series, revision);
@@ -86,11 +92,13 @@ public class AssessmentPublishingService implements AssessmentPublishing {
             if (replay != null) return response(replay);
             var draft = requireReviewed(series, revision);
             // Retaining in the publication transaction orders this write against catalog deactivation.
-            paper.setSkills(draft.getSkills().stream().map(skill -> {
-                var definition = microSkills.retainActive(skill.getCode());
-                return new AssessmentSkillVo(
-                        definition.code(), definition.label(), skill.getExample(), skill.getSection());
-            }).toList());
+            paper.setSkills(draft.getSkills().stream()
+                    .map(skill -> {
+                        var definition = microSkills.retainActive(skill.getCode());
+                        return new AssessmentSkillVo(
+                                definition.code(), definition.label(), skill.getExample(), skill.getSection());
+                    })
+                    .toList());
             var latest = drafts.latestPaper(series);
             if (latest != null && latest.getVersion() >= draft.getVersion()) throw stale();
             if (!drafts.delete(draft)) throw stale();
@@ -103,8 +111,10 @@ public class AssessmentPublishingService implements AssessmentPublishing {
     private AssessmentDraft requireReviewed(String series, String revision) {
         var draft = requireDraft(series, revision);
         if (!revision.equals(draft.getReviewedRevision())
-                || draft.getPreviewedBy() == null || draft.getPreviewedBy().isEmpty()) {
-            throw new AssessmentException(409, "DRAFT_REVIEW_REQUIRED", "Xem thử và xác nhận đúng bản nháp trước khi xuất bản.");
+                || draft.getPreviewedBy() == null
+                || draft.getPreviewedBy().isEmpty()) {
+            throw new AssessmentException(
+                    409, "DRAFT_REVIEW_REQUIRED", "Xem thử và xác nhận đúng bản nháp trước khi xuất bản.");
         }
         return draft;
     }
@@ -116,7 +126,9 @@ public class AssessmentPublishingService implements AssessmentPublishing {
     }
 
     public List<ManagedAssessmentPaperResponse> papers(int page) {
-        return drafts.papers(page).stream().map(AssessmentPublishingService::response).toList();
+        return drafts.papers(page).stream()
+                .map(AssessmentPublishingService::response)
+                .toList();
     }
 
     public ManagedAssessmentPaperResponse archive(String series, int version) {
@@ -145,9 +157,16 @@ public class AssessmentPublishingService implements AssessmentPublishing {
         validateSkills(draft);
         var paper = AssessmentPaper.builder()
                 .id("paper:" + draft.getSeries() + ":" + draft.getVersion())
-                .series(draft.getSeries()).name(draft.getName()).version(draft.getVersion())
-                .rulesVersion(2).published(true).demonstration(draft.isDemonstration())
-                .publishedDraftRevision(draft.getRevision()).units(draft.getUnits()).skills(draft.getSkills()).build();
+                .series(draft.getSeries())
+                .name(draft.getName())
+                .version(draft.getVersion())
+                .rulesVersion(2)
+                .published(true)
+                .demonstration(draft.isDemonstration())
+                .publishedDraftRevision(draft.getRevision())
+                .units(draft.getUnits())
+                .skills(draft.getSkills())
+                .build();
         try {
             selection.validateForPublication(paper);
         } catch (AssessmentException ex) {
@@ -161,11 +180,15 @@ public class AssessmentPublishingService implements AssessmentPublishing {
 
     private void validateSkills(AssessmentDraft draft) {
         if (draft.getSkills() != null) {
-            var activeCodes = microSkills.list().stream().filter(AssessmentMicroSkillCatalog.Entry::active)
-                    .map(AssessmentMicroSkillCatalog.Entry::code).collect(java.util.stream.Collectors.toSet());
+            var activeCodes = microSkills.list().stream()
+                    .filter(AssessmentMicroSkillCatalog.Entry::active)
+                    .map(AssessmentMicroSkillCatalog.Entry::code)
+                    .collect(java.util.stream.Collectors.toSet());
             for (var skill : draft.getSkills()) {
                 if (skill != null && !activeCodes.contains(AssessmentSkillCatalog.canonicalCode(skill.getCode()))) {
-                    throw new AssessmentException(422, "MICRO_SKILL_UNAVAILABLE",
+                    throw new AssessmentException(
+                            422,
+                            "MICRO_SKILL_UNAVAILABLE",
                             "Kỹ năng " + skill.getCode() + " đã ngừng dùng hoặc chưa có mapping.");
                 }
             }
@@ -173,8 +196,8 @@ public class AssessmentPublishingService implements AssessmentPublishing {
     }
 
     private static ManagedAssessmentPaperResponse response(AssessmentPaper paper) {
-        return new ManagedAssessmentPaperResponse(paper.getId(), paper.getSeries(), paper.getName(),
-                paper.getVersion(), paper.isPublished());
+        return new ManagedAssessmentPaperResponse(
+                paper.getId(), paper.getSeries(), paper.getName(), paper.getVersion(), paper.isPublished());
     }
 
     private static AssessmentException stale() {

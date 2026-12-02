@@ -3,10 +3,9 @@ package fit.iuh.engolearn.user.service.impl;
 import fit.iuh.engolearn.shared.enums.CefrLevel;
 import fit.iuh.engolearn.user.contract.UserLevelLookup;
 import fit.iuh.engolearn.user.repository.UserProfileRepository;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor

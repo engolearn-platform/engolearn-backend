@@ -11,8 +11,6 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.util.List;
-
 @RestControllerAdvice(assignableTypes = TopicManagementResourceController.class)
 public class TopicManagementMinorExceptionHandler {
     @ExceptionHandler(TopicMinorRequiresMajorException.class)

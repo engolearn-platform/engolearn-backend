@@ -2,12 +2,11 @@ package fit.iuh.engolearn.topic.model;
 
 import fit.iuh.engolearn.shared.BaseDocument;
 import fit.iuh.engolearn.topic.model.vo.ResetReceiptVo;
+import java.util.List;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
-
-import java.util.List;
 
 @Document("topic_learner_state")
 @Getter

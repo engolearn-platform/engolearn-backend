@@ -4,7 +4,9 @@ import fit.iuh.engolearn.subscription.dto.request.SubscriptionProductContentRequ
 import java.time.Instant;
 import java.util.List;
 
-public record SubscriptionProductPreviewResponse(SubscriptionProductContentRequest content, Instant effectiveAt,
-        List<String> changedQuotaTypes) {
-    public SubscriptionProductPreviewResponse { changedQuotaTypes = List.copyOf(changedQuotaTypes); }
+public record SubscriptionProductPreviewResponse(
+        SubscriptionProductContentRequest content, Instant effectiveAt, List<String> changedQuotaTypes) {
+    public SubscriptionProductPreviewResponse {
+        changedQuotaTypes = List.copyOf(changedQuotaTypes);
+    }
 }

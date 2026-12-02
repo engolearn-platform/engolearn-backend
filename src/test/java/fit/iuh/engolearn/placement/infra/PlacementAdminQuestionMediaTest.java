@@ -1,5 +1,8 @@
 package fit.iuh.engolearn.placement.infra;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import fit.iuh.engolearn.placement.exception.PlacementQuestionValidationException;
 import fit.iuh.engolearn.placement.model.PlacementQuestion;
 import fit.iuh.engolearn.placement.model.enums.PlacementSkill;
@@ -18,11 +21,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 class PlacementAdminQuestionMediaTest {
-    @TempDir Path directory;
+    @TempDir
+    Path directory;
+
     private PlacementWavMedia media;
     private Path file;
     private String hash;
@@ -31,8 +33,8 @@ class PlacementAdminQuestionMediaTest {
     void setup() throws Exception {
         var source = directory.resolve("source.wav");
         byte[] frames = new byte[16000];
-        try (var stream = new AudioInputStream(new ByteArrayInputStream(frames),
-                new AudioFormat(8000, 16, 1, true, false), 8000)) {
+        try (var stream = new AudioInputStream(
+                new ByteArrayInputStream(frames), new AudioFormat(8000, 16, 1, true, false), 8000)) {
             AudioSystem.write(stream, AudioFileFormat.Type.WAVE, source.toFile());
         }
         hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(source)));
@@ -46,7 +48,8 @@ class PlacementAdminQuestionMediaTest {
         assertThat(media.resolve(question)).isEqualTo("/api/v1/placement/media/" + hash + ".wav");
         assertThat(question.getAudioUrl()).isEmpty();
         media.requirePlayable(question);
-        assertThat(media.catalog(Map.of(hash, "A1 store hours")).items()).singleElement()
+        assertThat(media.catalog(Map.of(hash, "A1 store hours")).items())
+                .singleElement()
                 .satisfies(item -> assertThat(item.title()).isEqualTo("A1 store hours"));
     }
 
@@ -70,8 +73,14 @@ class PlacementAdminQuestionMediaTest {
     }
 
     private PlacementQuestion seed(double duration) {
-        return PlacementQuestion.builder().skill(PlacementSkill.LISTENING).audioUrl("").transcript("Hello")
+        return PlacementQuestion.builder()
+                .skill(PlacementSkill.LISTENING)
+                .audioUrl("")
+                .transcript("Hello")
                 .provenance(PlacementQuestionProvenanceVo.builder()
-                        .audioSha256(hash).audioDurationSeconds(duration).build()).build();
+                        .audioSha256(hash)
+                        .audioDurationSeconds(duration)
+                        .build())
+                .build();
     }
 }

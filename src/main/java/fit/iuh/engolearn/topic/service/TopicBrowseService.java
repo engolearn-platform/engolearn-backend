@@ -10,5 +10,6 @@ public interface TopicBrowseService {
     int MAX_LIMIT = 100;
 
     TopicPageResponse getAvailableTopics(GetAvailableTopicRequest request);
+
     TopicDetailResponse getTopicDetail(GetTopicDetailRequest request);
 }

@@ -12,8 +12,10 @@ public class LearningPathIndexConfig {
     @Bean
     ApplicationRunner learningPathIndexes(MongoTemplate mongo) {
         return args -> {
-            var resolver = new MongoPersistentEntityIndexResolver(mongo.getConverter().getMappingContext());
-            resolver.resolveIndexFor(LearningPath.class).forEach(index -> mongo.indexOps(LearningPath.class).ensureIndex(index));
+            var resolver =
+                    new MongoPersistentEntityIndexResolver(mongo.getConverter().getMappingContext());
+            resolver.resolveIndexFor(LearningPath.class)
+                    .forEach(index -> mongo.indexOps(LearningPath.class).ensureIndex(index));
         };
     }
 }

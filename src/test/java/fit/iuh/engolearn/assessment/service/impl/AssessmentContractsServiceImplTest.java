@@ -1,10 +1,13 @@
 package fit.iuh.engolearn.assessment.service.impl;
 
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+import fit.iuh.engolearn.assessment.contract.enums.AssessmentCompanionScope;
 import fit.iuh.engolearn.assessment.model.AssessmentAttempt;
 import fit.iuh.engolearn.assessment.model.enums.AssessmentSkillBand;
 import fit.iuh.engolearn.assessment.model.vo.AssessmentPaperSnapshotVo;
 import fit.iuh.engolearn.assessment.model.vo.AssessmentSkillResultVo;
-import fit.iuh.engolearn.assessment.contract.enums.AssessmentCompanionScope;
 import fit.iuh.engolearn.assessment.repository.AssessmentRepository;
 import fit.iuh.engolearn.assessment.service.AssessmentAccess;
 import fit.iuh.engolearn.assessment.service.AssessmentTransactions;
@@ -15,9 +18,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.mock.env.MockEnvironment;
-
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 class AssessmentContractsServiceImplTest {
     @ParameterizedTest
@@ -31,7 +31,8 @@ class AssessmentContractsServiceImplTest {
         var service = new AssessmentContractsServiceImpl(store, transactions, environment, access);
         var attempt = attempt();
         when(store.completedAttempt("native-old", "learner", includeDemo)).thenReturn(attempt);
-        when(store.completedAttemptIds("learner", Set.of("native-old"), includeDemo)).thenReturn(Set.of("native-old"));
+        when(store.completedAttemptIds("learner", Set.of("native-old"), includeDemo))
+                .thenReturn(Set.of("native-old"));
         when(store.valid("learner")).thenReturn(List.of(attempt));
 
         var result = service.findCompleted("learner", "native-old").orElseThrow();
@@ -40,7 +41,8 @@ class AssessmentContractsServiceImplTest {
         assertThat(result.skills()).hasSize(5);
         assertThat(result.skills().getFirst().percentage()).isEqualTo(20);
         assertThat(result.skills().getFirst().band().name()).isEqualTo("NEEDS_PRACTICE");
-        assertThat(service.findCompletedAttemptIds("learner", Set.of("native-old"))).containsExactly("native-old");
+        assertThat(service.findCompletedAttemptIds("learner", Set.of("native-old")))
+                .containsExactly("native-old");
         assertThat(service.latest("learner")).isPresent();
         attempt.getPaper().setDemonstration(true);
         assertThat(service.latest("learner").isPresent()).isEqualTo(includeDemo);
@@ -54,11 +56,13 @@ class AssessmentContractsServiceImplTest {
     @Test
     void invalidIdentitiesAreRejectedBeforePersistence() {
         var store = mock(AssessmentRepository.class);
-        var service = new AssessmentContractsServiceImpl(store, mock(AssessmentTransactions.class), new MockEnvironment(), mock(AssessmentAccess.class));
+        var service = new AssessmentContractsServiceImpl(
+                store, mock(AssessmentTransactions.class), new MockEnvironment(), mock(AssessmentAccess.class));
         assertThatThrownBy(() -> service.findCompleted(" ", "native-id")).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> service.latestForCompanion(" ")).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> service.findCompleted("learner", "")).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> service.findCompletedAttemptIds("learner", Set.of(" "))).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> service.findCompletedAttemptIds("learner", Set.of(" ")))
+                .isInstanceOf(IllegalArgumentException.class);
         verifyNoInteractions(store);
     }
 
@@ -133,7 +137,8 @@ class AssessmentContractsServiceImplTest {
         var store = mock(AssessmentRepository.class);
         var access = mock(AssessmentAccess.class);
         when(store.valid("learner")).thenReturn(List.of());
-        var service = new AssessmentContractsServiceImpl(store, mock(AssessmentTransactions.class), new MockEnvironment(), access);
+        var service = new AssessmentContractsServiceImpl(
+                store, mock(AssessmentTransactions.class), new MockEnvironment(), access);
 
         assertThat(service.latestForCompanion("learner")).isEmpty();
         verifyNoInteractions(access);
@@ -146,10 +151,17 @@ class AssessmentContractsServiceImplTest {
         result.setCorrectCount(32);
         result.setLevel("B1");
         result.setPaper(AssessmentPaperSnapshotVo.builder().paperId("paper-v2").build());
-        result.setSkillResults(List.of("R01", "R02", "R04", "L01", "L03").stream().map(code ->
-                AssessmentSkillResultVo.builder().code(code).name(code + " name").example(code + " example")
-                        .correct(2).total(10).percentage(20)
-                        .band(AssessmentSkillBand.NEEDS_PRACTICE).build()).toList());
+        result.setSkillResults(List.of("R01", "R02", "R04", "L01", "L03").stream()
+                .map(code -> AssessmentSkillResultVo.builder()
+                        .code(code)
+                        .name(code + " name")
+                        .example(code + " example")
+                        .correct(2)
+                        .total(10)
+                        .percentage(20)
+                        .band(AssessmentSkillBand.NEEDS_PRACTICE)
+                        .build())
+                .toList());
         return result;
     }
 }

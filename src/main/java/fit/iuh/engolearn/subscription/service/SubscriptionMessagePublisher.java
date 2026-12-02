@@ -5,5 +5,6 @@ import fit.iuh.engolearn.subscription.contract.event.QuotaPolicyActivatedEvent;
 
 public interface SubscriptionMessagePublisher {
     void entitlementChanged(EntitlementChangedEvent event);
+
     void policyActivated(QuotaPolicyActivatedEvent event);
 }

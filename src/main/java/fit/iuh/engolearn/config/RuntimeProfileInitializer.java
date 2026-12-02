@@ -1,10 +1,9 @@
 package fit.iuh.engolearn.config;
 
+import java.util.Set;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.env.ConfigurableEnvironment;
-
-import java.util.Set;
 
 public class RuntimeProfileInitializer implements ApplicationContextInitializer<ConfigurableApplicationContext> {
     @Override
@@ -17,14 +16,14 @@ public class RuntimeProfileInitializer implements ApplicationContextInitializer<
         }
         if (!"mongo".equals(environment.getProperty("engolearn.placement.persistence.mode"))
                 || !environment.getProperty("engolearn.mongodb.transactions.enabled", Boolean.class, false)) {
-            throw new IllegalStateException("Both runtime profiles require Placement Mongo persistence and enabled Mongo transactions.");
+            throw new IllegalStateException(
+                    "Both runtime profiles require Placement Mongo persistence and enabled Mongo transactions.");
         }
         // Both runtime profiles use the same MongoDB connection URI. Replica-set
         // discovery and options are supplied by the URI, not separate host properties.
         require(environment, "spring.mongodb.uri");
         if ("prod".equals(profiles[0])) {
-            for (String key : new String[]{"spring.mongodb.database",
-                    "engolearn.cors.allowed-origins"}) {
+            for (String key : new String[] {"spring.mongodb.database", "engolearn.cors.allowed-origins"}) {
                 require(environment, key);
             }
             require(environment, "engolearn.ai-companion.memory.qdrant-url");
@@ -39,8 +38,11 @@ public class RuntimeProfileInitializer implements ApplicationContextInitializer<
     private void validateQdrantEndpoint(ConfigurableEnvironment environment) {
         try {
             var uri = java.net.URI.create(environment.getProperty("engolearn.ai-companion.memory.qdrant-url"));
-            if ("https".equalsIgnoreCase(uri.getScheme()) && uri.getHost() != null
-                    && uri.getUserInfo() == null && uri.getQuery() == null && uri.getFragment() == null
+            if ("https".equalsIgnoreCase(uri.getScheme())
+                    && uri.getHost() != null
+                    && uri.getUserInfo() == null
+                    && uri.getQuery() == null
+                    && uri.getFragment() == null
                     && (uri.getPath().isEmpty() || "/".equals(uri.getPath()))) return;
         } catch (IllegalArgumentException ignored) {
             // Never include the supplied endpoint or credentials in the error.

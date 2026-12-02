@@ -30,7 +30,10 @@ public class TopicMediaExceptionHandler {
 
     @ExceptionHandler(MediaStorageUnavailableException.class)
     public ProblemDetail unavailable(MediaStorageUnavailableException exception) {
-        return problem(HttpStatus.SERVICE_UNAVAILABLE, "MEDIA_STORAGE_UNAVAILABLE", "Media storage is temporarily unavailable.");
+        return problem(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "MEDIA_STORAGE_UNAVAILABLE",
+                "Media storage is temporarily unavailable.");
     }
 
     private static ProblemDetail problem(HttpStatus status, String code, String message) {

@@ -14,28 +14,52 @@ import org.springframework.data.mongodb.core.mapping.Field;
 
 @Document("placement_test_sets")
 @CompoundIndexes({
-        @CompoundIndex(name = "placement_set_code_version", def = "{'code': 1, 'version': 1}", unique = true),
-        @CompoundIndex(name = "placement_set_editable_draft", def = "{'code': 1}", unique = true,
-                partialFilter = "{'status': 'DRAFT', 'question_ids': {'$exists': true}}")
+    @CompoundIndex(name = "placement_set_code_version", def = "{'code': 1, 'version': 1}", unique = true),
+    @CompoundIndex(
+            name = "placement_set_editable_draft",
+            def = "{'code': 1}",
+            unique = true,
+            partialFilter = "{'status': 'DRAFT', 'question_ids': {'$exists': true}}")
 })
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor @SuperBuilder
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@SuperBuilder
 @EqualsAndHashCode(callSuper = true)
 public class PlacementTestSet extends BaseDocument {
-    @Field("code") private String code;
-    @Field("name") private String name;
-    @Field("version") private int version;
-    @Field("status") private PlacementTestSetStatus status;
-    @Field("items") private List<PlacementSnapshotItemVo> items;
-    @Field("question_ids") private List<String> questionIds;
-    @Field("revision") private long revision;
+    @Field("code")
+    private String code;
+
+    @Field("name")
+    private String name;
+
+    @Field("version")
+    private int version;
+
+    @Field("status")
+    private PlacementTestSetStatus status;
+
+    @Field("items")
+    private List<PlacementSnapshotItemVo> items;
+
+    @Field("question_ids")
+    private List<String> questionIds;
+
+    @Field("revision")
+    private long revision;
 
     public List<PlacementSnapshotItemVo> orderedItems() {
-        return items == null ? List.of()
-                : items.stream().sorted(Comparator.comparingInt(PlacementSnapshotItemVo::getOrder)).toList();
+        return items == null
+                ? List.of()
+                : items.stream()
+                        .sorted(Comparator.comparingInt(PlacementSnapshotItemVo::getOrder))
+                        .toList();
     }
 
     public List<String> orderedQuestionIds() {
-        return questionIds == null ? orderedItems().stream().map(PlacementSnapshotItemVo::getId).toList()
+        return questionIds == null
+                ? orderedItems().stream().map(PlacementSnapshotItemVo::getId).toList()
                 : List.copyOf(questionIds);
     }
 }

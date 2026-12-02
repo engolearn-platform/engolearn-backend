@@ -6,6 +6,8 @@ import fit.iuh.engolearn.media.contract.exception.MediaStorageUnavailableExcepti
 import fit.iuh.engolearn.quota.contract.QuotaAvailability;
 import fit.iuh.engolearn.quota.contract.exception.QuotaUnavailableException;
 import fit.iuh.engolearn.shared.security.CurrentUserProvider;
+import fit.iuh.engolearn.speaking.config.SpeakingProviderProperties;
+import fit.iuh.engolearn.speaking.config.SpeakingSessionSettings;
 import fit.iuh.engolearn.speaking.dto.request.SpeakingRequests.*;
 import fit.iuh.engolearn.speaking.dto.response.SpeakingAssessmentResponse;
 import fit.iuh.engolearn.speaking.dto.response.SpeakingResponses.*;
@@ -17,14 +19,20 @@ import fit.iuh.engolearn.speaking.model.vo.*;
 import fit.iuh.engolearn.speaking.repository.*;
 import fit.iuh.engolearn.speaking.service.SpeakingRuntime;
 import fit.iuh.engolearn.speaking.service.SpeakingSessions;
-import fit.iuh.engolearn.speaking.config.SpeakingSessionSettings;
-import fit.iuh.engolearn.speaking.config.SpeakingProviderProperties;
 import fit.iuh.engolearn.speaking.utils.SpeakingConversation;
 import fit.iuh.engolearn.speaking.utils.SpeakingConversation.Result;
 import fit.iuh.engolearn.topic.contract.TopicSpeakingAccess;
 import fit.iuh.engolearn.topic.contract.dto.SpeakingScopeDto;
 import fit.iuh.engolearn.user.contract.AccountSessionAccess;
 import fit.iuh.engolearn.user.contract.dto.AccountSessionProofDto;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
@@ -34,15 +42,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
-
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.time.Clock;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.*;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 @Service
 @RequiredArgsConstructor
@@ -75,17 +74,28 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
         var access = topicAccess.resolve(owner, scope);
         String reason = access.reason() == null ? null : access.reason().name();
         if (reason == null && !hasQuota(owner)) reason = "DAILY_QUOTA_REACHED";
-        Preview preview = access.reason() == null && access.snapshot() != null
-                ? preview(access.snapshot()) : null;
-        return new Availability(scope, reason == null, reason,
-                SpeakingSessionMapper.current(sessions.findByUnfinishedOwner(owner).orElse(null)), preview,
+        Preview preview = access.reason() == null && access.snapshot() != null ? preview(access.snapshot()) : null;
+        return new Availability(
+                scope,
+                reason == null,
+                reason,
+                SpeakingSessionMapper.current(
+                        sessions.findByUnfinishedOwner(owner).orElse(null)),
+                preview,
                 limits(settings.limits()));
     }
 
     private static Preview preview(fit.iuh.engolearn.topic.contract.dto.TopicSpeakingAccessDto.Snapshot snapshot) {
         var profile = snapshot.profile();
-        return new Preview(snapshot.title(), snapshot.topicTitle(), snapshot.topicItemTitle(), profile.level(),
-                profile.description(), profile.aiRole(), profile.learnerRole(), profile.suggestedTopics());
+        return new Preview(
+                snapshot.title(),
+                snapshot.topicTitle(),
+                snapshot.topicItemTitle(),
+                profile.level(),
+                profile.description(),
+                profile.aiRole(),
+                profile.learnerRole(),
+                profile.suggestedTopics());
     }
 
     private static Limits limits(SpeakingLimitsVo limits) {
@@ -108,8 +118,12 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
                 prior = replay(owner, requestId, request.scope(), null, null);
                 if (prior != null) return prior;
                 if (current != null) {
-                    throw new SpeakingException(HttpStatus.CONFLICT, "ACTIVE_SESSION_EXISTS",
-                            "An unfinished Speaking session already exists", false, current.getId());
+                    throw new SpeakingException(
+                            HttpStatus.CONFLICT,
+                            "ACTIVE_SESSION_EXISTS",
+                            "An unfinished Speaking session already exists",
+                            false,
+                            current.getId());
                 }
                 continue;
             }
@@ -131,12 +145,14 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
         SpeakingSession old = owned(request.sessionId(), owner);
         requireEpoch(old, request.controllerEpoch());
         SpeakingStartVo intent = old.getReplacement() == null
-                ? newStart(owner, request.scope(), requestId, old.getId(), request.controllerEpoch()) : null;
+                ? newStart(owner, request.scope(), requestId, old.getId(), request.controllerEpoch())
+                : null;
         for (int attempt = 0; attempt < ATTEMPTS; attempt++) {
             if (old.getReplacement() != null) {
                 var existing = old.getReplacement();
                 if (!existing.getClientRequestId().equals(requestId)) throw closing();
-                if (!request.scope().equals(SpeakingSessionMapper.scope(existing.getSnapshot()))) throw requestConflict();
+                if (!request.scope().equals(SpeakingSessionMapper.scope(existing.getSnapshot())))
+                    throw requestConflict();
                 return replacementResult(old, false);
             }
             requireControlled(old);
@@ -157,7 +173,8 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
         if (latest.getStatus() != SpeakingSessionStatus.ENDED) return new StartResult(null, false, old.getId());
         finishSlot(latest);
         reconcile(slot(old.getOwnerId()));
-        var child = sessions.findById(old.getReplacement().getSessionId()).orElseThrow(SpeakingSessionServiceImpl::busy);
+        var child =
+                sessions.findById(old.getReplacement().getSessionId()).orElseThrow(SpeakingSessionServiceImpl::busy);
         if (child.getDeletedAt() != null) throw missing();
         return new StartResult(view(child), isNew, null);
     }
@@ -235,7 +252,8 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
         change(id, current -> {
             requireOwner(current, owner);
             requireEpoch(current, epoch);
-            if (current.getStatus() == SpeakingSessionStatus.ENDED || current.getStatus() == SpeakingSessionStatus.CLOSING) return false;
+            if (current.getStatus() == SpeakingSessionStatus.ENDED
+                    || current.getStatus() == SpeakingSessionStatus.CLOSING) return false;
             beginClosing(current, SpeakingEndReason.USER_ENDED);
             return true;
         });
@@ -251,7 +269,8 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
         var pageable = page(page, size);
         String owner = users.requireCurrentUserId();
         if (scope != null) validateScope(scope);
-        var rows = scope == null ? sessions.findByOwnerIdAndDeletedAtIsNull(owner, pageable)
+        var rows = scope == null
+                ? sessions.findByOwnerIdAndDeletedAtIsNull(owner, pageable)
                 : sessions.findByOwnerIdAndDeletedAtIsNullAndSnapshotScopeTypeAndSnapshotTopicIdAndSnapshotTopicItemId(
                         owner, scope.type(), scope.topicId(), scope.topicItemId(), pageable);
         return new Page<>(rows.getContent().stream().map(this::view).toList(), page, size, rows.hasNext());
@@ -264,12 +283,18 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
         SpeakingSession session = owned(id, users.requireCurrentUserId());
         Map<Integer, SpeakingTurnVo> visible = new TreeMap<>();
         for (SpeakingTurn row : turns.findBySessionIdOrderByValueSequenceAsc(id)) {
-            if (row.getValue().getSequence() <= session.getLastTurnSequence()) visible.put(row.getValue().getSequence(), row.getValue());
+            if (row.getValue().getSequence() <= session.getLastTurnSequence())
+                visible.put(row.getValue().getSequence(), row.getValue());
         }
         var active = session.getActiveTurn();
         if (active != null) visible.put(active.getSequence(), active);
-        List<Turn> fetched = visible.values().stream().skip((long) page * size).limit(size + 1L).map(this::viewTurn).toList();
-        return new Page<>(List.copyOf(fetched.subList(0, Math.min(size, fetched.size()))), page, size, fetched.size() > size);
+        List<Turn> fetched = visible.values().stream()
+                .skip((long) page * size)
+                .limit(size + 1L)
+                .map(this::viewTurn)
+                .toList();
+        return new Page<>(
+                List.copyOf(fetched.subList(0, Math.min(size, fetched.size()))), page, size, fetched.size() > size);
     }
 
     @Override
@@ -311,8 +336,10 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
             final long markerRevision = marker.getRevision();
             deleted = changeDeleted(deleted.getId(), current -> {
                 var active = current.getActiveTurn();
-                if (active == null || !Objects.equals(active.getTurnId(), markerId)
-                        || active.getRevision() != markerRevision || active.getStatus().terminal()) return false;
+                if (active == null
+                        || !Objects.equals(active.getTurnId(), markerId)
+                        || active.getRevision() != markerRevision
+                        || active.getStatus().terminal()) return false;
                 finalizeTurn(current, active, SpeakingTurnStatus.FAILED, "SYSTEM_INTERRUPTED");
                 return true;
             });
@@ -329,8 +356,10 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
             final long storedRevision = marker.getRevision();
             deleted = changeDeleted(deleted.getId(), current -> {
                 var active = current.getActiveTurn();
-                if (active == null || !Objects.equals(active.getTurnId(), storedId)
-                        || active.getRevision() != storedRevision || !active.getStatus().terminal()) return false;
+                if (active == null
+                        || !Objects.equals(active.getTurnId(), storedId)
+                        || active.getRevision() != storedRevision
+                        || !active.getStatus().terminal()) return false;
                 current.setActiveTurn(null);
                 return true;
             });
@@ -372,7 +401,8 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
             throw failure(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Unknown audio kind", false);
         }
         var turn = turn(session, turnId);
-        return audio(audioKind == SpeakingAudioKind.LEARNER_RECORDING ? turn.getLearnerAudio() : turn.getAssistantAudio());
+        return audio(
+                audioKind == SpeakingAudioKind.LEARNER_RECORDING ? turn.getLearnerAudio() : turn.getAssistantAudio());
     }
 
     @Override
@@ -386,13 +416,19 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
         if (!SpeakingSessionMapper.audioAvailable(ref, now())) throw noAudio();
         try {
             var delivery = media.resolve(ref.getMediaId());
-            if (delivery.expiresAt() == null || delivery.url() == null || !delivery.expiresAt().isAfter(now())) throw noAudio();
+            if (delivery.expiresAt() == null
+                    || delivery.url() == null
+                    || !delivery.expiresAt().isAfter(now())) throw noAudio();
             long seconds = Duration.between(now(), delivery.expiresAt()).toSeconds();
             return new Audio(delivery.url(), Math.min(60, Math.max(1, seconds)));
         } catch (MediaNotFoundException error) {
             throw noAudio();
         } catch (MediaStorageUnavailableException error) {
-            throw failure(HttpStatus.SERVICE_UNAVAILABLE, "MEDIA_UNAVAILABLE", "Audio delivery is temporarily unavailable", true);
+            throw failure(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "MEDIA_UNAVAILABLE",
+                    "Audio delivery is temporarily unavailable",
+                    true);
         }
     }
 
@@ -402,11 +438,15 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
         SpeakingSession session;
         try {
             session = change(sessionId, current -> {
-                if (current.getStatus() == SpeakingSessionStatus.ENDED || current.getTicketHash() == null
-                        || !current.getTicketExpiresAt().isAfter(now()) || !secureEquals(current.getTicketHash(), hash(ticket))
-                        || current.getLeaseId() != null || !accountSessions.active(proof(current))) throw invalidTicket();
+                if (current.getStatus() == SpeakingSessionStatus.ENDED
+                        || current.getTicketHash() == null
+                        || !current.getTicketExpiresAt().isAfter(now())
+                        || !secureEquals(current.getTicketHash(), hash(ticket))
+                        || current.getLeaseId() != null
+                        || !accountSessions.active(proof(current))) throw invalidTicket();
                 if ((current.getStatus() == SpeakingSessionStatus.INITIALIZING
-                        || current.getStatus() == SpeakingSessionStatus.ACTIVE) && !hasQuota(current.getOwnerId())) {
+                                || current.getStatus() == SpeakingSessionStatus.ACTIVE)
+                        && !hasQuota(current.getOwnerId())) {
                     beginClosing(current, SpeakingEndReason.DAILY_QUOTA_REACHED);
                     return true;
                 }
@@ -420,23 +460,28 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
             if ("SESSION_NOT_FOUND".equals(error.code())) throw invalidTicket();
             throw error;
         }
-        if (session.getLeaseId() == null && session.getStatus() == SpeakingSessionStatus.CLOSING
+        if (session.getLeaseId() == null
+                && session.getStatus() == SpeakingSessionStatus.CLOSING
                 && session.getEndReason() == SpeakingEndReason.DAILY_QUOTA_REACHED) {
             SpeakingSession latest = advance(sessionId);
             if (latest.getStatus() == SpeakingSessionStatus.ENDED) finishSlot(latest);
             throw quotaReached();
         }
-        return new Lease(sessionId, session.getOwnerId(), session.getControllerEpoch(), session.getLeaseId(), proof(session));
+        return new Lease(
+                sessionId, session.getOwnerId(), session.getControllerEpoch(), session.getLeaseId(), proof(session));
     }
 
     private static AccountSessionProofDto proof(SpeakingSession session) {
         if (session.getAccountSessionEpoch() == null || session.getAuthSessionId() == null) return null;
-        return new AccountSessionProofDto(session.getOwnerId(), session.getAuthSessionId(), session.getAccountSessionEpoch());
+        return new AccountSessionProofDto(
+                session.getOwnerId(), session.getAuthSessionId(), session.getAccountSessionEpoch());
     }
 
     @Override
     public boolean authorized(Lease lease) {
-        return lease != null && lease.proof() != null && lease.ownerId().equals(lease.proof().accountId())
+        return lease != null
+                && lease.proof() != null
+                && lease.ownerId().equals(lease.proof().accountId())
                 && accountSessions.active(lease.proof());
     }
 
@@ -449,12 +494,15 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
 
     @Override
     public void releaseLease(Lease lease) {
-        var released = change(lease.sessionId(), current -> {
-            if (!leaseMatches(current, lease)) return false;
-            discardReceiving(current, "TURN_CANCELLED");
-            clearConnection(current);
-            return true;
-        }, true);
+        var released = change(
+                lease.sessionId(),
+                current -> {
+                    if (!leaseMatches(current, lease)) return false;
+                    discardReceiving(current, "TURN_CANCELLED");
+                    clearConnection(current);
+                    return true;
+                },
+                true);
         if (released.getLeaseId() == null) flushTerminal(released);
     }
 
@@ -464,8 +512,10 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
             requireLease(current, lease);
             requireActive(current);
             int sequence = current.getLastTurnSequence();
-            if (current.getActiveTurn() != null || sequence <= current.getRetryClosedThroughSequence()
-                    || turns.findBySessionIdAndValueClientTurnId(current.getId(), nextClientTurnId.toString()).isPresent()) return false;
+            if (current.getActiveTurn() != null
+                    || sequence <= current.getRetryClosedThroughSequence()
+                    || turns.findBySessionIdAndValueClientTurnId(current.getId(), nextClientTurnId.toString())
+                            .isPresent()) return false;
             current.setRetryClosedThroughSequence(sequence);
             return true;
         });
@@ -500,8 +550,12 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
                 throw ended();
             }
             int sequence = session.getLastTurnSequence() + 1;
-            SpeakingTurnVo admitted = SpeakingTurnVo.builder().turnId(id()).clientTurnId(clientId).sequence(sequence)
-                    .status(SpeakingTurnStatus.RECEIVING).build();
+            SpeakingTurnVo admitted = SpeakingTurnVo.builder()
+                    .turnId(id())
+                    .clientTurnId(clientId)
+                    .sequence(sequence)
+                    .status(SpeakingTurnStatus.RECEIVING)
+                    .build();
             session.setLastTurnSequence(sequence);
             session.setActiveTurn(admitted);
             if (trySave(session) != null) return viewTurn(admitted);
@@ -565,8 +619,10 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
             requireLease(current, lease);
             requireActive(current);
             var previous = turn(current, turnId);
-            if (previous.getStatus() != SpeakingTurnStatus.FAILED || previous.getAttempt() >= 1
-                    || previous.getTranscript() == null || previous.getTranscript().isBlank()
+            if (previous.getStatus() != SpeakingTurnStatus.FAILED
+                    || previous.getAttempt() >= 1
+                    || previous.getTranscript() == null
+                    || previous.getTranscript().isBlank()
                     || !"CONVERSATION_UNAVAILABLE".equals(previous.getReason())
                     || previous.getSequence() <= current.getRetryClosedThroughSequence()
                     || previous.getSequence() != current.getLastTurnSequence()) throw staleTurn();
@@ -589,7 +645,8 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
 
     @Override
     public void transcript(TurnWork work, String original, long successfulSttWaitMs) {
-        if (original == null || original.isBlank()) throw failure(HttpStatus.BAD_REQUEST, "EMPTY_AUDIO", "No speech was detected", false);
+        if (original == null || original.isBlank())
+            throw failure(HttpStatus.BAD_REQUEST, "EMPTY_AUDIO", "No speech was detected", false);
         change(work.sessionId(), session -> {
             SpeakingTurnVo turn = workTurn(session, work);
             if (turn.getStatus() != SpeakingTurnStatus.TRANSCRIBING) throw staleTurn();
@@ -601,24 +658,44 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
     }
 
     @Override
-    public Turn settle(TurnWork work, SpeakingTurnStatus result, String reason, String reply, SpeakingHintVo hint,
-                       SpeakingCorrectionVo correction) {
+    public Turn settle(
+            TurnWork work,
+            SpeakingTurnStatus result,
+            String reason,
+            String reply,
+            SpeakingHintVo hint,
+            SpeakingCorrectionVo correction) {
         return settle(work, result, reason, reply, hint, correction, null, 0);
     }
 
     @Override
     public Turn commit(TurnWork work, Result result, long generationWaitMs) {
-        return settle(work, SpeakingTurnStatus.COMMITTED, null, result.reply(), result.hint(),
-                result.correction(), result.delta(), generationWaitMs);
+        return settle(
+                work,
+                SpeakingTurnStatus.COMMITTED,
+                null,
+                result.reply(),
+                result.hint(),
+                result.correction(),
+                result.delta(),
+                generationWaitMs);
     }
 
-    private Turn settle(TurnWork work, SpeakingTurnStatus result, String reason, String reply, SpeakingHintVo hint,
-                        SpeakingCorrectionVo correction, List<SpeakingMemoryVo.Delta> delta, long generationWaitMs) {
+    private Turn settle(
+            TurnWork work,
+            SpeakingTurnStatus result,
+            String reason,
+            String reply,
+            SpeakingHintVo hint,
+            SpeakingCorrectionVo correction,
+            List<SpeakingMemoryVo.Delta> delta,
+            long generationWaitMs) {
         if (!result.terminal()) throw new IllegalArgumentException("A settled turn must be terminal");
         SpeakingSession saved = change(work.sessionId(), session -> {
             SpeakingTurnVo turn = workTurn(session, work);
             if (result == SpeakingTurnStatus.COMMITTED) {
-                if (turn.getStatus() != SpeakingTurnStatus.GENERATING || reply == null || reply.isBlank()) throw staleTurn();
+                if (turn.getStatus() != SpeakingTurnStatus.GENERATING || reply == null || reply.isBlank())
+                    throw staleTurn();
                 turn.setReply(reply);
                 turn.setHint(hint);
                 turn.setCorrection(correction);
@@ -627,7 +704,8 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
                     turn.setMemoryDelta(delta);
                     turn.setDeliveryToken(work.token());
                     turn.setDeliveryDeadline(now().plusSeconds(45));
-                    turn.setSuccessfulWaitMs(Math.min(10000, turn.getSuccessfulWaitMs() + Math.max(0, generationWaitMs)));
+                    turn.setSuccessfulWaitMs(
+                            Math.min(10000, turn.getSuccessfulWaitMs() + Math.max(0, generationWaitMs)));
                 }
                 session.setCommittedTurnCount(session.getCommittedTurnCount() + 1);
             }
@@ -656,8 +734,10 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
         if (audio == null) return;
         var session = change(work.sessionId(), current -> {
             var turn = current.getActiveTurn();
-            if (turn == null || !work.turnId().equals(turn.getTurnId())
-                    || !Objects.equals(turn.getEvidenceToken(), work.token()) || turn.getLearnerAudio() != null) return false;
+            if (turn == null
+                    || !work.turnId().equals(turn.getTurnId())
+                    || !Objects.equals(turn.getEvidenceToken(), work.token())
+                    || turn.getLearnerAudio() != null) return false;
             turn.setLearnerAudio(audio);
             turn.setRevision(turn.getRevision() + 1);
             return true;
@@ -680,16 +760,21 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
     @Override
     public List<SpeakingTurnVo> conversationHistory(TurnWork work) {
         var turn = workState(work);
-        return archived(work.sessionId()).stream().filter(row -> row.getSequence() < turn.getSequence()).toList();
+        return archived(work.sessionId()).stream()
+                .filter(row -> row.getSequence() < turn.getSequence())
+                .toList();
     }
 
     private List<SpeakingTurnVo> archived(String id) {
-        return turns.findBySessionIdOrderByValueSequenceAsc(id).stream().map(SpeakingTurn::getValue).toList();
+        return turns.findBySessionIdOrderByValueSequenceAsc(id).stream()
+                .map(SpeakingTurn::getValue)
+                .toList();
     }
 
     @Override
     public SpeakingSession runtimeSession(String sessionId) {
-        return sessions.findById(sessionId).filter(session -> session.getDeletedAt() == null)
+        return sessions.findById(sessionId)
+                .filter(session -> session.getDeletedAt() == null)
                 .orElseThrow(SpeakingSessionServiceImpl::missing);
     }
 
@@ -702,8 +787,10 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
     public String claimOpening(String sessionId, Instant until) {
         String token = id();
         var saved = change(sessionId, current -> {
-            if (current.getStatus() != SpeakingSessionStatus.INITIALIZING || timeLimitReached(current)
-                    || current.getOpeningDeadline() != null && current.getOpeningDeadline().isAfter(now())) return false;
+            if (current.getStatus() != SpeakingSessionStatus.INITIALIZING
+                    || timeLimitReached(current)
+                    || current.getOpeningDeadline() != null
+                            && current.getOpeningDeadline().isAfter(now())) return false;
             current.setOpeningToken(token);
             current.setOpeningDeadline(until);
             return true;
@@ -718,9 +805,10 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
         }
         for (int attempt = 0; attempt < ATTEMPTS; attempt++) {
             SpeakingSession session = runtimeSession(sessionId);
-            if (session.getStatus() != SpeakingSessionStatus.INITIALIZING || timeLimitReached(session)
-                    || !Objects.equals(token, session.getOpeningToken()) || token != null
-                    && !session.getOpeningDeadline().isAfter(now())) return false;
+            if (session.getStatus() != SpeakingSessionStatus.INITIALIZING
+                    || timeLimitReached(session)
+                    || !Objects.equals(token, session.getOpeningToken())
+                    || token != null && !session.getOpeningDeadline().isAfter(now())) return false;
             session.setOpening(opening);
             session.setStartedAt(now());
             session.setStatus(SpeakingSessionStatus.ACTIVE);
@@ -735,9 +823,11 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
         for (int attempt = 0; attempt < ATTEMPTS; attempt++) {
             var current = runtimeSession(sessionId);
             var opening = current.getOpening();
-            if (!token.equals(current.getOpeningToken()) || opening == null
+            if (!token.equals(current.getOpeningToken())
+                    || opening == null
                     || opening.getAudioStatus() != SpeakingAudioStatus.AUDIO_PENDING) return false;
-            if (status == SpeakingAudioStatus.AUDIO_READY && !current.getOpeningDeadline().isAfter(now())) return false;
+            if (status == SpeakingAudioStatus.AUDIO_READY
+                    && !current.getOpeningDeadline().isAfter(now())) return false;
             opening.setAudioStatus(status);
             opening.setAudio(audio);
             current.setOpeningToken(null);
@@ -763,8 +853,8 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
     public void recheckActiveQuotaAfterRecovery(Collection<String> settledOwners) {
         var owners = new LinkedHashSet<>(settledOwners);
         if (initialQuotaRecoverySweep.compareAndSet(true, false)) {
-            sessions.findByStatusInAndDeletedAtIsNull(EnumSet.of(
-                    SpeakingSessionStatus.INITIALIZING, SpeakingSessionStatus.ACTIVE))
+            sessions.findByStatusInAndDeletedAtIsNull(
+                            EnumSet.of(SpeakingSessionStatus.INITIALIZING, SpeakingSessionStatus.ACTIVE))
                     .forEach(session -> owners.add(session.getOwnerId()));
         }
         for (String owner : owners) {
@@ -784,13 +874,16 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
         if (observed.getStatus() != SpeakingSessionStatus.INITIALIZING
                 && observed.getStatus() != SpeakingSessionStatus.ACTIVE) return;
         if (hasQuota(observed.getOwnerId())) return;
-        SpeakingSession latest = change(sessionId, current -> {
-            if ((current.getStatus() != SpeakingSessionStatus.INITIALIZING
-                    && current.getStatus() != SpeakingSessionStatus.ACTIVE)
-                    || !Objects.equals(current.getOwnerId(), observed.getOwnerId())) return false;
-            beginClosing(current, SpeakingEndReason.DAILY_QUOTA_REACHED);
-            return true;
-        }, true);
+        SpeakingSession latest = change(
+                sessionId,
+                current -> {
+                    if ((current.getStatus() != SpeakingSessionStatus.INITIALIZING
+                                    && current.getStatus() != SpeakingSessionStatus.ACTIVE)
+                            || !Objects.equals(current.getOwnerId(), observed.getOwnerId())) return false;
+                    beginClosing(current, SpeakingEndReason.DAILY_QUOTA_REACHED);
+                    return true;
+                },
+                true);
         if (latest.getStatus() == SpeakingSessionStatus.CLOSING) latest = advance(sessionId);
         if (latest.getStatus() == SpeakingSessionStatus.ENDED) finishSlot(latest);
     }
@@ -806,19 +899,29 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
         }
         for (SpeakingSession session : sessions.findByStatusInAndDeletedAtIsNull(EnumSet.of(
                 SpeakingSessionStatus.INITIALIZING, SpeakingSessionStatus.ACTIVE, SpeakingSessionStatus.CLOSING))) {
-            if (session.getActiveTurn() != null && session.getActiveTurn().getStatus() == SpeakingTurnStatus.RECEIVING
+            if (session.getActiveTurn() != null
+                    && session.getActiveTurn().getStatus() == SpeakingTurnStatus.RECEIVING
                     && !instance.equals(session.getLeaseInstance())) {
-                change(session.getId(), current -> !instance.equals(current.getLeaseInstance())
-                        && discardReceiving(current, "SYSTEM_INTERRUPTED"), true);
+                change(
+                        session.getId(),
+                        current -> !instance.equals(current.getLeaseInstance())
+                                && discardReceiving(current, "SYSTEM_INTERRUPTED"),
+                        true);
             }
-            change(session.getId(), current -> {
-                var active = current.getActiveTurn();
-                if (active == null || active.getWorkDeadline() == null || active.getWorkDeadline().isAfter(now())
-                        || active.getStatus().terminal() || active.getStatus() == SpeakingTurnStatus.RECEIVING) return false;
-                String reason = active.getTranscript() == null ? "STT_UNAVAILABLE" : "CONVERSATION_UNAVAILABLE";
-                finalizeTurn(current, active, SpeakingTurnStatus.FAILED, reason);
-                return true;
-            }, true);
+            change(
+                    session.getId(),
+                    current -> {
+                        var active = current.getActiveTurn();
+                        if (active == null
+                                || active.getWorkDeadline() == null
+                                || active.getWorkDeadline().isAfter(now())
+                                || active.getStatus().terminal()
+                                || active.getStatus() == SpeakingTurnStatus.RECEIVING) return false;
+                        String reason = active.getTranscript() == null ? "STT_UNAVAILABLE" : "CONVERSATION_UNAVAILABLE";
+                        finalizeTurn(current, active, SpeakingTurnStatus.FAILED, reason);
+                        return true;
+                    },
+                    true);
             SpeakingSession latest = advance(session.getId());
             if (latest.getStatus() == SpeakingSessionStatus.ENDED) finishSlot(latest);
         }
@@ -826,32 +929,41 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
     }
 
     private SpeakingSession advance(String id) {
-        SpeakingSession advanced = change(id, current -> {
-            if ((current.getStatus() == SpeakingSessionStatus.INITIALIZING || current.getStatus() == SpeakingSessionStatus.ACTIVE)
-                    && timeLimitReached(current)) {
-                beginClosing(current, SpeakingEndReason.TIME_LIMIT_REACHED);
-                return true;
-            }
-            if (current.getStatus() != SpeakingSessionStatus.CLOSING) return false;
-            var turn = current.getActiveTurn();
-            if (turn != null && !turn.getStatus().terminal() && !current.getClosingCutoff().isAfter(now())) {
-                finalizeTurn(current, turn, SpeakingTurnStatus.FAILED, "SYSTEM_INTERRUPTED");
-                return true;
-            }
-            if (turn != null) return false;
-            current.setStatus(SpeakingSessionStatus.ENDED);
-            current.setEndedAt(now());
-            current.setAssessmentAudioDeadline(current.getEndedAt().plus(providerProperties.getAssessment().getAudioDeadline()));
-            current.setUnfinishedOwner(null);
-            current.setTicketHash(null);
-            current.setTicketExpiresAt(null);
-            return true;
-        }, true);
+        SpeakingSession advanced = change(
+                id,
+                current -> {
+                    if ((current.getStatus() == SpeakingSessionStatus.INITIALIZING
+                                    || current.getStatus() == SpeakingSessionStatus.ACTIVE)
+                            && timeLimitReached(current)) {
+                        beginClosing(current, SpeakingEndReason.TIME_LIMIT_REACHED);
+                        return true;
+                    }
+                    if (current.getStatus() != SpeakingSessionStatus.CLOSING) return false;
+                    var turn = current.getActiveTurn();
+                    if (turn != null
+                            && !turn.getStatus().terminal()
+                            && !current.getClosingCutoff().isAfter(now())) {
+                        finalizeTurn(current, turn, SpeakingTurnStatus.FAILED, "SYSTEM_INTERRUPTED");
+                        return true;
+                    }
+                    if (turn != null) return false;
+                    current.setStatus(SpeakingSessionStatus.ENDED);
+                    current.setEndedAt(now());
+                    current.setAssessmentAudioDeadline(current.getEndedAt()
+                            .plus(providerProperties.getAssessment().getAudioDeadline()));
+                    current.setUnfinishedOwner(null);
+                    current.setTicketHash(null);
+                    current.setTicketExpiresAt(null);
+                    return true;
+                },
+                true);
         if (advanced.getDeletedAt() != null) return advanced;
-        if (advanced.getActiveTurn() != null && advanced.getActiveTurn().getStatus().terminal()) {
+        if (advanced.getActiveTurn() != null
+                && advanced.getActiveTurn().getStatus().terminal()) {
             advanced = flushTerminal(advanced);
         }
-        if (advanced.getStatus() == SpeakingSessionStatus.CLOSING && advanced.getActiveTurn() == null) return advance(id);
+        if (advanced.getStatus() == SpeakingSessionStatus.CLOSING && advanced.getActiveTurn() == null)
+            return advance(id);
         return advanced;
     }
 
@@ -859,17 +971,23 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
         var marker = session.getActiveTurn();
         if (marker == null || !marker.getStatus().terminal() || session.getDeletedAt() != null) return session;
         archive.record(session.getId(), session.getOwnerId(), marker, now());
-        return change(session.getId(), current -> {
-            var latest = current.getActiveTurn();
-            if (latest == null || !latest.getTurnId().equals(marker.getTurnId()) || latest.getRevision() != marker.getRevision()
-                    || !latest.getStatus().terminal()) return false;
-            current.setActiveTurn(null);
-            return true;
-        }, true);
+        return change(
+                session.getId(),
+                current -> {
+                    var latest = current.getActiveTurn();
+                    if (latest == null
+                            || !latest.getTurnId().equals(marker.getTurnId())
+                            || latest.getRevision() != marker.getRevision()
+                            || !latest.getStatus().terminal()) return false;
+                    current.setActiveTurn(null);
+                    return true;
+                },
+                true);
     }
 
     private void beginClosing(SpeakingSession session, SpeakingEndReason reason) {
-        if (session.getStatus() == SpeakingSessionStatus.CLOSING || session.getStatus() == SpeakingSessionStatus.ENDED) return;
+        if (session.getStatus() == SpeakingSessionStatus.CLOSING || session.getStatus() == SpeakingSessionStatus.ENDED)
+            return;
         session.setStatus(SpeakingSessionStatus.CLOSING);
         session.setEndReason(reason);
         session.setClosingCutoff(now().plusMillis(session.getLimits().getClosingGraceMs()));
@@ -901,12 +1019,15 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
 
     private SpeakingEndReason admissionLimit(SpeakingSession session) {
         if (timeLimitReached(session)) return SpeakingEndReason.TIME_LIMIT_REACHED;
-        if (session.getFinalizedTurnCount() >= session.getLimits().getMaxTurns()) return SpeakingEndReason.TURN_LIMIT_REACHED;
+        if (session.getFinalizedTurnCount() >= session.getLimits().getMaxTurns())
+            return SpeakingEndReason.TURN_LIMIT_REACHED;
         return hasQuota(session.getOwnerId()) ? null : SpeakingEndReason.DAILY_QUOTA_REACHED;
     }
 
     private boolean timeLimitReached(SpeakingSession session) {
-        return !session.getCreatedAt().plusMillis(session.getLimits().getMaxSessionMs()).isAfter(now());
+        return !session.getCreatedAt()
+                .plusMillis(session.getLimits().getMaxSessionMs())
+                .isAfter(now());
     }
 
     private boolean hasQuota(String owner) {
@@ -915,7 +1036,8 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
         } catch (QuotaUnavailableException unavailable) {
             String code = unavailable.missingConfiguration() ? "QUOTA_NOT_CONFIGURED" : "QUOTA_UNAVAILABLE";
             String detail = unavailable.missingConfiguration()
-                    ? "Speaking quota is not configured" : "Speaking quota is temporarily unavailable";
+                    ? "Speaking quota is not configured"
+                    : "Speaking quota is temporarily unavailable";
             throw failure(HttpStatus.SERVICE_UNAVAILABLE, code, detail, true);
         }
     }
@@ -941,25 +1063,31 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
         throw quotaReached();
     }
 
-    private SpeakingStartVo newStart(String owner, SpeakingScopeDto scope, String requestId, String source, Long epoch) {
+    private SpeakingStartVo newStart(
+            String owner, SpeakingScopeDto scope, String requestId, String source, Long epoch) {
         var access = topicAccess.resolve(owner, scope);
         if (access.reason() != null) {
-            String detail = switch (access.reason()) {
-                case PROFILE_RESOURCES_STALE -> "The published Speaking profile has unavailable resources. Ask a content manager to update it.";
-                case CONTEXT_BUDGET_EXCEEDED -> "The published Speaking context exceeds its technical limit. Ask a content manager to shorten it.";
-                default -> "This Speaking scope is unavailable";
-            };
+            String detail =
+                    switch (access.reason()) {
+                        case PROFILE_RESOURCES_STALE ->
+                            "The published Speaking profile has unavailable resources. Ask a content manager to update it.";
+                        case CONTEXT_BUDGET_EXCEEDED ->
+                            "The published Speaking context exceeds its technical limit. Ask a content manager to shorten it.";
+                        default -> "This Speaking scope is unavailable";
+                    };
             throw failure(HttpStatus.FORBIDDEN, access.reason().name(), detail, false);
         }
         if (!hasQuota(owner)) throw quotaReached();
-        return new SpeakingStartVo(id(), requestId, source, epoch, SpeakingSessionMapper.snapshot(access.snapshot()), settings.limits());
+        return new SpeakingStartVo(
+                id(), requestId, source, epoch, SpeakingSessionMapper.snapshot(access.snapshot()), settings.limits());
     }
 
     private StartResult replay(String owner, String request, SpeakingScopeDto scope, String source, Long epoch) {
         var prior = sessions.findByOwnerIdAndClientRequestId(owner, request).orElse(null);
         if (prior == null) return null;
         if (!scope.equals(SpeakingSessionMapper.scope(prior.getSnapshot()))
-                || !Objects.equals(source, prior.getSourceSessionId()) || !Objects.equals(epoch, prior.getSourceEpoch())) {
+                || !Objects.equals(source, prior.getSourceSessionId())
+                || !Objects.equals(epoch, prior.getSourceEpoch())) {
             throw requestConflict();
         }
         if (prior.getDeletedAt() != null) throw missing();
@@ -967,7 +1095,8 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
     }
 
     private SpeakingOwnerSlot slot(String owner) {
-        return owners.findById(owner).orElseGet(() -> SpeakingOwnerSlot.builder().id(owner).build());
+        return owners.findById(owner)
+                .orElseGet(() -> SpeakingOwnerSlot.builder().id(owner).build());
     }
 
     private SpeakingSession reconcile(SpeakingOwnerSlot slot) {
@@ -986,11 +1115,21 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
     private SpeakingSession materialize(String owner, SpeakingStartVo intent) {
         return sessions.findById(intent.getSessionId()).orElseGet(() -> {
             try {
-                return sessions.insert(SpeakingSession.builder().id(intent.getSessionId()).ownerId(owner).unfinishedOwner(owner)
-                        .clientRequestId(intent.getClientRequestId()).sourceSessionId(intent.getSourceSessionId())
-                        .sourceEpoch(intent.getSourceEpoch()).snapshot(intent.getSnapshot()).limits(intent.getLimits())
-                        .controllerEpoch(1).createdAt(now()).promptVersion(SpeakingConversation.VERSION).status(SpeakingSessionStatus.INITIALIZING)
-                        .assessmentStatus(SpeakingAssessmentStatus.PENDING).build());
+                return sessions.insert(SpeakingSession.builder()
+                        .id(intent.getSessionId())
+                        .ownerId(owner)
+                        .unfinishedOwner(owner)
+                        .clientRequestId(intent.getClientRequestId())
+                        .sourceSessionId(intent.getSourceSessionId())
+                        .sourceEpoch(intent.getSourceEpoch())
+                        .snapshot(intent.getSnapshot())
+                        .limits(intent.getLimits())
+                        .controllerEpoch(1)
+                        .createdAt(now())
+                        .promptVersion(SpeakingConversation.VERSION)
+                        .status(SpeakingSessionStatus.INITIALIZING)
+                        .assessmentStatus(SpeakingAssessmentStatus.PENDING)
+                        .build());
             } catch (DuplicateKeyException duplicate) {
                 return sessions.findById(intent.getSessionId()).orElseThrow(SpeakingSessionServiceImpl::busy);
             }
@@ -1028,7 +1167,9 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
         }
     }
 
-    private interface Mutation { boolean apply(SpeakingSession session); }
+    private interface Mutation {
+        boolean apply(SpeakingSession session);
+    }
 
     private SpeakingSession changeDeleted(String id, Mutation mutation) {
         for (int attempt = 0; attempt < ATTEMPTS; attempt++) {
@@ -1070,8 +1211,10 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
     private SpeakingTurnVo turn(SpeakingSession session, String turnId) {
         var active = session.getActiveTurn();
         if (active != null && turnId.equals(active.getTurnId())) return active;
-        return turns.findByIdAndSessionId(turnId, session.getId()).map(SpeakingTurn::getValue)
-                .orElseThrow(() -> failure(HttpStatus.NOT_FOUND, "STALE_TURN", "The Speaking turn was not found", false));
+        return turns.findByIdAndSessionId(turnId, session.getId())
+                .map(SpeakingTurn::getValue)
+                .orElseThrow(
+                        () -> failure(HttpStatus.NOT_FOUND, "STALE_TURN", "The Speaking turn was not found", false));
     }
 
     private SpeakingTurnVo activeTurn(SpeakingSession session, String turnId) {
@@ -1081,11 +1224,13 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
     }
 
     private SpeakingTurnVo workTurn(SpeakingSession session, TurnWork work) {
-        if (session.getStatus() == SpeakingSessionStatus.ENDED || session.getStatus() == SpeakingSessionStatus.CLOSING
-                && !session.getClosingCutoff().isAfter(now())) throw staleTurn();
+        if (session.getStatus() == SpeakingSessionStatus.ENDED
+                || session.getStatus() == SpeakingSessionStatus.CLOSING
+                        && !session.getClosingCutoff().isAfter(now())) throw staleTurn();
         var turn = activeTurn(session, work.turnId());
         if (!Objects.equals(turn.getWorkToken(), work.token())
-                || turn.getWorkDeadline() != null && !turn.getWorkDeadline().isAfter(now()) || turn.getStatus().terminal()
+                || turn.getWorkDeadline() != null && !turn.getWorkDeadline().isAfter(now())
+                || turn.getStatus().terminal()
                 || turn.getStatus() == SpeakingTurnStatus.RECEIVING) throw staleTurn();
         return turn;
     }
@@ -1095,9 +1240,12 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
     }
 
     private boolean leaseMatches(SpeakingSession session, Lease lease) {
-        return session.getControllerEpoch() == lease.epoch() && instance.equals(session.getLeaseInstance())
-                && Objects.equals(session.getId(), lease.sessionId()) && Objects.equals(session.getOwnerId(), lease.ownerId())
-                && session.getLeaseId() != null && Objects.equals(session.getLeaseId(), lease.leaseId());
+        return session.getControllerEpoch() == lease.epoch()
+                && instance.equals(session.getLeaseInstance())
+                && Objects.equals(session.getId(), lease.sessionId())
+                && Objects.equals(session.getOwnerId(), lease.ownerId())
+                && session.getLeaseId() != null
+                && Objects.equals(session.getLeaseId(), lease.leaseId());
     }
 
     private static void clearConnection(SpeakingSession session) {
@@ -1124,48 +1272,95 @@ public class SpeakingSessionServiceImpl implements SpeakingSessions, SpeakingRun
     }
 
     private static void validateScope(SpeakingScopeDto scope) {
-        if (scope == null || !scope.valid()) throw failure(HttpStatus.BAD_REQUEST, "INVALID_SCOPE", "Invalid Speaking scope", false);
+        if (scope == null || !scope.valid())
+            throw failure(HttpStatus.BAD_REQUEST, "INVALID_SCOPE", "Invalid Speaking scope", false);
     }
 
     private static PageRequest page(int page, int size) {
         if (page < 0 || size < 1 || size > 100) {
-            throw failure(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Page must be non-negative and size between 1 and 100", false);
+            throw failure(
+                    HttpStatus.BAD_REQUEST,
+                    "INVALID_REQUEST",
+                    "Page must be non-negative and size between 1 and 100",
+                    false);
         }
         return PageRequest.of(page, size, HISTORY_ORDER);
     }
 
-    private Session view(SpeakingSession session) { return SpeakingSessionMapper.session(session, now()); }
+    private Session view(SpeakingSession session) {
+        return SpeakingSessionMapper.session(session, now());
+    }
 
-    private Turn viewTurn(SpeakingTurnVo turn) { return SpeakingSessionMapper.turn(turn, now()); }
+    private Turn viewTurn(SpeakingTurnVo turn) {
+        return SpeakingSessionMapper.turn(turn, now());
+    }
 
-    private Instant now() { return clock.instant(); }
+    private Instant now() {
+        return clock.instant();
+    }
 
-    private static String id() { return UUID.randomUUID().toString(); }
+    private static String id() {
+        return UUID.randomUUID().toString();
+    }
 
     private static String hash(String token) {
         try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));
+            return HexFormat.of()
+                    .formatHex(MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException impossible) {
             throw new IllegalStateException(impossible);
         }
     }
 
     private static boolean secureEquals(String expected, String actual) {
-        return MessageDigest.isEqual(expected.getBytes(StandardCharsets.US_ASCII), actual.getBytes(StandardCharsets.US_ASCII));
+        return MessageDigest.isEqual(
+                expected.getBytes(StandardCharsets.US_ASCII), actual.getBytes(StandardCharsets.US_ASCII));
     }
 
     private static SpeakingException failure(HttpStatus status, String code, String detail, boolean retryable) {
         return new SpeakingException(status, code, detail, retryable);
     }
 
-    private static SpeakingException missing() { return failure(HttpStatus.NOT_FOUND, "SESSION_NOT_FOUND", "Speaking session was not found", false); }
-    private static SpeakingException closing() { return failure(HttpStatus.CONFLICT, "SESSION_CLOSING", "The Speaking session is closing", true); }
-    private static SpeakingException ended() { return failure(HttpStatus.CONFLICT, "SESSION_ENDED", "The Speaking session has ended", false); }
-    private static SpeakingException busy() { return failure(HttpStatus.CONFLICT, "REQUEST_CONFLICT", "Speaking state changed. Retry the request.", true); }
-    private static SpeakingException requestConflict() { return failure(HttpStatus.CONFLICT, "REQUEST_CONFLICT", "The request ID was used for a different operation", false); }
-    private static SpeakingException controllerChanged() { return failure(HttpStatus.CONFLICT, "CONTROLLER_CHANGED", "The Speaking controller has changed", false); }
-    private static SpeakingException invalidTicket() { return failure(HttpStatus.UNAUTHORIZED, "INVALID_TICKET", "The Speaking socket ticket is invalid", true); }
-    private static SpeakingException staleTurn() { return failure(HttpStatus.CONFLICT, "STALE_TURN", "The Speaking turn is no longer available for this command", false); }
-    private static SpeakingException quotaReached() { return failure(HttpStatus.TOO_MANY_REQUESTS, "DAILY_QUOTA_REACHED", "The daily Speaking quota is exhausted", true); }
-    private static SpeakingException noAudio() { return failure(HttpStatus.NOT_FOUND, "MEDIA_UNAVAILABLE", "The Speaking audio is unavailable", false); }
+    private static SpeakingException missing() {
+        return failure(HttpStatus.NOT_FOUND, "SESSION_NOT_FOUND", "Speaking session was not found", false);
+    }
+
+    private static SpeakingException closing() {
+        return failure(HttpStatus.CONFLICT, "SESSION_CLOSING", "The Speaking session is closing", true);
+    }
+
+    private static SpeakingException ended() {
+        return failure(HttpStatus.CONFLICT, "SESSION_ENDED", "The Speaking session has ended", false);
+    }
+
+    private static SpeakingException busy() {
+        return failure(HttpStatus.CONFLICT, "REQUEST_CONFLICT", "Speaking state changed. Retry the request.", true);
+    }
+
+    private static SpeakingException requestConflict() {
+        return failure(
+                HttpStatus.CONFLICT, "REQUEST_CONFLICT", "The request ID was used for a different operation", false);
+    }
+
+    private static SpeakingException controllerChanged() {
+        return failure(HttpStatus.CONFLICT, "CONTROLLER_CHANGED", "The Speaking controller has changed", false);
+    }
+
+    private static SpeakingException invalidTicket() {
+        return failure(HttpStatus.UNAUTHORIZED, "INVALID_TICKET", "The Speaking socket ticket is invalid", true);
+    }
+
+    private static SpeakingException staleTurn() {
+        return failure(
+                HttpStatus.CONFLICT, "STALE_TURN", "The Speaking turn is no longer available for this command", false);
+    }
+
+    private static SpeakingException quotaReached() {
+        return failure(
+                HttpStatus.TOO_MANY_REQUESTS, "DAILY_QUOTA_REACHED", "The daily Speaking quota is exhausted", true);
+    }
+
+    private static SpeakingException noAudio() {
+        return failure(HttpStatus.NOT_FOUND, "MEDIA_UNAVAILABLE", "The Speaking audio is unavailable", false);
+    }
 }

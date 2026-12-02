@@ -18,6 +18,7 @@ import org.springframework.data.mongodb.core.mapping.Field;
 public class GrammarCounter extends BaseDocument {
     @Field("topic_sequence")
     private long topicSequence;
+
     @Field("ordering_revision")
     private long orderingRevision;
 }

@@ -24,11 +24,10 @@ public abstract class AbstractMongoIntegrationTest {
 
     // Replica-set mode is not automatic in Testcontainers 2.x; withReplicaSet() is the
     // prerequisite for real @Transactional behaviour.
-    private static final MongoDBContainer MONGO = new MongoDBContainer(
-            DockerImageName.parse("mongo:8.0.29-noble"))
+    private static final MongoDBContainer MONGO = new MongoDBContainer(DockerImageName.parse("mongo:8.0.29-noble"))
             .withReplicaSet()
-            .withCreateContainerCmdModifier(cmd -> cmd.getHostConfig()
-                    .withUlimits(new Ulimit[]{new Ulimit("nofile", 64000L, 64000L)}));
+            .withCreateContainerCmdModifier(
+                    cmd -> cmd.getHostConfig().withUlimits(new Ulimit[] {new Ulimit("nofile", 64000L, 64000L)}));
 
     static {
         if (DockerClientFactory.instance().isDockerAvailable()) {

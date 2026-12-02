@@ -9,8 +9,8 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,7 +31,8 @@ class QdrantMemoryVectorStoreTest {
         queryCalls = new AtomicInteger();
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/collections/companion_memories", exchange -> {
-            authHeaders.add(java.util.Objects.toString(exchange.getRequestHeaders().getFirst("api-key"), ""));
+            authHeaders.add(
+                    java.util.Objects.toString(exchange.getRequestHeaders().getFirst("api-key"), ""));
             String path = exchange.getRequestURI().getPath();
             if (exchange.getRequestMethod().equals("GET") && path.equals("/collections/companion_memories")) {
                 respond(exchange, 200, "{\"result\":{\"status\":\"green\"}}");
@@ -44,7 +45,10 @@ class QdrantMemoryVectorStoreTest {
                     respond(exchange, 503, "{\"status\":{\"error\":\"temporary\"}}");
                     return;
                 }
-                respond(exchange, 200, "{\"result\":{\"points\":[{\"id\":\"memory-1\",\"score\":0.9,\"payload\":{\"learner_id\":\"learner-a\",\"version\":2}}]}}");
+                respond(
+                        exchange,
+                        200,
+                        "{\"result\":{\"points\":[{\"id\":\"memory-1\",\"score\":0.9,\"payload\":{\"learner_id\":\"learner-a\",\"version\":2}}]}}");
             } else if (path.endsWith("/points/delete")) {
                 respond(exchange, 404, "{\"status\":{\"error\":\"Not found\"}}");
             } else {
@@ -66,14 +70,20 @@ class QdrantMemoryVectorStoreTest {
     void queryUsesOwnerAndRelevantFiltersAndParsesQueryPoints() throws Exception {
         var matches = store.search(List.of(0.1f, 0.2f), "learner-a", 8, Duration.ofSeconds(2));
 
-        assertThat(matches).containsExactly(new fit.iuh.engolearn.companion.service.MemoryVectorStore.VectorMatch("memory-1", "learner-a", 2));
+        assertThat(matches)
+                .containsExactly(new fit.iuh.engolearn.companion.service.MemoryVectorStore.VectorMatch(
+                        "memory-1", "learner-a", 2));
         assertThat(queryCalls.get()).isEqualTo(2);
         assertThat(authHeaders).containsExactly("", "", "", "", "");
         assertThat(indexBodies).hasSize(2);
-        assertThat(mapper.readTree(indexBodies.get(0)).get("field_name").asText()).isEqualTo("learner_id");
-        assertThat(mapper.readTree(indexBodies.get(1)).get("field_name").asText()).isEqualTo("retrieval_mode");
-        assertThat(mapper.readTree(indexBodies.get(0)).get("field_schema").asText()).isEqualTo("keyword");
-        assertThat(mapper.readTree(indexBodies.get(1)).get("field_schema").asText()).isEqualTo("keyword");
+        assertThat(mapper.readTree(indexBodies.get(0)).get("field_name").asText())
+                .isEqualTo("learner_id");
+        assertThat(mapper.readTree(indexBodies.get(1)).get("field_name").asText())
+                .isEqualTo("retrieval_mode");
+        assertThat(mapper.readTree(indexBodies.get(0)).get("field_schema").asText())
+                .isEqualTo("keyword");
+        assertThat(mapper.readTree(indexBodies.get(1)).get("field_schema").asText())
+                .isEqualTo("keyword");
         var body = mapper.readTree(queryBody.get());
         assertThat(body.at("/filter/must/0/key").asText()).isEqualTo("learner_id");
         assertThat(body.at("/filter/must/0/match/value").asText()).isEqualTo("learner-a");
@@ -97,10 +107,13 @@ class QdrantMemoryVectorStoreTest {
         store.delete("memory-1", Duration.ofSeconds(2));
     }
 
-    private static void respond(com.sun.net.httpserver.HttpExchange exchange, int status, String body) throws java.io.IOException {
+    private static void respond(com.sun.net.httpserver.HttpExchange exchange, int status, String body)
+            throws java.io.IOException {
         byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().set("Content-Type", "application/json");
         exchange.sendResponseHeaders(status, bytes.length);
-        try (var output = exchange.getResponseBody()) { output.write(bytes); }
+        try (var output = exchange.getResponseBody()) {
+            output.write(bytes);
+        }
     }
 }

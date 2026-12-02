@@ -19,14 +19,23 @@ public class SubscriptionMessagePublisherImpl implements SubscriptionMessagePubl
     private final SubscriptionMessageRepository messages;
     private final ObjectMapper mapper;
     private final Clock clock;
+
     public void entitlementChanged(EntitlementChangedEvent event) {
         append("ENTITLEMENT_CHANGED", event.entitlement().userId(), event);
     }
+
     public void policyActivated(QuotaPolicyActivatedEvent event) {
         append("QUOTA_POLICY_ACTIVATED", event.activationId(), event);
     }
+
     private void append(String type, String aggregate, Object event) {
-        messages.append(new MessageEnvelopeDto(UUID.randomUUID().toString(), type, 1, aggregate,
-                "quota.subscription", Instant.ofEpochMilli(clock.millis()), mapper.writeValueAsString(event)));
+        messages.append(new MessageEnvelopeDto(
+                UUID.randomUUID().toString(),
+                type,
+                1,
+                aggregate,
+                "quota.subscription",
+                Instant.ofEpochMilli(clock.millis()),
+                mapper.writeValueAsString(event)));
     }
 }

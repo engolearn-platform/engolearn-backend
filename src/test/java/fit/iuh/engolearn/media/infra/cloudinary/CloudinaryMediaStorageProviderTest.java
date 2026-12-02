@@ -1,5 +1,10 @@
 package fit.iuh.engolearn.media.infra.cloudinary;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.Mockito.*;
+
 import com.cloudinary.Cloudinary;
 import com.cloudinary.Uploader;
 import fit.iuh.engolearn.media.contract.enums.MediaAccessPolicy;
@@ -7,20 +12,14 @@ import fit.iuh.engolearn.media.model.enums.MediaDeliveryType;
 import fit.iuh.engolearn.media.model.enums.MediaResourceType;
 import fit.iuh.engolearn.media.utils.MediaFileDescriptor;
 import fit.iuh.engolearn.shared.media.CloudinaryMediaClient;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.net.URI;
 import java.time.Instant;
 import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyMap;
-import static org.mockito.Mockito.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 class CloudinaryMediaStorageProviderTest {
 
@@ -50,14 +49,17 @@ class CloudinaryMediaStorageProviderTest {
                     "version", 123L);
         });
 
-        var result = provider.upload("engolearn/media/test-image",
+        var result = provider.upload(
+                "engolearn/media/test-image",
                 new MediaFileDescriptor("image/png", "png", MediaResourceType.IMAGE),
-                MediaAccessPolicy.PUBLIC, stream);
+                MediaAccessPolicy.PUBLIC,
+                stream);
 
         ArgumentCaptor<Map> options = ArgumentCaptor.forClass(Map.class);
         verify(uploader).uploadLarge(same(stream), options.capture());
         verify(uploader, never()).upload(any(), anyMap());
-        assertThat(options.getValue()).containsEntry("resource_type", "image")
+        assertThat(options.getValue())
+                .containsEntry("resource_type", "image")
                 .containsEntry("type", "upload")
                 .containsEntry("public_id", "engolearn/media/test-image")
                 .containsEntry("filename", "media.png")
@@ -75,18 +77,28 @@ class CloudinaryMediaStorageProviderTest {
         InputStream stream = new ByteArrayInputStream(mp3);
         when(uploader.uploadLarge(any(InputStream.class), anyMap())).thenAnswer(call -> {
             assertThat(((InputStream) call.getArgument(0)).readAllBytes()).isEqualTo(mp3);
-            return Map.of("asset_id", "audio-asset", "public_id", "engolearn/media/test-audio",
-                    "format", "mp3", "version", 456L);
+            return Map.of(
+                    "asset_id",
+                    "audio-asset",
+                    "public_id",
+                    "engolearn/media/test-audio",
+                    "format",
+                    "mp3",
+                    "version",
+                    456L);
         });
 
-        var result = provider.upload("engolearn/media/test-audio",
+        var result = provider.upload(
+                "engolearn/media/test-audio",
                 new MediaFileDescriptor("audio/mpeg", "mp3", MediaResourceType.VIDEO),
-                MediaAccessPolicy.PROTECTED, stream);
+                MediaAccessPolicy.PROTECTED,
+                stream);
 
         ArgumentCaptor<Map> options = ArgumentCaptor.forClass(Map.class);
         verify(uploader).uploadLarge(same(stream), options.capture());
         verify(uploader, never()).upload(any(), anyMap());
-        assertThat(options.getValue()).containsEntry("resource_type", "video")
+        assertThat(options.getValue())
+                .containsEntry("resource_type", "video")
                 .containsEntry("type", "authenticated")
                 .containsEntry("filename", "media.mp3")
                 .containsEntry("format", "mp3")
@@ -95,6 +107,7 @@ class CloudinaryMediaStorageProviderTest {
         assertThat(result.getResourceType()).isEqualTo(MediaResourceType.VIDEO);
         assertThat(result.getVersion()).isEqualTo(456L);
     }
+
     @Test
     @SuppressWarnings({"unchecked", "rawtypes"})
     void protectedWavUploadAndDownloadRequestOriginalBytes() throws Exception {
@@ -102,19 +115,25 @@ class CloudinaryMediaStorageProviderTest {
         String id = "engolearn/media/test-wav";
         when(uploader.uploadLarge(same(stream), anyMap())).thenReturn(Map.of("public_id", id, "format", "wav"));
 
-        var asset = provider.upload(id, new MediaFileDescriptor("audio/wav", "wav", MediaResourceType.VIDEO),
-                MediaAccessPolicy.PROTECTED, stream);
+        var asset = provider.upload(
+                id,
+                new MediaFileDescriptor("audio/wav", "wav", MediaResourceType.VIDEO),
+                MediaAccessPolicy.PROTECTED,
+                stream);
 
         ArgumentCaptor<Map> options = ArgumentCaptor.forClass(Map.class);
         verify(uploader).uploadLarge(same(stream), options.capture());
-        assertThat(options.getValue()).doesNotContainKey("format").containsEntry("resource_type", "video")
-                .containsEntry("type", "authenticated").containsEntry("filename", "media.wav")
+        assertThat(options.getValue())
+                .doesNotContainKey("format")
+                .containsEntry("resource_type", "video")
+                .containsEntry("type", "authenticated")
+                .containsEntry("filename", "media.wav")
                 .containsEntry("overwrite", false);
         assertThat(asset.getFormat()).isEqualTo("wav");
 
         var expires = Instant.parse("2026-11-28T04:00:00Z");
-        var delivery = Map.<String, Object>of("resource_type", "video", "type", "authenticated",
-                "expires_at", expires.getEpochSecond());
+        var delivery = Map.<String, Object>of(
+                "resource_type", "video", "type", "authenticated", "expires_at", expires.getEpochSecond());
         when(cloudinary.privateDownload(id, null, delivery)).thenReturn("https://example.test/original");
         assertThat(provider.privateDownloadUrl(asset, expires)).isEqualTo(URI.create("https://example.test/original"));
 
@@ -128,8 +147,12 @@ class CloudinaryMediaStorageProviderTest {
         var sdk = new Cloudinary(Map.of("cloud_name", "demo", "api_key", "example", "api_secret", "example"));
         var adapter = new CloudinaryMediaStorageProvider(new CloudinaryMediaClient(sdk, true));
         var stored = fit.iuh.engolearn.media.model.vo.MediaStorageMetadataVo.builder()
-                .resourceType(MediaResourceType.VIDEO).deliveryType(MediaDeliveryType.AUTHENTICATED)
-                .format("wav").version(123L).publicId("assessment/clip").build();
+                .resourceType(MediaResourceType.VIDEO)
+                .deliveryType(MediaDeliveryType.AUTHENTICATED)
+                .format("wav")
+                .version(123L)
+                .publicId("assessment/clip")
+                .build();
 
         var url = adapter.wavDownloadUrl(stored, Instant.now().plusSeconds(60));
 
@@ -137,5 +160,4 @@ class CloudinaryMediaStorageProviderTest {
         assertThat(url.getPath()).startsWith("/demo/video/authenticated/s--").endsWith("/v123/assessment/clip.wav");
         assertThat(url.getQuery()).matches("_a=[A-Za-z0-9_-]+");
     }
-
 }

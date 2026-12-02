@@ -1,10 +1,10 @@
 package fit.iuh.engolearn.quota.service.impl;
-import fit.iuh.engolearn.quota.service.QuotaTransactions;
-import lombok.RequiredArgsConstructor;
 
 import com.mongodb.MongoException;
 import fit.iuh.engolearn.quota.contract.exception.QuotaUnavailableException;
+import fit.iuh.engolearn.quota.service.QuotaTransactions;
 import java.util.function.Supplier;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -18,10 +18,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class QuotaTransactionsImpl implements QuotaTransactions {
     private final ObjectProvider<MongoTransactionManager> managers;
 
+    public boolean available() {
+        return managers.getIfAvailable() != null;
+    }
 
-    public boolean available() { return managers.getIfAvailable() != null; }
-
-    public <T> T execute(Supplier<T> action) { return execute(action, () -> null); }
+    public <T> T execute(Supplier<T> action) {
+        return execute(action, () -> null);
+    }
 
     public <T> T event(Supplier<T> action) {
         MongoTransactionManager manager = managers.getIfAvailable();
@@ -42,7 +45,9 @@ public class QuotaTransactionsImpl implements QuotaTransactions {
                     try {
                         T accepted = acceptedLookup.get();
                         if (accepted != null) return accepted;
-                    } catch (RuntimeException lookupFailure) { throw new QuotaUnavailableException(lookupFailure); }
+                    } catch (RuntimeException lookupFailure) {
+                        throw new QuotaUnavailableException(lookupFailure);
+                    }
                     throw new QuotaUnavailableException(failure);
                 }
                 if (!retryable(failure)) throw failure;
@@ -54,16 +59,20 @@ public class QuotaTransactionsImpl implements QuotaTransactions {
 
     private boolean retryable(Throwable failure) {
         for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
-            if (cause instanceof DuplicateKeyException || cause instanceof OptimisticLockingFailureException) return true;
-            if (cause instanceof MongoException mongo && (mongo.hasErrorLabel("TransientTransactionError")
-                    || mongo.getCode() == 112 || mongo.getCode() == 11000)) return true;
+            if (cause instanceof DuplicateKeyException || cause instanceof OptimisticLockingFailureException)
+                return true;
+            if (cause instanceof MongoException mongo
+                    && (mongo.hasErrorLabel("TransientTransactionError")
+                            || mongo.getCode() == 112
+                            || mongo.getCode() == 11000)) return true;
         }
         return false;
     }
 
     private boolean unknownCommit(Throwable failure) {
         for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
-            if (cause instanceof MongoException mongo && mongo.hasErrorLabel("UnknownTransactionCommitResult")) return true;
+            if (cause instanceof MongoException mongo && mongo.hasErrorLabel("UnknownTransactionCommitResult"))
+                return true;
         }
         return false;
     }

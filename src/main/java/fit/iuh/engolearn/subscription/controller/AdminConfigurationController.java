@@ -1,5 +1,7 @@
 package fit.iuh.engolearn.subscription.controller;
 
+import static fit.iuh.engolearn.subscription.controller.SubscriptionHttpValidation.*;
+
 import fit.iuh.engolearn.shared.security.CurrentUserProvider;
 import fit.iuh.engolearn.shared.web.ApiResponse;
 import fit.iuh.engolearn.subscription.dto.request.AdminPublicationRequest;
@@ -8,11 +10,7 @@ import fit.iuh.engolearn.subscription.dto.response.AdminConfigurationResponse.*;
 import fit.iuh.engolearn.subscription.service.AdminConfigurationService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-
-import static fit.iuh.engolearn.subscription.controller.SubscriptionHttpValidation.*;
-
 import org.springframework.web.bind.annotation.*;
-
 
 @RestController
 @lombok.RequiredArgsConstructor
@@ -32,15 +30,18 @@ public class AdminConfigurationController {
     }
 
     @GetMapping("/configurations/{scope}")
-    public ApiResponse<AdminConfigurationResponse> configuration(@PathVariable String scope, HttpServletResponse response) {
+    public ApiResponse<AdminConfigurationResponse> configuration(
+            @PathVariable String scope, HttpServletResponse response) {
         noStore(response);
         return ApiResponse.ok(service.configuration(scope(scope)));
     }
 
     @GetMapping("/configurations/{scope}/versions")
-    public ApiResponse<ConfigurationHistoryResponse> history(@PathVariable String scope, @RequestParam(defaultValue = "20") String limit,
-                                        @RequestParam(required = false) String beforeVersion,
-                                        HttpServletResponse response) {
+    public ApiResponse<ConfigurationHistoryResponse> history(
+            @PathVariable String scope,
+            @RequestParam(defaultValue = "20") String limit,
+            @RequestParam(required = false) String beforeVersion,
+            HttpServletResponse response) {
         noStore(response);
         long count = positive(limit);
         if (count > 50) throw invalidAdmin();
@@ -49,27 +50,30 @@ public class AdminConfigurationController {
     }
 
     @GetMapping("/configurations/{scope}/versions/{version}")
-    public ApiResponse<ConfigurationVersionResponse> detail(@PathVariable String scope, @PathVariable String version,
-                                       HttpServletResponse response) {
+    public ApiResponse<ConfigurationVersionResponse> detail(
+            @PathVariable String scope, @PathVariable String version, HttpServletResponse response) {
         noStore(response);
         return ApiResponse.ok(service.detail(scope(scope), positive(version)));
     }
 
     @PostMapping("/configurations/{scope}/preview")
-    public ApiResponse<ConfigurationPreviewResponse> preview(@PathVariable String scope, @Valid @RequestBody AdminPublicationRequest body,
-                                        HttpServletResponse response) {
+    public ApiResponse<ConfigurationPreviewResponse> preview(
+            @PathVariable String scope,
+            @Valid @RequestBody AdminPublicationRequest body,
+            HttpServletResponse response) {
         noStore(response);
         return ApiResponse.ok(service.preview(scope(scope), body));
     }
 
     @PostMapping("/configurations/{scope}/publications")
-    public ApiResponse<PublicationResultResponse> publish(@PathVariable String scope,
-                                                  @RequestHeader(value = "Idempotency-Key", required = false) String key,
-                                                  @Valid @RequestBody AdminPublicationRequest body, HttpServletResponse response) {
+    public ApiResponse<PublicationResultResponse> publish(
+            @PathVariable String scope,
+            @RequestHeader(value = "Idempotency-Key", required = false) String key,
+            @Valid @RequestBody AdminPublicationRequest body,
+            HttpServletResponse response) {
         noStore(response);
         String normalizedKey = adminKey(key);
-        var result =
-                service.publish(users.requireCurrentUserId(), normalizedKey, scope(scope), body);
+        var result = service.publish(users.requireCurrentUserId(), normalizedKey, scope(scope), body);
         response.setStatus(result.created() ? 201 : 200);
         return ApiResponse.ok(result.result());
     }

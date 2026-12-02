@@ -7,5 +7,6 @@ public interface MediaStorage {
     record StoredAudio(String publicId, String format) {}
 
     StoredAudio uploadPrivateAudio(String publicId, String format, byte[] bytes);
+
     URI privateAudioUrl(String publicId, String format, Duration lifetime);
 }

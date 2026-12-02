@@ -1,21 +1,5 @@
 package fit.iuh.engolearn.topic.controller;
 
-import fit.iuh.engolearn.shared.enums.CefrLevel;
-import fit.iuh.engolearn.topic.dto.response.TopicDetailResponse;
-import fit.iuh.engolearn.topic.dto.response.TopicItemSummaryResponse;
-import fit.iuh.engolearn.topic.dto.response.TopicPageResponse;
-import fit.iuh.engolearn.topic.dto.response.TopicSummaryResponse;
-import fit.iuh.engolearn.topic.exception.InvalidBrowseRequestException;
-import fit.iuh.engolearn.topic.exception.TopicNotFoundException;
-import fit.iuh.engolearn.topic.service.TopicLearnerCatalogService;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.web.servlet.MockMvc;
-
-import java.util.List;
-
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
@@ -25,6 +9,21 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import fit.iuh.engolearn.shared.enums.CefrLevel;
+import fit.iuh.engolearn.topic.dto.response.TopicDetailResponse;
+import fit.iuh.engolearn.topic.dto.response.TopicItemSummaryResponse;
+import fit.iuh.engolearn.topic.dto.response.TopicPageResponse;
+import fit.iuh.engolearn.topic.dto.response.TopicSummaryResponse;
+import fit.iuh.engolearn.topic.exception.InvalidBrowseRequestException;
+import fit.iuh.engolearn.topic.exception.TopicNotFoundException;
+import fit.iuh.engolearn.topic.service.TopicLearnerCatalogService;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
 
 /**
  * Web-layer tests of the topic browse endpoints with a mocked service.
@@ -38,9 +37,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @org.springframework.context.annotation.Import(fit.iuh.engolearn.config.SecurityConfig.class)
 class TopicBrowseControllerTest {
 
-    @MockitoBean private fit.iuh.engolearn.shared.security.impl.JwtTokenService tokens;
-    @MockitoBean private fit.iuh.engolearn.user.repository.UserRepository users;
-    @MockitoBean private fit.iuh.engolearn.user.repository.RefreshSessionRepository sessions;
+    @MockitoBean
+    private fit.iuh.engolearn.shared.security.impl.JwtTokenService tokens;
+
+    @MockitoBean
+    private fit.iuh.engolearn.user.repository.UserRepository users;
+
+    @MockitoBean
+    private fit.iuh.engolearn.user.repository.RefreshSessionRepository sessions;
 
     @Autowired
     private MockMvc mockMvc;
@@ -52,11 +56,12 @@ class TopicBrowseControllerTest {
 
     @Test
     void listReturnsTheCardNumbersAndNeverExposesTheTopicDescription() throws Exception {
-        when(topicBrowseService.discover(org.mockito.ArgumentMatchers.isNull(), any())).thenReturn(TopicPageResponse.builder()
-                .items(List.of(summary("t1")))
-                .nextCursor(null)
-                .hasMore(false)
-                .build());
+        when(topicBrowseService.discover(org.mockito.ArgumentMatchers.isNull(), any()))
+                .thenReturn(TopicPageResponse.builder()
+                        .items(List.of(summary("t1")))
+                        .nextCursor(null)
+                        .hasMore(false)
+                        .build());
 
         mockMvc.perform(get("/api/v1/topics")
                         .param("level", "A1")
@@ -76,11 +81,12 @@ class TopicBrowseControllerTest {
 
     @Test
     void listExposesTheNextCursorOnlyWhileMoreTopicsRemain() throws Exception {
-        when(topicBrowseService.discover(org.mockito.ArgumentMatchers.isNull(), any())).thenReturn(TopicPageResponse.builder()
-                .items(List.of(summary("t1")))
-                .nextCursor("opaque-next-cursor")
-                .hasMore(true)
-                .build());
+        when(topicBrowseService.discover(org.mockito.ArgumentMatchers.isNull(), any()))
+                .thenReturn(TopicPageResponse.builder()
+                        .items(List.of(summary("t1")))
+                        .nextCursor("opaque-next-cursor")
+                        .hasMore(true)
+                        .build());
 
         mockMvc.perform(get("/api/v1/topics").param("limit", "1"))
                 .andExpect(status().isOk())
@@ -90,11 +96,12 @@ class TopicBrowseControllerTest {
 
     @Test
     void listEndsWithoutACursorWhenThereIsNoFurtherPage() throws Exception {
-        when(topicBrowseService.discover(org.mockito.ArgumentMatchers.isNull(), any())).thenReturn(TopicPageResponse.builder()
-                .items(List.of(summary("t1")))
-                .nextCursor(null)
-                .hasMore(false)
-                .build());
+        when(topicBrowseService.discover(org.mockito.ArgumentMatchers.isNull(), any()))
+                .thenReturn(TopicPageResponse.builder()
+                        .items(List.of(summary("t1")))
+                        .nextCursor(null)
+                        .hasMore(false)
+                        .build());
 
         mockMvc.perform(get("/api/v1/topics"))
                 .andExpect(status().isOk())
@@ -106,17 +113,16 @@ class TopicBrowseControllerTest {
 
     @Test
     void detailReturnsTheItemsInTheOrderTheServiceReturnedThem() throws Exception {
-        when(topicBrowseService.detail(org.mockito.ArgumentMatchers.isNull(), any())).thenReturn(TopicDetailResponse.builder()
-                .topicId("t1")
-                .titleEn("At the airport")
-                .titleVi("O san bay")
-                .cefrLevel(CefrLevel.A2)
-                .description("Airport situations")
-                .items(List.of(
-                        item("i3", "Check-in", 20),
-                        item("i1", "Boarding", 10),
-                        item("i2", "Arrival", 5)))
-                .build());
+        when(topicBrowseService.detail(org.mockito.ArgumentMatchers.isNull(), any()))
+                .thenReturn(TopicDetailResponse.builder()
+                        .topicId("t1")
+                        .titleEn("At the airport")
+                        .titleVi("O san bay")
+                        .cefrLevel(CefrLevel.A2)
+                        .description("Airport situations")
+                        .items(List.of(
+                                item("i3", "Check-in", 20), item("i1", "Boarding", 10), item("i2", "Arrival", 5)))
+                        .build());
 
         mockMvc.perform(get("/api/v1/topics/t1"))
                 .andExpect(status().isOk())
@@ -177,19 +183,21 @@ class TopicBrowseControllerTest {
 
     @Test
     void thePayloadUsesCamelCaseFieldNames() throws Exception {
-        when(topicBrowseService.discover(org.mockito.ArgumentMatchers.isNull(), any())).thenReturn(TopicPageResponse.builder()
-                .items(List.of(summary("t1")))
-                .nextCursor("c")
-                .hasMore(true)
-                .build());
-        when(topicBrowseService.detail(org.mockito.ArgumentMatchers.isNull(), any())).thenReturn(TopicDetailResponse.builder()
-                .topicId("t1")
-                .titleEn("At the airport")
-                .titleVi("O san bay")
-                .cefrLevel(CefrLevel.A1)
-                .description("Airport situations")
-                .items(List.of(item("i1", "Boarding", 10)))
-                .build());
+        when(topicBrowseService.discover(org.mockito.ArgumentMatchers.isNull(), any()))
+                .thenReturn(TopicPageResponse.builder()
+                        .items(List.of(summary("t1")))
+                        .nextCursor("c")
+                        .hasMore(true)
+                        .build());
+        when(topicBrowseService.detail(org.mockito.ArgumentMatchers.isNull(), any()))
+                .thenReturn(TopicDetailResponse.builder()
+                        .topicId("t1")
+                        .titleEn("At the airport")
+                        .titleVi("O san bay")
+                        .cefrLevel(CefrLevel.A1)
+                        .description("Airport situations")
+                        .items(List.of(item("i1", "Boarding", 10)))
+                        .build());
 
         mockMvc.perform(get("/api/v1/topics"))
                 .andExpect(status().isOk())

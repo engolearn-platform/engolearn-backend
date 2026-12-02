@@ -19,15 +19,13 @@ import fit.iuh.engolearn.topic.model.vo.QuickCheckVo;
 import fit.iuh.engolearn.topic.model.vo.TopicContextVo;
 import fit.iuh.engolearn.topic.model.vo.WordSampleVo;
 import fit.iuh.engolearn.topic.model.vo.WordSnapshotVo;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 public final class TopicItemMapper {
 
-    private TopicItemMapper() {
-    }
+    private TopicItemMapper() {}
 
     public static TopicItemContentResponse toContentResponse(String topicItemId, TopicItemVersion version) {
         return TopicItemContentResponse.builder()
@@ -37,10 +35,18 @@ public final class TopicItemMapper {
                 .title(version.getTitle())
                 .description(version.getDescription())
                 .context(toContextResponse(version.getContext()))
-                .vocabularies(version.getVocabularies() == null ? null
-                        : version.getVocabularies().stream().map(TopicItemMapper::toVocabularyResponse).toList())
-                .expressions(version.getExpressions() == null ? null
-                        : version.getExpressions().stream().map(TopicItemMapper::toExpressionBlockResponse).toList())
+                .vocabularies(
+                        version.getVocabularies() == null
+                                ? null
+                                : version.getVocabularies().stream()
+                                        .map(TopicItemMapper::toVocabularyResponse)
+                                        .toList())
+                .expressions(
+                        version.getExpressions() == null
+                                ? null
+                                : version.getExpressions().stream()
+                                        .map(TopicItemMapper::toExpressionBlockResponse)
+                                        .toList())
                 .build();
     }
 
@@ -50,7 +56,9 @@ public final class TopicItemMapper {
         }
         List<TopicDialogueTurnResponse> dialogue = null;
         if (context.getDialogue() != null) {
-            dialogue = context.getDialogue().stream().map(TopicItemMapper::toDialogueTurnResponse).toList();
+            dialogue = context.getDialogue().stream()
+                    .map(TopicItemMapper::toDialogueTurnResponse)
+                    .toList();
         }
         return TopicContextResponse.builder()
                 .scenarioDescription(context.getScenarioDescription())
@@ -74,7 +82,9 @@ public final class TopicItemMapper {
         WordSnapshotVo snapshot = word.getSnapshot();
         List<TopicWordExampleResponse> examples = null;
         if (word.getSamples() != null) {
-            examples = word.getSamples().stream().map(TopicItemMapper::toWordExampleResponse).toList();
+            examples = word.getSamples().stream()
+                    .map(TopicItemMapper::toWordExampleResponse)
+                    .toList();
         }
         return TopicVocabularyResponse.builder()
                 .vocabId(word.getVocabId())
@@ -131,7 +141,9 @@ public final class TopicItemMapper {
     public static TopicExpressionBlockResponse toExpressionBlockResponse(ExpressionBlockVo block) {
         List<TopicExpressionPurposeResponse> purposes = null;
         if (block.getPurposes() != null) {
-            purposes = block.getPurposes().stream().map(TopicItemMapper::toExpressionPurposeResponse).toList();
+            purposes = block.getPurposes().stream()
+                    .map(TopicItemMapper::toExpressionPurposeResponse)
+                    .toList();
         }
         return TopicExpressionBlockResponse.builder()
                 .purposes(purposes)
@@ -142,7 +154,9 @@ public final class TopicItemMapper {
     public static TopicExpressionPurposeResponse toExpressionPurposeResponse(ExpressionPurposeVo purpose) {
         List<TopicExpressionExampleResponse> examples = null;
         if (purpose.getExamples() != null) {
-            examples = purpose.getExamples().stream().map(TopicItemMapper::toExpressionExampleResponse).toList();
+            examples = purpose.getExamples().stream()
+                    .map(TopicItemMapper::toExpressionExampleResponse)
+                    .toList();
         }
         return TopicExpressionPurposeResponse.builder()
                 .purposeEn(purpose.getPurposeEn())

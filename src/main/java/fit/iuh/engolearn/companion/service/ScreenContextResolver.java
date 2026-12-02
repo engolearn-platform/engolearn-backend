@@ -6,6 +6,8 @@ import java.util.Optional;
 
 public interface ScreenContextResolver<T> {
     ScreenContextType supportedType();
+
     boolean accepts(ScreenContextReferenceRequest reference);
+
     Optional<T> resolve(String learnerId, ScreenContextReferenceRequest reference);
 }

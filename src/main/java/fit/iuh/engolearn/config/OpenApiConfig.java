@@ -17,14 +17,19 @@ public class OpenApiConfig {
     @Bean
     public OpenAPI engolearnOpenApi() {
         return new OpenAPI()
-                .info(new Info().title("EngoLearn API").version("v1")
+                .info(new Info()
+                        .title("EngoLearn API")
+                        .version("v1")
                         .description("REST API documentation. Sign in using POST /api/v1/auth/login; "
                                 + "the browser automatically sends the HttpOnly ACCESS_TOKEN cookie "
                                 + "on subsequent same-origin API requests. Existing role and ownership rules apply."))
-                .components(new Components().addSecuritySchemes("accessCookie", new SecurityScheme()
-                        .type(SecurityScheme.Type.APIKEY)
-                        .in(SecurityScheme.In.COOKIE)
-                        .name("ACCESS_TOKEN")));
+                .components(new Components()
+                        .addSecuritySchemes(
+                                "accessCookie",
+                                new SecurityScheme()
+                                        .type(SecurityScheme.Type.APIKEY)
+                                        .in(SecurityScheme.In.COOKIE)
+                                        .name("ACCESS_TOKEN")));
     }
 
     @Bean

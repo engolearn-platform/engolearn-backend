@@ -1,8 +1,7 @@
 package fit.iuh.engolearn.learningpath.model.vo;
 
-import fit.iuh.engolearn.shared.EmbeddedDocument;
-
 import fit.iuh.engolearn.learningpath.model.enums.LearningPathComparisonType;
+import fit.iuh.engolearn.shared.EmbeddedDocument;
 import lombok.Setter;
 import org.springframework.data.mongodb.core.mapping.Field;
 

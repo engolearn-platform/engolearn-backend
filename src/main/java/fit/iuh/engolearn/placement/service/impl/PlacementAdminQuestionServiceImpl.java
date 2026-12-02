@@ -34,8 +34,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Service;
 
 @Service
 @PreAuthorize("hasRole('ADMIN')")
@@ -50,9 +50,13 @@ public class PlacementAdminQuestionServiceImpl implements PlacementAdminQuestion
 
     @Override
     public PageResponse search(String search, String skill, String level, String status, int page, int size) {
-        var result = questions.findAdminPage(clean(search), parseFilter(skill, "skill", PlacementSkill.class),
+        var result = questions.findAdminPage(
+                clean(search),
+                parseFilter(skill, "skill", PlacementSkill.class),
                 parseFilter(level, "level", PlacementLevel.class),
-                parseFilter(status, "status", PlacementQuestionStatus.class), page, size);
+                parseFilter(status, "status", PlacementQuestionStatus.class),
+                page,
+                size);
         return new PageResponse(result.items().stream().map(this::response).toList(), result.total(), page, size);
     }
 
@@ -121,7 +125,8 @@ public class PlacementAdminQuestionServiceImpl implements PlacementAdminQuestion
             });
         } catch (DuplicateKeyException conflict) {
             // A commit with an unknown result may be retried after these exact IDs were inserted.
-            List<String> createdIds = drafts.stream().map(PlacementQuestion::getId).toList();
+            List<String> createdIds =
+                    drafts.stream().map(PlacementQuestion::getId).toList();
             if (questions.findAllById(createdIds).size() == drafts.size()) {
                 return new ImportResponse(drafts.size());
             }
@@ -135,25 +140,36 @@ public class PlacementAdminQuestionServiceImpl implements PlacementAdminQuestion
     }
 
     private PlacementQuestion load(String id) {
-        return questions.findById(id).orElseThrow(() -> new PlacementRequestException(HttpStatus.NOT_FOUND,
-                "PLACEMENT_QUESTION_NOT_FOUND", "The Placement question was not found."));
+        return questions
+                .findById(id)
+                .orElseThrow(() -> new PlacementRequestException(
+                        HttpStatus.NOT_FOUND, "PLACEMENT_QUESTION_NOT_FOUND", "The Placement question was not found."));
     }
 
     private PlacementQuestion draft(PlacementAdminQuestionRequest request) {
-        PlacementQuestion question = PlacementQuestion.builder().id(UUID.randomUUID().toString())
-                .skill(request.skill()).status(PlacementQuestionStatus.DRAFT).build();
+        PlacementQuestion question = PlacementQuestion.builder()
+                .id(UUID.randomUUID().toString())
+                .skill(request.skill())
+                .status(PlacementQuestionStatus.DRAFT)
+                .build();
         applyContent(question, request);
         return question;
     }
 
     private void applyContent(PlacementQuestion question, PlacementAdminQuestionRequest request) {
-        if (request.skill() != question.getSkill()) throw invalid("skill", "The question skill is fixed after creation.");
+        if (request.skill() != question.getSkill())
+            throw invalid("skill", "The question skill is fixed after creation.");
         question.setCode(clean(request.code()));
         question.setLevel(request.level());
         question.setPrompt(clean(request.prompt()));
         question.setPassage(clean(request.passage()));
-        question.setOptions(request.options() == null ? List.of() : request.options().stream()
-                .filter(Objects::nonNull).map(this::toOption).toList());
+        question.setOptions(
+                request.options() == null
+                        ? List.of()
+                        : request.options().stream()
+                                .filter(Objects::nonNull)
+                                .map(this::toOption)
+                                .toList());
         question.setCorrectOptionId(clean(request.correctOptionId()));
         question.setExplanation(clean(request.explanation()));
         question.setTranscript(clean(request.transcript()));
@@ -184,7 +200,8 @@ public class PlacementAdminQuestionServiceImpl implements PlacementAdminQuestion
     private void validateContent(PlacementQuestion question) {
         Map<String, String> errors = new LinkedHashMap<>();
         if (!QUESTION_CODE.matcher(clean(question.getCode())).matches()) {
-            errors.put("code", "Use up to 80 letters, numbers, hyphens or underscores, starting with a letter or number.");
+            errors.put(
+                    "code", "Use up to 80 letters, numbers, hyphens or underscores, starting with a letter or number.");
         }
         if (question.getSkill() == null) errors.put("skill", "Choose READING or LISTENING.");
         if (question.getLevel() == null) errors.put("level", "Choose a level from A1 to B2.");
@@ -196,8 +213,11 @@ public class PlacementAdminQuestionServiceImpl implements PlacementAdminQuestion
             errors.put("options", "Enter four choices labeled A through D.");
         } else {
             for (PlacementQuestionOptionVo option : question.getOptions()) {
-                if (option == null || clean(option.getId()).isEmpty() || clean(option.getText()).isEmpty()
-                        || !ids.add(option.getId()) || !labels.add(option.getLabel())) {
+                if (option == null
+                        || clean(option.getId()).isEmpty()
+                        || clean(option.getText()).isEmpty()
+                        || !ids.add(option.getId())
+                        || !labels.add(option.getLabel())) {
                     errors.put("options", "Each choice needs a unique ID, a unique label and text.");
                 }
             }
@@ -210,7 +230,8 @@ public class PlacementAdminQuestionServiceImpl implements PlacementAdminQuestion
     }
 
     private void activate(PlacementQuestion question) {
-        if (question.getSkill() == PlacementSkill.READING && clean(question.getPassage()).isEmpty()) {
+        if (question.getSkill() == PlacementSkill.READING
+                && clean(question.getPassage()).isEmpty()) {
             throw invalid("passage", "A Reading question needs a passage.");
         }
         if (question.getSkill() == PlacementSkill.LISTENING) {
@@ -223,13 +244,28 @@ public class PlacementAdminQuestionServiceImpl implements PlacementAdminQuestion
 
     private PlacementAdminQuestionResponse response(PlacementQuestion question) {
         String audioUrl = media.resolve(question);
-        List<OptionResponse> options = question.getOptions() == null ? List.of() : question.getOptions().stream()
-                .filter(Objects::nonNull).map(option -> new OptionResponse(clean(option.getId()), clean(option.getLabel()),
-                        clean(option.getText()))).toList();
-        return new PlacementAdminQuestionResponse(question.getId(), clean(question.getCode()), question.getSkill(),
-                question.getLevel(), clean(question.getPrompt()), clean(question.getPassage()), options,
-                clean(question.getCorrectOptionId()), clean(question.getExplanation()), clean(question.getTranscript()),
-                clean(audioUrl), question.getStatus(), question.getRevision(), audioUrl != null);
+        List<OptionResponse> options = question.getOptions() == null
+                ? List.of()
+                : question.getOptions().stream()
+                        .filter(Objects::nonNull)
+                        .map(option -> new OptionResponse(
+                                clean(option.getId()), clean(option.getLabel()), clean(option.getText())))
+                        .toList();
+        return new PlacementAdminQuestionResponse(
+                question.getId(),
+                clean(question.getCode()),
+                question.getSkill(),
+                question.getLevel(),
+                clean(question.getPrompt()),
+                clean(question.getPassage()),
+                options,
+                clean(question.getCorrectOptionId()),
+                clean(question.getExplanation()),
+                clean(question.getTranscript()),
+                clean(audioUrl),
+                question.getStatus(),
+                question.getRevision(),
+                audioUrl != null);
     }
 
     private long requireRevision(PlacementQuestion question, Long revision) {
@@ -239,12 +275,16 @@ public class PlacementAdminQuestionServiceImpl implements PlacementAdminQuestion
     }
 
     private PlacementRequestException staleRevision() {
-        return new PlacementRequestException(HttpStatus.CONFLICT, "PLACEMENT_QUESTION_REVISION_CONFLICT",
+        return new PlacementRequestException(
+                HttpStatus.CONFLICT,
+                "PLACEMENT_QUESTION_REVISION_CONFLICT",
                 "This question has changed. Reload it before saving.");
     }
 
     private PlacementRequestException duplicateCode() {
-        return new PlacementRequestException(HttpStatus.CONFLICT, "PLACEMENT_QUESTION_DUPLICATE_CODE",
+        return new PlacementRequestException(
+                HttpStatus.CONFLICT,
+                "PLACEMENT_QUESTION_DUPLICATE_CODE",
                 "A Placement question with this code already exists.");
     }
 

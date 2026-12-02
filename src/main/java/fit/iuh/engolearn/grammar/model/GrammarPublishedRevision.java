@@ -19,10 +19,13 @@ import org.springframework.data.mongodb.core.mapping.Field;
 public class GrammarPublishedRevision extends BaseDocument {
     @Field("topic_id")
     private String topicId;
+
     @Field("lesson_id")
     private String lessonId;
+
     @Field("content_version")
     private int contentVersion;
+
     @Field("content")
     private GrammarLessonContentVo content;
 }

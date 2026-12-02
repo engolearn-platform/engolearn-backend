@@ -1,20 +1,19 @@
 package fit.iuh.engolearn.config;
 
-import fit.iuh.engolearn.config.MongoCollectionInspector.Issue;
-import fit.iuh.engolearn.config.MongoCollectionInspector.Kind;
-import org.junit.jupiter.api.Test;
-import org.springframework.data.mongodb.core.MongoTemplate;
-import org.springframework.data.mongodb.core.convert.MongoCustomConversions;
-import org.springframework.data.mongodb.core.mapping.MongoMappingContext;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+
+import fit.iuh.engolearn.config.MongoCollectionInspector.Issue;
+import fit.iuh.engolearn.config.MongoCollectionInspector.Kind;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.convert.MongoCustomConversions;
+import org.springframework.data.mongodb.core.mapping.MongoMappingContext;
 
 class MongoCollectionBootstrapTest {
 

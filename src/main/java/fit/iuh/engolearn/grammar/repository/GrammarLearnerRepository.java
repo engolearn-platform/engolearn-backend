@@ -5,7 +5,6 @@ import fit.iuh.engolearn.grammar.model.GrammarLevelUnlock;
 import fit.iuh.engolearn.grammar.model.GrammarPracticeSession;
 import fit.iuh.engolearn.grammar.model.GrammarPublishedRevision;
 import fit.iuh.engolearn.grammar.model.GrammarTopic;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;

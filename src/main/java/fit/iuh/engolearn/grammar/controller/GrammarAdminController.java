@@ -1,13 +1,13 @@
 package fit.iuh.engolearn.grammar.controller;
 
-import fit.iuh.engolearn.grammar.dto.response.GrammarChecklistResponse;
 import fit.iuh.engolearn.grammar.dto.request.CreateGrammarLessonRequest;
-import fit.iuh.engolearn.grammar.dto.response.GrammarManagementLessonResponse;
 import fit.iuh.engolearn.grammar.dto.request.GrammarLessonRequest;
-import fit.iuh.engolearn.grammar.dto.response.GrammarManagementTopicResponse;
 import fit.iuh.engolearn.grammar.dto.request.GrammarTopicRequest;
-import fit.iuh.engolearn.grammar.dto.response.GrammarTopicPageResponse;
 import fit.iuh.engolearn.grammar.dto.request.GrammarVersionRequest;
+import fit.iuh.engolearn.grammar.dto.response.GrammarChecklistResponse;
+import fit.iuh.engolearn.grammar.dto.response.GrammarManagementLessonResponse;
+import fit.iuh.engolearn.grammar.dto.response.GrammarManagementTopicResponse;
+import fit.iuh.engolearn.grammar.dto.response.GrammarTopicPageResponse;
 import fit.iuh.engolearn.grammar.service.GrammarAdminService;
 import fit.iuh.engolearn.shared.web.ApiResponse;
 import jakarta.servlet.http.HttpServletResponse;
@@ -43,7 +43,8 @@ public class GrammarAdminController {
     private final GrammarAdminService service;
 
     @GetMapping
-    public ApiResponse<GrammarTopicPageResponse> list(@RequestParam(required = false) @Size(max = 160) String search,
+    public ApiResponse<GrammarTopicPageResponse> list(
+            @RequestParam(required = false) @Size(max = 160) String search,
             @RequestParam(required = false) @Pattern(regexp = "A1|A2|B1|B2") String level,
             @RequestParam(required = false) @Pattern(regexp = "DRAFT|IN_PROGRESS|PUBLISHED|ARCHIVED") String status,
             @RequestParam(defaultValue = "0") @PositiveOrZero int page,
@@ -63,7 +64,8 @@ public class GrammarAdminController {
     }
 
     @PutMapping("/{id}")
-    public ApiResponse<GrammarManagementTopicResponse> updateTopic(@PathVariable String id, @Valid @RequestBody GrammarTopicRequest input) {
+    public ApiResponse<GrammarManagementTopicResponse> updateTopic(
+            @PathVariable String id, @Valid @RequestBody GrammarTopicRequest input) {
         return ApiResponse.ok(service.updateTopic(id, input));
     }
 
@@ -80,65 +82,72 @@ public class GrammarAdminController {
     }
 
     @PostMapping("/{id}/publish")
-    public ApiResponse<GrammarManagementTopicResponse> publishTopic(@PathVariable String id, @Valid @RequestBody GrammarVersionRequest input) {
+    public ApiResponse<GrammarManagementTopicResponse> publishTopic(
+            @PathVariable String id, @Valid @RequestBody GrammarVersionRequest input) {
         return ApiResponse.ok(service.publishTopic(id, input.version()));
     }
 
     @PostMapping("/{id}/archive")
-    public ApiResponse<GrammarManagementTopicResponse> archiveTopic(@PathVariable String id, @Valid @RequestBody GrammarVersionRequest input) {
+    public ApiResponse<GrammarManagementTopicResponse> archiveTopic(
+            @PathVariable String id, @Valid @RequestBody GrammarVersionRequest input) {
         return ApiResponse.ok(service.archiveTopic(id, input.version()));
     }
 
     @PostMapping("/{id}/restore")
-    public ApiResponse<GrammarManagementTopicResponse> restoreTopic(@PathVariable String id, @Valid @RequestBody GrammarVersionRequest input) {
+    public ApiResponse<GrammarManagementTopicResponse> restoreTopic(
+            @PathVariable String id, @Valid @RequestBody GrammarVersionRequest input) {
         return ApiResponse.ok(service.restoreTopic(id, input.version()));
     }
 
     @PostMapping(LESSONS)
     @ResponseStatus(HttpStatus.CREATED)
-    public ApiResponse<GrammarManagementLessonResponse> createLesson(@PathVariable String id, @Valid @RequestBody CreateGrammarLessonRequest input) {
+    public ApiResponse<GrammarManagementLessonResponse> createLesson(
+            @PathVariable String id, @Valid @RequestBody CreateGrammarLessonRequest input) {
         return ApiResponse.ok(service.createLesson(id, input));
     }
 
     @GetMapping({LESSON, LESSON + "/preview"})
-    public ApiResponse<GrammarManagementLessonResponse> getLesson(@PathVariable String id, @PathVariable String lessonId) {
+    public ApiResponse<GrammarManagementLessonResponse> getLesson(
+            @PathVariable String id, @PathVariable String lessonId) {
         return ApiResponse.ok(service.getLesson(id, lessonId));
     }
 
     @PutMapping(LESSON)
-    public ApiResponse<GrammarManagementLessonResponse> updateLesson(@PathVariable String id, @PathVariable String lessonId,
-            @Valid @RequestBody GrammarLessonRequest input) {
+    public ApiResponse<GrammarManagementLessonResponse> updateLesson(
+            @PathVariable String id, @PathVariable String lessonId, @Valid @RequestBody GrammarLessonRequest input) {
         return ApiResponse.ok(service.updateLesson(id, lessonId, input));
     }
 
     @DeleteMapping(LESSON)
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public ApiResponse<Void> deleteLesson(@PathVariable String id, @PathVariable String lessonId,
-            @RequestParam @PositiveOrZero long version) {
+    public ApiResponse<Void> deleteLesson(
+            @PathVariable String id, @PathVariable String lessonId, @RequestParam @PositiveOrZero long version) {
         service.deleteLesson(id, lessonId, version);
         return null;
     }
 
     @GetMapping(LESSON + "/checklist")
-    public ApiResponse<GrammarChecklistResponse> lessonChecklist(@PathVariable String id, @PathVariable String lessonId) {
+    public ApiResponse<GrammarChecklistResponse> lessonChecklist(
+            @PathVariable String id, @PathVariable String lessonId) {
         return ApiResponse.ok(service.lessonChecklist(id, lessonId));
     }
 
     @PostMapping(LESSON + "/ready")
-    public ApiResponse<GrammarManagementLessonResponse> readyLesson(@PathVariable String id, @PathVariable String lessonId,
-            @Valid @RequestBody GrammarVersionRequest input) {
-        return ApiResponse.ok(service.readyLesson(id, lessonId, input.version(), Boolean.TRUE.equals(input.confirmPublish())));
+    public ApiResponse<GrammarManagementLessonResponse> readyLesson(
+            @PathVariable String id, @PathVariable String lessonId, @Valid @RequestBody GrammarVersionRequest input) {
+        return ApiResponse.ok(
+                service.readyLesson(id, lessonId, input.version(), Boolean.TRUE.equals(input.confirmPublish())));
     }
 
     @PostMapping(LESSON + "/apply")
-    public ApiResponse<GrammarManagementLessonResponse> applyLesson(@PathVariable String id, @PathVariable String lessonId,
-            @Valid @RequestBody GrammarVersionRequest input) {
+    public ApiResponse<GrammarManagementLessonResponse> applyLesson(
+            @PathVariable String id, @PathVariable String lessonId, @Valid @RequestBody GrammarVersionRequest input) {
         return ApiResponse.ok(service.applyLesson(id, lessonId, input.version()));
     }
 
     @PostMapping(LESSON + "/discard-draft")
-    public ApiResponse<GrammarManagementLessonResponse> discardLessonDraft(@PathVariable String id, @PathVariable String lessonId,
-            @Valid @RequestBody GrammarVersionRequest input) {
+    public ApiResponse<GrammarManagementLessonResponse> discardLessonDraft(
+            @PathVariable String id, @PathVariable String lessonId, @Valid @RequestBody GrammarVersionRequest input) {
         return ApiResponse.ok(service.discardLessonDraft(id, lessonId, input.version()));
     }
 

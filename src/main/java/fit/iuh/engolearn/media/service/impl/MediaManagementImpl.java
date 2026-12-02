@@ -13,13 +13,12 @@ import fit.iuh.engolearn.media.model.vo.MediaStorageMetadataVo;
 import fit.iuh.engolearn.media.repository.MediaAssetRepository;
 import fit.iuh.engolearn.media.utils.MediaStorageProvider;
 import fit.iuh.engolearn.shared.security.CurrentUserProvider;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 
 @Service
 @Slf4j
@@ -41,15 +40,17 @@ public class MediaManagementImpl implements MediaManagement {
             @Value("${engolearn.media.max-image-upload-size-bytes:10000000}") long maxImageUploadSizeBytes,
             @Value("${engolearn.media.protected-url-lifetime:60s}") Duration protectedUrlLifetime,
             @Value("${engolearn.media.wav-verification-timeout:8s}") Duration wavVerificationTimeout) {
-        if (maxUploadSizeBytes <= 0 || maxImageUploadSizeBytes <= 0
-                || maxImageUploadSizeBytes > maxUploadSizeBytes) {
-            throw new IllegalArgumentException("Media upload limits must be positive and image limit cannot exceed global limit");
+        if (maxUploadSizeBytes <= 0 || maxImageUploadSizeBytes <= 0 || maxImageUploadSizeBytes > maxUploadSizeBytes) {
+            throw new IllegalArgumentException(
+                    "Media upload limits must be positive and image limit cannot exceed global limit");
         }
-        if (protectedUrlLifetime == null || protectedUrlLifetime.compareTo(Duration.ofSeconds(1)) < 0
+        if (protectedUrlLifetime == null
+                || protectedUrlLifetime.compareTo(Duration.ofSeconds(1)) < 0
                 || protectedUrlLifetime.compareTo(Duration.ofMinutes(1)) > 0) {
             throw new IllegalArgumentException("Protected media URL lifetime must be between 1 and 60 seconds");
         }
-        if (wavVerificationTimeout == null || wavVerificationTimeout.compareTo(Duration.ofSeconds(1)) < 0
+        if (wavVerificationTimeout == null
+                || wavVerificationTimeout.compareTo(Duration.ofSeconds(1)) < 0
                 || wavVerificationTimeout.compareTo(Duration.ofSeconds(45)) > 0) {
             throw new IllegalArgumentException("WAV verification timeout must be between 1 and 45 seconds");
         }
@@ -78,17 +79,21 @@ public class MediaManagementImpl implements MediaManagement {
     private MediaUploadResultDto upload(UploadMediaCommandDto command, String sourceDigest) {
         validateCommand(command);
         MediaContentInspector.InspectedMedia inspected = MediaContentInspector.inspect(
-                command.content(), command.contentType(), command.sizeBytes(),
-                maxUploadSizeBytes, maxImageUploadSizeBytes);
+                command.content(),
+                command.contentType(),
+                command.sizeBytes(),
+                maxUploadSizeBytes,
+                maxImageUploadSizeBytes);
         if (sourceDigest != null && !"audio/wav".equals(inspected.descriptor().contentType())) {
             throw new MediaUploadRejectedException("Verified WAV upload requires WAV content");
         }
-        String createdBy = currentUserProvider.getCurrentUser().map(user -> user.id()).orElse(null);
+        String createdBy =
+                currentUserProvider.getCurrentUser().map(user -> user.id()).orElse(null);
 
         String mediaId = UUID.randomUUID().toString();
         String publicId = "engolearn/media/" + mediaId;
-        MediaStorageMetadataVo storageMetadata = storage.upload(
-                publicId, inspected.descriptor(), command.accessPolicy(), inspected.content());
+        MediaStorageMetadataVo storageMetadata =
+                storage.upload(publicId, inspected.descriptor(), command.accessPolicy(), inspected.content());
 
         long actualSize = inspected.bytesRead();
         if (actualSize != command.sizeBytes()) {
@@ -119,8 +124,10 @@ public class MediaManagementImpl implements MediaManagement {
         try {
             repository.save(asset);
         } catch (RuntimeException persistenceFailure) {
-            log.error("Media metadata persistence failed after Cloudinary upload: mediaId={}",
-                    mediaId, persistenceFailure);
+            log.error(
+                    "Media metadata persistence failed after Cloudinary upload: mediaId={}",
+                    mediaId,
+                    persistenceFailure);
             compensate(storageMetadata, mediaId);
             throw new MediaStorageUnavailableException("Media metadata could not be persisted", persistenceFailure);
         }
@@ -146,9 +153,10 @@ public class MediaManagementImpl implements MediaManagement {
             throw new MediaStorageUnavailableException("Media has an unsupported access policy");
         }
 
-        Instant expiresAt = Instant.ofEpochSecond(Instant.now().plus(protectedUrlLifetime).getEpochSecond());
-        return new MediaDeliveryDto(storage.privateDownloadUrl(asset.getStorage(), expiresAt),
-                expiresAt, asset.getContentType());
+        Instant expiresAt =
+                Instant.ofEpochSecond(Instant.now().plus(protectedUrlLifetime).getEpochSecond());
+        return new MediaDeliveryDto(
+                storage.privateDownloadUrl(asset.getStorage(), expiresAt), expiresAt, asset.getContentType());
     }
 
     @Override
@@ -166,18 +174,24 @@ public class MediaManagementImpl implements MediaManagement {
     }
 
     private byte[] readWav(MediaAsset asset, String sha256, long maximumBytes, boolean retainBytes) {
-        if (!"audio/wav".equals(asset.getContentType()) || asset.getSizeBytes() <= 0
+        if (!"audio/wav".equals(asset.getContentType())
+                || asset.getSizeBytes() <= 0
                 || asset.getSizeBytes() > Math.min(maxUploadSizeBytes, maximumBytes)) {
             throw new MediaStorageUnavailableException("Registered WAV has an invalid type or size");
         }
         if (asset.getAccessPolicy() == MediaAccessPolicy.PUBLIC) {
-            return MediaWavDeliveryVerifier.download(storage.publicUrl(asset.getStorage()),
-                    asset.getSizeBytes(), sha256, wavVerificationTimeout, retainBytes);
+            return MediaWavDeliveryVerifier.download(
+                    storage.publicUrl(asset.getStorage()),
+                    asset.getSizeBytes(),
+                    sha256,
+                    wavVerificationTimeout,
+                    retainBytes);
         }
         if (asset.getAccessPolicy() != MediaAccessPolicy.PROTECTED) {
             throw new MediaStorageUnavailableException("Media has an unsupported access policy");
         }
-        var expiresAt = Instant.ofEpochSecond(Instant.now().plus(protectedUrlLifetime).getEpochSecond());
+        var expiresAt =
+                Instant.ofEpochSecond(Instant.now().plus(protectedUrlLifetime).getEpochSecond());
         var uri = storage.wavDownloadUrl(asset.getStorage(), expiresAt);
         var remaining = Duration.between(Instant.now(), expiresAt);
         if (remaining.toMillis() < 1) {
@@ -202,8 +216,10 @@ public class MediaManagementImpl implements MediaManagement {
     private String safeFilename(String originalFilename) {
         if (originalFilename == null || originalFilename.isBlank()) return null;
         String normalized = originalFilename.replace('\\', '/');
-        String filename = normalized.substring(normalized.lastIndexOf('/') + 1)
-                .replaceAll("[\\p{Cntrl}]", "").trim();
+        String filename = normalized
+                .substring(normalized.lastIndexOf('/') + 1)
+                .replaceAll("[\\p{Cntrl}]", "")
+                .trim();
         if (filename.isEmpty()) return null;
         return filename.length() <= 255 ? filename : filename.substring(filename.length() - 255);
     }

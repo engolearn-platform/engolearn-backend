@@ -1,5 +1,10 @@
 package fit.iuh.engolearn.topic.controller;
 
+import static fit.iuh.engolearn.topic.support.TopicLearningFixture.seedItemVersion;
+import static fit.iuh.engolearn.topic.support.TopicLearningFixture.seedMajorItemVersionUpdate;
+import static fit.iuh.engolearn.topic.support.TopicLearningFixture.seedPublishedItem;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import fit.iuh.engolearn.config.AbstractMongoIntegrationTest;
 import fit.iuh.engolearn.shared.security.impl.JwtTokenService;
 import fit.iuh.engolearn.topic.model.Topic;
@@ -20,6 +25,9 @@ import fit.iuh.engolearn.topic.support.TopicTestAuthentication;
 import fit.iuh.engolearn.user.repository.RefreshSessionRepository;
 import fit.iuh.engolearn.user.repository.UserProfileRepository;
 import fit.iuh.engolearn.user.repository.UserRepository;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,15 +40,6 @@ import org.springframework.http.ResponseEntity;
 import org.testcontainers.junit.jupiter.EnabledIfDockerAvailable;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
-
-import java.time.Instant;
-import java.util.List;
-import java.util.UUID;
-
-import static fit.iuh.engolearn.topic.support.TopicLearningFixture.seedItemVersion;
-import static fit.iuh.engolearn.topic.support.TopicLearningFixture.seedMajorItemVersionUpdate;
-import static fit.iuh.engolearn.topic.support.TopicLearningFixture.seedPublishedItem;
-import static org.assertj.core.api.Assertions.assertThat;
 
 /** Exercises the learner attempt and Topic progress endpoints against a real MongoDB replica set. */
 @EnabledIfDockerAvailable
@@ -86,7 +85,8 @@ class TopicLearningControllerIntegrationTest extends AbstractMongoIntegrationTes
         PublishedItem published = seedPublishedItem(
                 topicRepository, topicItemRepository, topicVersionRepository, topicItemVersionRepository);
         TopicItemVersion itemVersion = published.itemVersion();
-        String attemptId = startAttempt(published.item().getId()).get("attemptId").asString();
+        String attemptId =
+                startAttempt(published.item().getId()).get("attemptId").asString();
 
         ResponseEntity<String> response = authenticatedGet(attemptUrl(attemptId) + "/content");
 
@@ -105,25 +105,23 @@ class TopicLearningControllerIntegrationTest extends AbstractMongoIntegrationTes
         assertThat(stored.getVocabularies().get(0).getSnapshot().getAudioEnUrl())
                 .isEqualTo("airport_en.mp3");
 
-        JsonNode data = JsonMapper.builder().build().readTree(response.getBody()).get("data");
+        JsonNode data =
+                JsonMapper.builder().build().readTree(response.getBody()).get("data");
         JsonNode expressions = data.get("expressions");
         assertThat(expressions.size()).isEqualTo(1);
         assertThat(expressions.get(0).get("tips").asString())
                 .isEqualTo("Use the pattern with a place word from the vocabulary step");
         assertThat(expressions.get(0).get("purposes").size()).isEqualTo(1);
         JsonNode purpose = expressions.get(0).get("purposes").get(0);
-        assertThat(purpose.get("purposeEn").asString())
-                .isEqualTo("Asking for directions politely");
-        assertThat(purpose.get("purposeVi").asString())
-                .isEqualTo("Hỏi đường một cách lịch sự");
+        assertThat(purpose.get("purposeEn").asString()).isEqualTo("Asking for directions politely");
+        assertThat(purpose.get("purposeVi").asString()).isEqualTo("Hỏi đường một cách lịch sự");
         JsonNode examples = purpose.get("examples");
         assertThat(examples.size()).isEqualTo(2);
         assertThat(examples.get(0).get("textEn").asString())
                 .isEqualTo("Could you tell me where the check-in counter is?");
         assertThat(examples.get(0).get("textVi").asString())
                 .isEqualTo("Bạn có thể cho tôi biết quầy làm thủ tục ở đâu không?");
-        assertThat(examples.get(0).get("usageNote").asString())
-                .isEqualTo("Use 'Could you' for a polite request");
+        assertThat(examples.get(0).get("usageNote").asString()).isEqualTo("Use 'Could you' for a polite request");
     }
 
     @Test
@@ -135,10 +133,12 @@ class TopicLearningControllerIntegrationTest extends AbstractMongoIntegrationTes
 
         JsonNode advanced = advance(started);
 
-        assertThat(advanced.get("topicItemVersionId").asString()).isEqualTo(published.itemVersion().getId());
+        assertThat(advanced.get("topicItemVersionId").asString())
+                .isEqualTo(published.itemVersion().getId());
         assertThat(advanced.get("position").get("stage").asString()).isEqualTo("VOCAB");
         assertThat(advanced.get("position").get("itemIndex").asInt()).isZero();
-        assertThat(advanced.get("revision").asLong()).isEqualTo(started.get("revision").asLong() + 1);
+        assertThat(advanced.get("revision").asLong())
+                .isEqualTo(started.get("revision").asLong() + 1);
         String attemptId = started.get("attemptId").asString();
         assertThat(data(authenticatedGet(attemptUrl(attemptId)))).isEqualTo(advanced);
         var stored = attempts.findById(attemptId).orElseThrow();
@@ -160,16 +160,20 @@ class TopicLearningControllerIntegrationTest extends AbstractMongoIntegrationTes
         assertThat(started.get("topicItemVersionId").asString()).isEqualTo(pinned.getId());
         String url = attemptUrl(started.get("attemptId").asString());
 
-        TopicItemVersion major = seedMajorItemVersionUpdate(published,
-                topicRepository, topicVersionRepository, topicItemVersionRepository,
+        TopicItemVersion major = seedMajorItemVersionUpdate(
+                published,
+                topicRepository,
+                topicVersionRepository,
+                topicItemVersionRepository,
                 "Asking for directions at the train station");
         assertThat(major.getId()).isNotEqualTo(pinned.getId());
         assertThat(major.getTitle()).isNotEqualTo(pinned.getTitle());
 
-        Topic topicAfterUpdate = topicRepository.findById(published.topic().getId()).orElseThrow();
+        Topic topicAfterUpdate =
+                topicRepository.findById(published.topic().getId()).orElseThrow();
         assertThat(topicAfterUpdate.getLatestPublishedVersion()).isEqualTo(major.getTopicVersionId());
-        TopicVersion majorRelease = topicVersionRepository
-                .findById(major.getTopicVersionId()).orElseThrow();
+        TopicVersion majorRelease =
+                topicVersionRepository.findById(major.getTopicVersionId()).orElseThrow();
         assertThat(majorRelease.getItemVersionIds())
                 .containsExactly(major.getId())
                 .doesNotContain(pinned.getId());
@@ -177,7 +181,8 @@ class TopicLearningControllerIntegrationTest extends AbstractMongoIntegrationTes
         ResponseEntity<String> contentResponse = authenticatedGet(url + "/content");
 
         assertThat(contentResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
-        JsonNode data = JsonMapper.builder().build().readTree(contentResponse.getBody()).get("data");
+        JsonNode data =
+                JsonMapper.builder().build().readTree(contentResponse.getBody()).get("data");
         assertThat(data.get("topicItemVersionId").asString()).isEqualTo(pinned.getId());
         assertThat(data.get("version").asInt()).isEqualTo(pinned.getVersion());
         assertThat(contentResponse.getBody())
@@ -195,23 +200,37 @@ class TopicLearningControllerIntegrationTest extends AbstractMongoIntegrationTes
         PublishedItem published = seedPublishedItem(
                 topicRepository, topicItemRepository, topicVersionRepository, topicItemVersionRepository);
         TopicItemVersion completedVersion = published.itemVersion();
-        TopicItemVersion inProgressVersion = seedItemVersion(published,
-                topicItemRepository, topicVersionRepository, topicItemVersionRepository,
-                "Ordering at a cafe", 2, ContentStatus.PUBLISHED);
-        TopicItemVersion notStartedVersion = seedItemVersion(published,
-                topicItemRepository, topicVersionRepository, topicItemVersionRepository,
-                "Checking in at the hotel", 3, ContentStatus.PUBLISHED);
-        TopicItemVersion hiddenVersion = seedItemVersion(published,
-                topicItemRepository, topicVersionRepository, topicItemVersionRepository,
-                "Hidden draft", 4, ContentStatus.HIDDEN);
+        TopicItemVersion inProgressVersion = seedItemVersion(
+                published,
+                topicItemRepository,
+                topicVersionRepository,
+                topicItemVersionRepository,
+                "Ordering at a cafe",
+                2,
+                ContentStatus.PUBLISHED);
+        TopicItemVersion notStartedVersion = seedItemVersion(
+                published,
+                topicItemRepository,
+                topicVersionRepository,
+                topicItemVersionRepository,
+                "Checking in at the hotel",
+                3,
+                ContentStatus.PUBLISHED);
+        TopicItemVersion hiddenVersion = seedItemVersion(
+                published,
+                topicItemRepository,
+                topicVersionRepository,
+                topicItemVersionRepository,
+                "Hidden draft",
+                4,
+                ContentStatus.HIDDEN);
 
         Instant completedAt = Instant.parse("2020-01-01T00:00:00Z");
         saveCompletedAttempt(completedVersion, completedAt, 3, 4);
         startAttempt(inProgressVersion.getTopicItemId());
 
-        ResponseEntity<String> response = authenticatedGet(
-                "http://localhost:" + port + "/api/v1/topics/"
-                        + published.topic().getId() + "/progress");
+        ResponseEntity<String> response = authenticatedGet("http://localhost:" + port + "/api/v1/topics/"
+                + published.topic().getId() + "/progress");
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         JsonNode body = JsonMapper.builder().build().readTree(response.getBody());
@@ -251,25 +270,30 @@ class TopicLearningControllerIntegrationTest extends AbstractMongoIntegrationTes
     void getTopicProgressWithOnlyHiddenItemsInManifestReturnsEmptyNotStartedProgress() {
         PublishedItem published = seedPublishedItem(
                 topicRepository, topicItemRepository, topicVersionRepository, topicItemVersionRepository);
-        TopicItemVersion hiddenVersion = seedItemVersion(published,
-                topicItemRepository, topicVersionRepository, topicItemVersionRepository,
-                "Hidden draft", 2, ContentStatus.HIDDEN);
+        TopicItemVersion hiddenVersion = seedItemVersion(
+                published,
+                topicItemRepository,
+                topicVersionRepository,
+                topicItemVersionRepository,
+                "Hidden draft",
+                2,
+                ContentStatus.HIDDEN);
         published.release().setItemVersionIds(List.of(hiddenVersion.getId()));
         topicVersionRepository.save(published.release());
 
-        TopicVersion storedRelease = topicVersionRepository
-                .findById(published.release().getId()).orElseThrow();
-        TopicItemVersion storedHidden = topicItemVersionRepository
-                .findById(hiddenVersion.getId()).orElseThrow();
+        TopicVersion storedRelease =
+                topicVersionRepository.findById(published.release().getId()).orElseThrow();
+        TopicItemVersion storedHidden =
+                topicItemVersionRepository.findById(hiddenVersion.getId()).orElseThrow();
         assertThat(storedRelease.getItemVersionIds()).containsExactly(storedHidden.getId());
         assertThat(storedHidden.getStatus()).isEqualTo(ContentStatus.HIDDEN);
 
-        ResponseEntity<String> response = authenticatedGet(
-                "http://localhost:" + port + "/api/v1/topics/"
-                        + published.topic().getId() + "/progress");
+        ResponseEntity<String> response = authenticatedGet("http://localhost:" + port + "/api/v1/topics/"
+                + published.topic().getId() + "/progress");
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        JsonNode data = JsonMapper.builder().build().readTree(response.getBody()).get("data");
+        JsonNode data =
+                JsonMapper.builder().build().readTree(response.getBody()).get("data");
         assertThat(data.get("topicId").asString()).isEqualTo(published.topic().getId());
         assertThat(data.get("status").asString()).isEqualTo("NOT_STARTED");
         assertThat(data.get("completedItemCount").asInt()).isEqualTo(0);
@@ -282,18 +306,29 @@ class TopicLearningControllerIntegrationTest extends AbstractMongoIntegrationTes
     void getTopicProgressWithoutAnyRecordsReturnsNotStartedWithNullLastAccessedAt() {
         PublishedItem published = seedPublishedItem(
                 topicRepository, topicItemRepository, topicVersionRepository, topicItemVersionRepository);
-        seedItemVersion(published,
-                topicItemRepository, topicVersionRepository, topicItemVersionRepository,
-                "Ordering at a cafe", 2, ContentStatus.PUBLISHED);
-        seedItemVersion(published,
-                topicItemRepository, topicVersionRepository, topicItemVersionRepository,
-                "Checking in at the hotel", 3, ContentStatus.PUBLISHED);
+        seedItemVersion(
+                published,
+                topicItemRepository,
+                topicVersionRepository,
+                topicItemVersionRepository,
+                "Ordering at a cafe",
+                2,
+                ContentStatus.PUBLISHED);
+        seedItemVersion(
+                published,
+                topicItemRepository,
+                topicVersionRepository,
+                topicItemVersionRepository,
+                "Checking in at the hotel",
+                3,
+                ContentStatus.PUBLISHED);
 
-        ResponseEntity<String> response = authenticatedGet(
-                "http://localhost:" + port + "/api/v1/topics/" + published.topic().getId() + "/progress");
+        ResponseEntity<String> response = authenticatedGet("http://localhost:" + port + "/api/v1/topics/"
+                + published.topic().getId() + "/progress");
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        JsonNode data = JsonMapper.builder().build().readTree(response.getBody()).get("data");
+        JsonNode data =
+                JsonMapper.builder().build().readTree(response.getBody()).get("data");
         assertThat(data.get("status").asString()).isEqualTo("NOT_STARTED");
         assertThat(data.get("completedItemCount").asInt()).isEqualTo(0);
         assertThat(data.get("totalItemCount").asInt()).isEqualTo(3);
@@ -316,9 +351,14 @@ class TopicLearningControllerIntegrationTest extends AbstractMongoIntegrationTes
     void getTopicProgressWhenEveryVisibleItemIsCompletedReturnsCompleted() {
         PublishedItem published = seedPublishedItem(
                 topicRepository, topicItemRepository, topicVersionRepository, topicItemVersionRepository);
-        TopicItemVersion secondVersion = seedItemVersion(published,
-                topicItemRepository, topicVersionRepository, topicItemVersionRepository,
-                "Ordering at a cafe", 2, ContentStatus.PUBLISHED);
+        TopicItemVersion secondVersion = seedItemVersion(
+                published,
+                topicItemRepository,
+                topicVersionRepository,
+                topicItemVersionRepository,
+                "Ordering at a cafe",
+                2,
+                ContentStatus.PUBLISHED);
         TopicItemVersion firstVersion = published.itemVersion();
 
         Instant completedAt = Instant.parse("2020-01-01T00:00:00Z");
@@ -326,23 +366,21 @@ class TopicLearningControllerIntegrationTest extends AbstractMongoIntegrationTes
             saveCompletedAttempt(version, completedAt, 2, 2);
         }
 
-        ResponseEntity<String> response = authenticatedGet(
-                "http://localhost:" + port + "/api/v1/topics/"
-                        + published.topic().getId() + "/progress");
+        ResponseEntity<String> response = authenticatedGet("http://localhost:" + port + "/api/v1/topics/"
+                + published.topic().getId() + "/progress");
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        JsonNode data = JsonMapper.builder().build().readTree(response.getBody()).get("data");
+        JsonNode data =
+                JsonMapper.builder().build().readTree(response.getBody()).get("data");
         assertThat(data.get("status").asString()).isEqualTo("COMPLETED");
         assertThat(data.get("completedItemCount").asInt()).isEqualTo(2);
         assertThat(data.get("totalItemCount").asInt()).isEqualTo(2);
 
         JsonNode items = data.get("items");
         assertThat(items.size()).isEqualTo(2);
-        assertThat(items.get(0).get("topicItemId").asString())
-                .isEqualTo(firstVersion.getTopicItemId());
+        assertThat(items.get(0).get("topicItemId").asString()).isEqualTo(firstVersion.getTopicItemId());
         assertThat(items.get(0).get("status").asString()).isEqualTo("COMPLETED");
-        assertThat(items.get(1).get("topicItemId").asString())
-                .isEqualTo(secondVersion.getTopicItemId());
+        assertThat(items.get(1).get("topicItemId").asString()).isEqualTo(secondVersion.getTopicItemId());
         assertThat(items.get(1).get("status").asString()).isEqualTo("COMPLETED");
     }
 
@@ -355,16 +393,18 @@ class TopicLearningControllerIntegrationTest extends AbstractMongoIntegrationTes
     }
 
     private JsonNode startAttempt(String itemId) {
-        return post("http://localhost:" + port + "/api/v1/topic-items/" + itemId + "/attempts",
-                "{\"mode\":\"LEARN\"}");
+        return post("http://localhost:" + port + "/api/v1/topic-items/" + itemId + "/attempts", "{\"mode\":\"LEARN\"}");
     }
 
     private JsonNode advance(JsonNode attempt) {
         JsonNode position = attempt.get("position");
         String body = """
                 {"revision":%d,"stage":"%s","itemIndex":%d}
-                """.formatted(attempt.get("revision").asLong(), position.get("stage").asString(),
-                position.get("itemIndex").asInt());
+                """
+                .formatted(
+                        attempt.get("revision").asLong(),
+                        position.get("stage").asString(),
+                        position.get("itemIndex").asInt());
         return post(attemptUrl(attempt.get("attemptId").asString()) + "/advance", body);
     }
 

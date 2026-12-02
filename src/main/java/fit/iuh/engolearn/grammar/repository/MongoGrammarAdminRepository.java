@@ -7,6 +7,14 @@ import fit.iuh.engolearn.grammar.model.GrammarPublishedRevision;
 import fit.iuh.engolearn.grammar.model.GrammarTopic;
 import fit.iuh.engolearn.grammar.model.enums.GrammarLevel;
 import fit.iuh.engolearn.grammar.model.enums.GrammarStatus;
+import java.text.Normalizer;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.function.Supplier;
+import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.dao.CannotAcquireLockException;
@@ -23,15 +31,6 @@ import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.time.Instant;
-import java.text.Normalizer;
-import java.util.Locale;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Supplier;
-import java.util.regex.Pattern;
-
 @Repository
 @RequiredArgsConstructor
 public class MongoGrammarAdminRepository implements GrammarAdminRepository {
@@ -46,8 +45,11 @@ public class MongoGrammarAdminRepository implements GrammarAdminRepository {
         var filters = new ArrayList<Criteria>();
         if (search != null && !search.isBlank()) {
             Pattern term = accentInsensitiveLiteral(search.strip());
-            filters.add(new Criteria().orOperator(Criteria.where("titleVi").regex(term),
-                    Criteria.where("titleEn").regex(term), Criteria.where("code").regex(term)));
+            filters.add(new Criteria()
+                    .orOperator(
+                            Criteria.where("titleVi").regex(term),
+                            Criteria.where("titleEn").regex(term),
+                            Criteria.where("code").regex(term)));
         }
         if (level != null) {
             filters.add(Criteria.where("level").is(level));
@@ -64,19 +66,23 @@ public class MongoGrammarAdminRepository implements GrammarAdminRepository {
 
     private static Pattern accentInsensitiveLiteral(String input) {
         String normalized = Normalizer.normalize(input, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}+", "").replace('đ', 'd').replace('Đ', 'D').toLowerCase(Locale.ROOT);
+                .replaceAll("\\p{M}+", "")
+                .replace('đ', 'd')
+                .replace('Đ', 'D')
+                .toLowerCase(Locale.ROOT);
         StringBuilder expression = new StringBuilder();
         for (int codePoint : normalized.codePoints().toArray()) {
-            expression.append(switch (codePoint) {
-                case 'a' -> "[aàáạảãăằắặẳẵâầấậẩẫ]";
-                case 'e' -> "[eèéẹẻẽêềếệểễ]";
-                case 'i' -> "[iìíịỉĩ]";
-                case 'o' -> "[oòóọỏõôồốộổỗơờớợởỡ]";
-                case 'u' -> "[uùúụủũưừứựửữ]";
-                case 'y' -> "[yỳýỵỷỹ]";
-                case 'd' -> "[dđ]";
-                default -> Pattern.quote(new String(Character.toChars(codePoint)));
-            });
+            expression.append(
+                    switch (codePoint) {
+                        case 'a' -> "[aàáạảãăằắặẳẵâầấậẩẫ]";
+                        case 'e' -> "[eèéẹẻẽêềếệểễ]";
+                        case 'i' -> "[iìíịỉĩ]";
+                        case 'o' -> "[oòóọỏõôồốộổỗơờớợởỡ]";
+                        case 'u' -> "[uùúụủũưừứựửữ]";
+                        case 'y' -> "[yỳýỵỷỹ]";
+                        case 'd' -> "[dđ]";
+                        default -> Pattern.quote(new String(Character.toChars(codePoint)));
+                    });
         }
         return Pattern.compile(expression.toString(), Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     }
@@ -88,12 +94,14 @@ public class MongoGrammarAdminRepository implements GrammarAdminRepository {
 
     @Override
     public Optional<GrammarTopic> findTopic(String id) {
-        return storage.find(Query.query(Criteria.where("id").is(id)).limit(1)).stream().findFirst();
+        return storage.find(Query.query(Criteria.where("id").is(id)).limit(1)).stream()
+                .findFirst();
     }
 
     @Override
     public List<GrammarTopic> activeLevelTopics(GrammarLevel level) {
-        Query query = Query.query(Criteria.where("level").is(level).and("status").ne(GrammarStatus.ARCHIVED))
+        Query query = Query.query(
+                        Criteria.where("level").is(level).and("status").ne(GrammarStatus.ARCHIVED))
                 .with(Sort.by("order"));
         query.fields().exclude("lessons");
         return storage.find(query);
@@ -128,8 +136,11 @@ public class MongoGrammarAdminRepository implements GrammarAdminRepository {
             change.inc("topicSequence", 1);
         }
         try {
-            GrammarCounter counter = mongo.findAndModify(Query.query(Criteria.where("id").is(ORDER_COUNTER)),
-                    change, FindAndModifyOptions.options().upsert(true).returnNew(true), GrammarCounter.class);
+            GrammarCounter counter = mongo.findAndModify(
+                    Query.query(Criteria.where("id").is(ORDER_COUNTER)),
+                    change,
+                    FindAndModifyOptions.options().upsert(true).returnNew(true),
+                    GrammarCounter.class);
             return counter.getTopicSequence();
         } catch (DuplicateKeyException concurrentInit) {
             throw new CannotAcquireLockException("Grammar ordering counter is being initialized", concurrentInit);
@@ -138,9 +149,11 @@ public class MongoGrammarAdminRepository implements GrammarAdminRepository {
 
     @Override
     public void reorderTopic(GrammarTopic topic, int order, Instant now) {
-        long matched = mongo.updateFirst(currentVersion(topic),
-                new Update().set("order", order).set("updatedAt", now).inc("version", 1),
-                GrammarTopic.class).getMatchedCount();
+        long matched = mongo.updateFirst(
+                        currentVersion(topic),
+                        new Update().set("order", order).set("updatedAt", now).inc("version", 1),
+                        GrammarTopic.class)
+                .getMatchedCount();
         if (matched == 0) {
             throw new OptimisticLockingFailureException("Grammar topic version was changed while reordering");
         }
@@ -178,11 +191,12 @@ public class MongoGrammarAdminRepository implements GrammarAdminRepository {
     private static Criteria statusFilter(String status) {
         return switch (status) {
             case "IN_PROGRESS", "DRAFT" -> {
-                Criteria ready = Criteria.where("lessons").elemMatch(Criteria.where("ready").is(true)
-                        .and("status").ne(GrammarStatus.ARCHIVED.name()));
+                Criteria ready = Criteria.where("lessons")
+                        .elemMatch(
+                                Criteria.where("ready").is(true).and("status").ne(GrammarStatus.ARCHIVED.name()));
                 Criteria draft = Criteria.where("status").is(GrammarStatus.DRAFT);
-                yield new Criteria().andOperator(draft,
-                        status.equals("IN_PROGRESS") ? ready : new Criteria().norOperator(ready));
+                yield new Criteria()
+                        .andOperator(draft, status.equals("IN_PROGRESS") ? ready : new Criteria().norOperator(ready));
             }
             default -> Criteria.where("status").is(GrammarStatus.valueOf(status));
         };

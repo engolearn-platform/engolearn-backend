@@ -23,20 +23,21 @@ public class TopicMediaController {
     private final TopicMediaService media;
 
     @PostMapping("/{kind}")
-    public ApiResponse<TopicMediaReferenceResponse> upload(@PathVariable String topicId, @PathVariable String kind,
-                                                            @RequestParam("file") MultipartFile file) {
+    public ApiResponse<TopicMediaReferenceResponse> upload(
+            @PathVariable String topicId, @PathVariable String kind, @RequestParam("file") MultipartFile file) {
         TopicMediaKind mediaKind;
         try {
             mediaKind = TopicMediaKind.valueOf(kind.toUpperCase(java.util.Locale.ROOT));
         } catch (IllegalArgumentException exception) {
-            throw new fit.iuh.engolearn.media.contract.exception.MediaUploadRejectedException("Media kind must be image or audio");
+            throw new fit.iuh.engolearn.media.contract.exception.MediaUploadRejectedException(
+                    "Media kind must be image or audio");
         }
         return ApiResponse.ok(new TopicMediaReferenceResponse(media.upload(topicId, mediaKind, file)));
     }
 
     @GetMapping("/{mediaId}")
-    public ApiResponse<Void> resolve(@PathVariable String topicId, @PathVariable String mediaId,
-                                     HttpServletResponse response) {
+    public ApiResponse<Void> resolve(
+            @PathVariable String topicId, @PathVariable String mediaId, HttpServletResponse response) {
         var delivery = media.resolve(topicId, mediaId);
         response.setStatus(HttpStatus.FOUND.value());
         response.setHeader(HttpHeaders.LOCATION, delivery.url().toString());

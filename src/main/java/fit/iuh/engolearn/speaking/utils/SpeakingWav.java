@@ -20,20 +20,40 @@ public final class SpeakingWav {
     }
 
     static byte[] pcm16Mono(byte[] pcm, int sampleRate) {
-        return ByteBuffer.allocate(PCM_HEADER_BYTES + pcm.length).order(ByteOrder.LITTLE_ENDIAN)
-                .putInt(RIFF).putInt(36 + pcm.length).putInt(WAVE).putInt(FMT).putInt(16)
-                .putShort((short) 1).putShort((short) 1).putInt(sampleRate).putInt(sampleRate * Short.BYTES)
-                .putShort((short) 2).putShort((short) 16).putInt(DATA).putInt(pcm.length).put(pcm).array();
+        return ByteBuffer.allocate(PCM_HEADER_BYTES + pcm.length)
+                .order(ByteOrder.LITTLE_ENDIAN)
+                .putInt(RIFF)
+                .putInt(36 + pcm.length)
+                .putInt(WAVE)
+                .putInt(FMT)
+                .putInt(16)
+                .putShort((short) 1)
+                .putShort((short) 1)
+                .putInt(sampleRate)
+                .putInt(sampleRate * Short.BYTES)
+                .putShort((short) 2)
+                .putShort((short) 16)
+                .putInt(DATA)
+                .putInt(pcm.length)
+                .put(pcm)
+                .array();
     }
 
     public static byte[] learnerPcm(byte[] wav, int maximumBytes) {
-        if (wav == null || wav.length < 44 || wav.length - 44 > maximumBytes
-                || (wav.length & 1) != 0) throw invalid();
+        if (wav == null || wav.length < 44 || wav.length - 44 > maximumBytes || (wav.length & 1) != 0) throw invalid();
         var format = ByteBuffer.wrap(wav).order(ByteOrder.LITTLE_ENDIAN);
-        if (format.getInt() != RIFF || format.getInt() != wav.length - 8 || format.getInt() != WAVE
-                || format.getInt() != FMT || format.getInt() != 16 || format.getShort() != 1
-                || format.getShort() != 1 || format.getInt() != 16000 || format.getInt() != 32000
-                || format.getShort() != 2 || format.getShort() != 16 || format.getInt() != DATA
+        if (format.getInt() != RIFF
+                || format.getInt() != wav.length - 8
+                || format.getInt() != WAVE
+                || format.getInt() != FMT
+                || format.getInt() != 16
+                || format.getShort() != 1
+                || format.getShort() != 1
+                || format.getInt() != 16000
+                || format.getInt() != 32000
+                || format.getShort() != 2
+                || format.getShort() != 16
+                || format.getInt() != DATA
                 || format.getInt() != wav.length - 44) throw invalid();
         return Arrays.copyOfRange(wav, 44, wav.length);
     }
@@ -60,8 +80,11 @@ public final class SpeakingWav {
                 if (size < 16 || bytes.getShort() != 1 || bytes.getShort() != 1) throw invalid();
                 int sampleRate = bytes.getInt();
                 byteRate = bytes.getInt();
-                if (sampleRate < 8000 || sampleRate > 96000 || byteRate != sampleRate * 2
-                        || bytes.getShort() != 2 || bytes.getShort() != 16) throw invalid();
+                if (sampleRate < 8000
+                        || sampleRate > 96000
+                        || byteRate != sampleRate * 2
+                        || bytes.getShort() != 2
+                        || bytes.getShort() != 16) throw invalid();
             } else if (chunk == DATA) {
                 if (size == 0 || size % 2 != 0) throw invalid();
                 dataSize = size;

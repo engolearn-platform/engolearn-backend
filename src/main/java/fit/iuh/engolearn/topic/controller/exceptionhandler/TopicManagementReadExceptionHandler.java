@@ -7,14 +7,13 @@ import fit.iuh.engolearn.topic.exception.TopicNotFoundException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Path;
+import java.util.List;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-
-import java.util.List;
-import java.util.Map;
 
 @RestControllerAdvice(assignableTypes = {TopicManagementReadController.class, TopicPublishReadinessController.class})
 public class TopicManagementReadExceptionHandler {
@@ -34,8 +33,11 @@ public class TopicManagementReadExceptionHandler {
     @ExceptionHandler(ConstraintViolationException.class)
     public ProblemDetail validationFailed(ConstraintViolationException exception) {
         var response = problem(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Invalid management topic query");
-        response.setProperty("fieldErrors", exception.getConstraintViolations().stream()
-                .map(TopicManagementReadExceptionHandler::fieldError).toList());
+        response.setProperty(
+                "fieldErrors",
+                exception.getConstraintViolations().stream()
+                        .map(TopicManagementReadExceptionHandler::fieldError)
+                        .toList());
         return response;
     }
 
