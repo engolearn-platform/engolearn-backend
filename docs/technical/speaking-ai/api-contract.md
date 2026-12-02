@@ -16,6 +16,8 @@ Only the Speaking profile document is written by these management operations. To
 
 New sessions, replacements and Practice Again check the authoritative Topic CEFR against the learner's current CEFR. A published Topic can be practiced before the learner starts Topic Learning. An Item also has to be visible under its parent and accessible under Topic Learning's sequence rules. Availability reports `LEVEL_TOO_HIGH` or `ITEM_LOCKED` for the corresponding admission failure. Create and replace return the same reason as a 403 code. An explicit resume of an unfinished owned session still uses its pinned snapshot and existing controller checks.
 
+`GET /api/v1/speaking/availability` returns `limits.maxTurns`, `limits.maxSessionMs` and `limits.maxTurnAudioMs` from the settings used to create new sessions. When Topic admits the requested scope, the endpoint builds `preview` from its exact released snapshot. The preview exposes `title`, `topicTitle`, `topicItemTitle`, `level`, `description`, `aiRole`, `learnerRole` and `suggestedTopics`. Topic admission denials return a null preview. An admitted scope retains its preview when availability returns `DAILY_QUOTA_REACHED`.
+
 ## History
 
 | GET under `/api/v1/speaking` | Returned data |

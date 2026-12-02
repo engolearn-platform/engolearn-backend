@@ -82,6 +82,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("dev")
 @AutoConfigureMockMvc
 @TestPropertySource(properties = {"engolearn.speaking.recovery.enabled=false",
+        "engolearn.speaking.session.max-duration=17m",
         "engolearn.security.jwt.secret=speaking-foundation-db-only-integration-secret"})
 class SpeakingFoundationMongoIntegrationTest extends AbstractMongoIntegrationTest {
     private static final String TOPIC_ID = "66fa4639f05f7400cafe0000";
@@ -219,6 +220,48 @@ class SpeakingFoundationMongoIntegrationTest extends AbstractMongoIntegrationTes
                 .singleElement().usingRecursiveComparison().isEqualTo(progress);
         assertThat(mongoTemplate.findAll(UserTopicAttempt.class)).isEmpty();
         assertThat(mongoTemplate.findAll(UserTopicProgress.class)).isEmpty();
+    }
+
+    @Test
+    void availabilityReturnsWhitelistedReleasedPreviewAndLimitsButNoPreviewOnAdmissionDenial() throws Exception {
+        publish(TOPIC, "Topic preview");
+        publish(ITEM, "Item preview");
+        authorize(LEARNER, UserRole.USER);
+
+        mvc.perform(get("/api/v1/speaking/availability").cookie(cookie(LEARNER)).param("scopeType", "TOPIC")
+                        .param("topicId", TOPIC_ID))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.available").value(true))
+                .andExpect(jsonPath("$.data.preview.title").value("Cafe"))
+                .andExpect(jsonPath("$.data.preview.topicTitle").value("Cafe"))
+                .andExpect(jsonPath("$.data.preview.description").value("Topic preview"))
+                .andExpect(jsonPath("$.data.preview.aiRole").value("Barista"))
+                .andExpect(jsonPath("$.data.preview.learnerRole").value("Customer"))
+                .andExpect(jsonPath("$.data.preview.suggestedTopics").isArray())
+                .andExpect(jsonPath("$.data.preview.length()").value(8))
+                .andExpect(jsonPath("$.data.preview.resources").doesNotExist())
+                .andExpect(jsonPath("$.data.limits.maxTurns").value(30))
+                .andExpect(jsonPath("$.data.limits.maxSessionMs").value(1_020_000))
+                .andExpect(jsonPath("$.data.limits.maxTurnAudioMs").value(120_000));
+        mvc.perform(get("/api/v1/speaking/availability").cookie(cookie(LEARNER)).param("scopeType", "TOPIC_ITEM")
+                        .param("topicId", TOPIC_ID).param("topicItemId", ITEM_ID))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.preview.topicItemTitle").value("Order a drink"))
+                .andExpect(jsonPath("$.data.preview.description").value("Item preview"));
+
+        org.mockito.Mockito.doReturn(new AvailabilityResultDto("SPEAKING_DURATION", 3600, 3600, 0, "SECOND", "DAILY",
+                Instant.now().minusSeconds(1), Instant.now().plusSeconds(3600), Instant.now().minusSeconds(1), "ACTIVE"))
+                .when(quota).checkAvailability(LEARNER, "SPEAKING_DURATION");
+        mvc.perform(get("/api/v1/speaking/availability").cookie(cookie(LEARNER)).param("scopeType", "TOPIC")
+                        .param("topicId", TOPIC_ID))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.reason").value("DAILY_QUOTA_REACHED"))
+                .andExpect(jsonPath("$.data.preview.description").value("Topic preview"));
+
+        Topic topic = mongoTemplate.findById(TOPIC_ID, Topic.class);
+        topic.setCefrLevel(CefrLevel.B2);
+        mongoTemplate.save(topic);
+        mvc.perform(get("/api/v1/speaking/availability").cookie(cookie(LEARNER)).param("scopeType", "TOPIC")
+                        .param("topicId", TOPIC_ID))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.reason").value("LEVEL_TOO_HIGH"))
+                .andExpect(jsonPath("$.data.preview").doesNotExist());
     }
 
     @ParameterizedTest
