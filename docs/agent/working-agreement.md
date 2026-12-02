@@ -12,6 +12,14 @@ This document defines **how work is performed**, regardless of which team workfl
 
 ## 2. Implement in small steps
 
+### Java formatting (required)
+
+Spotless with the pinned Palantir Java Format version in the root pom.xml is the repository's Java formatting standard for production and test sources. No IDE formatter configuration is required.
+
+- After editing Java, run `./mvnw spotless:apply` (Windows: `.\mvnw.cmd spotless:apply`) before build/test and commit. Inspect the diff and keep unrelated changes out.
+- `./mvnw spotless:check` checks formatting without changing source. The check also runs in Maven's validate phase, so compile, test, package, verify and the existing CI clean verify reject incorrectly formatted Java.
+- Do not bypass the check or change formatter versions/rules to make a build pass. Keep repository-wide reformatting in a separate, explicitly approved change.
+
 - Follow the documented package, cross-feature and implementation rules; legacy inconsistencies are not exceptions.
 - Preserve behavior and API/persistence contracts in refactors unless the agreed scope explicitly changes them.
 - Do not add dependencies, Maven modules or top-level feature packages without approval; reuse authorization already given in the task.
