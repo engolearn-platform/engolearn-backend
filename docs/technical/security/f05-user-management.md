@@ -1,6 +1,6 @@
 # F05 administrator user management
 
-All routes under `/api/v1/admin/users` require a current ADMIN session. Read responses and writes use the standard `ApiResponse.data` envelope and disable caching. A USER or CONTENT_MANAGER target can be changed. Every ADMIN target, including the caller, is read-only.
+All routes under `/api/v1/management/users` require a current ADMIN session. Read responses and writes use the standard `ApiResponse.data` envelope and disable caching. A USER or CONTENT_MANAGER target can be changed. Every ADMIN target, including the caller, is read-only.
 
 | Method | Relative path | Request | Result |
 |---|---|---|---|
