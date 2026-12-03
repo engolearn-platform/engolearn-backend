@@ -5,7 +5,12 @@
     "content_status": "PUBLISHED",
     "target_backend": "feat/speaking-ai-baseline",
     "mongo_import_object_id_fields": "none",
-    "media_status": "PENDING_UPLOAD"
+    "media_status": "LOCAL_PREVIEW_ONLY",
+    "audio_note": "Empty audio slots use the same demonstration clip as self-introduction-a1-v1.json. The clip may not match the displayed text, accent, or playback speed. Existing Google TTS pronunciation links are preserved.",
+    "cover_license": "https://www.pexels.com/license/",
+    "cover_sources": {
+      "Daily Routine": "https://www.pexels.com/photo/couple-love-morning-home-4009768/"
+    }
   },
   "collections": {
     "topics": [
@@ -20,7 +25,7 @@
         "category": "DAILY",
         "order_index": 100,
         "duration_minutes": 35,
-        "cover_url": "https://images.ctfassets.net/lzny33ho1g45/4u5BXgTThmm2KJsg4RZgrr/2410f1e09b295de33a1849b1ee299867/daily-routines-00-hero.png?fm=webp&q=31&fit=thumb&w=1520&h=760",
+        "cover_url": "https://images.pexels.com/photos/4009768/pexels-photo-4009768.jpeg?auto=compress&cs=tinysrgb&w=1200",
         "tags": [
           "daily-routine",
           "workday",
@@ -33,7 +38,10 @@
         },
         "updated_at": {
           "$date": "2026-11-07T16:17:04.614Z"
-        }
+        },
+        "publication_suspended": false,
+        "revision": 0,
+        "media_references": []
       }
     ],
     "topic_items": [
@@ -149,37 +157,37 @@
               "speaker": "Linh",
               "text_en": "What time do you get up on workdays?",
               "text_vi": "Ngày đi làm bạn dậy lúc mấy giờ?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "I get up at six thirty.",
               "text_vi": "Mình dậy lúc sáu giờ rưỡi.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Linh",
               "text_en": "What do you do first?",
               "text_vi": "Bạn làm gì đầu tiên?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "I brush my teeth. Then I get dressed.",
               "text_vi": "Mình đánh răng. Sau đó mình thay đồ.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Linh",
               "text_en": "What time do you leave home?",
               "text_vi": "Bạn ra khỏi nhà lúc mấy giờ?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "At seven fifteen. We can go together.",
               "text_vi": "Lúc bảy giờ mười lăm. Mình đi cùng nhau được đó.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             }
           ],
           "duration_sec": 90,
@@ -203,7 +211,7 @@
               {
                 "text_en": "I get up at six thirty on Mondays.",
                 "text_vi": "Thứ Hai mình dậy lúc sáu giờ rưỡi.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -230,8 +238,18 @@
               "answer_data": {
                 "correct_answer": "get up"
               },
-              "explanation": "“Get up” là ra khỏi giường."
-            }
+              "explanation": "“Get up” là ra khỏi giường.",
+              "sentence": {
+                "text_en": "I get up at six thirty on Mondays.",
+                "meaning_vi": "Thứ Hai mình dậy lúc sáu giờ rưỡi.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
+              }
+            },
+            "sense_id": null,
+            "tips": null
           },
           {
             "vocab_id": "dr-a1-morning-vocab-2",
@@ -250,7 +268,7 @@
               {
                 "text_en": "I brush my teeth before breakfast.",
                 "text_vi": "Mình đánh răng trước bữa sáng.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -263,7 +281,10 @@
                 },
                 "description_vi": "đánh răng trước tiên"
               }
-            ]
+            ],
+            "sense_id": null,
+            "tips": null,
+            "quick_check": null
           },
           {
             "vocab_id": "dr-a1-morning-vocab-3",
@@ -282,7 +303,7 @@
               {
                 "text_en": "I get dressed after I brush my teeth.",
                 "text_vi": "Mình thay đồ sau khi đánh răng.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -295,7 +316,10 @@
                 },
                 "description_vi": "thay đồ để đi làm"
               }
-            ]
+            ],
+            "sense_id": null,
+            "tips": null,
+            "quick_check": null
           },
           {
             "vocab_id": "dr-a1-morning-vocab-4",
@@ -314,7 +338,7 @@
               {
                 "text_en": "I leave home at seven fifteen.",
                 "text_vi": "Mình ra khỏi nhà lúc bảy giờ mười lăm.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -327,7 +351,10 @@
                 },
                 "description_vi": "ra khỏi nhà lúc bảy giờ"
               }
-            ]
+            ],
+            "sense_id": null,
+            "tips": null,
+            "quick_check": null
           }
         ],
         "expressions": [
@@ -343,22 +370,25 @@
                     "text_en": "What time do you get up?",
                     "text_vi": "Bạn dậy lúc mấy giờ?",
                     "usage_note": "Hỏi người kia về giờ thức dậy thường ngày.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "dr-a1-morning-vocab-1"
-                    ]
+                    ],
+                    "label": "COMMON"
                   },
                   {
                     "type": "SLOT_PATTERN",
                     "text_en": "I get up at [time].",
                     "text_vi": "Mình dậy lúc [giờ].",
                     "usage_note": "Thay [time] bằng giờ thức dậy của bạn, ví dụ “six thirty”.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "dr-a1-morning-vocab-1"
-                    ]
+                    ],
+                    "label": "SLOT_HINT"
                   }
-                ]
+                ],
+                "group_type": "PLACEHOLDER"
               },
               {
                 "purpose_en": "Talk about getting ready",
@@ -370,25 +400,29 @@
                     "text_en": "I brush my teeth first. Then I get dressed.",
                     "text_vi": "Mình đánh răng trước. Sau đó mình thay đồ.",
                     "usage_note": "Dùng “first” và “then” để kể hai việc theo thứ tự.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "dr-a1-morning-vocab-2",
                       "dr-a1-morning-vocab-3"
-                    ]
+                    ],
+                    "label": "COMMON"
                   },
                   {
                     "type": "SLOT_PATTERN",
                     "text_en": "I leave home at [time].",
                     "text_vi": "Mình ra khỏi nhà lúc [giờ].",
                     "usage_note": "Thay [time] bằng giờ bạn ra khỏi nhà.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "dr-a1-morning-vocab-4"
-                    ]
+                    ],
+                    "label": "SLOT_HINT"
                   }
-                ]
+                ],
+                "group_type": "PLACEHOLDER"
               }
-            ]
+            ],
+            "tips": null
           }
         ],
         "quizzes": [
@@ -407,7 +441,10 @@
                 "sentence": {
                   "text_en": "I get up at six thirty.",
                   "meaning_vi": "Mình dậy lúc sáu giờ rưỡi.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -431,7 +468,17 @@
                     "is_correct": false
                   }
                 ],
-                "explanation": "“Get up” nghĩa là ra khỏi giường. Dùng “at” trước giờ thức dậy."
+                "explanation": "“Get up” nghĩa là ra khỏi giường. Dùng “at” trước giờ thức dậy.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "B",
+                "explanation_ok": "“Get up” nghĩa là ra khỏi giường. Dùng “at” trước giờ thức dậy.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "up",
+                  "correct_answer": "up",
+                  "correct_option": "B"
+                },
+                "tips": null
               },
               {
                 "prompt": "I ___ my teeth before breakfast.",
@@ -441,7 +488,10 @@
                 "sentence": {
                   "text_en": "I brush my teeth before breakfast.",
                   "meaning_vi": "Mình đánh răng trước bữa sáng.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -465,7 +515,17 @@
                     "is_correct": false
                   }
                 ],
-                "explanation": "Dùng “brush” trong cụm “brush my teeth” để nói về việc đánh răng."
+                "explanation": "Dùng “brush” trong cụm “brush my teeth” để nói về việc đánh răng.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "A",
+                "explanation_ok": "Dùng “brush” trong cụm “brush my teeth” để nói về việc đánh răng.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "brush",
+                  "correct_answer": "brush",
+                  "correct_option": "A"
+                },
+                "tips": null
               },
               {
                 "prompt": "I ___ home at seven fifteen.",
@@ -475,7 +535,10 @@
                 "sentence": {
                   "text_en": "I leave home at seven fifteen.",
                   "meaning_vi": "Mình ra khỏi nhà lúc bảy giờ mười lăm.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -499,7 +562,17 @@
                     "is_correct": true
                   }
                 ],
-                "explanation": "“Leave home” diễn tả việc ra khỏi nhà. “Get home” và “come home” nói về lúc về đến nhà."
+                "explanation": "“Leave home” diễn tả việc ra khỏi nhà. “Get home” và “come home” nói về lúc về đến nhà.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "D",
+                "explanation_ok": "“Leave home” diễn tả việc ra khỏi nhà. “Get home” và “come home” nói về lúc về đến nhà.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "leave",
+                  "correct_answer": "leave",
+                  "correct_option": "D"
+                },
+                "tips": null
               }
             ]
           },
@@ -518,7 +591,10 @@
                 "sentence": {
                   "text_en": "I get up at six thirty.",
                   "meaning_vi": "Mình dậy lúc sáu giờ rưỡi.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -542,7 +618,17 @@
                     "is_correct": false
                   }
                 ],
-                "explanation": "Linh hỏi giờ thức dậy. “I get up at six thirty” trả lời đúng việc và đúng giờ."
+                "explanation": "Linh hỏi giờ thức dậy. “I get up at six thirty” trả lời đúng việc và đúng giờ.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "C",
+                "explanation_ok": "Linh hỏi giờ thức dậy. “I get up at six thirty” trả lời đúng việc và đúng giờ.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "I get up at six thirty.",
+                  "correct_answer": "I get up at six thirty.",
+                  "correct_option": "C"
+                },
+                "tips": null
               },
               {
                 "prompt": "Linh hỏi “What do you do first?” Hãy chọn câu nói đúng việc bạn làm đầu tiên.",
@@ -552,7 +638,10 @@
                 "sentence": {
                   "text_en": "I brush my teeth first.",
                   "meaning_vi": "Mình đánh răng trước.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -576,7 +665,17 @@
                     "is_correct": false
                   }
                 ],
-                "explanation": "“I brush my teeth first” trả lời trực tiếp việc bạn làm đầu tiên. Những câu còn lại đặt việc khác lên trước."
+                "explanation": "“I brush my teeth first” trả lời trực tiếp việc bạn làm đầu tiên. Những câu còn lại đặt việc khác lên trước.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "A",
+                "explanation_ok": "“I brush my teeth first” trả lời trực tiếp việc bạn làm đầu tiên. Những câu còn lại đặt việc khác lên trước.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "I brush my teeth first.",
+                  "correct_answer": "I brush my teeth first.",
+                  "correct_option": "A"
+                },
+                "tips": null
               },
               {
                 "prompt": "Linh hỏi “What time do you leave home?” Hãy chọn câu trả lời phù hợp.",
@@ -586,7 +685,10 @@
                 "sentence": {
                   "text_en": "I leave home at seven fifteen.",
                   "meaning_vi": "Mình ra khỏi nhà lúc bảy giờ mười lăm.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -610,7 +712,17 @@
                     "is_correct": true
                   }
                 ],
-                "explanation": "“I leave home at seven fifteen” cho Linh đúng giờ ra khỏi nhà để đợi bạn."
+                "explanation": "“I leave home at seven fifteen” cho Linh đúng giờ ra khỏi nhà để đợi bạn.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "D",
+                "explanation_ok": "“I leave home at seven fifteen” cho Linh đúng giờ ra khỏi nhà để đợi bạn.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "I leave home at seven fifteen.",
+                  "correct_answer": "I leave home at seven fifteen.",
+                  "correct_option": "D"
+                },
+                "tips": null
               }
             ]
           }
@@ -648,37 +760,37 @@
               "speaker": "Mai",
               "text_en": "How do you get to work?",
               "text_vi": "Bạn đi làm bằng gì?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "I take the bus.",
               "text_vi": "Mình đi xe buýt.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Mai",
               "text_en": "Where do you catch the bus?",
               "text_vi": "Bạn bắt xe ở đâu?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "At the bus stop near my house.",
               "text_vi": "Ở trạm xe buýt gần nhà mình.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Mai",
               "text_en": "How long does it take?",
               "text_vi": "Đi mất bao lâu?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "About twenty minutes.",
               "text_vi": "Khoảng hai mươi phút.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             }
           ],
           "duration_sec": 90,
@@ -702,7 +814,7 @@
               {
                 "text_en": "I take the bus to work.",
                 "text_vi": "Mình đi xe buýt đi làm.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -715,7 +827,10 @@
                 },
                 "description_vi": "đi xe buýt đi làm"
               }
-            ]
+            ],
+            "sense_id": null,
+            "tips": null,
+            "quick_check": null
           },
           {
             "vocab_id": "dr-a1-commute-vocab-2",
@@ -734,7 +849,7 @@
               {
                 "text_en": "The bus stop is near my house.",
                 "text_vi": "Trạm xe buýt ở gần nhà mình.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -761,8 +876,18 @@
               "answer_data": {
                 "correct_answer": "bus stop"
               },
-              "explanation": "“Bus stop” là nơi xe buýt dừng để đón hoặc trả khách."
-            }
+              "explanation": "“Bus stop” là nơi xe buýt dừng để đón hoặc trả khách.",
+              "sentence": {
+                "text_en": "The bus stop is near my house.",
+                "meaning_vi": "Trạm xe buýt ở gần nhà mình.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
+              }
+            },
+            "sense_id": null,
+            "tips": null
           },
           {
             "vocab_id": "dr-a1-commute-vocab-3",
@@ -781,7 +906,7 @@
               {
                 "text_en": "I walk to the bus stop.",
                 "text_vi": "Mình đi bộ đến trạm xe buýt.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -794,7 +919,10 @@
                 },
                 "description_vi": "đi bộ đi làm"
               }
-            ]
+            ],
+            "sense_id": null,
+            "tips": null,
+            "quick_check": null
           },
           {
             "vocab_id": "dr-a1-commute-vocab-4",
@@ -813,7 +941,7 @@
               {
                 "text_en": "It takes one minute to walk to the stop.",
                 "text_vi": "Đi bộ đến trạm mất một phút.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -826,7 +954,10 @@
                 },
                 "description_vi": "hai mươi phút"
               }
-            ]
+            ],
+            "sense_id": null,
+            "tips": null,
+            "quick_check": null
           }
         ],
         "expressions": [
@@ -842,31 +973,35 @@
                     "text_en": "How do you get to work?",
                     "text_vi": "Bạn đi làm bằng gì?",
                     "usage_note": "Dùng để hỏi về phương tiện hoặc cách đi làm thường ngày.",
-                    "audio_url": null,
-                    "linked_vocab_ids": []
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                    "linked_vocab_ids": [],
+                    "label": "COMMON"
                   },
                   {
                     "type": "BASIC_SUGGESTION",
                     "text_en": "I take the bus to work.",
                     "text_vi": "Mình đi xe buýt đi làm.",
                     "usage_note": "Dùng khi xe buýt là phương tiện bạn đi làm.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "dr-a1-commute-vocab-1"
-                    ]
+                    ],
+                    "label": "COMMON"
                   },
                   {
                     "type": "BASIC_SUGGESTION",
                     "text_en": "I walk to the bus stop.",
                     "text_vi": "Mình đi bộ đến trạm xe buýt.",
                     "usage_note": "Dùng khi kể đoạn đường bạn đi bộ trước khi lên xe.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "dr-a1-commute-vocab-2",
                       "dr-a1-commute-vocab-3"
-                    ]
+                    ],
+                    "label": "COMMON"
                   }
-                ]
+                ],
+                "group_type": "BASIC"
               },
               {
                 "purpose_en": "Ask and answer about travel time",
@@ -878,24 +1013,28 @@
                     "text_en": "How long does it take?",
                     "text_vi": "Đi mất bao lâu?",
                     "usage_note": "Hỏi thời gian di chuyển khi hai người đã biết đang nói về chuyến đi nào.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "dr-a1-commute-vocab-4"
-                    ]
+                    ],
+                    "label": "COMMON"
                   },
                   {
                     "type": "SLOT_PATTERN",
                     "text_en": "It takes about [number] minutes.",
                     "text_vi": "Mất khoảng [số] phút.",
                     "usage_note": "Thay [number] bằng số phút ước chừng, ví dụ “twenty”.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "dr-a1-commute-vocab-4"
-                    ]
+                    ],
+                    "label": "SLOT_HINT"
                   }
-                ]
+                ],
+                "group_type": "PLACEHOLDER"
               }
-            ]
+            ],
+            "tips": null
           }
         ],
         "quizzes": [
@@ -914,7 +1053,10 @@
                 "sentence": {
                   "text_en": "I take the bus to work.",
                   "meaning_vi": "Mình đi xe buýt đi làm.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -938,7 +1080,17 @@
                     "is_correct": false
                   }
                 ],
-                "explanation": "“Take the bus” là đi xe buýt. “Drive the bus” là lái xe buýt."
+                "explanation": "“Take the bus” là đi xe buýt. “Drive the bus” là lái xe buýt.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "C",
+                "explanation_ok": "“Take the bus” là đi xe buýt. “Drive the bus” là lái xe buýt.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "take",
+                  "correct_answer": "take",
+                  "correct_option": "C"
+                },
+                "tips": null
               },
               {
                 "prompt": "I ___ to the bus stop.",
@@ -948,7 +1100,10 @@
                 "sentence": {
                   "text_en": "I walk to the bus stop.",
                   "meaning_vi": "Mình đi bộ đến trạm xe buýt.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -972,7 +1127,17 @@
                     "is_correct": true
                   }
                 ],
-                "explanation": "“Walk to” nghĩa là đi bộ đến một nơi. Câu này nói về đoạn từ nhà ra trạm."
+                "explanation": "“Walk to” nghĩa là đi bộ đến một nơi. Câu này nói về đoạn từ nhà ra trạm.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "D",
+                "explanation_ok": "“Walk to” nghĩa là đi bộ đến một nơi. Câu này nói về đoạn từ nhà ra trạm.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "walk",
+                  "correct_answer": "walk",
+                  "correct_option": "D"
+                },
+                "tips": null
               },
               {
                 "prompt": "It ___ about twenty minutes.",
@@ -982,7 +1147,10 @@
                 "sentence": {
                   "text_en": "It takes about twenty minutes.",
                   "meaning_vi": "Mất khoảng hai mươi phút.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -1006,7 +1174,17 @@
                     "is_correct": false
                   }
                 ],
-                "explanation": "Dùng “It takes + khoảng thời gian” để nói một chuyến đi mất bao lâu."
+                "explanation": "Dùng “It takes + khoảng thời gian” để nói một chuyến đi mất bao lâu.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "A",
+                "explanation_ok": "Dùng “It takes + khoảng thời gian” để nói một chuyến đi mất bao lâu.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "takes",
+                  "correct_answer": "takes",
+                  "correct_option": "A"
+                },
+                "tips": null
               }
             ]
           },
@@ -1025,7 +1203,10 @@
                 "sentence": {
                   "text_en": "I take the bus to work.",
                   "meaning_vi": "Mình đi xe buýt đi làm.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -1049,7 +1230,17 @@
                     "is_correct": false
                   }
                 ],
-                "explanation": "Bạn đi bộ ra trạm nhưng đến công ty bằng xe buýt. “I take the bus to work” nói đúng phương tiện."
+                "explanation": "Bạn đi bộ ra trạm nhưng đến công ty bằng xe buýt. “I take the bus to work” nói đúng phương tiện.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "B",
+                "explanation_ok": "Bạn đi bộ ra trạm nhưng đến công ty bằng xe buýt. “I take the bus to work” nói đúng phương tiện.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "I take the bus to work.",
+                  "correct_answer": "I take the bus to work.",
+                  "correct_option": "B"
+                },
+                "tips": null
               },
               {
                 "prompt": "Mai hỏi “Where do you catch the bus?” Hãy chọn câu nói đúng nơi bạn lên xe.",
@@ -1059,7 +1250,10 @@
                 "sentence": {
                   "text_en": "At the bus stop near my house.",
                   "meaning_vi": "Ở trạm xe buýt gần nhà mình.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -1083,7 +1277,17 @@
                     "is_correct": true
                   }
                 ],
-                "explanation": "Mai hỏi vị trí lên xe. “Near my house” cho biết trạm đó ở gần nhà bạn."
+                "explanation": "Mai hỏi vị trí lên xe. “Near my house” cho biết trạm đó ở gần nhà bạn.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "D",
+                "explanation_ok": "Mai hỏi vị trí lên xe. “Near my house” cho biết trạm đó ở gần nhà bạn.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "At the bus stop near my house.",
+                  "correct_answer": "At the bus stop near my house.",
+                  "correct_option": "D"
+                },
+                "tips": null
               },
               {
                 "prompt": "Mai hỏi “How long is the bus ride?” Hãy chọn câu nói về thời gian ngồi trên xe.",
@@ -1093,7 +1297,10 @@
                 "sentence": {
                   "text_en": "About twenty minutes.",
                   "meaning_vi": "Khoảng hai mươi phút.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -1117,7 +1324,17 @@
                     "is_correct": false
                   }
                 ],
-                "explanation": "Mai hỏi thời gian ngồi trên xe. Hai mươi phút là thời gian của chuyến xe, còn năm phút là thời gian đợi."
+                "explanation": "Mai hỏi thời gian ngồi trên xe. Hai mươi phút là thời gian của chuyến xe, còn năm phút là thời gian đợi.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "A",
+                "explanation_ok": "Mai hỏi thời gian ngồi trên xe. Hai mươi phút là thời gian của chuyến xe, còn năm phút là thời gian đợi.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "About twenty minutes.",
+                  "correct_answer": "About twenty minutes.",
+                  "correct_option": "A"
+                },
+                "tips": null
               }
             ]
           }
@@ -1155,31 +1372,31 @@
               "speaker": "Huy",
               "text_en": "Do you want to have lunch together?",
               "text_vi": "Bạn muốn ăn trưa cùng mình không?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "Sure. I brought my lunch today.",
               "text_vi": "Được chứ. Hôm nay mình mang đồ ăn trưa theo.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Huy",
               "text_en": "When is your lunch break?",
               "text_vi": "Bạn nghỉ trưa lúc mấy giờ?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "At twelve thirty. Can we eat in the break room?",
               "text_vi": "Lúc mười hai giờ rưỡi. Mình ăn trong phòng nghỉ được không?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Huy",
               "text_en": "Yes. See you there at twelve thirty.",
               "text_vi": "Được. Gặp bạn ở đó lúc mười hai giờ rưỡi nhé.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             }
           ],
           "duration_sec": 90,
@@ -1203,7 +1420,7 @@
               {
                 "text_en": "My lunch break starts at twelve thirty.",
                 "text_vi": "Giờ nghỉ trưa của mình bắt đầu lúc mười hai giờ rưỡi.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -1216,7 +1433,10 @@
                 },
                 "description_vi": "trong giờ nghỉ trưa của mình"
               }
-            ]
+            ],
+            "sense_id": null,
+            "tips": null,
+            "quick_check": null
           },
           {
             "vocab_id": "dr-a1-lunch-vocab-2",
@@ -1235,7 +1455,7 @@
               {
                 "text_en": "I usually bring my lunch.",
                 "text_vi": "Mình thường mang đồ ăn trưa theo.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -1248,7 +1468,10 @@
                 },
                 "description_vi": "mang đồ ăn trưa từ nhà"
               }
-            ]
+            ],
+            "sense_id": null,
+            "tips": null,
+            "quick_check": null
           },
           {
             "vocab_id": "dr-a1-lunch-vocab-3",
@@ -1267,7 +1490,7 @@
               {
                 "text_en": "We eat in the break room.",
                 "text_vi": "Bọn mình ăn trong phòng nghỉ.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -1280,7 +1503,10 @@
                 },
                 "description_vi": "trong phòng nghỉ"
               }
-            ]
+            ],
+            "sense_id": null,
+            "tips": null,
+            "quick_check": null
           },
           {
             "vocab_id": "dr-a1-lunch-vocab-4",
@@ -1299,7 +1525,7 @@
               {
                 "text_en": "We have lunch together on Fridays.",
                 "text_vi": "Thứ Sáu bọn mình ăn trưa cùng nhau.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -1326,8 +1552,18 @@
               "answer_data": {
                 "correct_answer": "together"
               },
-              "explanation": "“Together” diễn tả việc hai người làm cùng nhau."
-            }
+              "explanation": "“Together” diễn tả việc hai người làm cùng nhau.",
+              "sentence": {
+                "text_en": "We have lunch together on Fridays.",
+                "meaning_vi": "Thứ Sáu bọn mình ăn trưa cùng nhau.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
+              }
+            },
+            "sense_id": null,
+            "tips": null
           }
         ],
         "expressions": [
@@ -1343,22 +1579,25 @@
                     "text_en": "Do you want to have lunch together?",
                     "text_vi": "Bạn muốn ăn trưa cùng mình không?",
                     "usage_note": "Dùng để rủ đồng nghiệp ăn trưa cùng.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "dr-a1-lunch-vocab-4"
-                    ]
+                    ],
+                    "label": "COMMON"
                   },
                   {
                     "type": "BASIC_SUGGESTION",
                     "text_en": "I usually bring my lunch.",
                     "text_vi": "Mình thường mang đồ ăn trưa theo.",
                     "usage_note": "Dùng khi nói về thói quen mang đồ ăn từ nhà. Trong hội thoại, “I brought my lunch today” nói về hôm nay.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "dr-a1-lunch-vocab-2"
-                    ]
+                    ],
+                    "label": "COMMON"
                   }
-                ]
+                ],
+                "group_type": "BASIC"
               },
               {
                 "purpose_en": "Agree on a time and place",
@@ -1370,24 +1609,28 @@
                     "text_en": "My lunch break starts at [time].",
                     "text_vi": "Giờ nghỉ trưa của mình bắt đầu lúc [giờ].",
                     "usage_note": "Thay [time] bằng giờ bắt đầu nghỉ, ví dụ “twelve thirty”.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "dr-a1-lunch-vocab-1"
-                    ]
+                    ],
+                    "label": "SLOT_HINT"
                   },
                   {
                     "type": "POLITE_INQUIRY",
                     "text_en": "Can we eat in the break room?",
                     "text_vi": "Mình ăn trong phòng nghỉ được không?",
                     "usage_note": "Dùng “Can we…?” để đề xuất nơi ăn và hỏi xem người kia có đồng ý không.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "dr-a1-lunch-vocab-3"
-                    ]
+                    ],
+                    "label": "POLITE"
                   }
-                ]
+                ],
+                "group_type": "PLACEHOLDER"
               }
-            ]
+            ],
+            "tips": null
           }
         ],
         "quizzes": [
@@ -1406,7 +1649,10 @@
                 "sentence": {
                   "text_en": "I usually bring my lunch from home.",
                   "meaning_vi": "Mình thường mang đồ ăn trưa từ nhà.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -1430,7 +1676,17 @@
                     "is_correct": false
                   }
                 ],
-                "explanation": "“Bring” là mang theo đến nơi bạn đang nói tới. “Bring my lunch from home” diễn tả việc mang đồ ăn từ nhà đến chỗ làm."
+                "explanation": "“Bring” là mang theo đến nơi bạn đang nói tới. “Bring my lunch from home” diễn tả việc mang đồ ăn từ nhà đến chỗ làm.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "B",
+                "explanation_ok": "“Bring” là mang theo đến nơi bạn đang nói tới. “Bring my lunch from home” diễn tả việc mang đồ ăn từ nhà đến chỗ làm.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "bring",
+                  "correct_answer": "bring",
+                  "correct_option": "B"
+                },
+                "tips": null
               },
               {
                 "prompt": "Let's have lunch ___.",
@@ -1440,7 +1696,10 @@
                 "sentence": {
                   "text_en": "Let's have lunch together.",
                   "meaning_vi": "Mình ăn trưa cùng nhau nhé.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -1464,7 +1723,17 @@
                     "is_correct": true
                   }
                 ],
-                "explanation": "“Together” cho biết hai người ăn cùng nhau. “Alone” nghĩa là ăn một mình."
+                "explanation": "“Together” cho biết hai người ăn cùng nhau. “Alone” nghĩa là ăn một mình.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "D",
+                "explanation_ok": "“Together” cho biết hai người ăn cùng nhau. “Alone” nghĩa là ăn một mình.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "together",
+                  "correct_answer": "together",
+                  "correct_option": "D"
+                },
+                "tips": null
               },
               {
                 "prompt": "My lunch break starts ___ twelve thirty.",
@@ -1474,7 +1743,10 @@
                 "sentence": {
                   "text_en": "My lunch break starts at twelve thirty.",
                   "meaning_vi": "Giờ nghỉ trưa của mình bắt đầu lúc mười hai giờ rưỡi.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -1498,7 +1770,17 @@
                     "is_correct": false
                   }
                 ],
-                "explanation": "Dùng “at” trước một giờ cụ thể. “After twelve thirty” nghĩa là sau 12 giờ 30."
+                "explanation": "Dùng “at” trước một giờ cụ thể. “After twelve thirty” nghĩa là sau 12 giờ 30.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "A",
+                "explanation_ok": "Dùng “at” trước một giờ cụ thể. “After twelve thirty” nghĩa là sau 12 giờ 30.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "at",
+                  "correct_answer": "at",
+                  "correct_option": "A"
+                },
+                "tips": null
               }
             ]
           },
@@ -1517,7 +1799,10 @@
                 "sentence": {
                   "text_en": "Sure. I brought my lunch today.",
                   "meaning_vi": "Được chứ. Hôm nay mình mang đồ ăn trưa theo.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -1541,7 +1826,17 @@
                     "is_correct": false
                   }
                 ],
-                "explanation": "“Sure” nhận lời mời và “I brought my lunch today” cho Huy biết bạn đã có đồ ăn."
+                "explanation": "“Sure” nhận lời mời và “I brought my lunch today” cho Huy biết bạn đã có đồ ăn.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "C",
+                "explanation_ok": "“Sure” nhận lời mời và “I brought my lunch today” cho Huy biết bạn đã có đồ ăn.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "Sure. I brought my lunch today.",
+                  "correct_answer": "Sure. I brought my lunch today.",
+                  "correct_option": "C"
+                },
+                "tips": null
               },
               {
                 "prompt": "Huy hỏi “When does your lunch break start?” Hãy chọn câu trả lời về giờ bắt đầu nghỉ.",
@@ -1551,7 +1846,10 @@
                 "sentence": {
                   "text_en": "It starts at twelve thirty.",
                   "meaning_vi": "Bắt đầu lúc mười hai giờ rưỡi.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -1575,7 +1873,17 @@
                     "is_correct": false
                   }
                 ],
-                "explanation": "Huy hỏi giờ bắt đầu, nên trả lời “It starts at twelve thirty”. Một giờ là lúc bạn quay lại làm."
+                "explanation": "Huy hỏi giờ bắt đầu, nên trả lời “It starts at twelve thirty”. Một giờ là lúc bạn quay lại làm.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "A",
+                "explanation_ok": "Huy hỏi giờ bắt đầu, nên trả lời “It starts at twelve thirty”. Một giờ là lúc bạn quay lại làm.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "It starts at twelve thirty.",
+                  "correct_answer": "It starts at twelve thirty.",
+                  "correct_option": "A"
+                },
+                "tips": null
               },
               {
                 "prompt": "Huy hỏi “Where do you want to eat?” Hãy chọn câu đề xuất đúng địa điểm.",
@@ -1585,7 +1893,10 @@
                 "sentence": {
                   "text_en": "Can we eat in the break room?",
                   "meaning_vi": "Mình ăn trong phòng nghỉ được không?",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -1609,7 +1920,17 @@
                     "is_correct": false
                   }
                 ],
-                "explanation": "“Can we eat in the break room?” là cách hỏi nhẹ nhàng khi đề xuất phòng nghỉ làm nơi ăn trưa."
+                "explanation": "“Can we eat in the break room?” là cách hỏi nhẹ nhàng khi đề xuất phòng nghỉ làm nơi ăn trưa.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "B",
+                "explanation_ok": "“Can we eat in the break room?” là cách hỏi nhẹ nhàng khi đề xuất phòng nghỉ làm nơi ăn trưa.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "Can we eat in the break room?",
+                  "correct_answer": "Can we eat in the break room?",
+                  "correct_option": "B"
+                },
+                "tips": null
               }
             ]
           }
@@ -1647,37 +1968,37 @@
               "speaker": "Learner",
               "text_en": "I can cook rice tonight.",
               "text_vi": "Tối nay mình có thể nấu cơm.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "An",
               "text_en": "Great. What time do you get home?",
               "text_vi": "Được đó. Bạn về đến nhà lúc mấy giờ?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "At six thirty. Can you wash the vegetables?",
               "text_vi": "Lúc sáu giờ rưỡi. Bạn rửa rau giúp mình được không?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "An",
               "text_en": "Sure. Do we have eggs?",
               "text_vi": "Được. Nhà mình có trứng không?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "Yes, we do. We can have eggs and rice.",
               "text_vi": "Có. Mình ăn trứng với cơm nhé.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "Sounds good. See you at home.",
               "text_vi": "Được đó. Gặp bạn ở nhà nhé.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             }
           ],
           "duration_sec": 90,
@@ -1701,7 +2022,7 @@
               {
                 "text_en": "I get home at six thirty.",
                 "text_vi": "Mình về đến nhà lúc sáu giờ rưỡi.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -1728,8 +2049,18 @@
               "answer_data": {
                 "correct_answer": "get home"
               },
-              "explanation": "“Get home” là về đến nhà."
-            }
+              "explanation": "“Get home” là về đến nhà.",
+              "sentence": {
+                "text_en": "I get home at six thirty.",
+                "meaning_vi": "Mình về đến nhà lúc sáu giờ rưỡi.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
+              }
+            },
+            "sense_id": null,
+            "tips": null
           },
           {
             "vocab_id": "dr-a1-dinner-vocab-2",
@@ -1748,7 +2079,7 @@
               {
                 "text_en": "I can cook rice tonight.",
                 "text_vi": "Tối nay mình có thể nấu cơm.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -1761,7 +2092,10 @@
                 },
                 "description_vi": "nấu bữa tối"
               }
-            ]
+            ],
+            "sense_id": null,
+            "tips": null,
+            "quick_check": null
           },
           {
             "vocab_id": "dr-a1-dinner-vocab-3",
@@ -1780,7 +2114,7 @@
               {
                 "text_en": "We have rice and eggs for dinner.",
                 "text_vi": "Bữa tối bọn mình ăn cơm với trứng.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -1793,7 +2127,10 @@
                 },
                 "description_vi": "nấu cơm"
               }
-            ]
+            ],
+            "sense_id": null,
+            "tips": null,
+            "quick_check": null
           },
           {
             "vocab_id": "dr-a1-dinner-vocab-4",
@@ -1812,7 +2149,7 @@
               {
                 "text_en": "We need vegetables for dinner.",
                 "text_vi": "Mình cần rau cho bữa tối.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -1825,7 +2162,10 @@
                 },
                 "description_vi": "rửa rau"
               }
-            ]
+            ],
+            "sense_id": null,
+            "tips": null,
+            "quick_check": null
           }
         ],
         "expressions": [
@@ -1841,23 +2181,26 @@
                     "text_en": "I get home at [time].",
                     "text_vi": "Mình về đến nhà lúc [giờ].",
                     "usage_note": "Thay [time] bằng giờ bạn dự kiến về tới nhà.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "dr-a1-dinner-vocab-1"
-                    ]
+                    ],
+                    "label": "SLOT_HINT"
                   },
                   {
                     "type": "BASIC_SUGGESTION",
                     "text_en": "I can cook rice tonight.",
                     "text_vi": "Tối nay mình có thể nấu cơm.",
                     "usage_note": "Dùng “I can…” để nhận phần việc bạn có thể làm.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "dr-a1-dinner-vocab-2",
                       "dr-a1-dinner-vocab-3"
-                    ]
+                    ],
+                    "label": "COMMON"
                   }
-                ]
+                ],
+                "group_type": "PLACEHOLDER"
               },
               {
                 "purpose_en": "Ask for help in the kitchen",
@@ -1869,22 +2212,26 @@
                     "text_en": "Can you wash the vegetables?",
                     "text_vi": "Bạn rửa rau giúp mình được không?",
                     "usage_note": "Hỏi người ở cùng xem họ có thể giúp rửa rau không.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "dr-a1-dinner-vocab-4"
-                    ]
+                    ],
+                    "label": "POLITE"
                   },
                   {
                     "type": "BASIC_SUGGESTION",
                     "text_en": "Do we have eggs?",
                     "text_vi": "Nhà mình có trứng không?",
                     "usage_note": "Dùng “Do we have…?” khi muốn biết trong nhà còn nguyên liệu nào đó không.",
-                    "audio_url": null,
-                    "linked_vocab_ids": []
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                    "linked_vocab_ids": [],
+                    "label": "COMMON"
                   }
-                ]
+                ],
+                "group_type": "COMMON"
               }
-            ]
+            ],
+            "tips": null
           }
         ],
         "quizzes": [
@@ -1903,7 +2250,10 @@
                 "sentence": {
                   "text_en": "I get home at six thirty.",
                   "meaning_vi": "Mình về đến nhà lúc sáu giờ rưỡi.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -1927,7 +2277,17 @@
                     "is_correct": false
                   }
                 ],
-                "explanation": "“Get home” nói về lúc về đến nhà. “Leave home” nói về lúc ra khỏi nhà."
+                "explanation": "“Get home” nói về lúc về đến nhà. “Leave home” nói về lúc ra khỏi nhà.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "C",
+                "explanation_ok": "“Get home” nói về lúc về đến nhà. “Leave home” nói về lúc ra khỏi nhà.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "get",
+                  "correct_answer": "get",
+                  "correct_option": "C"
+                },
+                "tips": null
               },
               {
                 "prompt": "I can ___ rice tonight.",
@@ -1937,7 +2297,10 @@
                 "sentence": {
                   "text_en": "I can cook rice tonight.",
                   "meaning_vi": "Tối nay mình có thể nấu cơm.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -1961,7 +2324,17 @@
                     "is_correct": false
                   }
                 ],
-                "explanation": "“Cook rice” là nấu cơm. Sau “can” dùng dạng nguyên mẫu “cook”."
+                "explanation": "“Cook rice” là nấu cơm. Sau “can” dùng dạng nguyên mẫu “cook”.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "A",
+                "explanation_ok": "“Cook rice” là nấu cơm. Sau “can” dùng dạng nguyên mẫu “cook”.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "cook",
+                  "correct_answer": "cook",
+                  "correct_option": "A"
+                },
+                "tips": null
               },
               {
                 "prompt": "Can you ___ the vegetables?",
@@ -1971,7 +2344,10 @@
                 "sentence": {
                   "text_en": "Can you wash the vegetables?",
                   "meaning_vi": "Bạn rửa rau giúp mình được không?",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -1995,7 +2371,17 @@
                     "is_correct": true
                   }
                 ],
-                "explanation": "“Wash the vegetables” nghĩa là rửa rau. “Can you + động từ?” là cách nhờ ai đó làm một việc."
+                "explanation": "“Wash the vegetables” nghĩa là rửa rau. “Can you + động từ?” là cách nhờ ai đó làm một việc.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "D",
+                "explanation_ok": "“Wash the vegetables” nghĩa là rửa rau. “Can you + động từ?” là cách nhờ ai đó làm một việc.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "wash",
+                  "correct_answer": "wash",
+                  "correct_option": "D"
+                },
+                "tips": null
               }
             ]
           },
@@ -2014,7 +2400,10 @@
                 "sentence": {
                   "text_en": "I can cook rice tonight.",
                   "meaning_vi": "Tối nay mình có thể nấu cơm.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -2038,7 +2427,17 @@
                     "is_correct": false
                   }
                 ],
-                "explanation": "“I can cook rice tonight” cho An biết bạn nhận nấu cơm. “Can you cook rice tonight?” lại là nhờ An nấu."
+                "explanation": "“I can cook rice tonight” cho An biết bạn nhận nấu cơm. “Can you cook rice tonight?” lại là nhờ An nấu.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "B",
+                "explanation_ok": "“I can cook rice tonight” cho An biết bạn nhận nấu cơm. “Can you cook rice tonight?” lại là nhờ An nấu.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "I can cook rice tonight.",
+                  "correct_answer": "I can cook rice tonight.",
+                  "correct_option": "B"
+                },
+                "tips": null
               },
               {
                 "prompt": "An hỏi “What time do you get home?” Hãy chọn câu trả lời về giờ bạn về tới nhà.",
@@ -2048,7 +2447,10 @@
                 "sentence": {
                   "text_en": "I get home at six thirty.",
                   "meaning_vi": "Mình về đến nhà lúc sáu giờ rưỡi.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -2072,7 +2474,17 @@
                     "is_correct": true
                   }
                 ],
-                "explanation": "An hỏi giờ bạn tới nhà để tính lúc chuẩn bị bữa tối. “At six thirty” là giờ tới nhà."
+                "explanation": "An hỏi giờ bạn tới nhà để tính lúc chuẩn bị bữa tối. “At six thirty” là giờ tới nhà.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "D",
+                "explanation_ok": "An hỏi giờ bạn tới nhà để tính lúc chuẩn bị bữa tối. “At six thirty” là giờ tới nhà.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "I get home at six thirty.",
+                  "correct_answer": "I get home at six thirty.",
+                  "correct_option": "D"
+                },
+                "tips": null
               },
               {
                 "prompt": "Hãy chọn lời nhờ đúng việc bạn muốn An giúp.",
@@ -2082,7 +2494,10 @@
                 "sentence": {
                   "text_en": "Can you wash the vegetables?",
                   "meaning_vi": "Bạn rửa rau giúp mình được không?",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -2106,7 +2521,17 @@
                     "is_correct": false
                   }
                 ],
-                "explanation": "“Can you wash the vegetables?” là lời nhờ rửa rau phù hợp khi hai người chia việc."
+                "explanation": "“Can you wash the vegetables?” là lời nhờ rửa rau phù hợp khi hai người chia việc.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "A",
+                "explanation_ok": "“Can you wash the vegetables?” là lời nhờ rửa rau phù hợp khi hai người chia việc.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "Can you wash the vegetables?",
+                  "correct_answer": "Can you wash the vegetables?",
+                  "correct_option": "A"
+                },
+                "tips": null
               }
             ]
           }
@@ -2144,37 +2569,37 @@
               "speaker": "Nam",
               "text_en": "What time do you go to bed?",
               "text_vi": "Bạn đi ngủ lúc mấy giờ?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "At ten thirty. I read a book before bed.",
               "text_vi": "Lúc mười giờ rưỡi. Mình đọc sách trước khi ngủ.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Nam",
               "text_en": "We need to get up at six thirty tomorrow.",
               "text_vi": "Ngày mai mình cần dậy lúc sáu giờ rưỡi.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "I can set an alarm for six thirty.",
               "text_vi": "Mình có thể đặt báo thức reo lúc sáu giờ rưỡi.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Nam",
               "text_en": "Thanks. Can you turn off the light when you go to bed?",
               "text_vi": "Cảm ơn. Khi đi ngủ bạn tắt đèn giúp mình nhé?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "Sure. Good night!",
               "text_vi": "Được. Ngủ ngon nhé!",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             }
           ],
           "duration_sec": 90,
@@ -2198,7 +2623,7 @@
               {
                 "text_en": "I go to bed at ten thirty.",
                 "text_vi": "Mình đi ngủ lúc mười giờ rưỡi.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -2211,7 +2636,10 @@
                 },
                 "description_vi": "đi ngủ sớm"
               }
-            ]
+            ],
+            "sense_id": null,
+            "tips": null,
+            "quick_check": null
           },
           {
             "vocab_id": "dr-a1-bedtime-vocab-2",
@@ -2230,7 +2658,7 @@
               {
                 "text_en": "I read a book before bed.",
                 "text_vi": "Mình đọc sách trước khi đi ngủ.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -2243,7 +2671,10 @@
                 },
                 "description_vi": "đọc sách trước khi đi ngủ"
               }
-            ]
+            ],
+            "sense_id": null,
+            "tips": null,
+            "quick_check": null
           },
           {
             "vocab_id": "dr-a1-bedtime-vocab-3",
@@ -2262,7 +2693,7 @@
               {
                 "text_en": "I set an alarm for six thirty.",
                 "text_vi": "Mình đặt báo thức reo lúc sáu giờ rưỡi.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -2275,7 +2706,10 @@
                 },
                 "description_vi": "đặt báo thức reo lúc sáu giờ"
               }
-            ]
+            ],
+            "sense_id": null,
+            "tips": null,
+            "quick_check": null
           },
           {
             "vocab_id": "dr-a1-bedtime-vocab-4",
@@ -2294,7 +2728,7 @@
               {
                 "text_en": "I turn off the light before I go to sleep.",
                 "text_vi": "Mình tắt đèn trước khi ngủ.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -2321,8 +2755,18 @@
               "answer_data": {
                 "correct_answer": "turn off the light"
               },
-              "explanation": "“Turn off the light” nghĩa là tắt đèn."
-            }
+              "explanation": "“Turn off the light” nghĩa là tắt đèn.",
+              "sentence": {
+                "text_en": "I turn off the light before I go to sleep.",
+                "meaning_vi": "Mình tắt đèn trước khi ngủ.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
+              }
+            },
+            "sense_id": null,
+            "tips": null
           }
         ],
         "expressions": [
@@ -2338,22 +2782,25 @@
                     "text_en": "I go to bed at [time].",
                     "text_vi": "Mình đi ngủ lúc [giờ].",
                     "usage_note": "Thay [time] bằng giờ đi ngủ, ví dụ “ten thirty”.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "dr-a1-bedtime-vocab-1"
-                    ]
+                    ],
+                    "label": "SLOT_HINT"
                   },
                   {
                     "type": "BASIC_SUGGESTION",
                     "text_en": "I read a book before bed.",
                     "text_vi": "Mình đọc sách trước khi đi ngủ.",
                     "usage_note": "Dùng “before bed” để kể một việc làm trước khi ngủ.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "dr-a1-bedtime-vocab-2"
-                    ]
+                    ],
+                    "label": "COMMON"
                   }
-                ]
+                ],
+                "group_type": "PLACEHOLDER"
               },
               {
                 "purpose_en": "Get ready for tomorrow morning",
@@ -2365,24 +2812,28 @@
                     "text_en": "I can set an alarm for [time].",
                     "text_vi": "Mình có thể đặt báo thức reo lúc [giờ].",
                     "usage_note": "Dùng “for” trước giờ muốn chuông reo. Thay [time] bằng giờ hẹn.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "dr-a1-bedtime-vocab-3"
-                    ]
+                    ],
+                    "label": "SLOT_HINT"
                   },
                   {
                     "type": "POLITE_INQUIRY",
                     "text_en": "Can you turn off the light?",
                     "text_vi": "Bạn tắt đèn giúp mình được không?",
                     "usage_note": "Dùng khi nhờ người đang ở cùng phòng tắt đèn.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "dr-a1-bedtime-vocab-4"
-                    ]
+                    ],
+                    "label": "POLITE"
                   }
-                ]
+                ],
+                "group_type": "PLACEHOLDER"
               }
-            ]
+            ],
+            "tips": null
           }
         ],
         "quizzes": [
@@ -2401,7 +2852,10 @@
                 "sentence": {
                   "text_en": "I go to bed at ten thirty.",
                   "meaning_vi": "Mình đi ngủ lúc mười giờ rưỡi.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -2425,7 +2879,17 @@
                     "is_correct": false
                   }
                 ],
-                "explanation": "“Go to bed” nghĩa là đi ngủ. Dùng “at” trước giờ đi ngủ."
+                "explanation": "“Go to bed” nghĩa là đi ngủ. Dùng “at” trước giờ đi ngủ.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "C",
+                "explanation_ok": "“Go to bed” nghĩa là đi ngủ. Dùng “at” trước giờ đi ngủ.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "bed",
+                  "correct_answer": "bed",
+                  "correct_option": "C"
+                },
+                "tips": null
               },
               {
                 "prompt": "I read a book ___ bed.",
@@ -2435,7 +2899,10 @@
                 "sentence": {
                   "text_en": "I read a book before bed.",
                   "meaning_vi": "Mình đọc sách trước khi đi ngủ.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -2459,7 +2926,17 @@
                     "is_correct": false
                   }
                 ],
-                "explanation": "“Before bed” nghĩa là trước khi đi ngủ. “In bed” nói bạn đang ở trên giường khi đọc."
+                "explanation": "“Before bed” nghĩa là trước khi đi ngủ. “In bed” nói bạn đang ở trên giường khi đọc.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "B",
+                "explanation_ok": "“Before bed” nghĩa là trước khi đi ngủ. “In bed” nói bạn đang ở trên giường khi đọc.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "before",
+                  "correct_answer": "before",
+                  "correct_option": "B"
+                },
+                "tips": null
               },
               {
                 "prompt": "I set an alarm ___ six thirty.",
@@ -2469,7 +2946,10 @@
                 "sentence": {
                   "text_en": "I set an alarm for six thirty.",
                   "meaning_vi": "Mình đặt báo thức reo lúc sáu giờ rưỡi.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -2493,7 +2973,17 @@
                     "is_correct": true
                   }
                 ],
-                "explanation": "Trong “set an alarm for + giờ”, “for” giới thiệu giờ chuông sẽ reo. “At six thirty” có thể chỉ lúc bạn thao tác đặt báo thức."
+                "explanation": "Trong “set an alarm for + giờ”, “for” giới thiệu giờ chuông sẽ reo. “At six thirty” có thể chỉ lúc bạn thao tác đặt báo thức.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "D",
+                "explanation_ok": "Trong “set an alarm for + giờ”, “for” giới thiệu giờ chuông sẽ reo. “At six thirty” có thể chỉ lúc bạn thao tác đặt báo thức.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "for",
+                  "correct_answer": "for",
+                  "correct_option": "D"
+                },
+                "tips": null
               }
             ]
           },
@@ -2512,7 +3002,10 @@
                 "sentence": {
                   "text_en": "I go to bed at ten thirty.",
                   "meaning_vi": "Mình đi ngủ lúc mười giờ rưỡi.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -2536,7 +3029,17 @@
                     "is_correct": false
                   }
                 ],
-                "explanation": "Nam hỏi giờ đi ngủ. Mười giờ rưỡi là giờ ngủ, còn mười giờ là lúc bạn đọc sách."
+                "explanation": "Nam hỏi giờ đi ngủ. Mười giờ rưỡi là giờ ngủ, còn mười giờ là lúc bạn đọc sách.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "A",
+                "explanation_ok": "Nam hỏi giờ đi ngủ. Mười giờ rưỡi là giờ ngủ, còn mười giờ là lúc bạn đọc sách.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "I go to bed at ten thirty.",
+                  "correct_answer": "I go to bed at ten thirty.",
+                  "correct_option": "A"
+                },
+                "tips": null
               },
               {
                 "prompt": "Bạn nói gì để Nam biết bạn sẽ đặt chuông đúng giờ?",
@@ -2546,7 +3049,10 @@
                 "sentence": {
                   "text_en": "I can set an alarm for six thirty.",
                   "meaning_vi": "Mình có thể đặt báo thức reo lúc sáu giờ rưỡi.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -2570,7 +3076,17 @@
                     "is_correct": false
                   }
                 ],
-                "explanation": "“I can set an alarm for six thirty” vừa nhận việc vừa xác nhận đúng giờ chuông reo."
+                "explanation": "“I can set an alarm for six thirty” vừa nhận việc vừa xác nhận đúng giờ chuông reo.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "C",
+                "explanation_ok": "“I can set an alarm for six thirty” vừa nhận việc vừa xác nhận đúng giờ chuông reo.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "I can set an alarm for six thirty.",
+                  "correct_answer": "I can set an alarm for six thirty.",
+                  "correct_option": "C"
+                },
+                "tips": null
               },
               {
                 "prompt": "Nam hỏi “Can you turn off the light?” Hãy chọn câu đồng ý làm đúng việc ngay bây giờ.",
@@ -2580,7 +3096,10 @@
                 "sentence": {
                   "text_en": "Sure. I can turn it off now.",
                   "meaning_vi": "Được. Mình có thể tắt đèn ngay.",
-                  "audio_url": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "options": [
                   {
@@ -2604,7 +3123,17 @@
                     "is_correct": false
                   }
                 ],
-                "explanation": "“Turn it off now” cho Nam biết bạn sẽ tắt đèn ngay. “Turn it on” nghĩa là bật đèn."
+                "explanation": "“Turn it off now” cho Nam biết bạn sẽ tắt đèn ngay. “Turn it on” nghĩa là bật đèn.",
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "correct": "B",
+                "explanation_ok": "“Turn it off now” cho Nam biết bạn sẽ tắt đèn ngay. “Turn it on” nghĩa là bật đèn.",
+                "explanation_ng": null,
+                "answer_data": {
+                  "answer": "Sure. I can turn it off now.",
+                  "correct_answer": "Sure. I can turn it off now.",
+                  "correct_option": "B"
+                },
+                "tips": null
               }
             ]
           }
@@ -2617,6 +3146,352 @@
         },
         "updated_at": {
           "$date": "2026-11-07T16:17:04.614Z"
+        }
+      }
+    ],
+    "topic_speaking_profiles": [
+      {
+        "_id": "NjcyYzI2MGRlMDAwMTAwYTAwMDBkMDAx",
+        "revision": {
+          "$numberLong": "1"
+        },
+        "draft": {
+          "enabled": true,
+          "level": "A1",
+          "description": "Daily Routine. The learner describes a typical workday from waking up to bedtime.",
+          "ai_role": "Friend asking about daily habits",
+          "learner_role": "Person describing a daily routine",
+          "suggested_topics": [
+            "Getting Ready for Work",
+            "Getting to Work",
+            "Lunch Break at Work",
+            "Making Dinner After Work",
+            "Getting Ready for Bed"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "What does a normal workday look like for you?",
+          "example_en": "I get up at six thirty and leave home at seven.",
+          "explanation_vi": "Dùng hiện tại đơn và mốc giờ để kể thói quen."
+        },
+        "published": {
+          "enabled": true,
+          "level": "A1",
+          "description": "Daily Routine. The learner describes a typical workday from waking up to bedtime.",
+          "ai_role": "Friend asking about daily habits",
+          "learner_role": "Person describing a daily routine",
+          "suggested_topics": [
+            "Getting Ready for Work",
+            "Getting to Work",
+            "Lunch Break at Work",
+            "Making Dinner After Work",
+            "Getting Ready for Bed"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "What does a normal workday look like for you?",
+          "example_en": "I get up at six thirty and leave home at seven.",
+          "explanation_vi": "Dùng hiện tại đơn và mốc giờ để kể thói quen."
+        },
+        "published_content_version": "672c260de000100a0000d002",
+        "published_profile_version": {
+          "$numberLong": "1"
+        },
+        "publication_audit": [
+          {
+            "actor_id": "68f8f3a9b9e4a12345678002",
+            "profile_version": {
+              "$numberLong": "1"
+            },
+            "content_version": "672c260de000100a0000d002",
+            "published_at": {
+              "$date": "2026-12-03T00:00:00Z"
+            }
+          }
+        ],
+        "created_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        },
+        "updated_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        }
+      },
+      {
+        "_id": "NjcyYzI2MGRlMDAwMTAwYTAwMDBkMDAx.NjcyYzI2MGRlMDAwMTAwYTAwMDBkMTAx",
+        "revision": {
+          "$numberLong": "1"
+        },
+        "draft": {
+          "enabled": true,
+          "level": "A1",
+          "description": "Getting Ready for Work. The learner talks through the steps before leaving home.",
+          "ai_role": "Friend asking about morning habits",
+          "learner_role": "Person getting ready for work",
+          "suggested_topics": [
+            "Getting Ready for Work"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "What do you do first after you wake up?",
+          "example_en": "I brush my teeth, and then I get dressed.",
+          "explanation_vi": "Dùng 'and then' để kể các việc theo thứ tự."
+        },
+        "published": {
+          "enabled": true,
+          "level": "A1",
+          "description": "Getting Ready for Work. The learner talks through the steps before leaving home.",
+          "ai_role": "Friend asking about morning habits",
+          "learner_role": "Person getting ready for work",
+          "suggested_topics": [
+            "Getting Ready for Work"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "What do you do first after you wake up?",
+          "example_en": "I brush my teeth, and then I get dressed.",
+          "explanation_vi": "Dùng 'and then' để kể các việc theo thứ tự."
+        },
+        "published_content_version": "672c260de000100a0000d201",
+        "published_profile_version": {
+          "$numberLong": "1"
+        },
+        "publication_audit": [
+          {
+            "actor_id": "68f8f3a9b9e4a12345678002",
+            "profile_version": {
+              "$numberLong": "1"
+            },
+            "content_version": "672c260de000100a0000d201",
+            "published_at": {
+              "$date": "2026-12-03T00:00:00Z"
+            }
+          }
+        ],
+        "created_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        },
+        "updated_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        }
+      },
+      {
+        "_id": "NjcyYzI2MGRlMDAwMTAwYTAwMDBkMDAx.NjcyYzI2MGRlMDAwMTAwYTAwMDBkMTAy",
+        "revision": {
+          "$numberLong": "1"
+        },
+        "draft": {
+          "enabled": true,
+          "level": "A1",
+          "description": "Getting to Work. The learner describes how they get to work.",
+          "ai_role": "Coworker asking about the commute",
+          "learner_role": "Person describing a trip to work",
+          "suggested_topics": [
+            "Getting to Work"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "How do you usually get to work?",
+          "example_en": "I walk to the bus stop and take the bus.",
+          "explanation_vi": "Nêu phương tiện và một chặng trên đường đi."
+        },
+        "published": {
+          "enabled": true,
+          "level": "A1",
+          "description": "Getting to Work. The learner describes how they get to work.",
+          "ai_role": "Coworker asking about the commute",
+          "learner_role": "Person describing a trip to work",
+          "suggested_topics": [
+            "Getting to Work"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "How do you usually get to work?",
+          "example_en": "I walk to the bus stop and take the bus.",
+          "explanation_vi": "Nêu phương tiện và một chặng trên đường đi."
+        },
+        "published_content_version": "672c260de000100a0000d202",
+        "published_profile_version": {
+          "$numberLong": "1"
+        },
+        "publication_audit": [
+          {
+            "actor_id": "68f8f3a9b9e4a12345678002",
+            "profile_version": {
+              "$numberLong": "1"
+            },
+            "content_version": "672c260de000100a0000d202",
+            "published_at": {
+              "$date": "2026-12-03T00:00:00Z"
+            }
+          }
+        ],
+        "created_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        },
+        "updated_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        }
+      },
+      {
+        "_id": "NjcyYzI2MGRlMDAwMTAwYTAwMDBkMDAx.NjcyYzI2MGRlMDAwMTAwYTAwMDBkMTAz",
+        "revision": {
+          "$numberLong": "1"
+        },
+        "draft": {
+          "enabled": true,
+          "level": "A1",
+          "description": "Lunch Break at Work. The learner and a coworker talk about their lunch break.",
+          "ai_role": "Coworker making lunch plans",
+          "learner_role": "Person discussing lunch at work",
+          "suggested_topics": [
+            "Lunch Break at Work"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "What do you usually do during your lunch break?",
+          "example_en": "I bring my lunch and eat in the break room.",
+          "explanation_vi": "Nói bạn mang gì và ăn ở đâu."
+        },
+        "published": {
+          "enabled": true,
+          "level": "A1",
+          "description": "Lunch Break at Work. The learner and a coworker talk about their lunch break.",
+          "ai_role": "Coworker making lunch plans",
+          "learner_role": "Person discussing lunch at work",
+          "suggested_topics": [
+            "Lunch Break at Work"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "What do you usually do during your lunch break?",
+          "example_en": "I bring my lunch and eat in the break room.",
+          "explanation_vi": "Nói bạn mang gì và ăn ở đâu."
+        },
+        "published_content_version": "672c260de000100a0000d203",
+        "published_profile_version": {
+          "$numberLong": "1"
+        },
+        "publication_audit": [
+          {
+            "actor_id": "68f8f3a9b9e4a12345678002",
+            "profile_version": {
+              "$numberLong": "1"
+            },
+            "content_version": "672c260de000100a0000d203",
+            "published_at": {
+              "$date": "2026-12-03T00:00:00Z"
+            }
+          }
+        ],
+        "created_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        },
+        "updated_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        }
+      },
+      {
+        "_id": "NjcyYzI2MGRlMDAwMTAwYTAwMDBkMDAx.NjcyYzI2MGRlMDAwMTAwYTAwMDBkMTA0",
+        "revision": {
+          "$numberLong": "1"
+        },
+        "draft": {
+          "enabled": true,
+          "level": "A1",
+          "description": "Making Dinner After Work. The learner describes a simple meal after work.",
+          "ai_role": "Housemate asking about dinner",
+          "learner_role": "Person preparing dinner after work",
+          "suggested_topics": [
+            "Making Dinner After Work"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "What do you cook when you get home?",
+          "example_en": "I usually cook rice and vegetables.",
+          "explanation_vi": "Dùng 'usually' để nói món bạn thường nấu."
+        },
+        "published": {
+          "enabled": true,
+          "level": "A1",
+          "description": "Making Dinner After Work. The learner describes a simple meal after work.",
+          "ai_role": "Housemate asking about dinner",
+          "learner_role": "Person preparing dinner after work",
+          "suggested_topics": [
+            "Making Dinner After Work"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "What do you cook when you get home?",
+          "example_en": "I usually cook rice and vegetables.",
+          "explanation_vi": "Dùng 'usually' để nói món bạn thường nấu."
+        },
+        "published_content_version": "672c260de000100a0000d204",
+        "published_profile_version": {
+          "$numberLong": "1"
+        },
+        "publication_audit": [
+          {
+            "actor_id": "68f8f3a9b9e4a12345678002",
+            "profile_version": {
+              "$numberLong": "1"
+            },
+            "content_version": "672c260de000100a0000d204",
+            "published_at": {
+              "$date": "2026-12-03T00:00:00Z"
+            }
+          }
+        ],
+        "created_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        },
+        "updated_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        }
+      },
+      {
+        "_id": "NjcyYzI2MGRlMDAwMTAwYTAwMDBkMDAx.NjcyYzI2MGRlMDAwMTAwYTAwMDBkMTA1",
+        "revision": {
+          "$numberLong": "1"
+        },
+        "draft": {
+          "enabled": true,
+          "level": "A1",
+          "description": "Getting Ready for Bed. The learner describes the steps they take before sleeping.",
+          "ai_role": "Friend asking about evening habits",
+          "learner_role": "Person describing a bedtime routine",
+          "suggested_topics": [
+            "Getting Ready for Bed"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "What do you do before you go to bed?",
+          "example_en": "I set an alarm and turn off the light.",
+          "explanation_vi": "Nêu hai việc bạn làm trước khi ngủ."
+        },
+        "published": {
+          "enabled": true,
+          "level": "A1",
+          "description": "Getting Ready for Bed. The learner describes the steps they take before sleeping.",
+          "ai_role": "Friend asking about evening habits",
+          "learner_role": "Person describing a bedtime routine",
+          "suggested_topics": [
+            "Getting Ready for Bed"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "What do you do before you go to bed?",
+          "example_en": "I set an alarm and turn off the light.",
+          "explanation_vi": "Nêu hai việc bạn làm trước khi ngủ."
+        },
+        "published_content_version": "672c260de000100a0000d205",
+        "published_profile_version": {
+          "$numberLong": "1"
+        },
+        "publication_audit": [
+          {
+            "actor_id": "68f8f3a9b9e4a12345678002",
+            "profile_version": {
+              "$numberLong": "1"
+            },
+            "content_version": "672c260de000100a0000d205",
+            "published_at": {
+              "$date": "2026-12-03T00:00:00Z"
+            }
+          }
+        ],
+        "created_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        },
+        "updated_at": {
+          "$date": "2026-12-03T00:00:00Z"
         }
       }
     ]
