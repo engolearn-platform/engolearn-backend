@@ -8,14 +8,21 @@
     ],
     "media_status": "LOCAL_PREVIEW_ONLY",
     "media_blockers": [
-      "Audio fields are null (no project-hosted audio assets)."
+      "Matching pronunciation and dialogue recordings are not provided for the audio slots that use the shared demo clip."
     ],
-    "model_compatibility": "Root _id fields are 24-char hex; references remain strings, as in v2."
+    "model_compatibility": "Root _id fields use explicit Extended JSON ObjectIds; references remain BSON strings.",
+    "audio_note": "Empty audio slots use the same demonstration clip as self-introduction-a1-v1.json. The clip may not match the displayed text, accent, or playback speed.",
+    "cover_license": "https://www.pexels.com/license/",
+    "cover_sources": {
+      "Shopping Trip: When Things Don't Go to Plan": "https://www.pexels.com/photo/a-store-clerk-assisting-the-shoppers-8422707/"
+    }
   },
   "collections": {
     "topics": [
       {
-        "_id": {"$oid": "6a7500000000000000000001"},
+        "_id": {
+          "$oid": "6a7500000000000000000001"
+        },
         "latest_published_version": "6a7500000000000000000002",
         "latest_beta_version": null,
         "title_en": "Shopping Trip: When Things Don't Go to Plan",
@@ -25,7 +32,7 @@
         "category": "DAILY",
         "order_index": 100,
         "duration_minutes": 40,
-        "cover_url": null,
+        "cover_url": "https://images.pexels.com/photos/8422707/pexels-photo-8422707.jpeg?auto=compress&cs=tinysrgb&w=1200",
         "tags": [
           "sample-data",
           "a1",
@@ -33,13 +40,22 @@
           "story-driven",
           "depth-v3"
         ],
-        "created_at": {"$date": "2026-10-31T10:00:00.000Z"},
-        "updated_at": {"$date": "2026-10-31T10:00:00.000Z"}
+        "created_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        },
+        "updated_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        },
+        "publication_suspended": false,
+        "revision": 0,
+        "media_references": []
       }
     ],
     "topic_versions": [
       {
-        "_id": {"$oid": "6a7500000000000000000002"},
+        "_id": {
+          "$oid": "6a7500000000000000000002"
+        },
         "topic_id": "6a7500000000000000000001",
         "version": 1,
         "previous_version_id": null,
@@ -51,46 +67,84 @@
           "6a7500000000000000000023",
           "6a7500000000000000000024"
         ],
-        "published_at": {"$date": "2026-10-31T10:00:00.000Z"},
-        "created_at": {"$date": "2026-10-31T10:00:00.000Z"},
-        "updated_at": {"$date": "2026-10-31T10:00:00.000Z"}
+        "published_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        },
+        "created_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        },
+        "updated_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        }
       }
     ],
     "topic_items": [
       {
-        "_id": {"$oid": "6a7500000000000000000010"},
+        "_id": {
+          "$oid": "6a7500000000000000000010"
+        },
         "topic_id": "6a7500000000000000000001",
-        "created_at": {"$date": "2026-10-31T10:00:00.000Z"},
-        "updated_at": {"$date": "2026-10-31T10:00:00.000Z"}
+        "created_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        },
+        "updated_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        }
       },
       {
-        "_id": {"$oid": "6a7500000000000000000011"},
+        "_id": {
+          "$oid": "6a7500000000000000000011"
+        },
         "topic_id": "6a7500000000000000000001",
-        "created_at": {"$date": "2026-10-31T10:00:00.000Z"},
-        "updated_at": {"$date": "2026-10-31T10:00:00.000Z"}
+        "created_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        },
+        "updated_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        }
       },
       {
-        "_id": {"$oid": "6a7500000000000000000012"},
+        "_id": {
+          "$oid": "6a7500000000000000000012"
+        },
         "topic_id": "6a7500000000000000000001",
-        "created_at": {"$date": "2026-10-31T10:00:00.000Z"},
-        "updated_at": {"$date": "2026-10-31T10:00:00.000Z"}
+        "created_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        },
+        "updated_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        }
       },
       {
-        "_id": {"$oid": "6a7500000000000000000013"},
+        "_id": {
+          "$oid": "6a7500000000000000000013"
+        },
         "topic_id": "6a7500000000000000000001",
-        "created_at": {"$date": "2026-10-31T10:00:00.000Z"},
-        "updated_at": {"$date": "2026-10-31T10:00:00.000Z"}
+        "created_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        },
+        "updated_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        }
       },
       {
-        "_id": {"$oid": "6a7500000000000000000014"},
+        "_id": {
+          "$oid": "6a7500000000000000000014"
+        },
         "topic_id": "6a7500000000000000000001",
-        "created_at": {"$date": "2026-10-31T10:00:00.000Z"},
-        "updated_at": {"$date": "2026-10-31T10:00:00.000Z"}
+        "created_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        },
+        "updated_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        }
       }
     ],
     "topic_item_versions": [
       {
-        "_id": {"$oid": "6a7500000000000000000020"},
+        "_id": {
+          "$oid": "6a7500000000000000000020"
+        },
         "topic_item_id": "6a7500000000000000000010",
         "topic_id": "6a7500000000000000000001",
         "topic_version_id": "6a7500000000000000000002",
@@ -110,61 +164,61 @@
               "speaker": "Partner",
               "text_en": "Hi there. Are you looking for something?",
               "text_vi": "Xin chào. Bạn đang tìm gì à?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "Yes. I'm looking for batteries.",
               "text_vi": "Vâng. Tôi đang tìm pin.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Partner",
               "text_en": "Batteries are in aisle five, next to the lights.",
               "text_vi": "Pin ở dãy số năm, cạnh các loại đèn.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "Thank you. ... Excuse me, I can't find the small ones.",
               "text_vi": "Cảm ơn bạn. ... Xin lỗi, tôi không tìm thấy loại nhỏ.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Partner",
               "text_en": "Ah, the small ones are out of stock today. We have big batteries instead.",
               "text_vi": "À, loại nhỏ hôm nay hết hàng. Bên mình có pin lớn thay vào đó.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "Hmm, I need small ones. Is there another shop near here?",
               "text_vi": "Ừm, tôi cần loại nhỏ. Gần đây có cửa hàng nào khác không?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Partner",
               "text_en": "Yes, the shop on the corner has them. It's five minutes from here.",
               "text_vi": "Có, cửa hàng ở góc phố có loại đó. Cách đây năm phút.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "Sorry, can you say that again, please?",
               "text_vi": "Xin lỗi, bạn nói lại được không?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Partner",
               "text_en": "The shop on the corner. Five minutes, that way.",
               "text_vi": "Cửa hàng ở góc phố. Năm phút, đi hướng đó.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "Great. Thank you for your help!",
               "text_vi": "Tuyệt. Cảm ơn bạn đã giúp!",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             }
           ],
           "duration_sec": 480,
@@ -180,21 +234,21 @@
               "sense": "A long walkway between shelves in a shop.",
               "describe_vi": "dãy hàng (lối đi giữa các kệ)",
               "phonetic": "/aɪl/",
-              "audio_url": null,
-              "audio_en_url": null,
-              "audio_us_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_en_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_us_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             "samples": [
               {
                 "text_en": "The batteries are in aisle five.",
                 "text_vi": "Pin ở dãy số năm.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               },
               {
                 "text_en": "Which aisle is the milk in?",
                 "text_vi": "Sữa ở dãy nào?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -212,7 +266,10 @@
               "sentence": {
                 "text_en": "Rice is in ___ two.",
                 "meaning_vi": "Gạo ở dãy hai.",
-                "audio_url": null
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
               },
               "quiz_data": {
                 "question": "Rice is in ___ two.",
@@ -240,21 +297,21 @@
               "sense": "Not available in the shop right now.",
               "describe_vi": "hết hàng",
               "phonetic": "/ˌaʊt əv ˈstɒk/",
-              "audio_url": null,
-              "audio_en_url": null,
-              "audio_us_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_en_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_us_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             "samples": [
               {
                 "text_en": "Sorry, this size is out of stock.",
                 "text_vi": "Xin lỗi, cỡ này hết hàng.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               },
               {
                 "text_en": "Milk is out of stock today.",
                 "text_vi": "Hôm nay hết sữa.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -272,7 +329,10 @@
               "sentence": {
                 "text_en": "I want blue shoes, but they are ___ of stock.",
                 "meaning_vi": "Tôi muốn giày xanh, nhưng chúng hết hàng.",
-                "audio_url": null
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
               },
               "quiz_data": {
                 "question": "I want blue shoes, but they are ___ of stock.",
@@ -300,21 +360,21 @@
               "sense": "In place of something else.",
               "describe_vi": "thay vào đó; thay vì",
               "phonetic": "/ɪnˈsted/",
-              "audio_url": null,
-              "audio_en_url": null,
-              "audio_us_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_en_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_us_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             "samples": [
               {
                 "text_en": "We have big batteries instead.",
                 "text_vi": "Bên mình có pin lớn thay vào đó.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               },
               {
                 "text_en": "I don't want milk. Can I have juice instead?",
                 "text_vi": "Tôi không muốn sữa. Cho tôi nước ép thay vào nhé?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -332,7 +392,10 @@
               "sentence": {
                 "text_en": "I'll buy noodles ___ of rice.",
                 "meaning_vi": "Tôi sẽ mua mì thay vì gạo.",
-                "audio_url": null
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
               },
               "quiz_data": {
                 "question": "I'll buy noodles ___ of rice.",
@@ -360,21 +423,21 @@
               "sense": "To try to find someone or something.",
               "describe_vi": "tìm kiếm",
               "phonetic": "/ˈlʊk fɔː/",
-              "audio_url": null,
-              "audio_en_url": null,
-              "audio_us_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_en_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_us_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             "samples": [
               {
                 "text_en": "I'm looking for the bus stop.",
                 "text_vi": "Tôi đang tìm trạm xe buýt.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               },
               {
                 "text_en": "Are you looking for a pen?",
                 "text_vi": "Bạn đang tìm một cây bút à?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -392,7 +455,10 @@
               "sentence": {
                 "text_en": "Excuse me, I'm looking ___ the bread.",
                 "meaning_vi": "Xin lỗi, tôi đang tìm bánh mì.",
-                "audio_url": null
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
               },
               "quiz_data": {
                 "question": "Excuse me, I'm looking ___ the bread.",
@@ -425,32 +491,36 @@
                     "text_en": "Where are the batteries?",
                     "text_vi": "Pin ở đâu vậy?",
                     "usage_note": "Ngắn gọn, ổn với nhân viên đang rảnh. Nhớ “are” cho danh từ số nhiều (batteries), “is” cho số ít.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-01-vocab-01-aisle"
-                    ]
+                    ],
+                    "label": "COMMON"
                   },
                   {
                     "type": "POLITE_INQUIRY",
                     "text_en": "Excuse me, where can I find the batteries?",
                     "text_vi": "Xin lỗi, tôi có thể tìm pin ở đâu?",
                     "usage_note": "Dùng khi mở lời với người lạ. “Excuse me” giúp gọi sự chú ý trước khi hỏi, đừng bỏ qua.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-01-vocab-01-aisle"
-                    ]
+                    ],
+                    "label": "POLITE"
                   },
                   {
                     "type": "BASIC_SUGGESTION",
                     "text_en": "I'm looking for ___.",
                     "text_vi": "Tôi đang tìm ___.",
                     "usage_note": "Điền tên món đồ. Hợp khi bạn chưa biết nó nằm ở đâu, nhân viên thường sẽ dẫn bạn tới nơi.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-01-vocab-04-look-for"
-                    ]
+                    ],
+                    "label": "COMMON"
                   }
-                ]
+                ],
+                "group_type": "COMMON"
               }
             ],
             "tips": "Mở đầu bằng “Excuse me” rồi mới hỏi. Người bán sẽ thấy bạn lịch sự và dễ giúp hơn."
@@ -467,30 +537,34 @@
                     "text_en": "Do you have something else?",
                     "text_vi": "Bạn có món nào khác không?",
                     "usage_note": "Hỏi phương án thay thế khi món bạn cần hết hàng. Không nghe như phàn nàn.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-01-vocab-03-instead"
-                    ]
+                    ],
+                    "label": "COMMON"
                   },
                   {
                     "type": "POLITE_INQUIRY",
                     "text_en": "Sorry, can you say that again, please?",
                     "text_vi": "Xin lỗi, bạn nói lại được không?",
                     "usage_note": "Dùng khi chưa nghe kịp. Tránh chỉ nói “What?”, nghe rất cộc.",
-                    "audio_url": null,
-                    "linked_vocab_ids": []
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                    "linked_vocab_ids": [],
+                    "label": "POLITE"
                   },
                   {
                     "type": "BASIC_SUGGESTION",
                     "text_en": "Is there another shop near here?",
                     "text_vi": "Gần đây có cửa hàng nào khác không?",
                     "usage_note": "Hỏi chỗ khác khi cửa hàng này hết hàng. “near here” = gần đây.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-01-vocab-02-out-of-stock"
-                    ]
+                    ],
+                    "label": "COMMON"
                   }
-                ]
+                ],
+                "group_type": "COMMON"
               }
             ],
             "tips": "Nghe không rõ thì hỏi lại ngay là bình thường. Bắt đầu bằng “Sorry” để câu nghe mềm hơn."
@@ -506,7 +580,7 @@
             "questions": [
               {
                 "prompt": "Excuse me, where can I ___ the batteries?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -535,8 +609,10 @@
                 "sentence": {
                   "text_en": "Excuse me, where can I find the batteries?",
                   "meaning_vi": "Xin lỗi, tôi có thể tìm pin ở đâu?",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
                   "question_type": "FILL_BLANK",
@@ -558,7 +634,7 @@
               },
               {
                 "prompt": "I'm ___ for small batteries.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -587,8 +663,10 @@
                 "sentence": {
                   "text_en": "I'm looking for small batteries.",
                   "meaning_vi": "Tôi đang tìm pin nhỏ.",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
                   "question_type": "FILL_BLANK",
@@ -610,7 +688,7 @@
               },
               {
                 "prompt": "Sorry, the small ones are out of ___ today.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -639,8 +717,10 @@
                 "sentence": {
                   "text_en": "Sorry, the small ones are out of stock today.",
                   "meaning_vi": "Xin lỗi, loại nhỏ hôm nay hết hàng.",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
                   "question_type": "FILL_BLANK",
@@ -662,7 +742,7 @@
               },
               {
                 "prompt": "I don't want the red ones. Do you have blue ones ___?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -691,8 +771,10 @@
                 "sentence": {
                   "text_en": "I don't want the red ones. Do you have blue ones instead?",
                   "meaning_vi": "Tôi không muốn loại đỏ. Bạn có loại xanh thay vào đó không?",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
                   "question_type": "FILL_BLANK",
@@ -723,7 +805,7 @@
             "questions": [
               {
                 "prompt": "Bạn sẽ nói gì để gọi nhân viên và hỏi pin ở đâu?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -752,11 +834,14 @@
                 "sentence": {
                   "text_en": "Excuse me, where can I find the batteries?",
                   "meaning_vi": "Xin lỗi, tôi có thể tìm pin ở đâu?",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
-                  "question_type": "SITUATIONAL_CHOICE"
+                  "question_type": "SITUATIONAL_CHOICE",
+                  "scenario_vi": "Bạn đang ở một siêu thị đông người và cần mua pin cho chiếc đồng hồ treo tường, nhưng chưa biết pin nằm ở dãy nào. Có một nhân viên đang xếp hàng lên kệ ngay gần đó."
                 },
                 "answer_data": {
                   "answer": "Excuse me, where can I find the batteries?",
@@ -764,12 +849,11 @@
                   "correct_option": "C"
                 },
                 "explanation": "Câu này mở lời lịch sự rồi hỏi vị trí đúng trật tự: where + can + I + find. Một câu sai trật tự trợ động từ theo thói quen tiếng Việt, hai câu còn lại dùng ở lúc khác: hỏi cửa hàng khác và cảm ơn khi kết thúc.",
-                "tips": "Câu hỏi tiếng Anh đưa trợ động từ lên trước chủ ngữ.",
-                "scenario_vi": "Bạn đang ở một siêu thị đông người và cần mua pin cho chiếc đồng hồ treo tường, nhưng chưa biết pin nằm ở dãy nào. Có một nhân viên đang xếp hàng lên kệ ngay gần đó."
+                "tips": "Câu hỏi tiếng Anh đưa trợ động từ lên trước chủ ngữ."
               },
               {
                 "prompt": "Bạn sẽ hỏi thế nào để biết cửa hàng này còn loại nào khác dùng thay được không?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -798,11 +882,14 @@
                 "sentence": {
                   "text_en": "Do you have something else?",
                   "meaning_vi": "Bạn có món nào khác không?",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
-                  "question_type": "SITUATIONAL_CHOICE"
+                  "question_type": "SITUATIONAL_CHOICE",
+                  "scenario_vi": "Bạn đã tìm đúng dãy bán pin, nhưng loại pin nhỏ bạn cần không còn trên kệ. Nhân viên đang đứng gần đó và bạn chưa muốn đi sang cửa hàng khác."
                 },
                 "answer_data": {
                   "answer": "Do you have something else?",
@@ -810,12 +897,11 @@
                   "correct_option": "C"
                 },
                 "explanation": "Câu này hỏi thẳng về lựa chọn thay thế ngay trong cửa hàng, đúng mục tiêu. Câu về cửa hàng khác không hợp vì bạn chưa muốn rời đi, còn hai câu kia là hỏi vị trí (bạn đã tìm thấy dãy rồi) và lời cảm ơn kết thúc.",
-                "tips": "“something else” là một thứ khác trong cùng cửa hàng.",
-                "scenario_vi": "Bạn đã tìm đúng dãy bán pin, nhưng loại pin nhỏ bạn cần không còn trên kệ. Nhân viên đang đứng gần đó và bạn chưa muốn đi sang cửa hàng khác."
+                "tips": "“something else” là một thứ khác trong cùng cửa hàng."
               },
               {
                 "prompt": "Bạn sẽ nói gì để nhờ nhân viên nói lại một cách lịch sự?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -844,11 +930,14 @@
                 "sentence": {
                   "text_en": "Sorry, can you say that again, please?",
                   "meaning_vi": "Xin lỗi, bạn nói lại được không?",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
-                  "question_type": "SITUATIONAL_CHOICE"
+                  "question_type": "SITUATIONAL_CHOICE",
+                  "scenario_vi": "Bạn đang hỏi nhân viên đường đến một cửa hàng khác có bán pin. Nhân viên chỉ đường nhưng nói rất nhanh nên bạn chỉ nghe được vài từ."
                 },
                 "answer_data": {
                   "answer": "Sorry, can you say that again, please?",
@@ -856,12 +945,11 @@
                   "correct_option": "B"
                 },
                 "explanation": "Câu này nhờ nói lại bằng “Sorry” và “please” nên lịch sự mà vẫn rõ ý. Lời cảm ơn là để kết thúc, hai câu còn lại nói về món đồ chứ không giải quyết việc bạn chưa nghe kịp.",
-                "tips": "Chưa nghe kịp thì nhờ nói lại ngay, đừng đoán.",
-                "scenario_vi": "Bạn đang hỏi nhân viên đường đến một cửa hàng khác có bán pin. Nhân viên chỉ đường nhưng nói rất nhanh nên bạn chỉ nghe được vài từ."
+                "tips": "Chưa nghe kịp thì nhờ nói lại ngay, đừng đoán."
               },
               {
                 "prompt": "Bạn sẽ hỏi thế nào để biết gần đây có cửa hàng nào khác bán loại này không?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -890,11 +978,14 @@
                 "sentence": {
                   "text_en": "Is there another shop near here?",
                   "meaning_vi": "Gần đây có cửa hàng nào khác không?",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
-                  "question_type": "SITUATIONAL_CHOICE"
+                  "question_type": "SITUATIONAL_CHOICE",
+                  "scenario_vi": "Bạn đang ở dãy bán pin và vẫn muốn mua loại nhỏ ngay hôm nay. Ở cửa hàng này loại nhỏ đã hết, còn loại lớn thì không lắp vừa đồng hồ của bạn."
                 },
                 "answer_data": {
                   "answer": "Is there another shop near here?",
@@ -902,18 +993,25 @@
                   "correct_option": "D"
                 },
                 "explanation": "“Is there… near here?” là khung tự nhiên để hỏi có địa điểm nào ở gần không. Một câu sai trật tự trợ động từ, một câu hỏi vị trí món đồ trong cửa hàng này, và một câu nhờ nói lại vốn không liên quan.",
-                "tips": "“Is there + danh từ + near here?” dùng được cho mọi loại địa điểm.",
-                "scenario_vi": "Bạn đang ở dãy bán pin và vẫn muốn mua loại nhỏ ngay hôm nay. Ở cửa hàng này loại nhỏ đã hết, còn loại lớn thì không lắp vừa đồng hồ của bạn."
+                "tips": "“Is there + danh từ + near here?” dùng được cho mọi loại địa điểm."
               }
             ]
           }
         ],
-        "created_at": {"$date": "2026-10-31T10:00:00.000Z"},
-        "updated_at": {"$date": "2026-10-31T10:00:00.000Z"},
-        "published_at": {"$date": "2026-10-31T10:00:00.000Z"}
+        "created_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        },
+        "updated_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        },
+        "published_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        }
       },
       {
-        "_id": {"$oid": "6a7500000000000000000021"},
+        "_id": {
+          "$oid": "6a7500000000000000000021"
+        },
         "topic_item_id": "6a7500000000000000000011",
         "topic_id": "6a7500000000000000000001",
         "topic_version_id": "6a7500000000000000000002",
@@ -933,55 +1031,55 @@
               "speaker": "Learner",
               "text_en": "Excuse me, how much are these apples?",
               "text_vi": "Xin lỗi, những quả táo này giá bao nhiêu?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Partner",
               "text_en": "The red ones are three dollars per kilo.",
               "text_vi": "Táo đỏ ba đô một ký.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "The sign says two dollars. Is that right?",
               "text_vi": "Bảng ghi hai đô. Vậy có đúng không?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Partner",
               "text_en": "Oh, that price is for the green apples. They are on sale today.",
               "text_vi": "À, giá đó là của táo xanh. Hôm nay chúng đang giảm giá.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "I see. So the green ones are cheaper.",
               "text_vi": "Tôi hiểu rồi. Vậy táo xanh rẻ hơn.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Partner",
               "text_en": "Yes, two dollars per kilo. They are sweet, too.",
               "text_vi": "Đúng, hai đô một ký. Chúng cũng ngọt nữa.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "Great. I'd like one kilo of the green ones, please.",
               "text_vi": "Tuyệt. Cho tôi một ký táo xanh nhé.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Partner",
               "text_en": "Sure. One kilo. Anything else?",
               "text_vi": "Được. Một ký. Bạn cần gì nữa không?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "No, that's all. Thank you.",
               "text_vi": "Không, vậy là đủ. Cảm ơn bạn.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             }
           ],
           "duration_sec": 480,
@@ -997,21 +1095,21 @@
               "sense": "The amount of money you pay for something.",
               "describe_vi": "giá",
               "phonetic": "/praɪs/",
-              "audio_url": null,
-              "audio_en_url": null,
-              "audio_us_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_en_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_us_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             "samples": [
               {
                 "text_en": "The price is too high.",
                 "text_vi": "Giá cao quá.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               },
               {
                 "text_en": "What is the price of this bag?",
                 "text_vi": "Cái túi này giá bao nhiêu?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -1029,7 +1127,10 @@
               "sentence": {
                 "text_en": "What is the ___ of this bag?",
                 "meaning_vi": "Cái túi này giá bao nhiêu?",
-                "audio_url": null
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
               },
               "quiz_data": {
                 "question": "What is the ___ of this bag?",
@@ -1057,21 +1158,21 @@
               "sense": "Sold at a lower price than usual.",
               "describe_vi": "đang giảm giá",
               "phonetic": "/ɒn ˈseɪl/",
-              "audio_url": null,
-              "audio_en_url": null,
-              "audio_us_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_en_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_us_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             "samples": [
               {
                 "text_en": "These shoes are on sale today.",
                 "text_vi": "Giày này hôm nay giảm giá.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               },
               {
                 "text_en": "Is the milk on sale?",
                 "text_vi": "Sữa có đang giảm giá không?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -1089,7 +1190,10 @@
               "sentence": {
                 "text_en": "The sign says half price. It's ___ sale.",
                 "meaning_vi": "Bảng ghi nửa giá. Nó đang giảm giá.",
-                "audio_url": null
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
               },
               "quiz_data": {
                 "question": "The sign says half price. It's ___ sale.",
@@ -1117,21 +1221,21 @@
               "sense": "Costing less money than something else.",
               "describe_vi": "rẻ hơn",
               "phonetic": "/ˈtʃiːpə/",
-              "audio_url": null,
-              "audio_en_url": null,
-              "audio_us_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_en_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_us_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             "samples": [
               {
                 "text_en": "This bag is cheaper than that one.",
                 "text_vi": "Cái túi này rẻ hơn cái kia.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               },
               {
                 "text_en": "Is there a cheaper one?",
                 "text_vi": "Có cái nào rẻ hơn không?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -1149,7 +1253,10 @@
               "sentence": {
                 "text_en": "Red apples cost $3. Green apples cost $2. Green apples are ___.",
                 "meaning_vi": "Táo đỏ giá 3 đô. Táo xanh giá 2 đô. Táo xanh rẻ hơn.",
-                "audio_url": null
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
               },
               "quiz_data": {
                 "question": "Red apples cost $3. Green apples cost $2. Green apples are ___.",
@@ -1177,21 +1284,21 @@
               "sense": "For each kilogram.",
               "describe_vi": "mỗi ký, trên mỗi ký",
               "phonetic": "/pə ˈkiːləʊ/",
-              "audio_url": null,
-              "audio_en_url": null,
-              "audio_us_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_en_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_us_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             "samples": [
               {
                 "text_en": "Rice is two dollars per kilo.",
                 "text_vi": "Gạo giá hai đô một ký.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               },
               {
                 "text_en": "How much is it per kilo?",
                 "text_vi": "Giá bao nhiêu một ký?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -1209,7 +1316,10 @@
               "sentence": {
                 "text_en": "Oranges are two dollars ___ kilo.",
                 "meaning_vi": "Cam giá hai đô một ký.",
-                "audio_url": null
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
               },
               "quiz_data": {
                 "question": "Oranges are two dollars ___ kilo.",
@@ -1242,32 +1352,36 @@
                     "text_en": "How much is this?",
                     "text_vi": "Cái này giá bao nhiêu?",
                     "usage_note": "Dùng cho một món. Nhiều món thì đổi thành “How much are these?”.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-02-vocab-01-price"
-                    ]
+                    ],
+                    "label": "COMMON"
                   },
                   {
                     "type": "POLITE_INQUIRY",
                     "text_en": "Excuse me, how much are these apples?",
                     "text_vi": "Xin lỗi, những quả táo này giá bao nhiêu?",
                     "usage_note": "Khi hỏi nhân viên, thêm “Excuse me” và nói rõ món. Số nhiều đi với “are”.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-02-vocab-01-price"
-                    ]
+                    ],
+                    "label": "POLITE"
                   },
                   {
                     "type": "BASIC_SUGGESTION",
                     "text_en": "How much is ___ per kilo?",
                     "text_vi": "___ giá bao nhiêu một ký?",
                     "usage_note": "Điền tên món bán theo cân, ví dụ “the rice”. Chỉ dùng cho hàng tính theo ký.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-02-vocab-04-per-kilo"
-                    ]
+                    ],
+                    "label": "COMMON"
                   }
-                ]
+                ],
+                "group_type": "COMMON"
               }
             ],
             "tips": "“How much” + is/are tùy số ít hay số nhiều: “How much is this?” nhưng “How much are these?”."
@@ -1284,32 +1398,36 @@
                     "text_en": "The sign says two dollars. Is that right?",
                     "text_vi": "Bảng ghi hai đô. Vậy có đúng không?",
                     "usage_note": "Dùng để hỏi lại khi giá trên bảng khác giá bạn nghe. Nghe lịch sự vì bạn không buộc lỗi cho ai.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-02-vocab-01-price"
-                    ]
+                    ],
+                    "label": "COMMON"
                   },
                   {
                     "type": "POLITE_INQUIRY",
                     "text_en": "Is there a cheaper one?",
                     "text_vi": "Có cái nào rẻ hơn không?",
                     "usage_note": "Hỏi khi món bạn xem hơi đắt. Hỏi thế này không làm người bán mất lòng.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-02-vocab-03-cheaper"
-                    ]
+                    ],
+                    "label": "POLITE"
                   },
                   {
                     "type": "BASIC_SUGGESTION",
                     "text_en": "I'd like one kilo of ___, please.",
                     "text_vi": "Cho tôi một ký ___.",
                     "usage_note": "Điền tên món. “I'd like” lịch sự hơn “I want”. Khi mua nhiều, đổi “one” thành “two”.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-02-vocab-04-per-kilo"
-                    ]
+                    ],
+                    "label": "COMMON"
                   }
-                ]
+                ],
+                "group_type": "COMMON"
               }
             ],
             "tips": "Khi hai giá khác nhau, hỏi lại bằng giọng tò mò. Đừng nói như bắt lỗi người bán."
@@ -1325,7 +1443,7 @@
             "questions": [
               {
                 "prompt": "How much ___ these apples?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -1354,8 +1472,10 @@
                 "sentence": {
                   "text_en": "How much are these apples?",
                   "meaning_vi": "Những quả táo này giá bao nhiêu?",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
                   "question_type": "FILL_BLANK",
@@ -1377,7 +1497,7 @@
               },
               {
                 "prompt": "The green apples are on ___ today.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -1406,8 +1526,10 @@
                 "sentence": {
                   "text_en": "The green apples are on sale today.",
                   "meaning_vi": "Hôm nay táo xanh đang giảm giá.",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
                   "question_type": "FILL_BLANK",
@@ -1429,7 +1551,7 @@
               },
               {
                 "prompt": "Green apples are ___ than red apples.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -1458,8 +1580,10 @@
                 "sentence": {
                   "text_en": "Green apples are cheaper than red apples.",
                   "meaning_vi": "Táo xanh rẻ hơn táo đỏ.",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
                   "question_type": "FILL_BLANK",
@@ -1481,7 +1605,7 @@
               },
               {
                 "prompt": "Mangoes are four dollars ___ kilo.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -1510,8 +1634,10 @@
                 "sentence": {
                   "text_en": "Mangoes are four dollars per kilo.",
                   "meaning_vi": "Xoài giá bốn đô một ký.",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
                   "question_type": "FILL_BLANK",
@@ -1542,7 +1668,7 @@
             "questions": [
               {
                 "prompt": "Bạn sẽ nói gì để hỏi giá những quả táo đỏ?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -1571,11 +1697,14 @@
                 "sentence": {
                   "text_en": "Excuse me, how much are these apples?",
                   "meaning_vi": "Xin lỗi, những quả táo này giá bao nhiêu?",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
-                  "question_type": "SITUATIONAL_CHOICE"
+                  "question_type": "SITUATIONAL_CHOICE",
+                  "scenario_vi": "Bạn đang ở khu chợ, đứng trước một sạp trái cây. Táo đỏ chưa có bảng giá và người bán đang đứng cạnh sạp."
                 },
                 "answer_data": {
                   "answer": "Excuse me, how much are these apples?",
@@ -1583,12 +1712,11 @@
                   "correct_option": "D"
                 },
                 "explanation": "Câu này có “Excuse me” và đủ động từ “are” cho danh từ số nhiều, nên rõ ràng và lịch sự. Một câu thiếu động từ do dịch từng chữ từ tiếng Việt, còn hai câu kia là lúc đặt mua và lúc kết thúc, chưa phải lúc này.",
-                "tips": "Hỏi giá = How much + is/are + món đồ.",
-                "scenario_vi": "Bạn đang ở khu chợ, đứng trước một sạp trái cây. Táo đỏ chưa có bảng giá và người bán đang đứng cạnh sạp."
+                "tips": "Hỏi giá = How much + is/are + món đồ."
               },
               {
                 "prompt": "Bạn sẽ hỏi lại thế nào để biết giá nào mới đúng?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -1617,11 +1745,14 @@
                 "sentence": {
                   "text_en": "The sign says two dollars. Is that right?",
                   "meaning_vi": "Bảng ghi hai đô. Vậy có đúng không?",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
-                  "question_type": "SITUATIONAL_CHOICE"
+                  "question_type": "SITUATIONAL_CHOICE",
+                  "scenario_vi": "Bạn đang chọn táo đỏ ở một sạp trái cây. Bảng giá cạnh đó ghi 2 đô, nhưng khi bạn hỏi thì người bán cho biết giá là 3 đô. Bạn không muốn làm người bán khó chịu."
                 },
                 "answer_data": {
                   "answer": "The sign says two dollars. Is that right?",
@@ -1629,12 +1760,11 @@
                   "correct_option": "B"
                 },
                 "explanation": "Bạn nêu điều mình thấy rồi hỏi lại, nên người bán dễ giải thích mà không bị chê trách. Một câu kết luận người bán sai nghe rất gắt, còn hai câu kia là hỏi món rẻ hơn và đặt mua, chưa phải việc cần làm lúc này.",
-                "tips": "Hỏi lại bằng giọng tò mò thay vì khẳng định người khác sai.",
-                "scenario_vi": "Bạn đang chọn táo đỏ ở một sạp trái cây. Bảng giá cạnh đó ghi 2 đô, nhưng khi bạn hỏi thì người bán cho biết giá là 3 đô. Bạn không muốn làm người bán khó chịu."
+                "tips": "Hỏi lại bằng giọng tò mò thay vì khẳng định người khác sai."
               },
               {
                 "prompt": "Bạn sẽ nói gì để mua 1 ký táo xanh?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -1663,11 +1793,14 @@
                 "sentence": {
                   "text_en": "I'd like one kilo of the green ones, please.",
                   "meaning_vi": "Cho tôi một ký táo xanh nhé.",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
-                  "question_type": "SITUATIONAL_CHOICE"
+                  "question_type": "SITUATIONAL_CHOICE",
+                  "scenario_vi": "Bạn đã hỏi giá ở sạp trái cây và biết táo đỏ giá 3 đô một ký, còn táo xanh đang giảm giá chỉ 2 đô một ký. Bạn quyết định mua đúng 1 ký táo xanh."
                 },
                 "answer_data": {
                   "answer": "I'd like one kilo of the green ones, please.",
@@ -1675,12 +1808,11 @@
                   "correct_option": "A"
                 },
                 "explanation": "“I'd like… please” là cách đặt mua lịch sự, và có đủ số lượng, loại táo và đơn vị. Bạn đã biết giá và đã chọn rồi nên không cần hỏi giá hay hỏi món rẻ hơn, còn câu từ chối thì không đặt mua gì cả.",
-                "tips": "Đặt mua: I'd like + số lượng + món, please.",
-                "scenario_vi": "Bạn đã hỏi giá ở sạp trái cây và biết táo đỏ giá 3 đô một ký, còn táo xanh đang giảm giá chỉ 2 đô một ký. Bạn quyết định mua đúng 1 ký táo xanh."
+                "tips": "Đặt mua: I'd like + số lượng + món, please."
               },
               {
                 "prompt": "Bạn sẽ hỏi người bán thế nào để biết có chiếc nào rẻ hơn không?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -1709,11 +1841,14 @@
                 "sentence": {
                   "text_en": "Is there a cheaper one?",
                   "meaning_vi": "Có cái nào rẻ hơn không?",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
-                  "question_type": "SITUATIONAL_CHOICE"
+                  "question_type": "SITUATIONAL_CHOICE",
+                  "scenario_vi": "Ở một sạp khác trong chợ, bạn thấy chiếc túi vải bạn thích. Giá là 25 đô, cao hơn ngân sách của bạn."
                 },
                 "answer_data": {
                   "answer": "Is there a cheaper one?",
@@ -1721,18 +1856,25 @@
                   "correct_option": "D"
                 },
                 "explanation": "Câu hỏi này đi thẳng vào việc bạn cần: một lựa chọn rẻ hơn. Bạn đã biết giá nên không cần hỏi giá, câu về bảng giá không liên quan, và “Make it cheap.” là mệnh lệnh mà người bán không làm được.",
-                "tips": "Hỏi lựa chọn rẻ hơn = Is there a cheaper one?",
-                "scenario_vi": "Ở một sạp khác trong chợ, bạn thấy chiếc túi vải bạn thích. Giá là 25 đô, cao hơn ngân sách của bạn."
+                "tips": "Hỏi lựa chọn rẻ hơn = Is there a cheaper one?"
               }
             ]
           }
         ],
-        "created_at": {"$date": "2026-10-31T10:00:00.000Z"},
-        "updated_at": {"$date": "2026-10-31T10:00:00.000Z"},
-        "published_at": {"$date": "2026-10-31T10:00:00.000Z"}
+        "created_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        },
+        "updated_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        },
+        "published_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        }
       },
       {
-        "_id": {"$oid": "6a7500000000000000000022"},
+        "_id": {
+          "$oid": "6a7500000000000000000022"
+        },
         "topic_item_id": "6a7500000000000000000012",
         "topic_id": "6a7500000000000000000001",
         "topic_version_id": "6a7500000000000000000002",
@@ -1752,55 +1894,55 @@
               "speaker": "Partner",
               "text_en": "Hi. That jacket is new. Do you like it?",
               "text_vi": "Chào bạn. Chiếc áo khoác đó mới về. Bạn có thích không?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "Yes, it's nice. Can I try it on?",
               "text_vi": "Vâng, đẹp lắm. Tôi mặc thử được không?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Partner",
               "text_en": "Of course. The fitting room is over there.",
               "text_vi": "Tất nhiên. Phòng thử đồ ở đằng kia.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "Sorry, it's too small. Do you have a bigger size?",
               "text_vi": "Xin lỗi, nó nhỏ quá. Bạn có cỡ lớn hơn không?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Partner",
               "text_en": "Let me check. I have size L, but only in red.",
               "text_vi": "Để tôi kiểm tra. Tôi có cỡ L, nhưng chỉ có màu đỏ.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "Oh. I like blue. Do you have this in another color?",
               "text_vi": "Ồ. Tôi thích màu xanh. Cái này có màu nào khác không?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Partner",
               "text_en": "Sorry, blue is out of stock. Do you want to try the red one?",
               "text_vi": "Xin lỗi, màu xanh hết hàng. Bạn có muốn thử cái màu đỏ không?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "OK. ... It fits! I'll take it.",
               "text_vi": "Được. ... Vừa rồi! Tôi lấy cái này.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Partner",
               "text_en": "Great. Let's go to the checkout.",
               "text_vi": "Tuyệt. Mình ra quầy tính tiền nhé.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             }
           ],
           "duration_sec": 480,
@@ -1816,21 +1958,21 @@
               "sense": "How big or small clothes or shoes are.",
               "describe_vi": "cỡ, size",
               "phonetic": "/saɪz/",
-              "audio_url": null,
-              "audio_en_url": null,
-              "audio_us_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_en_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_us_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             "samples": [
               {
                 "text_en": "Do you have this in my size?",
                 "text_vi": "Cái này có cỡ của tôi không?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               },
               {
                 "text_en": "What size do you need?",
                 "text_vi": "Bạn cần cỡ nào?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -1848,7 +1990,10 @@
               "sentence": {
                 "text_en": "Do you have this in a bigger ___?",
                 "meaning_vi": "Cái này có cỡ lớn hơn không?",
-                "audio_url": null
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
               },
               "quiz_data": {
                 "question": "Do you have this in a bigger ___?",
@@ -1876,21 +2021,21 @@
               "sense": "To put on clothes to see if they fit.",
               "describe_vi": "mặc thử",
               "phonetic": "/ˈtraɪ ɒn/",
-              "audio_url": null,
-              "audio_en_url": null,
-              "audio_us_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_en_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_us_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             "samples": [
               {
                 "text_en": "Can I try on this shirt?",
                 "text_vi": "Tôi mặc thử cái áo sơ mi này được không?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               },
               {
                 "text_en": "Please try it on.",
                 "text_vi": "Mời bạn mặc thử.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -1908,7 +2053,10 @@
               "sentence": {
                 "text_en": "Can I ___ it on?",
                 "meaning_vi": "Tôi mặc thử được không?",
-                "audio_url": null
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
               },
               "quiz_data": {
                 "question": "Can I ___ it on?",
@@ -1936,21 +2084,21 @@
               "sense": "A small room in a shop where you try on clothes.",
               "describe_vi": "phòng thử đồ",
               "phonetic": "/ˈfɪtɪŋ ruːm/",
-              "audio_url": null,
-              "audio_en_url": null,
-              "audio_us_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_en_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_us_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             "samples": [
               {
                 "text_en": "Where is the fitting room?",
                 "text_vi": "Phòng thử đồ ở đâu?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               },
               {
                 "text_en": "The fitting room is full.",
                 "text_vi": "Phòng thử đồ đang kín.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -1968,7 +2116,10 @@
               "sentence": {
                 "text_en": "Where is the fitting ___?",
                 "meaning_vi": "Phòng thử đồ ở đâu?",
-                "audio_url": null
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
               },
               "quiz_data": {
                 "question": "Where is the fitting ___?",
@@ -1996,21 +2147,21 @@
               "sense": "To be the right size for someone.",
               "describe_vi": "vừa (về kích cỡ)",
               "phonetic": "/fɪt/",
-              "audio_url": null,
-              "audio_en_url": null,
-              "audio_us_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_en_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_us_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             "samples": [
               {
                 "text_en": "These shoes don't fit me.",
                 "text_vi": "Đôi giày này không vừa chân tôi.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               },
               {
                 "text_en": "Does it fit?",
                 "text_vi": "Nó có vừa không?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -2028,7 +2179,10 @@
               "sentence": {
                 "text_en": "The shoes are too small. They don't ___.",
                 "meaning_vi": "Đôi giày quá nhỏ. Chúng không vừa.",
-                "audio_url": null
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
               },
               "quiz_data": {
                 "question": "The shoes are too small. They don't ___.",
@@ -2061,32 +2215,36 @@
                     "text_en": "Can I try it on?",
                     "text_vi": "Tôi mặc thử được không?",
                     "usage_note": "Dùng cho một món đã chỉ vào. Nhiều món thì “Can I try them on?”. Đại từ đứng giữa try và on.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-03-vocab-02-try-on"
-                    ]
+                    ],
+                    "label": "COMMON"
                   },
                   {
                     "type": "POLITE_INQUIRY",
                     "text_en": "Excuse me, could I try this jacket on, please?",
                     "text_vi": "Xin lỗi, tôi mặc thử chiếc áo khoác này được không ạ?",
                     "usage_note": "Lịch sự hơn “Can I”. Hợp với cửa hàng đắt hoặc khi hỏi người lạ. “this jacket” nằm giữa try và on.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-03-vocab-02-try-on"
-                    ]
+                    ],
+                    "label": "POLITE"
                   },
                   {
                     "type": "BASIC_SUGGESTION",
                     "text_en": "Do you have this in ___?",
                     "text_vi": "Cái này có ___ không?",
                     "usage_note": "Điền màu hoặc cỡ: “in blue”, “in size M”, “in another color”. Dùng khi đã thấy món đồ nhưng cỡ hoặc màu chưa đúng.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-03-vocab-01-size"
-                    ]
+                    ],
+                    "label": "COMMON"
                   }
-                ]
+                ],
+                "group_type": "COMMON"
               }
             ],
             "tips": "Mở đầu bằng “Excuse me” hoặc “Sorry” khi bạn cần nhân viên giúp, nhất là ở cửa hàng nhỏ."
@@ -2103,32 +2261,36 @@
                     "text_en": "It's too small.",
                     "text_vi": "Nó nhỏ quá.",
                     "usage_note": "Nói thẳng nhận xét. “too” đứng trước tính từ. Không nói “It's small too”, câu đó nghĩa là “nó cũng nhỏ”.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-03-vocab-04-fit"
-                    ]
+                    ],
+                    "label": "COMMON"
                   },
                   {
                     "type": "POLITE_INQUIRY",
                     "text_en": "Sorry, do you have a bigger size, please?",
                     "text_vi": "Xin lỗi, bạn có cỡ lớn hơn không ạ?",
                     "usage_note": "“Sorry” mở đầu để câu không nghe như yêu cầu ra lệnh. Đổi “bigger” thành “smaller” khi áo rộng.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-03-vocab-01-size"
-                    ]
+                    ],
+                    "label": "POLITE"
                   },
                   {
                     "type": "BASIC_SUGGESTION",
                     "text_en": "It fits! I'll take it.",
                     "text_vi": "Vừa rồi! Tôi lấy cái này.",
                     "usage_note": "Báo cho người bán biết bạn sẽ mua. “I'll take it” là cách nói quen thuộc khi chốt mua.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-03-vocab-04-fit"
-                    ]
+                    ],
+                    "label": "COMMON"
                   }
-                ]
+                ],
+                "group_type": "COMMON"
               }
             ],
             "tips": "Cỡ không vừa chỉ là chuyện của món đồ, không phải lỗi của cửa hàng. Nói thẳng và lịch sự là được."
@@ -2144,7 +2306,7 @@
             "questions": [
               {
                 "prompt": "Can I ___ it on?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -2173,8 +2335,10 @@
                 "sentence": {
                   "text_en": "Can I try it on?",
                   "meaning_vi": "Tôi mặc thử được không?",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
                   "question_type": "FILL_BLANK",
@@ -2196,7 +2360,7 @@
               },
               {
                 "prompt": "The fitting ___ is over there.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -2225,8 +2389,10 @@
                 "sentence": {
                   "text_en": "The fitting room is over there.",
                   "meaning_vi": "Phòng thử đồ ở đằng kia.",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
                   "question_type": "FILL_BLANK",
@@ -2248,7 +2414,7 @@
               },
               {
                 "prompt": "These shoes don't ___ me.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -2277,8 +2443,10 @@
                 "sentence": {
                   "text_en": "These shoes don't fit me.",
                   "meaning_vi": "Đôi giày này không vừa tôi.",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
                   "question_type": "FILL_BLANK",
@@ -2300,7 +2468,7 @@
               },
               {
                 "prompt": "Do you have this ___ blue?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -2329,8 +2497,10 @@
                 "sentence": {
                   "text_en": "Do you have this in blue?",
                   "meaning_vi": "Cái này có màu xanh không?",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
                   "question_type": "FILL_BLANK",
@@ -2361,7 +2531,7 @@
             "questions": [
               {
                 "prompt": "Bạn sẽ nói gì để xin phép mặc thử chiếc áo này?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -2390,11 +2560,14 @@
                 "sentence": {
                   "text_en": "Excuse me, could I try this jacket on, please?",
                   "meaning_vi": "Xin lỗi, tôi mặc thử chiếc áo khoác này được không ạ?",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
-                  "question_type": "SITUATIONAL_CHOICE"
+                  "question_type": "SITUATIONAL_CHOICE",
+                  "scenario_vi": "Bạn đang đi dạo ở chợ cuối tuần và thấy một chiếc áo khoác đẹp treo ở sạp. Chủ sạp đứng ngay cạnh."
                 },
                 "answer_data": {
                   "answer": "Excuse me, could I try this jacket on, please?",
@@ -2402,12 +2575,11 @@
                   "correct_option": "D"
                 },
                 "explanation": "Câu này xin phép lịch sự và đặt đúng chỗ: try + this jacket + on. Một câu đặt “it” sai chỗ (đại từ phải đứng giữa try và on), hai câu còn lại là hỏi màu và báo sẽ mua, chưa phải lúc.",
-                "tips": "Với đại từ, nói “try it on”, không nói “try on it”.",
-                "scenario_vi": "Bạn đang đi dạo ở chợ cuối tuần và thấy một chiếc áo khoác đẹp treo ở sạp. Chủ sạp đứng ngay cạnh."
+                "tips": "Với đại từ, nói “try it on”, không nói “try on it”."
               },
               {
                 "prompt": "Bạn sẽ nói gì để nhờ người bán lấy cho bạn cỡ lớn hơn?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -2436,11 +2608,14 @@
                 "sentence": {
                   "text_en": "Sorry, do you have a bigger size, please?",
                   "meaning_vi": "Xin lỗi, bạn có cỡ lớn hơn không ạ?",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
-                  "question_type": "SITUATIONAL_CHOICE"
+                  "question_type": "SITUATIONAL_CHOICE",
+                  "scenario_vi": "Bạn vừa thử chiếc áo khoác cỡ M ở phòng thử đồ và thấy quá chật, không kéo được khóa. Bạn bước ra gặp người bán."
                 },
                 "answer_data": {
                   "answer": "Sorry, do you have a bigger size, please?",
@@ -2448,12 +2623,11 @@
                   "correct_option": "A"
                 },
                 "explanation": "Câu này hỏi trực tiếp về cỡ lớn hơn, đúng việc người bán có thể giúp. Áo đang chật nên không thể nói là vừa, bạn cũng đã thử rồi, và vấn đề lúc này là cỡ chứ không phải màu.",
-                "tips": "Nhờ đổi cỡ bằng Do you have a bigger size?",
-                "scenario_vi": "Bạn vừa thử chiếc áo khoác cỡ M ở phòng thử đồ và thấy quá chật, không kéo được khóa. Bạn bước ra gặp người bán."
+                "tips": "Nhờ đổi cỡ bằng Do you have a bigger size?"
               },
               {
                 "prompt": "Bạn sẽ hỏi thế nào để biết chiếc áo này còn màu nào khác không?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -2482,11 +2656,14 @@
                 "sentence": {
                   "text_en": "Do you have this in another color?",
                   "meaning_vi": "Cái này có màu nào khác không?",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
-                  "question_type": "SITUATIONAL_CHOICE"
+                  "question_type": "SITUATIONAL_CHOICE",
+                  "scenario_vi": "Bạn đang thử áo khoác ở sạp chợ và cỡ M bị chật. Người bán mang ra cỡ L nhưng chỉ có màu đỏ, trong khi bạn thích màu xanh hơn."
                 },
                 "answer_data": {
                   "answer": "Do you have this in another color?",
@@ -2494,12 +2671,11 @@
                   "correct_option": "C"
                 },
                 "explanation": "“Do you have this in…?” là khung quen thuộc để hỏi biến thể khác của cùng món đồ, ở đây là màu. Một câu sai cấu trúc, một câu hỏi cỡ (người bán vừa mang cỡ L rồi), và một câu báo mua trong khi bạn chưa ưng.",
-                "tips": "Màu và cỡ đi với giới từ “in”.",
-                "scenario_vi": "Bạn đang thử áo khoác ở sạp chợ và cỡ M bị chật. Người bán mang ra cỡ L nhưng chỉ có màu đỏ, trong khi bạn thích màu xanh hơn."
+                "tips": "Màu và cỡ đi với giới từ “in”."
               },
               {
                 "prompt": "Bạn sẽ nói gì để cho người bán biết áo vừa và bạn sẽ lấy?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -2528,11 +2704,14 @@
                 "sentence": {
                   "text_en": "It fits! I'll take it.",
                   "meaning_vi": "Vừa rồi! Tôi lấy cái này.",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
-                  "question_type": "SITUATIONAL_CHOICE"
+                  "question_type": "SITUATIONAL_CHOICE",
+                  "scenario_vi": "Bạn mặc chiếc áo đỏ cỡ L ở phòng thử đồ và thấy rất vừa nên quyết định mua. Người bán đang đứng chờ bên ngoài."
                 },
                 "answer_data": {
                   "answer": "It fits! I'll take it.",
@@ -2540,18 +2719,25 @@
                   "correct_option": "C"
                 },
                 "explanation": "“It fits!” báo là vừa và “I'll take it.” báo là bạn mua. Một câu dùng “fit” như tính từ (ở đây fit là động từ), còn hai câu kia nói áo quá nhỏ hoặc xin cỡ lớn hơn, trái với thực tế là áo đang vừa.",
-                "tips": "“I'll take it” = tôi lấy cái này.",
-                "scenario_vi": "Bạn mặc chiếc áo đỏ cỡ L ở phòng thử đồ và thấy rất vừa nên quyết định mua. Người bán đang đứng chờ bên ngoài."
+                "tips": "“I'll take it” = tôi lấy cái này."
               }
             ]
           }
         ],
-        "created_at": {"$date": "2026-10-31T10:00:00.000Z"},
-        "updated_at": {"$date": "2026-10-31T10:00:00.000Z"},
-        "published_at": {"$date": "2026-10-31T10:00:00.000Z"}
+        "created_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        },
+        "updated_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        },
+        "published_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        }
       },
       {
-        "_id": {"$oid": "6a7500000000000000000023"},
+        "_id": {
+          "$oid": "6a7500000000000000000023"
+        },
         "topic_item_id": "6a7500000000000000000013",
         "topic_id": "6a7500000000000000000001",
         "topic_version_id": "6a7500000000000000000002",
@@ -2571,61 +2757,61 @@
               "speaker": "Partner",
               "text_en": "Hello. Welcome to checkout two. Did you find everything?",
               "text_vi": "Xin chào. Đây là quầy tính tiền số hai. Bạn tìm đủ đồ chưa?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "Yes, thanks.",
               "text_vi": "Rồi, cảm ơn bạn.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Partner",
               "text_en": "That's eighteen dollars. Cash or card?",
               "text_vi": "Tổng là mười tám đô. Tiền mặt hay thẻ?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "Card, please.",
               "text_vi": "Thẻ nhé.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Partner",
               "text_en": "I'm sorry. The card machine isn't working. It's cash only today.",
               "text_vi": "Xin lỗi bạn. Máy thẻ đang hỏng. Hôm nay chỉ nhận tiền mặt.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "Oh no. I only have fifteen dollars. Can I leave the juice?",
               "text_vi": "Ôi không. Tôi chỉ có mười lăm đô. Tôi để lại chai nước ép được không?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Partner",
               "text_en": "Sure. Without the juice, it's fourteen dollars.",
               "text_vi": "Được. Không tính nước ép thì là mười bốn đô.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "OK. Here is fifteen dollars.",
               "text_vi": "Vâng. Đây là mười lăm đô.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Partner",
               "text_en": "Thank you. Here is your change and your receipt.",
               "text_vi": "Cảm ơn bạn. Đây là tiền thừa và hóa đơn của bạn.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "Thanks. Have a nice day!",
               "text_vi": "Cảm ơn. Chúc bạn một ngày tốt lành!",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             }
           ],
           "duration_sec": 480,
@@ -2641,21 +2827,21 @@
               "sense": "The place in a shop where you pay.",
               "describe_vi": "quầy tính tiền",
               "phonetic": "/ˈtʃekaʊt/",
-              "audio_url": null,
-              "audio_en_url": null,
-              "audio_us_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_en_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_us_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             "samples": [
               {
                 "text_en": "The checkout is at the front of the shop.",
                 "text_vi": "Quầy tính tiền ở phía trước cửa hàng.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               },
               {
                 "text_en": "There is a long line at the checkout.",
                 "text_vi": "Quầy tính tiền có hàng dài.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -2673,7 +2859,10 @@
               "sentence": {
                 "text_en": "There is a long line at the ___.",
                 "meaning_vi": "Quầy tính tiền có hàng dài.",
-                "audio_url": null
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
               },
               "quiz_data": {
                 "question": "There is a long line at the ___.",
@@ -2701,21 +2890,21 @@
               "sense": "Money in coins and notes.",
               "describe_vi": "tiền mặt",
               "phonetic": "/kæʃ/",
-              "audio_url": null,
-              "audio_en_url": null,
-              "audio_us_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_en_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_us_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             "samples": [
               {
                 "text_en": "I only have cash today.",
                 "text_vi": "Hôm nay tôi chỉ có tiền mặt.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               },
               {
                 "text_en": "Do you take cash?",
                 "text_vi": "Bạn có nhận tiền mặt không?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -2733,7 +2922,10 @@
               "sentence": {
                 "text_en": "I don't have a card. I can pay in ___.",
                 "meaning_vi": "Tôi không có thẻ. Tôi trả bằng tiền mặt được.",
-                "audio_url": null
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
               },
               "quiz_data": {
                 "question": "I don't have a card. I can pay in ___.",
@@ -2761,21 +2953,21 @@
               "sense": "A paper that shows what you bought and how much you paid.",
               "describe_vi": "hóa đơn, biên lai",
               "phonetic": "/rɪˈsiːt/",
-              "audio_url": null,
-              "audio_en_url": null,
-              "audio_us_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_en_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_us_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             "samples": [
               {
                 "text_en": "Can I have a receipt, please?",
                 "text_vi": "Cho tôi xin hóa đơn được không?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               },
               {
                 "text_en": "I lost my receipt.",
                 "text_vi": "Tôi làm mất hóa đơn rồi.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -2793,7 +2985,10 @@
               "sentence": {
                 "text_en": "Can I have a ___, please? I want to see what I paid.",
                 "meaning_vi": "Cho tôi xin hóa đơn nhé? Tôi muốn xem mình đã trả gì.",
-                "audio_url": null
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
               },
               "quiz_data": {
                 "question": "Can I have a ___, please? I want to see what I paid.",
@@ -2821,21 +3016,21 @@
               "sense": "The money you get back when you pay more than the price.",
               "describe_vi": "tiền thừa",
               "phonetic": "/tʃeɪndʒ/",
-              "audio_url": null,
-              "audio_en_url": null,
-              "audio_us_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_en_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_us_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             "samples": [
               {
                 "text_en": "Here is your change.",
                 "text_vi": "Đây là tiền thừa của bạn.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               },
               {
                 "text_en": "Keep the change.",
                 "text_vi": "Không cần thối lại.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -2853,7 +3048,10 @@
               "sentence": {
                 "text_en": "Here is your ___, one dollar.",
                 "meaning_vi": "Đây là tiền thừa của bạn, một đô.",
-                "audio_url": null
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
               },
               "quiz_data": {
                 "question": "Here is your ___, one dollar.",
@@ -2886,32 +3084,36 @@
                     "text_en": "Card, please.",
                     "text_vi": "Thẻ nhé.",
                     "usage_note": "Trả lời ngắn khi được hỏi “Cash or card?”. Đừng chỉ nói “Yes.”, vì đây là câu hỏi lựa chọn.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-04-vocab-02-cash"
-                    ]
+                    ],
+                    "label": "COMMON"
                   },
                   {
                     "type": "POLITE_INQUIRY",
                     "text_en": "Excuse me, can I pay by card?",
                     "text_vi": "Xin lỗi, tôi trả bằng thẻ được không?",
                     "usage_note": "Dùng khi bạn chưa được hỏi. “pay by card”, không nói “pay with card”.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-04-vocab-01-checkout"
-                    ]
+                    ],
+                    "label": "POLITE"
                   },
                   {
                     "type": "BASIC_SUGGESTION",
                     "text_en": "I only have ___ dollars.",
                     "text_vi": "Tôi chỉ có ___ đô.",
                     "usage_note": "Điền số tiền. Dùng khi bạn không đủ tiền, để người bán biết và gợi ý hướng xử lý.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-04-vocab-02-cash"
-                    ]
+                    ],
+                    "label": "COMMON"
                   }
-                ]
+                ],
+                "group_type": "COMMON"
               }
             ],
             "tips": "Thu ngân thường hỏi “Cash or card?”. Chọn một trong hai bằng câu ngắn, thêm “please”."
@@ -2928,32 +3130,36 @@
                     "text_en": "Can I have a receipt, please?",
                     "text_vi": "Cho tôi xin hóa đơn được không?",
                     "usage_note": "Xin hóa đơn. Nên làm khi mua đồ có thể phải đổi trả.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-04-vocab-03-receipt"
-                    ]
+                    ],
+                    "label": "COMMON"
                   },
                   {
                     "type": "POLITE_INQUIRY",
                     "text_en": "Can I leave this one, please?",
                     "text_vi": "Tôi để lại món này được không ạ?",
                     "usage_note": "“leave” = để lại, không mua. Dùng khi tổng tiền vượt khả năng. Nói trước khi trả tiền.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-04-vocab-02-cash"
-                    ]
+                    ],
+                    "label": "POLITE"
                   },
                   {
                     "type": "BASIC_SUGGESTION",
                     "text_en": "Is the card machine working?",
                     "text_vi": "Máy quẹt thẻ có đang hoạt động không?",
                     "usage_note": "Hỏi khi bạn chỉ có thẻ. Hỏi trước, tránh phải bỏ lại cả giỏ đồ.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-04-vocab-01-checkout"
-                    ]
+                    ],
+                    "label": "COMMON"
                   }
-                ]
+                ],
+                "group_type": "COMMON"
               }
             ],
             "tips": "Có vấn đề thì nói sớm, trước khi thu ngân bấm xong. Người bán thường rất sẵn lòng giúp."
@@ -2969,7 +3175,7 @@
             "questions": [
               {
                 "prompt": "Here is your change and your ___.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -2998,8 +3204,10 @@
                 "sentence": {
                   "text_en": "Here is your change and your receipt.",
                   "meaning_vi": "Đây là tiền thừa và hóa đơn của bạn.",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
                   "question_type": "FILL_BLANK",
@@ -3021,7 +3229,7 @@
               },
               {
                 "prompt": "The card machine is broken, so it's ___ only.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -3050,8 +3258,10 @@
                 "sentence": {
                   "text_en": "The card machine is broken, so it's cash only.",
                   "meaning_vi": "Máy thẻ hỏng nên chỉ nhận tiền mặt.",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
                   "question_type": "FILL_BLANK",
@@ -3073,7 +3283,7 @@
               },
               {
                 "prompt": "Excuse me, can I pay ___ card?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -3102,8 +3312,10 @@
                 "sentence": {
                   "text_en": "Excuse me, can I pay by card?",
                   "meaning_vi": "Xin lỗi, tôi trả bằng thẻ được không?",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
                   "question_type": "FILL_BLANK",
@@ -3125,7 +3337,7 @@
               },
               {
                 "prompt": "I'd like to pay. Where is the ___?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -3154,8 +3366,10 @@
                 "sentence": {
                   "text_en": "I'd like to pay. Where is the checkout?",
                   "meaning_vi": "Tôi muốn trả tiền. Quầy tính tiền ở đâu?",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
                   "question_type": "FILL_BLANK",
@@ -3186,7 +3400,7 @@
             "questions": [
               {
                 "prompt": "Bạn sẽ trả lời thu ngân thế nào để chọn trả bằng thẻ?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -3215,11 +3429,14 @@
                 "sentence": {
                   "text_en": "Card, please.",
                   "meaning_vi": "Thẻ nhé.",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
-                  "question_type": "SITUATIONAL_CHOICE"
+                  "question_type": "SITUATIONAL_CHOICE",
+                  "scenario_vi": "Bạn xếp hàng ở quầy tính tiền và thu ngân vừa quét xong giỏ đồ của bạn. Thu ngân hỏi: “Cash or card?” Bạn có thẻ và muốn trả bằng thẻ."
                 },
                 "answer_data": {
                   "answer": "Card, please.",
@@ -3227,12 +3444,11 @@
                   "correct_option": "D"
                 },
                 "explanation": "Thu ngân hỏi chọn một trong hai nên bạn cần chọn một: nói “Card” và thêm “please”. Câu trả lời “Yes.” không trả lời được câu hỏi “A or B”, còn xin hóa đơn và chào tạm biệt là việc của lúc sau.",
-                "tips": "Câu hỏi “A or B?” thì trả lời bằng A hoặc B.",
-                "scenario_vi": "Bạn xếp hàng ở quầy tính tiền và thu ngân vừa quét xong giỏ đồ của bạn. Thu ngân hỏi: “Cash or card?” Bạn có thẻ và muốn trả bằng thẻ."
+                "tips": "Câu hỏi “A or B?” thì trả lời bằng A hoặc B."
               },
               {
                 "prompt": "Bạn sẽ nói gì với thu ngân để báo mình không đủ tiền và xin để lại một món?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -3261,11 +3477,14 @@
                 "sentence": {
                   "text_en": "Sorry, I only have fifteen dollars. Can I leave this one?",
                   "meaning_vi": "Xin lỗi, tôi chỉ có mười lăm đô. Tôi để lại món này được không?",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
-                  "question_type": "SITUATIONAL_CHOICE"
+                  "question_type": "SITUATIONAL_CHOICE",
+                  "scenario_vi": "Tổng hóa đơn của bạn là 18 đô. Máy quẹt thẻ ở quầy đang hỏng và trong ví bạn chỉ có 15 đô tiền mặt."
                 },
                 "answer_data": {
                   "answer": "Sorry, I only have fifteen dollars. Can I leave this one?",
@@ -3273,12 +3492,11 @@
                   "correct_option": "B"
                 },
                 "explanation": "Bạn nói rõ mình có bao nhiêu tiền rồi đề xuất cách giải quyết là để lại một món. Máy thẻ đang hỏng nên không trả bằng thẻ được, còn xin hóa đơn và chào tạm biệt chưa phải lúc vì bạn chưa trả xong.",
-                "tips": "Nói bạn có bao nhiêu rồi đề xuất cách giải quyết.",
-                "scenario_vi": "Tổng hóa đơn của bạn là 18 đô. Máy quẹt thẻ ở quầy đang hỏng và trong ví bạn chỉ có 15 đô tiền mặt."
+                "tips": "Nói bạn có bao nhiêu rồi đề xuất cách giải quyết."
               },
               {
                 "prompt": "Bạn sẽ xin thu ngân tờ giấy đó thế nào?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -3307,11 +3525,14 @@
                 "sentence": {
                   "text_en": "Can I have a receipt, please?",
                   "meaning_vi": "Cho tôi xin hóa đơn được không?",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
-                  "question_type": "SITUATIONAL_CHOICE"
+                  "question_type": "SITUATIONAL_CHOICE",
+                  "scenario_vi": "Bạn vừa trả tiền xong và đã nhận tiền thừa từ thu ngân. Bạn muốn giữ một tờ giấy ghi lại món đã mua để dùng khi cần đổi trả sau này."
                 },
                 "answer_data": {
                   "answer": "Can I have a receipt, please?",
@@ -3319,12 +3540,11 @@
                   "correct_option": "A"
                 },
                 "explanation": "“receipt” là hóa đơn, và “Can I have… please?” là cách xin lịch sự. Ba câu còn lại đều thuộc lúc đang thanh toán (trả bằng thẻ, hỏi máy thẻ, báo thiếu tiền) trong khi bạn đã trả xong.",
-                "tips": "Không nhầm receipt (hóa đơn) với recipe (công thức).",
-                "scenario_vi": "Bạn vừa trả tiền xong và đã nhận tiền thừa từ thu ngân. Bạn muốn giữ một tờ giấy ghi lại món đã mua để dùng khi cần đổi trả sau này."
+                "tips": "Không nhầm receipt (hóa đơn) với recipe (công thức)."
               },
               {
                 "prompt": "Bạn sẽ nói gì để cảm ơn và chào thu ngân một cách lịch sự?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -3353,11 +3573,14 @@
                 "sentence": {
                   "text_en": "Thanks. Have a nice day!",
                   "meaning_vi": "Cảm ơn. Chúc bạn một ngày tốt lành!",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
-                  "question_type": "SITUATIONAL_CHOICE"
+                  "question_type": "SITUATIONAL_CHOICE",
+                  "scenario_vi": "Bạn đã nhận tiền thừa và hóa đơn, chuẩn bị rời quầy tính tiền."
                 },
                 "answer_data": {
                   "answer": "Thanks. Have a nice day!",
@@ -3365,18 +3588,25 @@
                   "correct_option": "D"
                 },
                 "explanation": "Lời cảm ơn kèm lời chúc là cách kết thúc lịch sự và thân thiện. Bạn đã có hóa đơn và đã trả tiền xong, nên xin hóa đơn, hỏi máy thẻ hay chọn cách trả đều không còn hợp lý.",
-                "tips": "Cảm ơn và chúc một câu là đủ lịch sự.",
-                "scenario_vi": "Bạn đã nhận tiền thừa và hóa đơn, chuẩn bị rời quầy tính tiền."
+                "tips": "Cảm ơn và chúc một câu là đủ lịch sự."
               }
             ]
           }
         ],
-        "created_at": {"$date": "2026-10-31T10:00:00.000Z"},
-        "updated_at": {"$date": "2026-10-31T10:00:00.000Z"},
-        "published_at": {"$date": "2026-10-31T10:00:00.000Z"}
+        "created_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        },
+        "updated_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        },
+        "published_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        }
       },
       {
-        "_id": {"$oid": "6a7500000000000000000024"},
+        "_id": {
+          "$oid": "6a7500000000000000000024"
+        },
         "topic_item_id": "6a7500000000000000000014",
         "topic_id": "6a7500000000000000000001",
         "topic_version_id": "6a7500000000000000000002",
@@ -3396,61 +3626,61 @@
               "speaker": "Partner",
               "text_en": "Hello. How can I help you?",
               "text_vi": "Xin chào. Tôi có thể giúp gì cho bạn?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "Hi. I bought this kettle yesterday, but it's broken.",
               "text_vi": "Chào bạn. Hôm qua tôi mua chiếc ấm này, nhưng nó bị hỏng.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Partner",
               "text_en": "I'm sorry to hear that. What's wrong with it?",
               "text_vi": "Tôi rất tiếc. Nó bị sao vậy?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "It doesn't work. Can I return it?",
               "text_vi": "Nó không chạy. Tôi trả lại được không?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Partner",
               "text_en": "Yes, of course. Do you have the receipt?",
               "text_vi": "Được chứ. Bạn có hóa đơn không?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "Yes, here it is.",
               "text_vi": "Có, đây ạ.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Partner",
               "text_en": "Thank you. We can give you a new one, but we don't have it in stock today.",
               "text_vi": "Cảm ơn bạn. Chúng tôi có thể đổi cái mới, nhưng hôm nay hết hàng.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "Oh. Then can I have a refund, please?",
               "text_vi": "Ồ. Vậy tôi xin hoàn tiền được không?",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Partner",
               "text_en": "Sure. The money goes back to your card in three days.",
               "text_vi": "Được. Tiền sẽ về thẻ của bạn trong ba ngày.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             {
               "speaker": "Learner",
               "text_en": "OK. Thank you for your help.",
               "text_vi": "Vâng. Cảm ơn bạn đã giúp.",
-              "audio_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             }
           ],
           "duration_sec": 480,
@@ -3466,21 +3696,21 @@
               "sense": "Not working, or in pieces.",
               "describe_vi": "hỏng, vỡ",
               "phonetic": "/ˈbrəʊkən/",
-              "audio_url": null,
-              "audio_en_url": null,
-              "audio_us_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_en_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_us_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             "samples": [
               {
                 "text_en": "The cup is broken.",
                 "text_vi": "Cái cốc bị vỡ.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               },
               {
                 "text_en": "My phone is broken.",
                 "text_vi": "Điện thoại của tôi bị hỏng.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -3498,7 +3728,10 @@
               "sentence": {
                 "text_en": "My phone doesn't work. It's ___.",
                 "meaning_vi": "Điện thoại của tôi không chạy. Nó bị hỏng.",
-                "audio_url": null
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
               },
               "quiz_data": {
                 "question": "My phone doesn't work. It's ___.",
@@ -3526,21 +3759,21 @@
               "sense": "Not correct, or not working as it should.",
               "describe_vi": "sai; có vấn đề",
               "phonetic": "/rɒŋ/",
-              "audio_url": null,
-              "audio_en_url": null,
-              "audio_us_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_en_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_us_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             "samples": [
               {
                 "text_en": "I took the wrong bag.",
                 "text_vi": "Tôi lấy nhầm cái túi.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               },
               {
                 "text_en": "What's wrong with the lamp?",
                 "text_vi": "Cái đèn bị sao vậy?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -3558,7 +3791,10 @@
               "sentence": {
                 "text_en": "The lamp doesn't turn on. What's ___ with it?",
                 "meaning_vi": "Cái đèn không bật được. Nó bị sao vậy?",
-                "audio_url": null
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
               },
               "quiz_data": {
                 "question": "The lamp doesn't turn on. What's ___ with it?",
@@ -3586,21 +3822,21 @@
               "sense": "To take something back to the shop.",
               "describe_vi": "trả lại (hàng)",
               "phonetic": "/rɪˈtɜːn/",
-              "audio_url": null,
-              "audio_en_url": null,
-              "audio_us_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_en_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_us_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             "samples": [
               {
                 "text_en": "I want to return this jacket.",
                 "text_vi": "Tôi muốn trả lại chiếc áo khoác này.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               },
               {
                 "text_en": "Can I return it?",
                 "text_vi": "Tôi trả lại được không?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -3618,7 +3854,10 @@
               "sentence": {
                 "text_en": "This doesn't fit. I want to ___ it.",
                 "meaning_vi": "Cái này không vừa. Tôi muốn trả lại.",
-                "audio_url": null
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
               },
               "quiz_data": {
                 "question": "This doesn't fit. I want to ___ it.",
@@ -3646,21 +3885,21 @@
               "sense": "Money that a shop gives back to you.",
               "describe_vi": "hoàn tiền",
               "phonetic": "/ˈriːfʌnd/",
-              "audio_url": null,
-              "audio_en_url": null,
-              "audio_us_url": null
+              "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_en_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+              "audio_us_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com"
             },
             "samples": [
               {
                 "text_en": "I would like a refund, please.",
                 "text_vi": "Tôi muốn được hoàn tiền.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               },
               {
                 "text_en": "You can get a refund in three days.",
                 "text_vi": "Bạn có thể được hoàn tiền trong ba ngày.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "is_manual": true
               }
             ],
@@ -3678,7 +3917,10 @@
               "sentence": {
                 "text_en": "I don't want another one. I want a ___.",
                 "meaning_vi": "Tôi không muốn cái khác. Tôi muốn hoàn tiền.",
-                "audio_url": null
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                "source": null,
+                "external_id": null
               },
               "quiz_data": {
                 "question": "I don't want another one. I want a ___.",
@@ -3711,32 +3953,36 @@
                     "text_en": "It's broken.",
                     "text_vi": "Nó bị hỏng.",
                     "usage_note": "Nói ngắn gọn vấn đề. Sau đó có thể thêm chi tiết: “It doesn't work.”",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-05-vocab-01-broken"
-                    ]
+                    ],
+                    "label": "COMMON"
                   },
                   {
                     "type": "POLITE_INQUIRY",
                     "text_en": "Excuse me, I have a problem with this kettle.",
                     "text_vi": "Xin lỗi, tôi gặp vấn đề với chiếc ấm này.",
                     "usage_note": "“have a problem with + món đồ” là cách mở lời không nghe như trách móc. Dùng trước khi giải thích.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-05-vocab-02-wrong"
-                    ]
+                    ],
+                    "label": "POLITE"
                   },
                   {
                     "type": "BASIC_SUGGESTION",
                     "text_en": "I bought this ___ yesterday, but it doesn't work.",
                     "text_vi": "Hôm qua tôi mua ___ này, nhưng nó không chạy.",
                     "usage_note": "Điền món đồ: lamp, kettle, phone… Thêm thời gian mua giúp nhân viên tin bạn mới mua.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-05-vocab-01-broken"
-                    ]
+                    ],
+                    "label": "COMMON"
                   }
-                ]
+                ],
+                "group_type": "COMMON"
               }
             ],
             "tips": "Nêu vấn đề ngắn gọn và rõ ràng. Nhân viên thường sẽ hỏi thêm “What's wrong with it?”."
@@ -3753,32 +3999,36 @@
                     "text_en": "Can I return it?",
                     "text_vi": "Tôi trả lại được không?",
                     "usage_note": "Hỏi thẳng. Nhân viên thường hỏi lại “Do you have the receipt?”.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-05-vocab-03-return"
-                    ]
+                    ],
+                    "label": "COMMON"
                   },
                   {
                     "type": "POLITE_INQUIRY",
                     "text_en": "Can I have a refund, please?",
                     "text_vi": "Cho tôi xin hoàn tiền được không?",
                     "usage_note": "Dùng khi bạn không muốn đổi hàng. “please” giúp câu nghe mềm hơn.",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-05-vocab-04-refund"
-                    ]
+                    ],
+                    "label": "POLITE"
                   },
                   {
                     "type": "BASIC_SUGGESTION",
                     "text_en": "Do you have the receipt?",
                     "text_vi": "Bạn có hóa đơn không?",
                     "usage_note": "Nhân viên hay hỏi câu này; bạn cần nghe hiểu. Trả lời: “Yes, here it is.”",
-                    "audio_url": null,
+                    "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                     "linked_vocab_ids": [
                       "a1s-05-vocab-03-return"
-                    ]
+                    ],
+                    "label": "COMMON"
                   }
-                ]
+                ],
+                "group_type": "COMMON"
               }
             ],
             "tips": "Có hóa đơn trong tay thì việc trả hàng thường dễ hơn nhiều. Chuẩn bị sẵn khi đến cửa hàng."
@@ -3794,7 +4044,7 @@
             "questions": [
               {
                 "prompt": "I bought this lamp yesterday, but it's ___.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -3823,8 +4073,10 @@
                 "sentence": {
                   "text_en": "I bought this lamp yesterday, but it's broken.",
                   "meaning_vi": "Hôm qua tôi mua cái đèn này, nhưng nó bị hỏng.",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
                   "question_type": "FILL_BLANK",
@@ -3846,7 +4098,7 @@
               },
               {
                 "prompt": "This is not my bag. I have the ___ one.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -3875,8 +4127,10 @@
                 "sentence": {
                   "text_en": "This is not my bag. I have the wrong one.",
                   "meaning_vi": "Đây không phải túi của tôi. Tôi lấy nhầm cái.",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
                   "question_type": "FILL_BLANK",
@@ -3898,7 +4152,7 @@
               },
               {
                 "prompt": "Can I ___ it? I have the receipt.",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -3927,8 +4181,10 @@
                 "sentence": {
                   "text_en": "Can I return it? I have the receipt.",
                   "meaning_vi": "Tôi trả lại được không? Tôi có hóa đơn.",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
                   "question_type": "FILL_BLANK",
@@ -3950,7 +4206,7 @@
               },
               {
                 "prompt": "I'd like my money back. Can I have a ___, please?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -3979,8 +4235,10 @@
                 "sentence": {
                   "text_en": "I'd like my money back. Can I have a refund, please?",
                   "meaning_vi": "Tôi muốn lấy lại tiền. Cho tôi xin hoàn tiền được không?",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
                   "question_type": "FILL_BLANK",
@@ -4011,7 +4269,7 @@
             "questions": [
               {
                 "prompt": "Bạn sẽ mở lời thế nào để cho nhân viên biết bạn gặp vấn đề với chiếc ấm?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -4040,11 +4298,14 @@
                 "sentence": {
                   "text_en": "Excuse me, I have a problem with this kettle.",
                   "meaning_vi": "Xin lỗi, tôi gặp vấn đề với chiếc ấm này.",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
-                  "question_type": "SITUATIONAL_CHOICE"
+                  "question_type": "SITUATIONAL_CHOICE",
+                  "scenario_vi": "Bạn quay lại cửa hàng với chiếc ấm đun nước mua hôm qua, giờ không dùng được, và cầm theo hóa đơn. Nhân viên chào bạn: “Hello. How can I help you?”"
                 },
                 "answer_data": {
                   "answer": "Excuse me, I have a problem with this kettle.",
@@ -4052,12 +4313,11 @@
                   "correct_option": "C"
                 },
                 "explanation": "Câu này nêu rõ có vấn đề mà không trách ai, nên là cách mở lời nhẹ nhàng. Một câu chê hàng của cửa hàng nghe như trách móc, còn đưa hóa đơn hay cảm ơn đều chưa đến lúc.",
-                "tips": "Mở lời nhẹ nhàng trước, giải thích chi tiết sau.",
-                "scenario_vi": "Bạn quay lại cửa hàng với chiếc ấm đun nước mua hôm qua, giờ không dùng được, và cầm theo hóa đơn. Nhân viên chào bạn: “Hello. How can I help you?”"
+                "tips": "Mở lời nhẹ nhàng trước, giải thích chi tiết sau."
               },
               {
                 "prompt": "Bạn sẽ trả lời thế nào để nói ấm không chạy?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -4086,11 +4346,14 @@
                 "sentence": {
                   "text_en": "It doesn't work.",
                   "meaning_vi": "Nó không chạy.",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
-                  "question_type": "SITUATIONAL_CHOICE"
+                  "question_type": "SITUATIONAL_CHOICE",
+                  "scenario_vi": "Bạn đã nói với nhân viên là chiếc ấm bị hỏng. Nhân viên hỏi tiếp: “What's wrong with it?” Ở nhà, bạn đã bật ấm lên nhưng nó không chạy."
                 },
                 "answer_data": {
                   "answer": "It doesn't work.",
@@ -4098,12 +4361,11 @@
                   "correct_option": "D"
                 },
                 "explanation": "“It doesn't work.” mô tả đúng và đủ trợ động từ phủ định. Một câu thiếu trợ động từ, còn đưa hóa đơn và cảm ơn là trả lời cho những câu hỏi khác.",
-                "tips": "Phủ định hiện tại: doesn't + động từ.",
-                "scenario_vi": "Bạn đã nói với nhân viên là chiếc ấm bị hỏng. Nhân viên hỏi tiếp: “What's wrong with it?” Ở nhà, bạn đã bật ấm lên nhưng nó không chạy."
+                "tips": "Phủ định hiện tại: doesn't + động từ."
               },
               {
                 "prompt": "Bạn sẽ nói gì để xin lấy lại tiền?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -4132,11 +4394,14 @@
                 "sentence": {
                   "text_en": "Then can I have a refund, please?",
                   "meaning_vi": "Vậy tôi xin hoàn tiền được không?",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
-                  "question_type": "SITUATIONAL_CHOICE"
+                  "question_type": "SITUATIONAL_CHOICE",
+                  "scenario_vi": "Bạn đang ở quầy trả hàng với chiếc ấm bị hỏng. Bạn đã nói về vấn đề của chiếc ấm và đưa hóa đơn. Cửa hàng không còn chiếc ấm cùng loại để đổi cho bạn hôm nay, và bạn không muốn chờ thêm."
                 },
                 "answer_data": {
                   "answer": "Then can I have a refund, please?",
@@ -4144,12 +4409,11 @@
                   "correct_option": "C"
                 },
                 "explanation": "“refund” là từ đúng cho tiền được hoàn lại khi trả hàng, và câu hỏi nghe lịch sự. Bạn đã nói về vấn đề rồi, cũng đã đưa hóa đơn rồi, và chưa nên cảm ơn khi chưa được hoàn tiền.",
-                "tips": "Trả hàng rồi muốn lấy tiền lại = refund.",
-                "scenario_vi": "Bạn đang ở quầy trả hàng với chiếc ấm bị hỏng. Bạn đã nói về vấn đề của chiếc ấm và đưa hóa đơn. Cửa hàng không còn chiếc ấm cùng loại để đổi cho bạn hôm nay, và bạn không muốn chờ thêm."
+                "tips": "Trả hàng rồi muốn lấy tiền lại = refund."
               },
               {
                 "prompt": "Bạn sẽ nói gì để cảm ơn nhân viên một cách lịch sự?",
-                "audio_url": null,
+                "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
                 "options": [
                   {
                     "label": "A",
@@ -4178,11 +4442,14 @@
                 "sentence": {
                   "text_en": "OK. Thank you for your help.",
                   "meaning_vi": "Vâng. Cảm ơn bạn đã giúp.",
-                  "audio_url": null,
-                  "audio_url_slow": null
+                  "audio_url": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "audio_url_slow": "https://resource2.heygen.ai/text_to_speech/6aa27fef21b244f2adccadaab8e8d630/330290724a1b470fb63153f34d4c0183/id=716b12d45f5f456f956923ce2589ec65.wav?utm_source=chatgpt.com",
+                  "source": null,
+                  "external_id": null
                 },
                 "quiz_data": {
-                  "question_type": "SITUATIONAL_CHOICE"
+                  "question_type": "SITUATIONAL_CHOICE",
+                  "scenario_vi": "Bạn vừa làm xong thủ tục trả chiếc ấm ở cửa hàng. Tiền sẽ được hoàn về thẻ của bạn sau ba ngày và bạn chuẩn bị rời đi."
                 },
                 "answer_data": {
                   "answer": "OK. Thank you for your help.",
@@ -4190,15 +4457,366 @@
                   "correct_option": "A"
                 },
                 "explanation": "Bạn xác nhận và cảm ơn, nghe lịch sự dù kết quả chưa như mong muốn. Một câu phàn nàn nghe như chê cửa hàng, còn hai câu kia nhắc lại việc đã làm xong từ trước.",
-                "tips": "Cảm ơn người giúp bạn dù kết quả chưa như ý.",
-                "scenario_vi": "Bạn vừa làm xong thủ tục trả chiếc ấm ở cửa hàng. Tiền sẽ được hoàn về thẻ của bạn sau ba ngày và bạn chuẩn bị rời đi."
+                "tips": "Cảm ơn người giúp bạn dù kết quả chưa như ý."
               }
             ]
           }
         ],
-        "created_at": {"$date": "2026-10-31T10:00:00.000Z"},
-        "updated_at": {"$date": "2026-10-31T10:00:00.000Z"},
-        "published_at": {"$date": "2026-10-31T10:00:00.000Z"}
+        "created_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        },
+        "updated_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        },
+        "published_at": {
+          "$date": "2026-10-31T10:00:00.000Z"
+        }
+      }
+    ],
+    "topic_speaking_profiles": [
+      {
+        "_id": "NmE3NTAwMDAwMDAwMDAwMDAwMDAwMDAx",
+        "revision": {
+          "$numberLong": "1"
+        },
+        "draft": {
+          "enabled": true,
+          "level": "A1",
+          "description": "Shopping Trip: When Things Don't Go to Plan. The shopper needs to solve small problems across a store.",
+          "ai_role": "Store assistant",
+          "learner_role": "Shopper",
+          "suggested_topics": [
+            "It's Not on the Shelf",
+            "Is This on Sale?",
+            "Too Big, Too Small",
+            "Cash or Card?",
+            "I Have a Problem with This"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "Hi! What are you looking for today?",
+          "example_en": "I need batteries, but I can't find them.",
+          "explanation_vi": "Nêu món cần mua rồi nói rõ vấn đề."
+        },
+        "published": {
+          "enabled": true,
+          "level": "A1",
+          "description": "Shopping Trip: When Things Don't Go to Plan. The shopper needs to solve small problems across a store.",
+          "ai_role": "Store assistant",
+          "learner_role": "Shopper",
+          "suggested_topics": [
+            "It's Not on the Shelf",
+            "Is This on Sale?",
+            "Too Big, Too Small",
+            "Cash or Card?",
+            "I Have a Problem with This"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "Hi! What are you looking for today?",
+          "example_en": "I need batteries, but I can't find them.",
+          "explanation_vi": "Nêu món cần mua rồi nói rõ vấn đề."
+        },
+        "published_content_version": "6a7500000000000000000002",
+        "published_profile_version": {
+          "$numberLong": "1"
+        },
+        "publication_audit": [
+          {
+            "actor_id": "68f8f3a9b9e4a12345678002",
+            "profile_version": {
+              "$numberLong": "1"
+            },
+            "content_version": "6a7500000000000000000002",
+            "published_at": {
+              "$date": "2026-12-03T00:00:00Z"
+            }
+          }
+        ],
+        "created_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        },
+        "updated_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        }
+      },
+      {
+        "_id": "NmE3NTAwMDAwMDAwMDAwMDAwMDAwMDAx.NmE3NTAwMDAwMDAwMDAwMDAwMDAwMDEw",
+        "revision": {
+          "$numberLong": "1"
+        },
+        "draft": {
+          "enabled": true,
+          "level": "A1",
+          "description": "It's Not on the Shelf. A product is missing from its usual shelf.",
+          "ai_role": "Store assistant",
+          "learner_role": "Shopper looking for batteries",
+          "suggested_topics": [
+            "It's Not on the Shelf"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "Hi there. Can I help you find something?",
+          "example_en": "Excuse me, where can I find the batteries?",
+          "explanation_vi": "Dùng 'Where can I find…?' để hỏi vị trí."
+        },
+        "published": {
+          "enabled": true,
+          "level": "A1",
+          "description": "It's Not on the Shelf. A product is missing from its usual shelf.",
+          "ai_role": "Store assistant",
+          "learner_role": "Shopper looking for batteries",
+          "suggested_topics": [
+            "It's Not on the Shelf"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "Hi there. Can I help you find something?",
+          "example_en": "Excuse me, where can I find the batteries?",
+          "explanation_vi": "Dùng 'Where can I find…?' để hỏi vị trí."
+        },
+        "published_content_version": "6a7500000000000000000020",
+        "published_profile_version": {
+          "$numberLong": "1"
+        },
+        "publication_audit": [
+          {
+            "actor_id": "68f8f3a9b9e4a12345678002",
+            "profile_version": {
+              "$numberLong": "1"
+            },
+            "content_version": "6a7500000000000000000020",
+            "published_at": {
+              "$date": "2026-12-03T00:00:00Z"
+            }
+          }
+        ],
+        "created_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        },
+        "updated_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        }
+      },
+      {
+        "_id": "NmE3NTAwMDAwMDAwMDAwMDAwMDAwMDAx.NmE3NTAwMDAwMDAwMDAwMDAwMDAwMDEx",
+        "revision": {
+          "$numberLong": "1"
+        },
+        "draft": {
+          "enabled": true,
+          "level": "A1",
+          "description": "Is This on Sale?. A shelf label and a promotion leave the price unclear.",
+          "ai_role": "Store assistant",
+          "learner_role": "Shopper checking an offer",
+          "suggested_topics": [
+            "Is This on Sale?"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "Are you asking about the price of this item?",
+          "example_en": "Is this on sale today?",
+          "explanation_vi": "Hỏi xem món hàng có đang giảm giá hay không."
+        },
+        "published": {
+          "enabled": true,
+          "level": "A1",
+          "description": "Is This on Sale?. A shelf label and a promotion leave the price unclear.",
+          "ai_role": "Store assistant",
+          "learner_role": "Shopper checking an offer",
+          "suggested_topics": [
+            "Is This on Sale?"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "Are you asking about the price of this item?",
+          "example_en": "Is this on sale today?",
+          "explanation_vi": "Hỏi xem món hàng có đang giảm giá hay không."
+        },
+        "published_content_version": "6a7500000000000000000021",
+        "published_profile_version": {
+          "$numberLong": "1"
+        },
+        "publication_audit": [
+          {
+            "actor_id": "68f8f3a9b9e4a12345678002",
+            "profile_version": {
+              "$numberLong": "1"
+            },
+            "content_version": "6a7500000000000000000021",
+            "published_at": {
+              "$date": "2026-12-03T00:00:00Z"
+            }
+          }
+        ],
+        "created_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        },
+        "updated_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        }
+      },
+      {
+        "_id": "NmE3NTAwMDAwMDAwMDAwMDAwMDAwMDAx.NmE3NTAwMDAwMDAwMDAwMDAwMDAwMDEy",
+        "revision": {
+          "$numberLong": "1"
+        },
+        "draft": {
+          "enabled": true,
+          "level": "A1",
+          "description": "Too Big, Too Small. The item on display is the wrong size.",
+          "ai_role": "Sales assistant",
+          "learner_role": "Shopper checking another size",
+          "suggested_topics": [
+            "Too Big, Too Small"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "Does this size work for you?",
+          "example_en": "Do you have this in a smaller size?",
+          "explanation_vi": "Nêu rõ cỡ khác mà bạn muốn thử."
+        },
+        "published": {
+          "enabled": true,
+          "level": "A1",
+          "description": "Too Big, Too Small. The item on display is the wrong size.",
+          "ai_role": "Sales assistant",
+          "learner_role": "Shopper checking another size",
+          "suggested_topics": [
+            "Too Big, Too Small"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "Does this size work for you?",
+          "example_en": "Do you have this in a smaller size?",
+          "explanation_vi": "Nêu rõ cỡ khác mà bạn muốn thử."
+        },
+        "published_content_version": "6a7500000000000000000022",
+        "published_profile_version": {
+          "$numberLong": "1"
+        },
+        "publication_audit": [
+          {
+            "actor_id": "68f8f3a9b9e4a12345678002",
+            "profile_version": {
+              "$numberLong": "1"
+            },
+            "content_version": "6a7500000000000000000022",
+            "published_at": {
+              "$date": "2026-12-03T00:00:00Z"
+            }
+          }
+        ],
+        "created_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        },
+        "updated_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        }
+      },
+      {
+        "_id": "NmE3NTAwMDAwMDAwMDAwMDAwMDAwMDAx.NmE3NTAwMDAwMDAwMDAwMDAwMDAwMDEz",
+        "revision": {
+          "$numberLong": "1"
+        },
+        "draft": {
+          "enabled": true,
+          "level": "A1",
+          "description": "Cash or Card?. The shopper needs to choose a payment method at checkout.",
+          "ai_role": "Cashier",
+          "learner_role": "Shopper paying for the items",
+          "suggested_topics": [
+            "Cash or Card?"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "That comes to twelve dollars. How would you like to pay?",
+          "example_en": "Can I pay by card, please?",
+          "explanation_vi": "Dùng 'by card' khi nói cách thanh toán."
+        },
+        "published": {
+          "enabled": true,
+          "level": "A1",
+          "description": "Cash or Card?. The shopper needs to choose a payment method at checkout.",
+          "ai_role": "Cashier",
+          "learner_role": "Shopper paying for the items",
+          "suggested_topics": [
+            "Cash or Card?"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "That comes to twelve dollars. How would you like to pay?",
+          "example_en": "Can I pay by card, please?",
+          "explanation_vi": "Dùng 'by card' khi nói cách thanh toán."
+        },
+        "published_content_version": "6a7500000000000000000023",
+        "published_profile_version": {
+          "$numberLong": "1"
+        },
+        "publication_audit": [
+          {
+            "actor_id": "68f8f3a9b9e4a12345678002",
+            "profile_version": {
+              "$numberLong": "1"
+            },
+            "content_version": "6a7500000000000000000023",
+            "published_at": {
+              "$date": "2026-12-03T00:00:00Z"
+            }
+          }
+        ],
+        "created_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        },
+        "updated_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        }
+      },
+      {
+        "_id": "NmE3NTAwMDAwMDAwMDAwMDAwMDAwMDAx.NmE3NTAwMDAwMDAwMDAwMDAwMDAwMDE0",
+        "revision": {
+          "$numberLong": "1"
+        },
+        "draft": {
+          "enabled": true,
+          "level": "A1",
+          "description": "I Have a Problem with This. The shopper returns to the store with a problem.",
+          "ai_role": "Customer service clerk",
+          "learner_role": "Shopper reporting a problem",
+          "suggested_topics": [
+            "I Have a Problem with This"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "Hello. What seems to be wrong with the item?",
+          "example_en": "I bought this yesterday, but it doesn't work.",
+          "explanation_vi": "Nói thời điểm mua rồi giải thích lỗi."
+        },
+        "published": {
+          "enabled": true,
+          "level": "A1",
+          "description": "I Have a Problem with This. The shopper returns to the store with a problem.",
+          "ai_role": "Customer service clerk",
+          "learner_role": "Shopper reporting a problem",
+          "suggested_topics": [
+            "I Have a Problem with This"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "Hello. What seems to be wrong with the item?",
+          "example_en": "I bought this yesterday, but it doesn't work.",
+          "explanation_vi": "Nói thời điểm mua rồi giải thích lỗi."
+        },
+        "published_content_version": "6a7500000000000000000024",
+        "published_profile_version": {
+          "$numberLong": "1"
+        },
+        "publication_audit": [
+          {
+            "actor_id": "68f8f3a9b9e4a12345678002",
+            "profile_version": {
+              "$numberLong": "1"
+            },
+            "content_version": "6a7500000000000000000024",
+            "published_at": {
+              "$date": "2026-12-03T00:00:00Z"
+            }
+          }
+        ],
+        "created_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        },
+        "updated_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        }
       }
     ]
   }

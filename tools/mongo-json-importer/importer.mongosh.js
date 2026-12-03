@@ -59,7 +59,7 @@
       var original;
       try {
         var source = fs.readFileSync(filePath, "utf8");
-        parsed = EJSON.parse(source);
+        parsed = EJSON.parse(source, { relaxed: false });
         original = JSON.parse(source);
       }
       catch (error) { fail("Cannot parse '" + filePath + "': " + error.message); }

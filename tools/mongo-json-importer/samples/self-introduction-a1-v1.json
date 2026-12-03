@@ -2599,6 +2599,352 @@
           "$date": "2026-11-09T09:00:00.000Z"
         }
       }
+    ],
+    "topic_speaking_profiles": [
+      {
+        "_id": "NjkxMDAzYTFhMTAwMTAwYTAwMDBlMDAx",
+        "revision": {
+          "$numberLong": "1"
+        },
+        "draft": {
+          "enabled": true,
+          "level": "A1",
+          "description": "The learner meets classmates and introduces themself with simple details about their name, hometown, study or work, and interests.",
+          "ai_role": "Friendly classmate meeting the learner for the first time",
+          "learner_role": "New class member introducing themself",
+          "suggested_topics": [
+            "Greetings and My Name",
+            "My Hometown and Where I Live",
+            "What I Study or Do",
+            "My Free Time and Interests",
+            "My Short Self-Introduction"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "Hi! Welcome to the class. What's your name?",
+          "example_en": "Hi, I'm Mai. I'm from Hue, and I like reading.",
+          "explanation_vi": "Nói tên, quê quán và một sở thích bằng các câu ngắn."
+        },
+        "published": {
+          "enabled": true,
+          "level": "A1",
+          "description": "The learner meets classmates and introduces themself with simple details about their name, hometown, study or work, and interests.",
+          "ai_role": "Friendly classmate meeting the learner for the first time",
+          "learner_role": "New class member introducing themself",
+          "suggested_topics": [
+            "Greetings and My Name",
+            "My Hometown and Where I Live",
+            "What I Study or Do",
+            "My Free Time and Interests",
+            "My Short Self-Introduction"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "Hi! Welcome to the class. What's your name?",
+          "example_en": "Hi, I'm Mai. I'm from Hue, and I like reading.",
+          "explanation_vi": "Nói tên, quê quán và một sở thích bằng các câu ngắn."
+        },
+        "published_content_version": "691003a1a100100a0000e002",
+        "published_profile_version": {
+          "$numberLong": "1"
+        },
+        "publication_audit": [
+          {
+            "actor_id": "68f8f3a9b9e4a12345678002",
+            "profile_version": {
+              "$numberLong": "1"
+            },
+            "content_version": "691003a1a100100a0000e002",
+            "published_at": {
+              "$date": "2026-12-03T00:00:00Z"
+            }
+          }
+        ],
+        "created_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        },
+        "updated_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        }
+      },
+      {
+        "_id": "NjkxMDAzYTFhMTAwMTAwYTAwMDBlMDAx.NjkxMDAzYTFhMTAwMTAwYTAwMDBlMTAx",
+        "revision": {
+          "$numberLong": "1"
+        },
+        "draft": {
+          "enabled": true,
+          "level": "A1",
+          "description": "Linh and the learner meet on the first day of class, exchange names, and greet each other politely.",
+          "ai_role": "Linh, a classmate sitting next to the learner",
+          "learner_role": "New student meeting Linh",
+          "suggested_topics": [
+            "Greetings and My Name"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "Hi, I'm Linh. What's your name?",
+          "example_en": "Hi, I'm Mai. Nice to meet you!",
+          "explanation_vi": "Đáp lời chào, giới thiệu tên và nói 'Nice to meet you'."
+        },
+        "published": {
+          "enabled": true,
+          "level": "A1",
+          "description": "Linh and the learner meet on the first day of class, exchange names, and greet each other politely.",
+          "ai_role": "Linh, a classmate sitting next to the learner",
+          "learner_role": "New student meeting Linh",
+          "suggested_topics": [
+            "Greetings and My Name"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "Hi, I'm Linh. What's your name?",
+          "example_en": "Hi, I'm Mai. Nice to meet you!",
+          "explanation_vi": "Đáp lời chào, giới thiệu tên và nói 'Nice to meet you'."
+        },
+        "published_content_version": "691003a1a100100a0000e201",
+        "published_profile_version": {
+          "$numberLong": "1"
+        },
+        "publication_audit": [
+          {
+            "actor_id": "68f8f3a9b9e4a12345678002",
+            "profile_version": {
+              "$numberLong": "1"
+            },
+            "content_version": "691003a1a100100a0000e201",
+            "published_at": {
+              "$date": "2026-12-03T00:00:00Z"
+            }
+          }
+        ],
+        "created_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        },
+        "updated_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        }
+      },
+      {
+        "_id": "NjkxMDAzYTFhMTAwMTAwYTAwMDBlMDAx.NjkxMDAzYTFhMTAwMTAwYTAwMDBlMTAy",
+        "revision": {
+          "$numberLong": "1"
+        },
+        "draft": {
+          "enabled": true,
+          "level": "A1",
+          "description": "During a class break, Minh asks where the learner is from and which city they live in now.",
+          "ai_role": "Minh, a classmate chatting during a break",
+          "learner_role": "Student describing their hometown and current city",
+          "suggested_topics": [
+            "My Hometown and Where I Live"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "Where are you from, and where do you live now?",
+          "example_en": "I'm from Hue, but I live in Da Nang now.",
+          "explanation_vi": "Dùng 'I'm from…' cho quê quán và 'I live in…' cho nơi ở hiện tại."
+        },
+        "published": {
+          "enabled": true,
+          "level": "A1",
+          "description": "During a class break, Minh asks where the learner is from and which city they live in now.",
+          "ai_role": "Minh, a classmate chatting during a break",
+          "learner_role": "Student describing their hometown and current city",
+          "suggested_topics": [
+            "My Hometown and Where I Live"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "Where are you from, and where do you live now?",
+          "example_en": "I'm from Hue, but I live in Da Nang now.",
+          "explanation_vi": "Dùng 'I'm from…' cho quê quán và 'I live in…' cho nơi ở hiện tại."
+        },
+        "published_content_version": "691003a1a100100a0000e202",
+        "published_profile_version": {
+          "$numberLong": "1"
+        },
+        "publication_audit": [
+          {
+            "actor_id": "68f8f3a9b9e4a12345678002",
+            "profile_version": {
+              "$numberLong": "1"
+            },
+            "content_version": "691003a1a100100a0000e202",
+            "published_at": {
+              "$date": "2026-12-03T00:00:00Z"
+            }
+          }
+        ],
+        "created_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        },
+        "updated_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        }
+      },
+      {
+        "_id": "NjkxMDAzYTFhMTAwMTAwYTAwMDBlMDAx.NjkxMDAzYTFhMTAwMTAwYTAwMDBlMTAz",
+        "revision": {
+          "$numberLong": "1"
+        },
+        "draft": {
+          "enabled": true,
+          "level": "A1",
+          "description": "At a welcome event, An asks whether the learner studies or works and invites one simple detail.",
+          "ai_role": "An, a student at a welcome event",
+          "learner_role": "Student or worker explaining what they do",
+          "suggested_topics": [
+            "What I Study or Do"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "Do you study or work?",
+          "example_en": "I'm a student. I study English.",
+          "explanation_vi": "Nói bạn đang đi học hay đi làm rồi thêm một chi tiết cụ thể."
+        },
+        "published": {
+          "enabled": true,
+          "level": "A1",
+          "description": "At a welcome event, An asks whether the learner studies or works and invites one simple detail.",
+          "ai_role": "An, a student at a welcome event",
+          "learner_role": "Student or worker explaining what they do",
+          "suggested_topics": [
+            "What I Study or Do"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "Do you study or work?",
+          "example_en": "I'm a student. I study English.",
+          "explanation_vi": "Nói bạn đang đi học hay đi làm rồi thêm một chi tiết cụ thể."
+        },
+        "published_content_version": "691003a1a100100a0000e203",
+        "published_profile_version": {
+          "$numberLong": "1"
+        },
+        "publication_audit": [
+          {
+            "actor_id": "68f8f3a9b9e4a12345678002",
+            "profile_version": {
+              "$numberLong": "1"
+            },
+            "content_version": "691003a1a100100a0000e203",
+            "published_at": {
+              "$date": "2026-12-03T00:00:00Z"
+            }
+          }
+        ],
+        "created_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        },
+        "updated_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        }
+      },
+      {
+        "_id": "NjkxMDAzYTFhMTAwMTAwYTAwMDBlMDAx.NjkxMDAzYTFhMTAwMTAwYTAwMDBlMTA0",
+        "revision": {
+          "$numberLong": "1"
+        },
+        "draft": {
+          "enabled": true,
+          "level": "A1",
+          "description": "During a break, Hoa asks about the learner's hobbies. The learner shares one interest and asks Hoa the same question.",
+          "ai_role": "Hoa, a classmate talking about hobbies",
+          "learner_role": "Student sharing one free-time activity",
+          "suggested_topics": [
+            "My Free Time and Interests"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "What do you like to do in your free time?",
+          "example_en": "I like playing badminton. What about you?",
+          "explanation_vi": "Dùng 'I like…' để nêu sở thích rồi hỏi lại bằng 'What about you?'."
+        },
+        "published": {
+          "enabled": true,
+          "level": "A1",
+          "description": "During a break, Hoa asks about the learner's hobbies. The learner shares one interest and asks Hoa the same question.",
+          "ai_role": "Hoa, a classmate talking about hobbies",
+          "learner_role": "Student sharing one free-time activity",
+          "suggested_topics": [
+            "My Free Time and Interests"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "What do you like to do in your free time?",
+          "example_en": "I like playing badminton. What about you?",
+          "explanation_vi": "Dùng 'I like…' để nêu sở thích rồi hỏi lại bằng 'What about you?'."
+        },
+        "published_content_version": "691003a1a100100a0000e204",
+        "published_profile_version": {
+          "$numberLong": "1"
+        },
+        "publication_audit": [
+          {
+            "actor_id": "68f8f3a9b9e4a12345678002",
+            "profile_version": {
+              "$numberLong": "1"
+            },
+            "content_version": "691003a1a100100a0000e204",
+            "published_at": {
+              "$date": "2026-12-03T00:00:00Z"
+            }
+          }
+        ],
+        "created_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        },
+        "updated_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        }
+      },
+      {
+        "_id": "NjkxMDAzYTFhMTAwMTAwYTAwMDBlMDAx.NjkxMDAzYTFhMTAwMTAwYTAwMDBlMTA1",
+        "revision": {
+          "$numberLong": "1"
+        },
+        "draft": {
+          "enabled": true,
+          "level": "A1",
+          "description": "Hoa invites the learner to introduce themself to a new study group, answer one follow-up question, and thank the group.",
+          "ai_role": "Hoa, a member of the new study group",
+          "learner_role": "New group member giving a short self-introduction",
+          "suggested_topics": [
+            "My Short Self-Introduction"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "Hi! Could you tell our group a little about yourself?",
+          "example_en": "Hi, I'm Mai. I'm from Hue. I study English and I like music. Thanks for listening!",
+          "explanation_vi": "Kết hợp tên, quê quán, việc học và sở thích rồi cảm ơn người nghe."
+        },
+        "published": {
+          "enabled": true,
+          "level": "A1",
+          "description": "Hoa invites the learner to introduce themself to a new study group, answer one follow-up question, and thank the group.",
+          "ai_role": "Hoa, a member of the new study group",
+          "learner_role": "New group member giving a short self-introduction",
+          "suggested_topics": [
+            "My Short Self-Introduction"
+          ],
+          "selected_resource_ids": [],
+          "fallback_reply": "Hi! Could you tell our group a little about yourself?",
+          "example_en": "Hi, I'm Mai. I'm from Hue. I study English and I like music. Thanks for listening!",
+          "explanation_vi": "Kết hợp tên, quê quán, việc học và sở thích rồi cảm ơn người nghe."
+        },
+        "published_content_version": "691003a1a100100a0000e205",
+        "published_profile_version": {
+          "$numberLong": "1"
+        },
+        "publication_audit": [
+          {
+            "actor_id": "68f8f3a9b9e4a12345678002",
+            "profile_version": {
+              "$numberLong": "1"
+            },
+            "content_version": "691003a1a100100a0000e205",
+            "published_at": {
+              "$date": "2026-12-03T00:00:00Z"
+            }
+          }
+        ],
+        "created_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        },
+        "updated_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        }
+      }
     ]
   }
 }

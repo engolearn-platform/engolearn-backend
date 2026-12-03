@@ -35,6 +35,21 @@
         "updated_at": {
           "$date": "2026-11-23T00:00:00Z"
         }
+      },
+      {
+        "_id": {
+          "$oid": "68f8f3a9b9e4a12345678003"
+        },
+        "email": "user1@gmail.com",
+        "password_hash": "$2a$10$Y/3ApmTM9/Tn.6qw1v7Ki.goNIJxupOp2Od7JcJc0RgfxXapzxoeC",
+        "role": "USER",
+        "locked": false,
+        "created_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        },
+        "updated_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        }
       }
     ],
     "user_profiles": [
@@ -60,6 +75,18 @@
         },
         "updated_at": {
           "$date": "2026-11-23T00:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": "68f8f3a9b9e4a12345678003"
+        },
+        "cefr_level": "A1",
+        "created_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        },
+        "updated_at": {
+          "$date": "2026-12-03T00:00:00Z"
         }
       }
     ],
@@ -92,6 +119,21 @@
         },
         "updated_at": {
           "$date": "2026-11-23T00:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": "68f8f3a9b9e4a12345678003"
+        },
+        "trial_used": false,
+        "entitlement_version": 0,
+        "revision": 0,
+        "provenance": "NEW_ACCOUNT",
+        "created_at": {
+          "$date": "2026-12-03T00:00:00Z"
+        },
+        "updated_at": {
+          "$date": "2026-12-03T00:00:00Z"
         }
       }
     ]
