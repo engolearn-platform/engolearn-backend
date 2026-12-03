@@ -17,7 +17,8 @@ public class LearningPathMediaExceptionHandler {
 
     @ExceptionHandler(MediaStorageUnavailableException.class)
     public ProblemDetail unavailable(MediaStorageUnavailableException exception) {
-        return problem(HttpStatus.SERVICE_UNAVAILABLE, "MEDIA_STORAGE_UNAVAILABLE", "Dịch vụ audio tạm thời không khả dụng");
+        return problem(
+                HttpStatus.SERVICE_UNAVAILABLE, "MEDIA_STORAGE_UNAVAILABLE", "Dịch vụ audio tạm thời không khả dụng");
     }
 
     private ProblemDetail problem(HttpStatus status, String code, String detail) {

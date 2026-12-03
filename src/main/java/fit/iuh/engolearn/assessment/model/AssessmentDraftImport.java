@@ -13,5 +13,7 @@ import org.springframework.data.mongodb.core.mapping.Field;
 @Document("assessment_draft_imports")
 public class AssessmentDraftImport extends BaseDocument {
     private String series;
-    @Field("sound_check_sha256") private String soundCheckSha256;
+
+    @Field("sound_check_sha256")
+    private String soundCheckSha256;
 }

@@ -25,10 +25,8 @@ public class UserRegistrationServiceImpl implements UserRegistrationService {
             throw new IllegalStateException("MongoDB transactions must be enabled for account registration");
         }
         User saved = registrations.insertUser(user);
-        registrations.insertProfile(UserProfile.builder()
-                .id(saved.getId())
-                .cefrLevel(CefrLevel.A1)
-                .build());
+        registrations.insertProfile(
+                UserProfile.builder().id(saved.getId()).cefrLevel(CefrLevel.A1).build());
         try {
             subscriptions.initializeNewAccount(saved.getId());
         } catch (SubscriptionUnavailableException failure) {

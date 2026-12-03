@@ -5,6 +5,7 @@ import fit.iuh.engolearn.assessment.exception.AssessmentException;
 import fit.iuh.engolearn.assessment.model.AssessmentAudioAsset;
 import fit.iuh.engolearn.assessment.repository.AssessmentAudioRepository;
 import fit.iuh.engolearn.assessment.service.AssessmentCloudAudio;
+import fit.iuh.engolearn.assessment.utils.AssessmentWav;
 import fit.iuh.engolearn.media.contract.MediaManagement;
 import fit.iuh.engolearn.media.contract.dto.UploadMediaCommandDto;
 import fit.iuh.engolearn.media.contract.enums.MediaAccessPolicy;
@@ -12,17 +13,16 @@ import fit.iuh.engolearn.media.contract.exception.MediaNotFoundException;
 import fit.iuh.engolearn.media.contract.exception.MediaStorageUnavailableException;
 import fit.iuh.engolearn.media.contract.exception.MediaUploadRejectedException;
 import java.io.ByteArrayInputStream;
-import fit.iuh.engolearn.assessment.utils.AssessmentWav;
 import java.io.IOException;
 import java.io.InputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Clock;
+import java.time.Duration;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Locale;
 import java.util.UUID;
-import java.time.Clock;
-import java.time.Duration;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -77,7 +77,8 @@ public class AssessmentCloudAudioService implements AssessmentCloudAudio {
         } catch (IOException ex) {
             throw invalid("Không đọc được tệp WAV.");
         }
-        if (bytes.length == 0 || bytes.length > AssessmentWav.MAX_BYTES) throw invalid("Tệp WAV vượt giới hạn 4.000.000 byte hoặc rỗng.");
+        if (bytes.length == 0 || bytes.length > AssessmentWav.MAX_BYTES)
+            throw invalid("Tệp WAV vượt giới hạn 4.000.000 byte hoặc rỗng.");
         String digest = sha256(bytes);
         if (expectedDigest != null && !expectedDigest.equalsIgnoreCase(digest)) {
             throw invalid("SHA-256 của tệp WAV không khớp với dữ liệu nguồn.");
@@ -91,7 +92,8 @@ public class AssessmentCloudAudioService implements AssessmentCloudAudio {
             verifyRegisteredUpload(asset, maxSeconds);
         }
         if (soundCheck) {
-            repository.replaceSoundCheck(new AssessmentAudioAsset(SOUND_CHECK, asset.getMediaId(), asset.getDurationSeconds()));
+            repository.replaceSoundCheck(
+                    new AssessmentAudioAsset(SOUND_CHECK, asset.getMediaId(), asset.getDurationSeconds()));
         }
         return digest;
     }
@@ -109,19 +111,32 @@ public class AssessmentCloudAudioService implements AssessmentCloudAudio {
         }
         final String mediaId;
         try (var content = new ByteArrayInputStream(bytes)) {
-            mediaId = media.uploadVerifiedWav(new UploadMediaCommandDto("ASSESSMENT_AUDIO", MediaAccessPolicy.PROTECTED,
-                    "assessment.wav", "audio/wav", bytes.length, content), digest).mediaId();
+            mediaId = media.uploadVerifiedWav(
+                            new UploadMediaCommandDto(
+                                    "ASSESSMENT_AUDIO",
+                                    MediaAccessPolicy.PROTECTED,
+                                    "assessment.wav",
+                                    "audio/wav",
+                                    bytes.length,
+                                    content),
+                            digest)
+                    .mediaId();
         } catch (MediaUploadRejectedException | IOException ex) {
             repository.release(digest, token);
             throw invalid("Media từ chối tệp WAV.");
         } catch (MediaStorageUnavailableException ex) {
             repository.release(digest, token);
-            throw new AssessmentException(503, "MEDIA_UPLOAD_UNAVAILABLE",
-                    "Kho âm thanh chưa xác nhận tải tệp lên. Hãy thử lại với cùng tệp.", ex);
+            throw new AssessmentException(
+                    503,
+                    "MEDIA_UPLOAD_UNAVAILABLE",
+                    "Kho âm thanh chưa xác nhận tải tệp lên. Hãy thử lại với cùng tệp.",
+                    ex);
         }
         var asset = new AssessmentAudioAsset(digest, mediaId, duration);
         if (!repository.complete(asset, token)) {
-            throw new AssessmentException(503, "MEDIA_UPLOAD_UNAVAILABLE",
+            throw new AssessmentException(
+                    503,
+                    "MEDIA_UPLOAD_UNAVAILABLE",
                     "Chưa lưu được liên kết với tệp WAV đã tải. Hãy thử lại với cùng tệp.");
         }
         return asset;
@@ -132,8 +147,11 @@ public class AssessmentCloudAudioService implements AssessmentCloudAudio {
             verifyWav(asset, maxSeconds);
         } catch (AssessmentException failure) {
             if (!"MEDIA_UNAVAILABLE".equals(failure.code())) throw failure;
-            throw new AssessmentException(503, "MEDIA_VERIFY_UNAVAILABLE",
-                    "Tệp này đã đăng ký nhưng hiện không đọc lại được từ kho âm thanh. Hãy thử lại với cùng tệp.", failure);
+            throw new AssessmentException(
+                    503,
+                    "MEDIA_VERIFY_UNAVAILABLE",
+                    "Tệp này đã đăng ký nhưng hiện không đọc lại được từ kho âm thanh. Hãy thử lại với cùng tệp.",
+                    failure);
         }
     }
 

@@ -5,10 +5,21 @@ import fit.iuh.engolearn.speaking.model.enums.SpeakingAudioStatus;
 import lombok.*;
 import org.springframework.data.mongodb.core.mapping.Field;
 
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class SpeakingOpeningVo implements EmbeddedDocument {
-    @Field("reply") private String reply;
-    @Field("hint") private SpeakingHintVo hint;
-    @Field("audio_status") private SpeakingAudioStatus audioStatus;
-    @Field("audio") private SpeakingMediaVo audio;
+    @Field("reply")
+    private String reply;
+
+    @Field("hint")
+    private SpeakingHintVo hint;
+
+    @Field("audio_status")
+    private SpeakingAudioStatus audioStatus;
+
+    @Field("audio")
+    private SpeakingMediaVo audio;
 }

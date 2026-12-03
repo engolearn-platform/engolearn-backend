@@ -28,13 +28,14 @@ public class PlacementAdminQuestionController {
     private final PlacementAdminQuestionService service;
 
     @GetMapping
-    public ApiResponse<PageResponse> search(@RequestParam(defaultValue = "") @Size(max = 120) String search,
-                                             @RequestParam(defaultValue = "") String skill,
-                                             @RequestParam(defaultValue = "") String level,
-                                             @RequestParam(defaultValue = "") String status,
-                                             @RequestParam(defaultValue = "0") @Min(0) int page,
-                                             @RequestParam(defaultValue = "100") @Min(1) @Max(100) int size,
-                                             HttpServletResponse response) {
+    public ApiResponse<PageResponse> search(
+            @RequestParam(defaultValue = "") @Size(max = 120) String search,
+            @RequestParam(defaultValue = "") String skill,
+            @RequestParam(defaultValue = "") String level,
+            @RequestParam(defaultValue = "") String status,
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "100") @Min(1) @Max(100) int size,
+            HttpServletResponse response) {
         noStore(response);
         return ApiResponse.ok(service.search(search, skill, level, status, page, size));
     }
@@ -47,31 +48,34 @@ public class PlacementAdminQuestionController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ApiResponse<PlacementAdminQuestionResponse> create(@Valid @RequestBody PlacementAdminQuestionRequest request,
-                                                               HttpServletResponse response) {
+    public ApiResponse<PlacementAdminQuestionResponse> create(
+            @Valid @RequestBody PlacementAdminQuestionRequest request, HttpServletResponse response) {
         noStore(response);
         return ApiResponse.ok(service.create(request));
     }
 
     @PutMapping("/{id}")
-    public ApiResponse<PlacementAdminQuestionResponse> update(@PathVariable String id,
-                                                               @Valid @RequestBody PlacementAdminQuestionRequest request,
-                                                               HttpServletResponse response) {
+    public ApiResponse<PlacementAdminQuestionResponse> update(
+            @PathVariable String id,
+            @Valid @RequestBody PlacementAdminQuestionRequest request,
+            HttpServletResponse response) {
         noStore(response);
         return ApiResponse.ok(service.update(id, request));
     }
 
     @PatchMapping("/{id}/status")
-    public ApiResponse<PlacementAdminQuestionResponse> changeStatus(@PathVariable String id,
-            @Valid @RequestBody PlacementAdminQuestionStatusRequest request, HttpServletResponse response) {
+    public ApiResponse<PlacementAdminQuestionResponse> changeStatus(
+            @PathVariable String id,
+            @Valid @RequestBody PlacementAdminQuestionStatusRequest request,
+            HttpServletResponse response) {
         noStore(response);
         return ApiResponse.ok(service.changeStatus(id, request));
     }
 
     @PostMapping("/import")
     @ResponseStatus(HttpStatus.CREATED)
-    public ApiResponse<ImportResponse> importQuestions(@Valid @RequestBody PlacementAdminQuestionImportRequest request,
-                                                         HttpServletResponse response) {
+    public ApiResponse<ImportResponse> importQuestions(
+            @Valid @RequestBody PlacementAdminQuestionImportRequest request, HttpServletResponse response) {
         noStore(response);
         return ApiResponse.ok(service.importQuestions(request));
     }

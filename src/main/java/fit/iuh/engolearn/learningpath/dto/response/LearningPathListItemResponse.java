@@ -1,4 +1,3 @@
-
 package fit.iuh.engolearn.learningpath.dto.response;
 
 import java.util.List;
@@ -12,10 +11,6 @@ public record LearningPathListItemResponse(
         List<String> microSkills,
         String status,
         Integer currentWeekNo,
-        ProgressSummary progress
-) {
-    public record ProgressSummary(
-            Integer assigned,
-            Integer answered
-    ) {}
+        ProgressSummary progress) {
+    public record ProgressSummary(Integer assigned, Integer answered) {}
 }

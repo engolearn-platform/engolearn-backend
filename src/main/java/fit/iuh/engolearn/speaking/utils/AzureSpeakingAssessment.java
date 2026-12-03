@@ -5,19 +5,19 @@ import com.microsoft.cognitiveservices.speech.audio.AudioConfig;
 import com.microsoft.cognitiveservices.speech.audio.AudioInputStream;
 import com.microsoft.cognitiveservices.speech.audio.AudioStreamFormat;
 import com.microsoft.cognitiveservices.speech.audio.PullAudioInputStreamCallback;
+import fit.iuh.engolearn.speaking.config.SpeakingProviderProperties;
 import fit.iuh.engolearn.speaking.model.vo.SpeakingWordAssessmentVo;
 import fit.iuh.engolearn.speaking.utils.port.AcousticAssessmentPort;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
-
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @Component
 @RequiredArgsConstructor
@@ -70,11 +70,14 @@ public class AzureSpeakingAssessment implements AcousticAssessmentPort {
         var format = AudioStreamFormat.getWaveFormatPCM(16_000, (short) 16, (short) 1);
         var pcmInput = new PcmInput(pcm);
         try (var speech = SpeechConfig.fromSubscription(configuration.getApiKey(), configuration.getRegion());
-             var stream = AudioInputStream.createPullStream(pcmInput, format);
-             var input = AudioConfig.fromStreamInput(stream);
-             var recognizer = new SpeechRecognizer(configure(speech), input);
-             var rubric = new PronunciationAssessmentConfig("", PronunciationAssessmentGradingSystem.HundredMark,
-                     PronunciationAssessmentGranularity.Word, false)) {
+                var stream = AudioInputStream.createPullStream(pcmInput, format);
+                var input = AudioConfig.fromStreamInput(stream);
+                var recognizer = new SpeechRecognizer(configure(speech), input);
+                var rubric = new PronunciationAssessmentConfig(
+                        "",
+                        PronunciationAssessmentGradingSystem.HundredMark,
+                        PronunciationAssessmentGranularity.Word,
+                        false)) {
             rubric.applyTo(recognizer);
             var ended = new CompletableFuture<Void>();
             List<Segment> segments = Collections.synchronizedList(new ArrayList<>());
@@ -82,7 +85,10 @@ public class AzureSpeakingAssessment implements AcousticAssessmentPort {
             recognizer.recognized.addEventListener((sender, event) -> {
                 try (var result = event.getResult()) {
                     if (result.getReason() != ResultReason.RecognizedSpeech) return;
-                    addSegment(segments, result.getProperties().getProperty(PropertyId.SpeechServiceResponse_JsonResult), audioTicks);
+                    addSegment(
+                            segments,
+                            result.getProperties().getProperty(PropertyId.SpeechServiceResponse_JsonResult),
+                            audioTicks);
                 } catch (RuntimeException invalid) {
                     ended.completeExceptionally(new Failure("INVALID_PROVIDER_RESULT", false));
                 }
@@ -139,25 +145,50 @@ public class AzureSpeakingAssessment implements AcousticAssessmentPort {
         long fluencyMs = durations.fluencyTicks() / TICKS_PER_MS;
         if (segments.size() == 1) {
             var segment = segments.getFirst();
-            return new Result(segment.pronunciation(), segment.fluency(), segment.words(), segment.feedback(), assessedMs, fluencyMs);
+            return new Result(
+                    segment.pronunciation(),
+                    segment.fluency(),
+                    segment.words(),
+                    segment.feedback(),
+                    assessedMs,
+                    fluencyMs);
         }
         int words = segments.stream().mapToInt(Segment::words).sum();
-        boolean valid = words > 0 && segments.stream().allMatch(segment -> segment.words() > 0
-                && SpeakingAcousticPolicy.validScore(segment.pronunciation()));
-        Double pronunciation = valid ? segments.stream().mapToDouble(segment ->
-                segment.pronunciation() * segment.words()).sum() / words : null;
+        boolean valid = words > 0
+                && segments.stream()
+                        .allMatch(segment ->
+                                segment.words() > 0 && SpeakingAcousticPolicy.validScore(segment.pronunciation()));
+        Double pronunciation = valid
+                ? segments.stream()
+                                .mapToDouble(segment -> segment.pronunciation() * segment.words())
+                                .sum()
+                        / words
+                : null;
         Double fluency = durations.fluencyTicks() > 0 ? durations.weightedFluency() / durations.fluencyTicks() : null;
-        String fluencyReason = fluency != null ? null
+        String fluencyReason = fluency != null
+                ? null
                 : segments.stream().anyMatch(segment -> SpeakingAcousticPolicy.validScore(segment.fluency()))
-                ? "INSUFFICIENT_RECOGNIZED_SPEECH" : "INVALID_PROVIDER_RESULT";
-        var feedback = segments.stream().flatMap(segment -> segment.feedback().stream()).limit(500).toList();
-        return new Result(pronunciation, fluency, words, feedback, valid ? null : "INVALID_PROVIDER_RESULT", fluencyReason,
-                assessedMs, fluencyMs);
+                        ? "INSUFFICIENT_RECOGNIZED_SPEECH"
+                        : "INVALID_PROVIDER_RESULT";
+        var feedback = segments.stream()
+                .flatMap(segment -> segment.feedback().stream())
+                .limit(500)
+                .toList();
+        return new Result(
+                pronunciation,
+                fluency,
+                words,
+                feedback,
+                valid ? null : "INVALID_PROVIDER_RESULT",
+                fluencyReason,
+                assessedMs,
+                fluencyMs);
     }
 
     private static Durations measure(List<Segment> segments) {
-        var intervals = segments.stream().flatMap(segment -> segment.timings().stream()
-                        .map(timing -> new TimedFluency(timing, segment.fluency())))
+        var intervals = segments.stream()
+                .flatMap(segment ->
+                        segment.timings().stream().map(timing -> new TimedFluency(timing, segment.fluency())))
                 .sorted(Comparator.comparingLong(evidence -> evidence.timing().start()))
                 .toList();
         long assessedEnd = 0;
@@ -180,7 +211,8 @@ public class AzureSpeakingAssessment implements AcousticAssessmentPort {
         return new Durations(assessedTicks, fluencyTicks, weightedFluency);
     }
 
-    private static <T> T await(Future<T> pending, long deadline) throws InterruptedException, ExecutionException, TimeoutException {
+    private static <T> T await(Future<T> pending, long deadline)
+            throws InterruptedException, ExecutionException, TimeoutException {
         return pending.get(Math.max(1, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
     }
 
@@ -199,7 +231,10 @@ public class AzureSpeakingAssessment implements AcousticAssessmentPort {
             JsonNode score = node.path("PronunciationAssessment");
             String word = text(node.path("Word"));
             String error = text(score.path("ErrorType"));
-            if (word == null || word.isBlank() || word.length() > 64 || "Omission".equals(error)
+            if (word == null
+                    || word.isBlank()
+                    || word.length() > 64
+                    || "Omission".equals(error)
                     || word.codePoints().noneMatch(Character::isLetter)) continue;
             recognized++;
             var timing = interval(node, audioTicks);
@@ -211,25 +246,39 @@ public class AzureSpeakingAssessment implements AcousticAssessmentPort {
             var timing = interval(phrase, audioTicks);
             if (timing != null) timings.add(timing);
         }
-        return new Segment(score(assessed.path("AccuracyScore")), score(assessed.path("FluencyScore")), recognized,
-                List.copyOf(words), List.copyOf(timings));
+        return new Segment(
+                score(assessed.path("AccuracyScore")),
+                score(assessed.path("FluencyScore")),
+                recognized,
+                List.copyOf(words),
+                List.copyOf(timings));
     }
 
     private static Interval interval(JsonNode node, long audioTicks) {
         JsonNode offset = node.path("Offset");
         JsonNode duration = node.path("Duration");
-        if (!offset.isIntegralNumber() || !offset.canConvertToLong()
-                || !duration.isIntegralNumber() || !duration.canConvertToLong()) return null;
+        if (!offset.isIntegralNumber()
+                || !offset.canConvertToLong()
+                || !duration.isIntegralNumber()
+                || !duration.canConvertToLong()) return null;
         long start = offset.asLong();
         long length = duration.asLong();
         return start >= 0 && start < audioTicks && length > 0 && length <= audioTicks - start
-                ? new Interval(start, start + length) : null;
+                ? new Interval(start, start + length)
+                : null;
     }
 
-    record Segment(Double pronunciation, Double fluency, int words, List<SpeakingWordAssessmentVo> feedback,
-                   List<Interval> timings) {}
+    record Segment(
+            Double pronunciation,
+            Double fluency,
+            int words,
+            List<SpeakingWordAssessmentVo> feedback,
+            List<Interval> timings) {}
+
     private record Interval(long start, long end) {}
+
     private record TimedFluency(Interval timing, Double fluency) {}
+
     private record Durations(long assessedTicks, long fluencyTicks, double weightedFluency) {}
 
     private static String text(JsonNode node) {

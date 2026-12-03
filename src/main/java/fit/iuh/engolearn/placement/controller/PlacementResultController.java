@@ -22,18 +22,20 @@ public class PlacementResultController {
     private final CurrentUserProvider currentUserProvider;
 
     @GetMapping("/{attemptId}/result")
-    public ApiResponse<PlacementResultResponse> getResult(@PathVariable @NotBlank String attemptId,
-                                                           HttpServletResponse response) {
+    public ApiResponse<PlacementResultResponse> getResult(
+            @PathVariable @NotBlank String attemptId, HttpServletResponse response) {
         response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
-        String userId = currentUserProvider.getCurrentUser().map(user -> user.id()).orElse(null);
+        String userId =
+                currentUserProvider.getCurrentUser().map(user -> user.id()).orElse(null);
         return ApiResponse.ok(results.getResult(attemptId, userId));
     }
 
     @GetMapping("/{attemptId}/review")
-    public ApiResponse<PlacementReviewResponse> getReview(@PathVariable @NotBlank String attemptId,
-                                                           HttpServletResponse response) {
+    public ApiResponse<PlacementReviewResponse> getReview(
+            @PathVariable @NotBlank String attemptId, HttpServletResponse response) {
         response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
-        String userId = currentUserProvider.getCurrentUser().map(user -> user.id()).orElse(null);
+        String userId =
+                currentUserProvider.getCurrentUser().map(user -> user.id()).orElse(null);
         return ApiResponse.ok(results.getReview(attemptId, userId));
     }
 }

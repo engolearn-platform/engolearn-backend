@@ -7,5 +7,5 @@ public record MemoryRetrievalResult(String promptContext, List<MemoryReference> 
         references = List.copyOf(references);
     }
 
-    public record MemoryReference(String id, long version) { }
+    public record MemoryReference(String id, long version) {}
 }

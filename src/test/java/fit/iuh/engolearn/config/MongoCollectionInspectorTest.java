@@ -1,10 +1,25 @@
 package fit.iuh.engolearn.config;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import com.mongodb.MongoException;
 import com.mongodb.MongoTimeoutException;
 import fit.iuh.engolearn.config.MongoCollectionInspector.Issue;
 import fit.iuh.engolearn.config.MongoCollectionInspector.Kind;
 import fit.iuh.engolearn.config.MongoCollectionInspector.Report;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.bson.types.Decimal128;
 import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Test;
@@ -16,39 +31,21 @@ import org.springframework.data.mongodb.core.mapping.FieldType;
 import org.springframework.data.mongodb.core.mapping.MongoMappingContext;
 import org.springframework.data.mongodb.core.query.Query;
 
-import java.math.BigDecimal;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-
 class MongoCollectionInspectorTest {
 
     @Test
     void twoEntitiesOnOneCollectionAreReportedAsDuplicateMapping() {
         MongoTemplate template = templateWithCollections("shared_collection");
 
-        Report report = new MongoCollectionInspector(template,
-                contextWith(DuplicateAlpha.class, DuplicateBeta.class)).inspectAndCreateMissing();
+        Report report = new MongoCollectionInspector(template, contextWith(DuplicateAlpha.class, DuplicateBeta.class))
+                .inspectAndCreateMissing();
 
         assertThat(report.skipped()).isFalse();
-        assertThat(report.issues())
-                .anySatisfy(issue -> {
-                    assertThat(issue.kind()).isEqualTo(Kind.DUPLICATE_MAPPING);
-                    assertThat(issue.collection()).isEqualTo("shared_collection");
-                    assertThat(issue.detail())
-                            .contains(DuplicateAlpha.class.getName(), DuplicateBeta.class.getName());
-                });
+        assertThat(report.issues()).anySatisfy(issue -> {
+            assertThat(issue.kind()).isEqualTo(Kind.DUPLICATE_MAPPING);
+            assertThat(issue.collection()).isEqualTo("shared_collection");
+            assertThat(issue.detail()).contains(DuplicateAlpha.class.getName(), DuplicateBeta.class.getName());
+        });
     }
 
     @Test
@@ -71,8 +68,8 @@ class MongoCollectionInspectorTest {
         when(template.findOne(any(Query.class), eq(org.bson.Document.class), eq("type_checks")))
                 .thenReturn(sample);
 
-        Report report = new MongoCollectionInspector(template, contextWith(TypeCheckDocument.class))
-                .inspectAndCreateMissing();
+        Report report =
+                new MongoCollectionInspector(template, contextWith(TypeCheckDocument.class)).inspectAndCreateMissing();
 
         assertThat(report.issues())
                 .filteredOn(issue -> issue.kind() == Kind.TYPE_MISMATCH)
@@ -96,18 +93,17 @@ class MongoCollectionInspectorTest {
         when(template.findOne(any(Query.class), eq(org.bson.Document.class), eq("type_checks")))
                 .thenReturn(sample);
 
-        Report report = new MongoCollectionInspector(template, contextWith(TypeCheckDocument.class))
-                .inspectAndCreateMissing();
+        Report report =
+                new MongoCollectionInspector(template, contextWith(TypeCheckDocument.class)).inspectAndCreateMissing();
 
         assertThat(report.issues())
                 .filteredOn(issue -> issue.kind() == Kind.TYPE_MISMATCH)
                 .extracting(Issue::field)
                 .containsExactlyInAnyOrder("text", "status", "created_at", "attributes", "nested.label");
-        assertThat(report.issues())
-                .anySatisfy(issue -> {
-                    assertThat(issue.field()).isEqualTo("text");
-                    assertThat(issue.detail()).isEqualTo("expected String but found ObjectId");
-                });
+        assertThat(report.issues()).anySatisfy(issue -> {
+            assertThat(issue.field()).isEqualTo("text");
+            assertThat(issue.detail()).isEqualTo("expected String but found ObjectId");
+        });
     }
 
     @Test
@@ -115,8 +111,8 @@ class MongoCollectionInspectorTest {
         MongoTemplate template = mock(MongoTemplate.class);
         when(template.getCollectionNames()).thenThrow(new MongoTimeoutException("connect timed out"));
 
-        Report report = new MongoCollectionInspector(template, contextWith(DuplicateAlpha.class))
-                .inspectAndCreateMissing();
+        Report report =
+                new MongoCollectionInspector(template, contextWith(DuplicateAlpha.class)).inspectAndCreateMissing();
 
         assertThat(report.skipped()).isTrue();
         assertThat(report.skipReason()).contains("connect timed out");
@@ -128,19 +124,17 @@ class MongoCollectionInspectorTest {
     void aFailedCreateIsReportedAndDoesNotStopTheOtherCollections() {
         MongoTemplate template = mock(MongoTemplate.class);
         when(template.getCollectionNames()).thenReturn(Set.of());
-        doThrow(new MongoException(13, "not authorized"))
-                .when(template).createCollection("create_fail");
+        doThrow(new MongoException(13, "not authorized")).when(template).createCollection("create_fail");
 
-        Report report = new MongoCollectionInspector(template,
-                contextWith(CreateFailDoc.class, CreateOkDoc.class)).inspectAndCreateMissing();
+        Report report = new MongoCollectionInspector(template, contextWith(CreateFailDoc.class, CreateOkDoc.class))
+                .inspectAndCreateMissing();
 
         assertThat(report.collectionsCreated()).containsExactlyInAnyOrder("create_ok");
-        assertThat(report.issues())
-                .anySatisfy(issue -> {
-                    assertThat(issue.kind()).isEqualTo(Kind.CREATE_FAILED);
-                    assertThat(issue.collection()).isEqualTo("create_fail");
-                    assertThat(issue.detail()).isEqualTo("not authorized");
-                });
+        assertThat(report.issues()).anySatisfy(issue -> {
+            assertThat(issue.kind()).isEqualTo(Kind.CREATE_FAILED);
+            assertThat(issue.collection()).isEqualTo("create_fail");
+            assertThat(issue.detail()).isEqualTo("not authorized");
+        });
     }
 
     @Test
@@ -148,10 +142,10 @@ class MongoCollectionInspectorTest {
         MongoTemplate template = mock(MongoTemplate.class);
         when(template.getCollectionNames()).thenReturn(Set.of());
         doThrow(new MongoException(48, "Collection already exists."))
-                .when(template).createCollection("race_collection");
+                .when(template)
+                .createCollection("race_collection");
 
-        Report report = new MongoCollectionInspector(template, contextWith(RaceDoc.class))
-                .inspectAndCreateMissing();
+        Report report = new MongoCollectionInspector(template, contextWith(RaceDoc.class)).inspectAndCreateMissing();
 
         assertThat(report.skipped()).isFalse();
         assertThat(report.collectionsCreated()).isEmpty();
@@ -164,8 +158,8 @@ class MongoCollectionInspectorTest {
         when(template.findOne(any(Query.class), eq(org.bson.Document.class), eq("veto_collection")))
                 .thenReturn(new org.bson.Document("x", new ObjectId()));
 
-        Report report = new MongoCollectionInspector(template,
-                contextWith(VetoStringDoc.class, VetoObjectIdDoc.class)).inspectAndCreateMissing();
+        Report report = new MongoCollectionInspector(template, contextWith(VetoStringDoc.class, VetoObjectIdDoc.class))
+                .inspectAndCreateMissing();
 
         assertThat(report.issues())
                 .filteredOn(issue -> issue.kind() == Kind.TYPE_MISMATCH)
@@ -179,14 +173,14 @@ class MongoCollectionInspectorTest {
         when(template.findOne(any(Query.class), eq(org.bson.Document.class), eq("genuine_mismatch")))
                 .thenReturn(new org.bson.Document("x", 42));
 
-        Report report = new MongoCollectionInspector(template,
-                contextWith(GenuineMismatchAlpha.class, GenuineMismatchBeta.class)).inspectAndCreateMissing();
+        Report report = new MongoCollectionInspector(
+                        template, contextWith(GenuineMismatchAlpha.class, GenuineMismatchBeta.class))
+                .inspectAndCreateMissing();
 
-        assertThat(report.issues())
-                .anySatisfy(issue -> {
-                    assertThat(issue.kind()).isEqualTo(Kind.TYPE_MISMATCH);
-                    assertThat(issue.field()).isEqualTo("x");
-                });
+        assertThat(report.issues()).anySatisfy(issue -> {
+            assertThat(issue.kind()).isEqualTo(Kind.TYPE_MISMATCH);
+            assertThat(issue.field()).isEqualTo("x");
+        });
     }
 
     @Test
@@ -195,8 +189,8 @@ class MongoCollectionInspectorTest {
         when(template.findOne(any(Query.class), eq(org.bson.Document.class), eq("type_checks")))
                 .thenReturn(new org.bson.Document("_id", new ObjectId()));
 
-        Report report = new MongoCollectionInspector(template, contextWith(TypeCheckDocument.class))
-                .inspectAndCreateMissing();
+        Report report =
+                new MongoCollectionInspector(template, contextWith(TypeCheckDocument.class)).inspectAndCreateMissing();
 
         assertThat(report.issues())
                 .filteredOn(issue -> issue.kind() == Kind.TYPE_MISMATCH)
@@ -223,6 +217,7 @@ class MongoCollectionInspectorTest {
     static class DuplicateAlpha {
         @Id
         String id;
+
         String name;
     }
 
@@ -230,6 +225,7 @@ class MongoCollectionInspectorTest {
     static class DuplicateBeta {
         @Id
         String id;
+
         String name;
     }
 
@@ -237,15 +233,21 @@ class MongoCollectionInspectorTest {
     static class TypeCheckDocument {
         @Id
         String id;
+
         String text;
+
         @Field(value = "oid_text", targetType = FieldType.OBJECT_ID)
         String oidText;
+
         @Field("created_at")
         Instant createdAt;
+
         @Field("local_created_at")
         LocalDateTime localCreatedAt;
+
         @Field("local_date")
         LocalDate localDate;
+
         Integer count;
         Long bigCount;
         Double ratio;
@@ -257,7 +259,8 @@ class MongoCollectionInspectorTest {
     }
 
     enum Status {
-        ACTIVE, ARCHIVED
+        ACTIVE,
+        ARCHIVED
     }
 
     static class Nested {
@@ -287,6 +290,7 @@ class MongoCollectionInspectorTest {
     static class VetoStringDoc {
         @Id
         String id;
+
         String x;
     }
 
@@ -294,6 +298,7 @@ class MongoCollectionInspectorTest {
     static class VetoObjectIdDoc {
         @Id
         String id;
+
         @Field(value = "x", targetType = FieldType.OBJECT_ID)
         String x;
     }
@@ -302,6 +307,7 @@ class MongoCollectionInspectorTest {
     static class GenuineMismatchAlpha {
         @Id
         String id;
+
         String x;
     }
 
@@ -309,6 +315,7 @@ class MongoCollectionInspectorTest {
     static class GenuineMismatchBeta {
         @Id
         String id;
+
         String x;
     }
 }

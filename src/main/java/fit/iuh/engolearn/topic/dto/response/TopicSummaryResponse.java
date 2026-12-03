@@ -4,8 +4,8 @@ import fit.iuh.engolearn.shared.enums.CefrLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
-import lombok.Setter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Getter
 @Setter
@@ -21,10 +21,13 @@ public class TopicSummaryResponse {
     private int vocabularyCount;
     private int quizCount;
     private int durationMinutes;
+
     @com.fasterxml.jackson.annotation.JsonIgnore
     private Integer sortOrderIndex;
+
     @com.fasterxml.jackson.annotation.JsonIgnore
     private java.util.Map<String, String> visibleItemVersions;
+
     private int totalItemCount;
     private TopicCatalogPolicy.ProgressSummary progress;
     private boolean hasNewContent;

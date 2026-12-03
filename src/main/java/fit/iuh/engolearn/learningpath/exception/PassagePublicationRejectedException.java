@@ -8,7 +8,8 @@ public class PassagePublicationRejectedException extends RuntimeException {
     private final String code;
     private final QuestionPoolPassageReadinessResponse readiness;
 
-    public PassagePublicationRejectedException(String code, String message, QuestionPoolPassageReadinessResponse readiness) {
+    public PassagePublicationRejectedException(
+            String code, String message, QuestionPoolPassageReadinessResponse readiness) {
         super(message);
         this.code = code;
         this.readiness = readiness;

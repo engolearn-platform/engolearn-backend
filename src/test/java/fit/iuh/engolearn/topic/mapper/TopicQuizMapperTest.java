@@ -1,6 +1,8 @@
 package fit.iuh.engolearn.topic.mapper;
 
-import tools.jackson.databind.ObjectMapper;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
+
 import fit.iuh.engolearn.topic.dto.response.QuizFeedbackResponse;
 import fit.iuh.engolearn.topic.dto.response.QuizFillBlankResponse;
 import fit.iuh.engolearn.topic.dto.response.QuizOptionResponse;
@@ -13,16 +15,13 @@ import fit.iuh.engolearn.topic.model.vo.QuizModuleVo;
 import fit.iuh.engolearn.topic.model.vo.QuizOptionVo;
 import fit.iuh.engolearn.topic.model.vo.QuizQuestionVo;
 import fit.iuh.engolearn.topic.model.vo.QuizSentenceVo;
-import org.assertj.core.api.ThrowableAssert;
-import org.junit.jupiter.api.Test;
-
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowableOfType;
+import org.assertj.core.api.ThrowableAssert;
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
 
 class TopicQuizMapperTest {
 
@@ -32,10 +31,16 @@ class TopicQuizMapperTest {
     @Test
     void sequenceIsDeterministicAndFollowsFixedTypeModuleQuestionOrder() {
         TopicItemVersion version = version(
-                module(QuizType.SITUATIONAL_CHOICE, 1, "Situational",
+                module(
+                        QuizType.SITUATIONAL_CHOICE,
+                        1,
+                        "Situational",
                         situationalQuestion("What do you say at the counter?"),
                         situationalQuestion("How do you ask for help?")),
-                module(QuizType.FILL_BLANK, 0, "Fill blank",
+                module(
+                        QuizType.FILL_BLANK,
+                        0,
+                        "Fill blank",
                         fillBlankQuestion("I would like to reserve a ticket today.", "I want a ticket.")));
 
         List<String> first = ids(mapper.sequence(version));
@@ -47,17 +52,22 @@ class TopicQuizMapperTest {
 
     @Test
     void sequenceAssignsOptionIdsByOriginalOptionPosition() {
-        TopicItemVersion version = version(
-                module(QuizType.FILL_BLANK, 0, "Fill blank",
-                        fillBlankQuestion("I would like to reserve a ticket today.", "I want a ticket.")));
+        TopicItemVersion version = version(module(
+                QuizType.FILL_BLANK,
+                0,
+                "Fill blank",
+                fillBlankQuestion("I would like to reserve a ticket today.", "I want a ticket.")));
 
         List<QuizEntry> entries = mapper.sequence(version);
         QuizFillBlankResponse dto = (QuizFillBlankResponse) mapper.toDto(entries.get(0));
 
-        assertThat(dto.options()).extracting(QuizOptionResponse::optionId).containsExactly(
-                "iv1:quiz:0:0:option:0", "iv1:quiz:0:0:option:1",
-                "iv1:quiz:0:0:option:2", "iv1:quiz:0:0:option:3");
-        assertThat(dto.options()).extracting(QuizOptionResponse::text)
+        assertThat(dto.options())
+                .extracting(QuizOptionResponse::optionId)
+                .containsExactly(
+                        "iv1:quiz:0:0:option:0", "iv1:quiz:0:0:option:1",
+                        "iv1:quiz:0:0:option:2", "iv1:quiz:0:0:option:3");
+        assertThat(dto.options())
+                .extracting(QuizOptionResponse::text)
                 .containsExactly("buy", "reserve", "take", "make");
         assertThat(mapper.correctOptionId(entries.get(0))).isEqualTo("iv1:quiz:0:0:option:1");
     }
@@ -65,9 +75,15 @@ class TopicQuizMapperTest {
     @Test
     void findReturnsTheEntryWithTheMatchingQuizId() {
         TopicItemVersion version = version(
-                module(QuizType.FILL_BLANK, 0, "Fill blank",
+                module(
+                        QuizType.FILL_BLANK,
+                        0,
+                        "Fill blank",
                         fillBlankQuestion("I would like to reserve a ticket today.", "I want a ticket.")),
-                module(QuizType.SITUATIONAL_CHOICE, 1, "Situational",
+                module(
+                        QuizType.SITUATIONAL_CHOICE,
+                        1,
+                        "Situational",
                         situationalQuestion("What do you say at the counter?")));
         List<QuizEntry> entries = mapper.sequence(version);
 
@@ -83,17 +99,24 @@ class TopicQuizMapperTest {
     @Test
     void indexesAndTotalsSpanTheWholeItemAcrossTwoModulesOfTheSameType() {
         TopicItemVersion version = version(
-                module(QuizType.FILL_BLANK, 0, "Module A",
+                module(
+                        QuizType.FILL_BLANK,
+                        0,
+                        "Module A",
                         fillBlankQuestion("I would like to reserve a ticket today.", "I want a ticket."),
                         fillBlankQuestion("The train leaves at six o'clock.", "The train departs at six.")),
-                module(QuizType.FILL_BLANK, 1, "Module B",
+                module(
+                        QuizType.FILL_BLANK,
+                        1,
+                        "Module B",
                         fillBlankQuestion("She is a nurse at the clinic.", "She works as a nurse."),
                         fillBlankQuestion("We travel by bus every day.", "We take the bus daily.")));
 
         List<QuizEntry> entries = mapper.sequence(version);
 
-        assertThat(entries).extracting(QuizEntry::quizId).containsExactly(
-                "iv1:quiz:0:0", "iv1:quiz:0:1", "iv1:quiz:1:0", "iv1:quiz:1:1");
+        assertThat(entries)
+                .extracting(QuizEntry::quizId)
+                .containsExactly("iv1:quiz:0:0", "iv1:quiz:0:1", "iv1:quiz:1:0", "iv1:quiz:1:1");
         assertThat(entries).extracting(QuizEntry::indexInType).containsExactly(0, 1, 2, 3);
         assertThat(entries).extracting(QuizEntry::totalInType).containsOnly(4);
     }
@@ -101,31 +124,51 @@ class TopicQuizMapperTest {
     @Test
     void eachTypeCountsItsOwnIndexAndTotal() {
         TopicItemVersion version = version(
-                module(QuizType.FILL_BLANK, 0, "Fill blank",
+                module(
+                        QuizType.FILL_BLANK,
+                        0,
+                        "Fill blank",
                         fillBlankQuestion("I would like to reserve a ticket today.", "I want a ticket."),
                         fillBlankQuestion("The train leaves at six o'clock.", "The train departs at six.")),
-                module(QuizType.SITUATIONAL_CHOICE, 1, "Situational",
+                module(
+                        QuizType.SITUATIONAL_CHOICE,
+                        1,
+                        "Situational",
                         situationalQuestion("What do you say at the counter?"),
                         situationalQuestion("How do you ask for help?")));
 
         List<QuizEntry> entries = mapper.sequence(version);
 
-        assertThat(entries).filteredOn(entry -> entry.type() == QuizType.FILL_BLANK)
-                .extracting(QuizEntry::indexInType).containsExactly(0, 1);
-        assertThat(entries).filteredOn(entry -> entry.type() == QuizType.FILL_BLANK)
-                .extracting(QuizEntry::totalInType).containsOnly(2);
-        assertThat(entries).filteredOn(entry -> entry.type() == QuizType.SITUATIONAL_CHOICE)
-                .extracting(QuizEntry::indexInType).containsExactly(0, 1);
-        assertThat(entries).filteredOn(entry -> entry.type() == QuizType.SITUATIONAL_CHOICE)
-                .extracting(QuizEntry::totalInType).containsOnly(2);
+        assertThat(entries)
+                .filteredOn(entry -> entry.type() == QuizType.FILL_BLANK)
+                .extracting(QuizEntry::indexInType)
+                .containsExactly(0, 1);
+        assertThat(entries)
+                .filteredOn(entry -> entry.type() == QuizType.FILL_BLANK)
+                .extracting(QuizEntry::totalInType)
+                .containsOnly(2);
+        assertThat(entries)
+                .filteredOn(entry -> entry.type() == QuizType.SITUATIONAL_CHOICE)
+                .extracting(QuizEntry::indexInType)
+                .containsExactly(0, 1);
+        assertThat(entries)
+                .filteredOn(entry -> entry.type() == QuizType.SITUATIONAL_CHOICE)
+                .extracting(QuizEntry::totalInType)
+                .containsOnly(2);
     }
 
     @Test
     void moduleWithoutOrderIndexUsesItsArrayPositionAsKey() {
         TopicItemVersion version = version(
-                module(QuizType.FILL_BLANK, null, "Fill blank",
+                module(
+                        QuizType.FILL_BLANK,
+                        null,
+                        "Fill blank",
                         fillBlankQuestion("I would like to reserve a ticket today.", "I want a ticket.")),
-                module(QuizType.SITUATIONAL_CHOICE, null, "Situational",
+                module(
+                        QuizType.SITUATIONAL_CHOICE,
+                        null,
+                        "Situational",
                         situationalQuestion("What do you say at the counter?")));
 
         assertThat(ids(mapper.sequence(version))).containsExactly("iv1:quiz:0:0", "iv1:quiz:1:0");
@@ -134,9 +177,11 @@ class TopicQuizMapperTest {
     @Test
     void nullOrderIndexModuleSortsByItsPositionAmongExplicitOrderIndexes() {
         TopicItemVersion version = version(
-                module(QuizType.SITUATIONAL_CHOICE, 2, "Later",
-                        situationalQuestion("What do you say at the counter?")),
-                module(QuizType.FILL_BLANK, null, "Fill blank",
+                module(QuizType.SITUATIONAL_CHOICE, 2, "Later", situationalQuestion("What do you say at the counter?")),
+                module(
+                        QuizType.FILL_BLANK,
+                        null,
+                        "Fill blank",
                         fillBlankQuestion("I would like to reserve a ticket today.", "I want a ticket.")));
 
         assertThat(ids(mapper.sequence(version))).containsExactly("iv1:quiz:1:0", "iv1:quiz:2:0");
@@ -145,9 +190,15 @@ class TopicQuizMapperTest {
     @Test
     void equalEffectiveModuleKeysKeepArrayOrderAndFailAsDuplicateQuizId() {
         TopicItemVersion version = version(
-                module(QuizType.FILL_BLANK, 1, "Module A",
+                module(
+                        QuizType.FILL_BLANK,
+                        1,
+                        "Module A",
                         fillBlankQuestion("I would like to reserve a ticket today.", "I want a ticket.")),
-                module(QuizType.FILL_BLANK, null, "Module B",
+                module(
+                        QuizType.FILL_BLANK,
+                        null,
+                        "Module B",
                         fillBlankQuestion("The train leaves at six o'clock.", "The train departs at six.")));
 
         assertContentUnavailable(() -> mapper.sequence(version), "iv1:quiz:1:0");
@@ -156,38 +207,59 @@ class TopicQuizMapperTest {
     @Test
     void unsupportedModuleTypesAreSkippedWithoutShiftingIndexes() {
         TopicItemVersion version = version(
-                module(QuizType.FILL_BLANK, 0, "Fill blank",
+                module(
+                        QuizType.FILL_BLANK,
+                        0,
+                        "Fill blank",
                         fillBlankQuestion("I would like to reserve a ticket today.", "I want a ticket."),
                         fillBlankQuestion("The train leaves at six o'clock.", "The train departs at six.")),
-                module(QuizType.MATCHING, 1, "Matching",
-                        situationalQuestion("Match the pairs"), situationalQuestion("Match again"),
+                module(
+                        QuizType.MATCHING,
+                        1,
+                        "Matching",
+                        situationalQuestion("Match the pairs"),
+                        situationalQuestion("Match again"),
                         situationalQuestion("Match once more")),
-                module(QuizType.SENTENCE_ORDER, 2, "Order",
-                        situationalQuestion("Put the words in order")),
-                module(QuizType.SITUATIONAL_CHOICE, 3, "Situational",
+                module(QuizType.SENTENCE_ORDER, 2, "Order", situationalQuestion("Put the words in order")),
+                module(
+                        QuizType.SITUATIONAL_CHOICE,
+                        3,
+                        "Situational",
                         situationalQuestion("What do you say at the counter?")));
 
         List<QuizEntry> entries = mapper.sequence(version);
 
-        assertThat(entries).extracting(QuizEntry::quizId).containsExactly(
-                "iv1:quiz:0:0", "iv1:quiz:0:1", "iv1:quiz:3:0");
-        assertThat(entries).filteredOn(entry -> entry.type() == QuizType.FILL_BLANK)
-                .extracting(QuizEntry::indexInType).containsExactly(0, 1);
-        assertThat(entries).filteredOn(entry -> entry.type() == QuizType.FILL_BLANK)
-                .extracting(QuizEntry::totalInType).containsOnly(2);
-        assertThat(entries).filteredOn(entry -> entry.type() == QuizType.SITUATIONAL_CHOICE)
-                .extracting(QuizEntry::indexInType).containsExactly(0);
-        assertThat(entries).filteredOn(entry -> entry.type() == QuizType.SITUATIONAL_CHOICE)
-                .extracting(QuizEntry::totalInType).containsOnly(1);
+        assertThat(entries)
+                .extracting(QuizEntry::quizId)
+                .containsExactly("iv1:quiz:0:0", "iv1:quiz:0:1", "iv1:quiz:3:0");
+        assertThat(entries)
+                .filteredOn(entry -> entry.type() == QuizType.FILL_BLANK)
+                .extracting(QuizEntry::indexInType)
+                .containsExactly(0, 1);
+        assertThat(entries)
+                .filteredOn(entry -> entry.type() == QuizType.FILL_BLANK)
+                .extracting(QuizEntry::totalInType)
+                .containsOnly(2);
+        assertThat(entries)
+                .filteredOn(entry -> entry.type() == QuizType.SITUATIONAL_CHOICE)
+                .extracting(QuizEntry::indexInType)
+                .containsExactly(0);
+        assertThat(entries)
+                .filteredOn(entry -> entry.type() == QuizType.SITUATIONAL_CHOICE)
+                .extracting(QuizEntry::totalInType)
+                .containsOnly(1);
     }
 
     @Test
     void fillBlankDtoSplitsSentenceAroundTheCorrectOptionText() {
-        TopicItemVersion version = version(
-                module(QuizType.FILL_BLANK, 0, "Fill blank",
-                        fillBlankQuestion("I would like to reserve a ticket today.", "I want a ticket.")));
+        TopicItemVersion version = version(module(
+                QuizType.FILL_BLANK,
+                0,
+                "Fill blank",
+                fillBlankQuestion("I would like to reserve a ticket today.", "I want a ticket.")));
 
-        QuizFillBlankResponse dto = (QuizFillBlankResponse) mapper.toDto(mapper.sequence(version).get(0));
+        QuizFillBlankResponse dto =
+                (QuizFillBlankResponse) mapper.toDto(mapper.sequence(version).get(0));
 
         assertThat(dto.quizId()).isEqualTo("iv1:quiz:0:0");
         assertThat(dto.title()).isEqualTo("Fill blank");
@@ -205,11 +277,14 @@ class TopicQuizMapperTest {
 
     @Test
     void sentenceStartingWithTheAnswerYieldsEmptyBefore() {
-        TopicItemVersion version = version(
-                module(QuizType.FILL_BLANK, 0, "Fill blank",
-                        fillBlankQuestion("reserve a ticket before noon.", "Book before noon.")));
+        TopicItemVersion version = version(module(
+                QuizType.FILL_BLANK,
+                0,
+                "Fill blank",
+                fillBlankQuestion("reserve a ticket before noon.", "Book before noon.")));
 
-        QuizFillBlankResponse dto = (QuizFillBlankResponse) mapper.toDto(mapper.sequence(version).get(0));
+        QuizFillBlankResponse dto =
+                (QuizFillBlankResponse) mapper.toDto(mapper.sequence(version).get(0));
 
         assertThat(dto.sentenceBefore()).isEmpty();
         assertThat(dto.sentenceAfter()).isEqualTo(" a ticket before noon.");
@@ -221,7 +296,8 @@ class TopicQuizMapperTest {
         question.setQuizData(Map.of("scenario_vi", "Booking a ticket online"));
         TopicItemVersion version = version(module(QuizType.FILL_BLANK, 0, "Fill blank", question));
 
-        QuizFillBlankResponse dto = (QuizFillBlankResponse) mapper.toDto(mapper.sequence(version).get(0));
+        QuizFillBlankResponse dto =
+                (QuizFillBlankResponse) mapper.toDto(mapper.sequence(version).get(0));
 
         assertThat(dto.situationVi()).isEqualTo("Booking a ticket online");
     }
@@ -232,16 +308,16 @@ class TopicQuizMapperTest {
         question.setQuizData(Map.of("scenario_vi", 42));
         TopicItemVersion version = version(module(QuizType.FILL_BLANK, 0, "Fill blank", question));
 
-        QuizFillBlankResponse dto = (QuizFillBlankResponse) mapper.toDto(mapper.sequence(version).get(0));
+        QuizFillBlankResponse dto =
+                (QuizFillBlankResponse) mapper.toDto(mapper.sequence(version).get(0));
 
         assertThat(dto.situationVi()).isNull();
     }
 
     @Test
     void situationalChoiceDtoExposesExactlyTheContractKeys() {
-        TopicItemVersion version = version(
-                module(QuizType.SITUATIONAL_CHOICE, 0, "Situational",
-                        situationalQuestion("Which sentence is polite?")));
+        TopicItemVersion version = version(module(
+                QuizType.SITUATIONAL_CHOICE, 0, "Situational", situationalQuestion("Which sentence is polite?")));
 
         QuizSituationalChoiceResponse dto = (QuizSituationalChoiceResponse)
                 mapper.toDto(mapper.sequence(version).get(0));
@@ -249,9 +325,19 @@ class TopicQuizMapperTest {
         List<?> options = (List<?>) node.get("options");
 
         Set<Object> keys = new HashSet<>(node.keySet());
-        assertThat(keys).containsExactlyInAnyOrder(
-                "quizId", "title", "index", "totalInType", "situationVi", "imageUrl",
-                "tips", "promptAudioUrl", "type", "questionVi", "options");
+        assertThat(keys)
+                .containsExactlyInAnyOrder(
+                        "quizId",
+                        "title",
+                        "index",
+                        "totalInType",
+                        "situationVi",
+                        "imageUrl",
+                        "tips",
+                        "promptAudioUrl",
+                        "type",
+                        "questionVi",
+                        "options");
         Set<Object> optionKeys = new HashSet<>(((Map<?, ?>) options.get(0)).keySet());
         assertThat(optionKeys).containsExactlyInAnyOrder("optionId", "text");
         assertThat(options).hasSize(4);
@@ -269,18 +355,32 @@ class TopicQuizMapperTest {
 
     @Test
     void fillBlankDtoExposesExactlyTheContractKeys() {
-        TopicItemVersion version = version(
-                module(QuizType.FILL_BLANK, 0, "Fill blank",
-                        fillBlankQuestion("I would like to reserve a ticket today.", "I want a ticket.")));
+        TopicItemVersion version = version(module(
+                QuizType.FILL_BLANK,
+                0,
+                "Fill blank",
+                fillBlankQuestion("I would like to reserve a ticket today.", "I want a ticket.")));
 
-        QuizFillBlankResponse dto = (QuizFillBlankResponse) mapper.toDto(mapper.sequence(version).get(0));
+        QuizFillBlankResponse dto =
+                (QuizFillBlankResponse) mapper.toDto(mapper.sequence(version).get(0));
         Map<?, ?> node = json.convertValue(dto, Map.class);
         List<?> options = (List<?>) node.get("options");
 
         Set<Object> keys = new HashSet<>(node.keySet());
-        assertThat(keys).containsExactlyInAnyOrder(
-                "quizId", "title", "index", "totalInType", "situationVi", "imageUrl",
-                "tips", "promptAudioUrl", "type", "sentenceBefore", "sentenceAfter", "options");
+        assertThat(keys)
+                .containsExactlyInAnyOrder(
+                        "quizId",
+                        "title",
+                        "index",
+                        "totalInType",
+                        "situationVi",
+                        "imageUrl",
+                        "tips",
+                        "promptAudioUrl",
+                        "type",
+                        "sentenceBefore",
+                        "sentenceAfter",
+                        "options");
         assertThat(options).hasSize(4);
         for (Object option : options) {
             assertThat(new HashSet<Object>(((Map<?, ?>) option).keySet()))
@@ -292,9 +392,15 @@ class TopicQuizMapperTest {
     @Test
     void serializedQuizDtosNeverExposeAnswers() throws Exception {
         TopicItemVersion version = version(
-                module(QuizType.FILL_BLANK, 0, "Fill blank",
+                module(
+                        QuizType.FILL_BLANK,
+                        0,
+                        "Fill blank",
                         fillBlankQuestion("I would like to reserve a ticket today.", "I want a ticket.")),
-                module(QuizType.SITUATIONAL_CHOICE, 1, "Situational",
+                module(
+                        QuizType.SITUATIONAL_CHOICE,
+                        1,
+                        "Situational",
                         situationalQuestion("Which sentence is polite?")));
         List<QuizEntry> entries = mapper.sequence(version);
 
@@ -311,9 +417,11 @@ class TopicQuizMapperTest {
 
     @Test
     void feedbackForFillBlankMapsEveryField() {
-        TopicItemVersion version = version(
-                module(QuizType.FILL_BLANK, 0, "Fill blank",
-                        fillBlankQuestion("I would like to reserve a ticket today.", "I want a ticket.")));
+        TopicItemVersion version = version(module(
+                QuizType.FILL_BLANK,
+                0,
+                "Fill blank",
+                fillBlankQuestion("I would like to reserve a ticket today.", "I want a ticket.")));
         QuizEntry entry = mapper.sequence(version).get(0);
 
         QuizFeedbackResponse feedback = mapper.feedback(entry);
@@ -328,9 +436,11 @@ class TopicQuizMapperTest {
 
     @Test
     void feedbackAllowsNullTranslationVi() {
-        TopicItemVersion version = version(
-                module(QuizType.FILL_BLANK, 0, "Fill blank",
-                        fillBlankQuestion("I would like to reserve a ticket today.", null)));
+        TopicItemVersion version = version(module(
+                QuizType.FILL_BLANK,
+                0,
+                "Fill blank",
+                fillBlankQuestion("I would like to reserve a ticket today.", null)));
 
         QuizFeedbackResponse feedback = mapper.feedback(mapper.sequence(version).get(0));
 
@@ -359,13 +469,17 @@ class TopicQuizMapperTest {
 
     @Test
     void fillBlankAnswerMissingFromSentenceFails() {
-        QuizQuestionVo question = fillBlankQuestion("The train leaves at six o'clock.", "The train departs at six.",
-                option("d", "buy", false), option("c", "depart", true), option("b", "take", false),
+        QuizQuestionVo question = fillBlankQuestion(
+                "The train leaves at six o'clock.",
+                "The train departs at six.",
+                option("d", "buy", false),
+                option("c", "depart", true),
+                option("b", "take", false),
                 option("a", "make", false));
         TopicItemVersion version = version(module(QuizType.FILL_BLANK, 0, "Fill blank", question));
 
-        TopicRequestException error = catchThrowableOfType(
-                () -> mapper.toDto(mapper.sequence(version).get(0)), TopicRequestException.class);
+        TopicRequestException error =
+                catchThrowableOfType(() -> mapper.toDto(mapper.sequence(version).get(0)), TopicRequestException.class);
 
         assertContentUnavailable(error, "iv1:quiz:0:0");
         assertThat(error.getMessage()).doesNotContain("depart");
@@ -373,8 +487,12 @@ class TopicQuizMapperTest {
 
     @Test
     void fillBlankAnswerAppearingTwiceInSentenceFails() {
-        QuizQuestionVo question = fillBlankQuestion("I want to book a book today.", "I want to reserve a book.",
-                option("d", "buy", false), option("c", "book", true), option("b", "take", false),
+        QuizQuestionVo question = fillBlankQuestion(
+                "I want to book a book today.",
+                "I want to reserve a book.",
+                option("d", "buy", false),
+                option("c", "book", true),
+                option("b", "take", false),
                 option("a", "make", false));
         TopicItemVersion version = version(module(QuizType.FILL_BLANK, 0, "Fill blank", question));
 
@@ -386,8 +504,11 @@ class TopicQuizMapperTest {
         QuizQuestionVo question = QuizQuestionVo.builder()
                 .prompt("Fill in the blank")
                 .explanation("Choose the verb that fits")
-                .options(List.of(option("d", "buy", false), option("c", "reserve", true),
-                        option("b", "take", false), option("a", "make", false)))
+                .options(List.of(
+                        option("d", "buy", false),
+                        option("c", "reserve", true),
+                        option("b", "take", false),
+                        option("a", "make", false)))
                 .build();
         TopicItemVersion version = version(module(QuizType.FILL_BLANK, 0, "Fill blank", question));
 
@@ -398,8 +519,9 @@ class TopicQuizMapperTest {
     void fillBlankWithBlankSentenceTextFails() {
         QuizQuestionVo question = fillBlankQuestion("   ", "I want a ticket.");
 
-        assertContentUnavailable(() -> mapper.toDto(
-                mapper.sequence(version(module(QuizType.FILL_BLANK, 0, "Fill blank", question))).get(0)),
+        assertContentUnavailable(
+                () -> mapper.toDto(mapper.sequence(version(module(QuizType.FILL_BLANK, 0, "Fill blank", question)))
+                        .get(0)),
                 "iv1:quiz:0:0");
     }
 
@@ -407,11 +529,17 @@ class TopicQuizMapperTest {
     void missingExplanationFailsAtDtoAndFeedbackMapping() {
         QuizQuestionVo question = QuizQuestionVo.builder()
                 .prompt("Fill in the blank")
-                .options(List.of(option("d", "buy", false), option("c", "reserve", true),
-                        option("b", "take", false), option("a", "make", false)))
-                .sentence(QuizSentenceVo.builder().textEn("I would like to reserve a ticket today.").build())
+                .options(List.of(
+                        option("d", "buy", false),
+                        option("c", "reserve", true),
+                        option("b", "take", false),
+                        option("a", "make", false)))
+                .sentence(QuizSentenceVo.builder()
+                        .textEn("I would like to reserve a ticket today.")
+                        .build())
                 .build();
-        QuizEntry entry = mapper.sequence(version(module(QuizType.FILL_BLANK, 0, "Fill blank", question))).get(0);
+        QuizEntry entry = mapper.sequence(version(module(QuizType.FILL_BLANK, 0, "Fill blank", question)))
+                .get(0);
 
         assertContentUnavailable(() -> mapper.toDto(entry), "iv1:quiz:0:0");
         assertContentUnavailable(() -> mapper.feedback(entry), "iv1:quiz:0:0");
@@ -427,8 +555,12 @@ class TopicQuizMapperTest {
 
     @Test
     void zeroCorrectOptionsFail() {
-        QuizQuestionVo question = fillBlankQuestion("I would like to reserve a ticket today.", "I want a ticket.",
-                option("d", "buy", false), option("c", "reserve", false), option("b", "take", false),
+        QuizQuestionVo question = fillBlankQuestion(
+                "I would like to reserve a ticket today.",
+                "I want a ticket.",
+                option("d", "buy", false),
+                option("c", "reserve", false),
+                option("b", "take", false),
                 option("a", "make", false));
         TopicItemVersion version = version(module(QuizType.FILL_BLANK, 0, "Fill blank", question));
 
@@ -437,8 +569,12 @@ class TopicQuizMapperTest {
 
     @Test
     void twoCorrectOptionsFail() {
-        QuizQuestionVo question = fillBlankQuestion("I would like to reserve a ticket today.", "I want a ticket.",
-                option("d", "buy", false), option("c", "reserve", true), option("b", "take", true),
+        QuizQuestionVo question = fillBlankQuestion(
+                "I would like to reserve a ticket today.",
+                "I want a ticket.",
+                option("d", "buy", false),
+                option("c", "reserve", true),
+                option("b", "take", true),
                 option("a", "make", false));
         TopicItemVersion version = version(module(QuizType.FILL_BLANK, 0, "Fill blank", question));
 
@@ -447,25 +583,41 @@ class TopicQuizMapperTest {
 
     @Test
     void fillBlankOutsideTheFourToSixOptionRangeFails() {
-        QuizQuestionVo three = fillBlankQuestion("I would like to reserve a ticket today.", "I want a ticket.",
-                option("d", "buy", false), option("c", "reserve", true), option("b", "take", false));
-        QuizQuestionVo seven = fillBlankQuestion("I would like to reserve a ticket today.", "I want a ticket.",
-                option("d", "buy", false), option("c", "reserve", true), option("b", "take", false),
-                option("a", "make", false), option("e", "get", false), option("f", "hold", false),
+        QuizQuestionVo three = fillBlankQuestion(
+                "I would like to reserve a ticket today.",
+                "I want a ticket.",
+                option("d", "buy", false),
+                option("c", "reserve", true),
+                option("b", "take", false));
+        QuizQuestionVo seven = fillBlankQuestion(
+                "I would like to reserve a ticket today.",
+                "I want a ticket.",
+                option("d", "buy", false),
+                option("c", "reserve", true),
+                option("b", "take", false),
+                option("a", "make", false),
+                option("e", "get", false),
+                option("f", "hold", false),
                 option("g", "keep", false));
 
-        assertContentUnavailable(() -> mapper.toDto(
-                mapper.sequence(version(module(QuizType.FILL_BLANK, 0, "Fill blank", three))).get(0)),
+        assertContentUnavailable(
+                () -> mapper.toDto(mapper.sequence(version(module(QuizType.FILL_BLANK, 0, "Fill blank", three)))
+                        .get(0)),
                 "iv1:quiz:0:0");
-        assertContentUnavailable(() -> mapper.toDto(
-                mapper.sequence(version(module(QuizType.FILL_BLANK, 0, "Fill blank", seven))).get(0)),
+        assertContentUnavailable(
+                () -> mapper.toDto(mapper.sequence(version(module(QuizType.FILL_BLANK, 0, "Fill blank", seven)))
+                        .get(0)),
                 "iv1:quiz:0:0");
     }
 
     @Test
     void fillBlankWithBlankOptionTextFails() {
-        QuizQuestionVo question = fillBlankQuestion("I would like to reserve a ticket today.", "I want a ticket.",
-                option("d", "buy", false), option("c", "reserve", true), option("b", "take", false),
+        QuizQuestionVo question = fillBlankQuestion(
+                "I would like to reserve a ticket today.",
+                "I want a ticket.",
+                option("d", "buy", false),
+                option("c", "reserve", true),
+                option("b", "take", false),
                 option("a", " ", false));
         TopicItemVersion version = version(module(QuizType.FILL_BLANK, 0, "Fill blank", question));
 
@@ -474,19 +626,27 @@ class TopicQuizMapperTest {
 
     @Test
     void situationalChoiceMustHaveExactlyFourOptions() {
-        QuizQuestionVo five = situationalQuestion("Which sentence is polite?",
-                option("A", "Could I have a map", false), option("B", "How much is the ticket", false),
-                option("C", "Where is the departure gate", true), option("D", "May I sit here", false),
-                option("E", "Thank you very much", false));
-        QuizQuestionVo three = situationalQuestion("Which sentence is polite?",
+        QuizQuestionVo five = situationalQuestion(
+                "Which sentence is polite?",
                 option("A", "Could I have a map", false),
-                option("C", "Where is the departure gate", true), option("D", "May I sit here", false));
+                option("B", "How much is the ticket", false),
+                option("C", "Where is the departure gate", true),
+                option("D", "May I sit here", false),
+                option("E", "Thank you very much", false));
+        QuizQuestionVo three = situationalQuestion(
+                "Which sentence is polite?",
+                option("A", "Could I have a map", false),
+                option("C", "Where is the departure gate", true),
+                option("D", "May I sit here", false));
 
-        assertContentUnavailable(() -> mapper.toDto(
-                mapper.sequence(version(module(QuizType.SITUATIONAL_CHOICE, 0, "Situational", five))).get(0)),
+        assertContentUnavailable(
+                () -> mapper.toDto(mapper.sequence(version(module(QuizType.SITUATIONAL_CHOICE, 0, "Situational", five)))
+                        .get(0)),
                 "iv1:quiz:0:0");
-        assertContentUnavailable(() -> mapper.toDto(
-                mapper.sequence(version(module(QuizType.SITUATIONAL_CHOICE, 0, "Situational", three))).get(0)),
+        assertContentUnavailable(
+                () -> mapper.toDto(
+                        mapper.sequence(version(module(QuizType.SITUATIONAL_CHOICE, 0, "Situational", three)))
+                                .get(0)),
                 "iv1:quiz:0:0");
     }
 
@@ -494,24 +654,27 @@ class TopicQuizMapperTest {
     void situationalChoiceWithBlankPromptFails() {
         QuizQuestionVo question = situationalQuestion("   ");
 
-        assertContentUnavailable(() -> mapper.toDto(
-                mapper.sequence(version(module(QuizType.SITUATIONAL_CHOICE, 0, "Situational", question))).get(0)),
+        assertContentUnavailable(
+                () -> mapper.toDto(
+                        mapper.sequence(version(module(QuizType.SITUATIONAL_CHOICE, 0, "Situational", question)))
+                                .get(0)),
                 "iv1:quiz:0:0");
     }
 
     @Test
     void duplicateQuizIdFailsTheWholeItem() {
         TopicItemVersion version = version(
-                module(QuizType.FILL_BLANK, 0, "Module A",
+                module(
+                        QuizType.FILL_BLANK,
+                        0,
+                        "Module A",
                         fillBlankQuestion("I would like to reserve a ticket today.", "I want a ticket.")),
-                module(QuizType.SITUATIONAL_CHOICE, 0, "Module B",
-                        situationalQuestion("Which sentence is polite?")));
+                module(QuizType.SITUATIONAL_CHOICE, 0, "Module B", situationalQuestion("Which sentence is polite?")));
 
         assertContentUnavailable(() -> mapper.sequence(version), "iv1:quiz:0:0");
     }
 
-    private static void assertContentUnavailable(ThrowableAssert.ThrowingCallable call,
-                                                 String expectedQuizId) {
+    private static void assertContentUnavailable(ThrowableAssert.ThrowingCallable call, String expectedQuizId) {
         TopicRequestException error = catchThrowableOfType(call, TopicRequestException.class);
         assertContentUnavailable(error, expectedQuizId);
     }
@@ -528,17 +691,21 @@ class TopicQuizMapperTest {
     }
 
     private static QuizOptionVo option(String label, String text, boolean correct) {
-        return QuizOptionVo.builder().label(label).textEn(text).isCorrect(correct).build();
+        return QuizOptionVo.builder()
+                .label(label)
+                .textEn(text)
+                .isCorrect(correct)
+                .build();
     }
 
-    private static QuizQuestionVo fillBlankQuestion(String sentenceText, String meaningVi,
-                                                    QuizOptionVo... options) {
+    private static QuizQuestionVo fillBlankQuestion(String sentenceText, String meaningVi, QuizOptionVo... options) {
         QuizOptionVo[] stored = options.length == 0
-                ? new QuizOptionVo[]{
-                        option("d", "buy", false),
-                        option("c", "reserve", true),
-                        option("b", "take", false),
-                        option("a", "make", false)}
+                ? new QuizOptionVo[] {
+                    option("d", "buy", false),
+                    option("c", "reserve", true),
+                    option("b", "take", false),
+                    option("a", "make", false)
+                }
                 : options;
         QuizQuestionVo.QuizQuestionVoBuilder builder = QuizQuestionVo.builder()
                 .prompt("Fill in the blank")
@@ -558,11 +725,12 @@ class TopicQuizMapperTest {
 
     private static QuizQuestionVo situationalQuestion(String prompt, QuizOptionVo... options) {
         QuizOptionVo[] stored = options.length == 0
-                ? new QuizOptionVo[]{
-                        option("A", "Could I have a map", false),
-                        option("B", "How much is the ticket", false),
-                        option("C", "Where is the departure gate", true),
-                        option("D", "May I sit here", false)}
+                ? new QuizOptionVo[] {
+                    option("A", "Could I have a map", false),
+                    option("B", "How much is the ticket", false),
+                    option("C", "Where is the departure gate", true),
+                    option("D", "May I sit here", false)
+                }
                 : options;
         return QuizQuestionVo.builder()
                 .prompt(prompt)
@@ -572,8 +740,7 @@ class TopicQuizMapperTest {
                 .build();
     }
 
-    private static QuizModuleVo module(QuizType type, Integer orderIndex, String title,
-                                       QuizQuestionVo... questions) {
+    private static QuizModuleVo module(QuizType type, Integer orderIndex, String title, QuizQuestionVo... questions) {
         return QuizModuleVo.builder()
                 .quizType(type)
                 .orderIndex(orderIndex)

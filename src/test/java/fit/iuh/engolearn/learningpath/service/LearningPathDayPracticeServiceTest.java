@@ -1,10 +1,19 @@
 package fit.iuh.engolearn.learningpath.service;
 
-import fit.iuh.engolearn.learningpath.model.enums.LearningPathStatus;
-import fit.iuh.engolearn.learningpath.model.enums.LearningPathWeekStatus;
-import fit.iuh.engolearn.learningpath.model.enums.LearningPathDayStatus;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import fit.iuh.engolearn.learningpath.model.LearningPath;
+import fit.iuh.engolearn.learningpath.model.enums.LearningPathDayStatus;
+import fit.iuh.engolearn.learningpath.model.enums.LearningPathStatus;
+import fit.iuh.engolearn.learningpath.model.enums.LearningPathWeekStatus;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathConfig;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathDay;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathDayItem;
@@ -31,16 +40,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.json.JsonMapper;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 class LearningPathDayPracticeServiceTest {
 
     private static final Instant NOW = Instant.parse("2026-10-09T03:00:00Z");
@@ -49,9 +48,14 @@ class LearningPathDayPracticeServiceTest {
     private final LearningPathRepository paths = mock(LearningPathRepository.class);
     private final LearningPathPracticeRepository practice = mock(LearningPathPracticeRepository.class);
     private final LearningPathQuestionRepository questions = mock(LearningPathQuestionRepository.class);
-    private final LearningPathDayPracticeService service = new LearningPathDayPracticeService(fit.iuh.engolearn.microskill.MicroSkillFixtures.lookup(),
-            paths, practice, questions, new LearningPathAudioServiceImpl(mock(MediaManagement.class)),
-            Clock.fixed(NOW, ZoneOffset.UTC), mock(CurrentUserProvider.class));
+    private final LearningPathDayPracticeService service = new LearningPathDayPracticeService(
+            fit.iuh.engolearn.microskill.MicroSkillFixtures.lookup(),
+            paths,
+            practice,
+            questions,
+            new LearningPathAudioServiceImpl(mock(MediaManagement.class)),
+            Clock.fixed(NOW, ZoneOffset.UTC),
+            mock(CurrentUserProvider.class));
     private final ObjectId pathId = new ObjectId();
     private final String userId = "pfc-demo-learner-v2";
 
@@ -60,8 +64,8 @@ class LearningPathDayPracticeServiceTest {
         LearningPath path = path("NOT_STARTED");
         when(paths.findByIdAndUserId(pathId, userId)).thenReturn(Optional.of(path));
         when(questions.findSnapshots(any(), any(), anyList())).thenReturn(snapshots());
-        when(practice.startDay(any(), any(), anyInt(), anyInt(),
-                any(), any(), any(), any(), any(), any(), any())).thenReturn(true);
+        when(practice.startDay(any(), any(), anyInt(), anyInt(), any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(true);
 
         var response = service.start(pathId.toHexString(), 1, 1, userId);
 
@@ -72,11 +76,22 @@ class LearningPathDayPracticeServiceTest {
         assertThat(response.questions().getFirst().questionId()).isEqualTo("q-1");
         assertThat(response.questions().getLast().questionId()).isEqualTo("q-10");
         String json = JsonMapper.builder().build().writeValueAsString(response);
-        assertThat(json).contains("audio", "optionId")
+        assertThat(json)
+                .contains("audio", "optionId")
                 .doesNotContain("correctOptionId", "correct_option_id", "explanation", "transcript");
-        verify(practice).startDay(pathId, userId, 1, 1, "NOT_STARTED",
-                path.getRevision(), path.getNextRunAt(), Date.from(NOW), "2026-10-09",
-                Date.from(NEXT_MIDNIGHT), Date.from(NEXT_MIDNIGHT));
+        verify(practice)
+                .startDay(
+                        pathId,
+                        userId,
+                        1,
+                        1,
+                        "NOT_STARTED",
+                        path.getRevision(),
+                        path.getNextRunAt(),
+                        Date.from(NOW),
+                        "2026-10-09",
+                        Date.from(NEXT_MIDNIGHT),
+                        Date.from(NEXT_MIDNIGHT));
     }
 
     @Test
@@ -98,8 +113,8 @@ class LearningPathDayPracticeServiceTest {
         assertThat(response.autoCloseAt()).isEqualTo(day.getAutoCloseAt());
         assertThat(response.questions().getFirst().selectedOptionId()).isEqualTo("C");
         assertThat(response.questions().get(1).selectedOptionId()).isNull();
-        verify(practice, never()).startDay(any(), any(), anyInt(), anyInt(),
-                any(), any(), any(), any(), any(), any(), any());
+        verify(practice, never())
+                .startDay(any(), any(), anyInt(), anyInt(), any(), any(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -107,8 +122,8 @@ class LearningPathDayPracticeServiceTest {
         when(paths.findByIdAndUserId(pathId, userId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.start(pathId.toHexString(), 1, 1, userId))
-                .isInstanceOfSatisfying(ResponseStatusException.class,
-                        error -> assertThat(error.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
+                .isInstanceOfSatisfying(ResponseStatusException.class, error -> assertThat(error.getStatusCode())
+                        .isEqualTo(HttpStatus.NOT_FOUND));
         verify(questions, never()).findSnapshots(any(), any(), anyList());
     }
 
@@ -120,26 +135,27 @@ class LearningPathDayPracticeServiceTest {
         when(paths.findByIdAndUserId(pathId, userId)).thenReturn(Optional.of(path));
 
         assertThatThrownBy(() -> service.start(pathId.toHexString(), 1, 1, userId))
-                .isInstanceOfSatisfying(ResponseStatusException.class,
-                        error -> assertThat(error.getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
+                .isInstanceOfSatisfying(ResponseStatusException.class, error -> assertThat(error.getStatusCode())
+                        .isEqualTo(HttpStatus.CONFLICT));
 
         week.setStatus(LearningPathWeekStatus.OPEN);
         week.getDays().getFirst().setStatus(LearningPathDayStatus.IN_PROGRESS);
         week.getDays().getFirst().setAutoCloseAt(Date.from(NOW));
         assertThatThrownBy(() -> service.start(pathId.toHexString(), 1, 1, userId))
-                .isInstanceOfSatisfying(ResponseStatusException.class,
-                        error -> assertThat(error.getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
+                .isInstanceOfSatisfying(ResponseStatusException.class, error -> assertThat(error.getStatusCode())
+                        .isEqualTo(HttpStatus.CONFLICT));
     }
 
     @Test
     void missingSnapshotCannotStartDay() {
         when(paths.findByIdAndUserId(pathId, userId)).thenReturn(Optional.of(path("NOT_STARTED")));
-        when(questions.findSnapshots(any(), any(), anyList())).thenReturn(snapshots().subList(0, 9));
+        when(questions.findSnapshots(any(), any(), anyList()))
+                .thenReturn(snapshots().subList(0, 9));
 
         assertThatThrownBy(() -> service.start(pathId.toHexString(), 1, 1, userId))
                 .isInstanceOf(IllegalStateException.class);
-        verify(practice, never()).startDay(any(), any(), anyInt(), anyInt(),
-                any(), any(), any(), any(), any(), any(), any());
+        verify(practice, never())
+                .startDay(any(), any(), anyInt(), anyInt(), any(), any(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -151,8 +167,8 @@ class LearningPathDayPracticeServiceTest {
 
         assertThatThrownBy(() -> service.start(pathId.toHexString(), 1, 1, userId))
                 .isInstanceOf(IllegalStateException.class);
-        verify(practice, never()).startDay(any(), any(), anyInt(), anyInt(),
-                any(), any(), any(), any(), any(), any(), any());
+        verify(practice, never())
+                .startDay(any(), any(), anyInt(), anyInt(), any(), any(), any(), any(), any(), any(), any());
     }
 
     private LearningPath path(String status) {
@@ -193,9 +209,11 @@ class LearningPathDayPracticeServiceTest {
         List<Document> snapshots = new ArrayList<>();
         for (int order = 1; order <= 10; order++) {
             Document audio = new Document("url", "https://example.test/audio.mp3")
-                    .append("duration_sec", 30).append("format", "mp3");
+                    .append("duration_sec", 30)
+                    .append("format", "mp3");
             Document passage = new Document("title", "Listening")
-                    .append("text", "Listen carefully").append("audio", audio)
+                    .append("text", "Listen carefully")
+                    .append("audio", audio)
                     .append("transcript", "secret transcript");
             List<Document> options = List.of(
                     new Document("option_id", "A").append("text", "First"),
@@ -206,8 +224,10 @@ class LearningPathDayPracticeServiceTest {
                     .append("skill", "LISTENING")
                     .append("micro_skill", "Reading for Gist")
                     .append("passage", passage)
-                    .append("prompt", "Question " + order).append("options", options)
-                    .append("correct_option_id", "B").append("explanation", "secret explanation"));
+                    .append("prompt", "Question " + order)
+                    .append("options", options)
+                    .append("correct_option_id", "B")
+                    .append("explanation", "secret explanation"));
         }
         return snapshots;
     }

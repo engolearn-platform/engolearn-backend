@@ -6,19 +6,15 @@ import fit.iuh.engolearn.topic.dto.response.TopicManagementResponse;
 import fit.iuh.engolearn.topic.dto.response.TopicPublishReadinessResponse;
 import fit.iuh.engolearn.topic.dto.response.TopicPublishReadinessResponse.Violation;
 import fit.iuh.engolearn.topic.exception.TopicItemNotFoundException;
+import fit.iuh.engolearn.topic.model.Topic;
 import fit.iuh.engolearn.topic.model.enums.ChangeType;
 import fit.iuh.engolearn.topic.model.enums.ContentStatus;
-import fit.iuh.engolearn.topic.model.Topic;
+import fit.iuh.engolearn.topic.model.enums.QuizType;
 import fit.iuh.engolearn.topic.model.enums.TopicMediaKind;
 import fit.iuh.engolearn.topic.repository.TopicRepository;
-import fit.iuh.engolearn.topic.service.TopicMediaService;
-import fit.iuh.engolearn.topic.model.enums.QuizType;
 import fit.iuh.engolearn.topic.service.TopicManagementReadService;
+import fit.iuh.engolearn.topic.service.TopicMediaService;
 import fit.iuh.engolearn.topic.service.TopicPublishReadinessService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -26,6 +22,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Pattern;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Service;
 
 /** Applies the same readiness rules to the saved candidate in previews and publish commands. */
 @Service
@@ -55,7 +54,8 @@ public class TopicPublishReadinessServiceImpl implements TopicPublishReadinessSe
         }
 
         List<TopicManagementItemSummary> visible = readService.items(topicId).stream()
-                .filter(item -> item.status() != ContentStatus.HIDDEN).toList();
+                .filter(item -> item.status() != ContentStatus.HIDDEN)
+                .toList();
         if (visible.size() < 5 || visible.size() > 20) {
             add(violations, "topic.items", "ITEM_COUNT", "Topic must have between 5 and 20 visible items.");
         }
@@ -72,7 +72,8 @@ public class TopicPublishReadinessServiceImpl implements TopicPublishReadinessSe
     }
 
     private TopicManagementItemDetail majorBaseline(String topicId, TopicManagementItemDetail item) {
-        if (item.status() != ContentStatus.DRAFT || item.changeType() != ChangeType.MAJOR
+        if (item.status() != ContentStatus.DRAFT
+                || item.changeType() != ChangeType.MAJOR
                 || blank(item.previousItemVersionId())) return null;
         try {
             TopicManagementItemDetail published = readService.publishedItem(topicId, item.id());
@@ -111,8 +112,11 @@ public class TopicPublishReadinessServiceImpl implements TopicPublishReadinessSe
         return new LegacyAudio(RESOURCE_INDEX.matcher(path).replaceAll("[]"), blank(value) ? null : value);
     }
 
-    private void validateItem(TopicManagementItemDetail item, TopicManagementItemDetail baseline,
-                              List<Violation> violations, MediaCheck audio) {
+    private void validateItem(
+            TopicManagementItemDetail item,
+            TopicManagementItemDetail baseline,
+            List<Violation> violations,
+            MediaCheck audio) {
         String base = "items[" + item.id() + "]";
         if (baseline == null || !Objects.equals(item.title(), baseline.title())) {
             required(violations, base + ".title", item.title());
@@ -134,10 +138,14 @@ public class TopicPublishReadinessServiceImpl implements TopicPublishReadinessSe
         }
     }
 
-    private void validateContext(TopicManagementItemDetail.Context context, String base,
-                                 List<Violation> violations, MediaCheck audio) {
+    private void validateContext(
+            TopicManagementItemDetail.Context context, String base, List<Violation> violations, MediaCheck audio) {
         if (context == null) {
-            add(violations, base + ".context.scenarioDescription", "REQUIRED", "Context scenario description is required.");
+            add(
+                    violations,
+                    base + ".context.scenarioDescription",
+                    "REQUIRED",
+                    "Context scenario description is required.");
             return;
         }
         required(violations, base + ".context.scenarioDescription", context.scenarioDescription());
@@ -148,7 +156,8 @@ public class TopicPublishReadinessServiceImpl implements TopicPublishReadinessSe
         }
     }
 
-    private void validateVocabulary(TopicManagementItemDetail item, String base, List<Violation> violations, MediaCheck audio) {
+    private void validateVocabulary(
+            TopicManagementItemDetail item, String base, List<Violation> violations, MediaCheck audio) {
         List<TopicManagementItemDetail.Vocabulary> words = safe(item.vocabularies());
         count(violations, base + ".vocabularies", words.size(), 3, 5, "Vocabulary count must be between 3 and 5.");
         for (int i = 0; i < words.size(); i++) {
@@ -170,10 +179,20 @@ public class TopicPublishReadinessServiceImpl implements TopicPublishReadinessSe
                 audio.validate(path + ".snapshot.audioUrl", snapshot.audioUrl(), false);
             }
             List<TopicManagementItemDetail.Collocation> collocations = safe(word.collocations());
-            count(violations, path + ".collocations", collocations.size(), 0, 5,
+            count(
+                    violations,
+                    path + ".collocations",
+                    collocations.size(),
+                    0,
+                    5,
                     "A vocabulary entry may have at most 5 collocations.");
             List<TopicManagementItemDetail.WordSample> examples = safe(word.samples());
-            count(violations, path + ".examples", examples.size(), 1, 3,
+            count(
+                    violations,
+                    path + ".examples",
+                    examples.size(),
+                    1,
+                    3,
                     "A vocabulary entry must have between 1 and 3 examples.");
             for (int j = 0; j < examples.size(); j++) {
                 var example = examples.get(j);
@@ -188,18 +207,24 @@ public class TopicPublishReadinessServiceImpl implements TopicPublishReadinessSe
             }
             if (word.quickCheck() != null && word.quickCheck().sentence() != null) {
                 var sentence = word.quickCheck().sentence();
-                audio.validate(path + ".quickCheck.sentence.audioUrl",
-                        sentence.audioUrl(), false);
-                audio.validate(path + ".quickCheck.sentence.audioUrlSlow",
-                        sentence.audioUrlSlow(), false);
+                audio.validate(path + ".quickCheck.sentence.audioUrl", sentence.audioUrl(), false);
+                audio.validate(path + ".quickCheck.sentence.audioUrlSlow", sentence.audioUrlSlow(), false);
             }
         }
     }
 
-    private void validateExpressions(TopicManagementItemDetail item, String base, List<Violation> violations, MediaCheck audio) {
+    private void validateExpressions(
+            TopicManagementItemDetail item, String base, List<Violation> violations, MediaCheck audio) {
         List<TopicManagementItemDetail.ExpressionPurpose> groups = safe(item.expressions()).stream()
-                .filter(block -> block != null).flatMap(block -> safe(block.purposes()).stream()).toList();
-        count(violations, base + ".expressionGroups", groups.size(), 1, 3,
+                .filter(block -> block != null)
+                .flatMap(block -> safe(block.purposes()).stream())
+                .toList();
+        count(
+                violations,
+                base + ".expressionGroups",
+                groups.size(),
+                1,
+                3,
                 "An item must have between 1 and 3 expression groups.");
         for (int i = 0; i < groups.size(); i++) {
             var group = groups.get(i);
@@ -208,9 +233,15 @@ public class TopicPublishReadinessServiceImpl implements TopicPublishReadinessSe
                 add(violations, path, "REQUIRED", "Expression group is required.");
                 continue;
             }
-            if (group.groupType() == null) add(violations, path + ".groupType", "REQUIRED", "Expression group type is required.");
+            if (group.groupType() == null)
+                add(violations, path + ".groupType", "REQUIRED", "Expression group type is required.");
             List<TopicManagementItemDetail.ExpressionExample> expressions = safe(group.examples());
-            count(violations, path + ".expressions", expressions.size(), 1, 3,
+            count(
+                    violations,
+                    path + ".expressions",
+                    expressions.size(),
+                    1,
+                    3,
                     "An expression group must have between 1 and 3 expressions.");
             for (int j = 0; j < expressions.size(); j++) {
                 var expression = expressions.get(j);
@@ -228,7 +259,8 @@ public class TopicPublishReadinessServiceImpl implements TopicPublishReadinessSe
         }
     }
 
-    private void validateQuizzes(TopicManagementItemDetail item, String base, List<Violation> violations, MediaCheck audio) {
+    private void validateQuizzes(
+            TopicManagementItemDetail item, String base, List<Violation> violations, MediaCheck audio) {
         Map<QuizType, List<QuestionRef>> byType = new EnumMap<>(QuizType.class);
         List<TopicManagementItemDetail.QuizModule> modules = safe(item.quizzes());
         for (int m = 0; m < modules.size(); m++) {
@@ -239,22 +271,33 @@ public class TopicPublishReadinessServiceImpl implements TopicPublishReadinessSe
                 continue;
             }
             if (module.quizType() != QuizType.FILL_BLANK && module.quizType() != QuizType.SITUATIONAL_CHOICE) {
-                add(violations, modulePath + ".quizType", "UNSUPPORTED", "Only FILL_BLANK and SITUATIONAL_CHOICE quizzes are supported.");
+                add(
+                        violations,
+                        modulePath + ".quizType",
+                        "UNSUPPORTED",
+                        "Only FILL_BLANK and SITUATIONAL_CHOICE quizzes are supported.");
                 continue;
             }
             required(violations, modulePath + ".title", module.title());
             List<TopicManagementItemDetail.QuizQuestion> questions = safe(module.questions());
             List<QuestionRef> refs = byType.computeIfAbsent(module.quizType(), ignored -> new ArrayList<>());
             for (int q = 0; q < questions.size(); q++) {
-                if (questions.get(q) == null) add(violations, modulePath + ".questions[" + q + "]", "REQUIRED", "Quiz question is required.");
+                if (questions.get(q) == null)
+                    add(violations, modulePath + ".questions[" + q + "]", "REQUIRED", "Quiz question is required.");
                 else {
                     String questionPath = modulePath + ".questions[" + q + "]";
                     var question = questions.get(q);
                     refs.add(new QuestionRef(question, questionPath));
                     audio.validate(questionPath + ".audioUrl", question.audioUrl(), false);
                     if (question.sentence() != null) {
-                        audio.validate(questionPath + ".sentence.audioUrl", question.sentence().audioUrl(), false);
-                        audio.validate(questionPath + ".sentence.audioUrlSlow", question.sentence().audioUrlSlow(), false);
+                        audio.validate(
+                                questionPath + ".sentence.audioUrl",
+                                question.sentence().audioUrl(),
+                                false);
+                        audio.validate(
+                                questionPath + ".sentence.audioUrlSlow",
+                                question.sentence().audioUrlSlow(),
+                                false);
                     }
                 }
             }
@@ -272,10 +315,23 @@ public class TopicPublishReadinessServiceImpl implements TopicPublishReadinessSe
         String path = ref.path();
         required(violations, path + ".explanation", question.explanation());
         List<TopicManagementItemDetail.QuizOption> options = safe(question.options());
-        int correctCount = (int) options.stream().filter(option -> option != null && Boolean.TRUE.equals(option.isCorrect())).count();
-        if (correctCount != 1) add(violations, path + ".options", "CORRECT_ANSWER_COUNT", "Question must have exactly one correct answer.");
+        int correctCount = (int) options.stream()
+                .filter(option -> option != null && Boolean.TRUE.equals(option.isCorrect()))
+                .count();
+        if (correctCount != 1)
+            add(
+                    violations,
+                    path + ".options",
+                    "CORRECT_ANSWER_COUNT",
+                    "Question must have exactly one correct answer.");
         if (type == QuizType.FILL_BLANK) {
-            count(violations, path + ".wordBank", options.size(), 4, 6, "Fill-blank word bank must contain between 4 and 6 words.");
+            count(
+                    violations,
+                    path + ".wordBank",
+                    options.size(),
+                    4,
+                    6,
+                    "Fill-blank word bank must contain between 4 and 6 words.");
             for (int i = 0; i < options.size(); i++) {
                 if (options.get(i) == null || blank(options.get(i).textEn())) {
                     add(violations, path + ".wordBank[" + i + "].textEn", "REQUIRED", "Word-bank word is required.");
@@ -284,18 +340,33 @@ public class TopicPublishReadinessServiceImpl implements TopicPublishReadinessSe
             if (question.sentence() == null) {
                 add(violations, path + ".sentence.textEn", "REQUIRED", "Completed sentence is required.");
             } else {
-                required(violations, path + ".sentence.textEn", question.sentence().textEn());
+                required(
+                        violations,
+                        path + ".sentence.textEn",
+                        question.sentence().textEn());
                 if (correctCount == 1) {
-                    var correct = options.stream().filter(option -> option != null && Boolean.TRUE.equals(option.isCorrect()))
-                            .findFirst().orElse(null);
+                    var correct = options.stream()
+                            .filter(option -> option != null && Boolean.TRUE.equals(option.isCorrect()))
+                            .findFirst()
+                            .orElse(null);
                     String answer = correct == null ? null : correct.textEn();
                     if (blank(answer) || occurrences(question.sentence().textEn(), answer) != 1) {
-                        add(violations, path + ".sentence.textEn", "BLANK_COUNT", "Completed sentence must contain the correct word exactly once as its blank.");
+                        add(
+                                violations,
+                                path + ".sentence.textEn",
+                                "BLANK_COUNT",
+                                "Completed sentence must contain the correct word exactly once as its blank.");
                     }
                 }
             }
         } else {
-            count(violations, path + ".options", options.size(), 4, 4, "Situational-choice question must have exactly 4 options.");
+            count(
+                    violations,
+                    path + ".options",
+                    options.size(),
+                    4,
+                    4,
+                    "Situational-choice question must have exactly 4 options.");
             required(violations, path + ".prompt", question.prompt());
             for (int i = 0; i < options.size(); i++) {
                 if (options.get(i) == null || blank(options.get(i).textEn())) {
@@ -326,12 +397,16 @@ public class TopicPublishReadinessServiceImpl implements TopicPublishReadinessSe
         violations.add(new Violation(path, code, message));
     }
 
-    private static boolean blank(String value) { return value == null || value.isBlank(); }
+    private static boolean blank(String value) {
+        return value == null || value.isBlank();
+    }
 
-    private static boolean managed(String value) { return value != null && value.startsWith(MANAGED_PREFIX); }
+    private static boolean managed(String value) {
+        return value != null && value.startsWith(MANAGED_PREFIX);
+    }
 
-    private void validateMedia(List<Violation> violations, Topic topic, String path, String value,
-                               TopicMediaKind kind, boolean required) {
+    private void validateMedia(
+            List<Violation> violations, Topic topic, String path, String value, TopicMediaKind kind, boolean required) {
         if (blank(value)) {
             if (required) add(violations, path, "REQUIRED", "Required managed media is missing.");
             return;
@@ -341,14 +416,16 @@ public class TopicPublishReadinessServiceImpl implements TopicPublishReadinessSe
         }
     }
 
-    private static <T> List<T> safe(List<T> values) { return values == null ? List.of() : values; }
+    private static <T> List<T> safe(List<T> values) {
+        return values == null ? List.of() : values;
+    }
 
     @FunctionalInterface
     private interface MediaCheck {
         void validate(String path, String value, boolean required);
     }
 
-    private record LegacyAudio(String field, String value) { }
+    private record LegacyAudio(String field, String value) {}
 
-    private record QuestionRef(TopicManagementItemDetail.QuizQuestion question, String path) { }
+    private record QuestionRef(TopicManagementItemDetail.QuizQuestion question, String path) {}
 }

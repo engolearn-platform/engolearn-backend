@@ -20,8 +20,11 @@ class AccountSessionAccessImpl implements AccountSessionAccess {
 
     public Optional<AccountSessionProofDto> current(String ownerId) {
         var auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !auth.isAuthenticated() || !(auth.getPrincipal() instanceof AuthenticatedUserPrincipal principal)
-                || !principal.getId().equals(ownerId) || principal.getSessionId() == null) return Optional.empty();
+        if (auth == null
+                || !auth.isAuthenticated()
+                || !(auth.getPrincipal() instanceof AuthenticatedUserPrincipal principal)
+                || !principal.getId().equals(ownerId)
+                || principal.getSessionId() == null) return Optional.empty();
         var proof = new AccountSessionProofDto(ownerId, principal.getSessionId(), principal.getAccountSessionEpoch());
         return active(proof) ? Optional.of(proof) : Optional.empty();
     }
@@ -30,11 +33,15 @@ class AccountSessionAccessImpl implements AccountSessionAccess {
         if (proof == null || proof.accountId() == null || proof.sessionId() == null) return false;
         try {
             var session = sessions.findBySessionId(proof.sessionId()).orElse(null);
-            return session != null && proof.accountId().equals(session.getAccountId()) && !session.isRevoked()
-                    && session.getExpiresAt() != null && session.getExpiresAt().isAfter(Instant.now())
+            return session != null
+                    && proof.accountId().equals(session.getAccountId())
+                    && !session.isRevoked()
+                    && session.getExpiresAt() != null
+                    && session.getExpiresAt().isAfter(Instant.now())
                     && session.getAccountSessionEpoch() == proof.accountSessionEpoch()
-                    && users.findById(proof.accountId()).filter(user -> user.active()
-                        && user.getSessionEpoch() == proof.accountSessionEpoch()).isPresent();
+                    && users.findById(proof.accountId())
+                            .filter(user -> user.active() && user.getSessionEpoch() == proof.accountSessionEpoch())
+                            .isPresent();
         } catch (DataAccessException unavailable) {
             return false;
         }

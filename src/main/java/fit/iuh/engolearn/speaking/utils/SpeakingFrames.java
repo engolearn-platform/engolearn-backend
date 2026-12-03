@@ -15,9 +15,11 @@ public final class SpeakingFrames {
 
     public static Learner read(ByteBuffer input) {
         ByteBuffer frame = input.slice();
-        if (frame.remaining() <= HEADER || frame.remaining() > HEADER + CHUNK
+        if (frame.remaining() <= HEADER
+                || frame.remaining() > HEADER + CHUNK
                 || (frame.remaining() - HEADER) % 2 != 0
-                || frame.getInt() != MAGIC || frame.getInt() != 0x01000000) {
+                || frame.getInt() != MAGIC
+                || frame.getInt() != 0x01000000) {
             throw new IllegalArgumentException("Invalid learner audio frame");
         }
         UUID turn = new UUID(frame.getLong(), frame.getLong());
@@ -28,9 +30,13 @@ public final class SpeakingFrames {
     }
 
     public static byte[] assistant(UUID turn, int index, byte[] wav, int from, int length) {
-        return ByteBuffer.allocate(HEADER + length).putInt(MAGIC).putInt(0x02000000)
+        return ByteBuffer.allocate(HEADER + length)
+                .putInt(MAGIC)
+                .putInt(0x02000000)
                 .putLong(turn == null ? 0 : turn.getMostSignificantBits())
                 .putLong(turn == null ? 0 : turn.getLeastSignificantBits())
-                .putInt(index).put(wav, from, length).array();
+                .putInt(index)
+                .put(wav, from, length)
+                .array();
     }
 }

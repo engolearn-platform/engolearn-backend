@@ -1,5 +1,6 @@
 package fit.iuh.engolearn.learningpath.service;
 
+import fit.iuh.engolearn.learningpath.model.LearningPath;
 import fit.iuh.engolearn.learningpath.model.enums.LearningPathCancelReason;
 import fit.iuh.engolearn.learningpath.model.enums.LearningPathComparisonType;
 import fit.iuh.engolearn.learningpath.model.enums.LearningPathDayCloseReason;
@@ -7,8 +8,6 @@ import fit.iuh.engolearn.learningpath.model.enums.LearningPathDayStatus;
 import fit.iuh.engolearn.learningpath.model.enums.LearningPathStatus;
 import fit.iuh.engolearn.learningpath.model.enums.LearningPathWeekCloseReason;
 import fit.iuh.engolearn.learningpath.model.enums.LearningPathWeekStatus;
-
-import fit.iuh.engolearn.learningpath.model.LearningPath;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathAnswer;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathCancel;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathComparedTo;
@@ -42,16 +41,25 @@ final class LearningPathLifecycleEngine {
         return advance(path, now, Map.of());
     }
 
-    Map<String, Object> submit(LearningPath path, int weekIndex, int dayIndex,
-                               Instant now, Map<String, String> answerKeys) {
+    Map<String, Object> submit(
+            LearningPath path, int weekIndex, int dayIndex, Instant now, Map<String, String> answerKeys) {
         Map<String, Object> changes = new LinkedHashMap<>();
         LearningPathWeek week = path.getWeeks().get(weekIndex);
         LearningPathDay day = week.getDays().get(dayIndex);
-        boolean complete = day.getItems().stream().allMatch(item -> item.getDraft() != null || item.getAnswer() != null);
-        closeDay(path, week, day, dayIndex, weekIndex, now,
+        boolean complete =
+                day.getItems().stream().allMatch(item -> item.getDraft() != null || item.getAnswer() != null);
+        closeDay(
+                path,
+                week,
+                day,
+                dayIndex,
+                weekIndex,
+                now,
                 complete ? LearningPathDayCloseReason.ALL_ANSWERED : LearningPathDayCloseReason.SUBMITTED,
-                answerKeys, changes);
-        LearningPathDayStatus submittedStatus = complete ? LearningPathDayStatus.COMPLETED : LearningPathDayStatus.SUBMITTED;
+                answerKeys,
+                changes);
+        LearningPathDayStatus submittedStatus =
+                complete ? LearningPathDayStatus.COMPLETED : LearningPathDayStatus.SUBMITTED;
         day.setStatus(submittedStatus);
         changes.put("weeks." + weekIndex + ".days." + dayIndex + ".status", submittedStatus.name());
         if (week.getWeekNo() == 3 && allDaysFinished(week)) {
@@ -62,8 +70,7 @@ final class LearningPathLifecycleEngine {
         return changes;
     }
 
-    Map<String, Object> advance(LearningPath path, Instant now,
-                                Map<String, String> answerKeys) {
+    Map<String, Object> advance(LearningPath path, Instant now, Map<String, String> answerKeys) {
         Map<String, Object> changes = new LinkedHashMap<>();
         LearningPathWeek week = openWeek(path);
         Instant eventAt = nextEvent(path, week);
@@ -79,10 +86,19 @@ final class LearningPathLifecycleEngine {
         boolean closedDay = false;
         for (int dayIndex = 0; dayIndex < week.getDays().size(); dayIndex++) {
             LearningPathDay day = week.getDays().get(dayIndex);
-            if (LearningPathDayStatus.IN_PROGRESS == day.getStatus() && day.getAutoCloseAt() != null
+            if (LearningPathDayStatus.IN_PROGRESS == day.getStatus()
+                    && day.getAutoCloseAt() != null
                     && !day.getAutoCloseAt().toInstant().isAfter(eventAt)) {
-                closeDay(path, week, day, dayIndex, weekIndex,
-                        day.getAutoCloseAt().toInstant(), LearningPathDayCloseReason.MIDNIGHT, answerKeys, changes);
+                closeDay(
+                        path,
+                        week,
+                        day,
+                        dayIndex,
+                        weekIndex,
+                        day.getAutoCloseAt().toInstant(),
+                        LearningPathDayCloseReason.MIDNIGHT,
+                        answerKeys,
+                        changes);
                 closedDay = true;
             }
         }
@@ -94,8 +110,7 @@ final class LearningPathLifecycleEngine {
         }
 
         Instant cancelAt = cancelDeadline(path);
-        if (Boolean.TRUE.equals(path.getActive()) && cancelAt != null
-                && !cancelAt.isAfter(eventAt)) {
+        if (Boolean.TRUE.equals(path.getActive()) && cancelAt != null && !cancelAt.isAfter(eventAt)) {
             LearningPathCancel cancel = new LearningPathCancel();
             cancel.setAt(Date.from(cancelAt));
             cancel.setReason(LearningPathCancelReason.INACTIVITY);
@@ -109,8 +124,7 @@ final class LearningPathLifecycleEngine {
             changes.put("ended_at", Date.from(cancelAt));
         }
 
-        Instant next = Boolean.TRUE.equals(path.getActive())
-                ? nextEvent(path, openWeek(path)) : null;
+        Instant next = Boolean.TRUE.equals(path.getActive()) ? nextEvent(path, openWeek(path)) : null;
         changes.put("next_run_at", next == null ? null : Date.from(next));
         return changes;
     }
@@ -122,8 +136,7 @@ final class LearningPathLifecycleEngine {
         return path.getWeeks().stream()
                 .filter(week -> LearningPathWeekStatus.OPEN == week.getStatus())
                 .findFirst()
-                .orElseThrow(() -> new IllegalStateException(
-                        "Active Learning Path has no open week: " + path.getId()));
+                .orElseThrow(() -> new IllegalStateException("Active Learning Path has no open week: " + path.getId()));
     }
 
     private Instant nextEvent(LearningPath path, LearningPathWeek week) {
@@ -153,7 +166,8 @@ final class LearningPathLifecycleEngine {
     }
 
     private boolean allDaysFinished(LearningPathWeek week) {
-        return week.getDays() != null && !week.getDays().isEmpty()
+        return week.getDays() != null
+                && !week.getDays().isEmpty()
                 && week.getDays().stream().allMatch(this::isTerminalDay);
     }
 
@@ -166,7 +180,8 @@ final class LearningPathLifecycleEngine {
     private Instant midnightAtOrAfter(Instant instant) {
         ZonedDateTime local = instant.atZone(ZONE);
         Instant midnight = local.toLocalDate().atStartOfDay(ZONE).toInstant();
-        return midnight.equals(instant) ? midnight
+        return midnight.equals(instant)
+                ? midnight
                 : local.toLocalDate().plusDays(1).atStartOfDay(ZONE).toInstant();
     }
 
@@ -174,10 +189,11 @@ final class LearningPathLifecycleEngine {
         if (path.getInactivity() != null && path.getInactivity().getCancelAt() != null) {
             return path.getInactivity().getCancelAt().toInstant();
         }
-        String anchor = path.getInactivity() != null
-                && path.getInactivity().getAnchorDate() != null
-                ? path.getInactivity().getAnchorDate() : path.getCreatedDate();
-        return anchor == null ? null
+        String anchor = path.getInactivity() != null && path.getInactivity().getAnchorDate() != null
+                ? path.getInactivity().getAnchorDate()
+                : path.getCreatedDate();
+        return anchor == null
+                ? null
                 : LocalDate.parse(anchor).plusDays(15).atStartOfDay(ZONE).toInstant();
     }
 
@@ -187,9 +203,16 @@ final class LearningPathLifecycleEngine {
         return first.isBefore(second) ? first : second;
     }
 
-    private void closeDay(LearningPath path, LearningPathWeek week, LearningPathDay day,
-                          int dayIndex, int weekIndex, Instant at, LearningPathDayCloseReason reason,
-                          Map<String, String> answerKeys, Map<String, Object> changes) {
+    private void closeDay(
+            LearningPath path,
+            LearningPathWeek week,
+            LearningPathDay day,
+            int dayIndex,
+            int weekIndex,
+            Instant at,
+            LearningPathDayCloseReason reason,
+            Map<String, String> answerKeys,
+            Map<String, Object> changes) {
         String prefix = "weeks." + weekIndex + ".days." + dayIndex + ".";
         if (day.getItems() != null) {
             for (int itemIndex = 0; itemIndex < day.getItems().size(); itemIndex++) {
@@ -222,9 +245,13 @@ final class LearningPathLifecycleEngine {
         changes.put(prefix + "result", result);
     }
 
-    private void syncProgress(LearningPath path, LearningPathWeek week,
-                              LearningPathDay day, int weekIndex, String dayPrefix,
-                              Map<String, Object> changes) {
+    private void syncProgress(
+            LearningPath path,
+            LearningPathWeek week,
+            LearningPathDay day,
+            int weekIndex,
+            String dayPrefix,
+            Map<String, Object> changes) {
         Counts dayCounts = countItems(day.getItems(), null);
         if (day.getProgress() == null) day.setProgress(new LearningPathProgress());
         updateProgress(day.getProgress(), dayCounts);
@@ -260,22 +287,36 @@ final class LearningPathLifecycleEngine {
         return result;
     }
 
-    private void closeWeek(LearningPath path, LearningPathWeek week, int weekIndex,
-                           Instant at, Map<String, String> answerKeys,
-                           Map<String, Object> changes) {
+    private void closeWeek(
+            LearningPath path,
+            LearningPathWeek week,
+            int weekIndex,
+            Instant at,
+            Map<String, String> answerKeys,
+            Map<String, Object> changes) {
         for (int dayIndex = 0; dayIndex < week.getDays().size(); dayIndex++) {
             LearningPathDay day = week.getDays().get(dayIndex);
             if (!isTerminalDay(day)) {
-                closeDay(path, week, day, dayIndex, weekIndex, at,
+                closeDay(
+                        path,
+                        week,
+                        day,
+                        dayIndex,
+                        weekIndex,
+                        at,
                         LearningPathDayStatus.NOT_STARTED == day.getStatus()
-                                ? LearningPathDayCloseReason.WEEK_CLOSED : LearningPathDayCloseReason.MIDNIGHT,
-                        answerKeys, changes);
+                                ? LearningPathDayCloseReason.WEEK_CLOSED
+                                : LearningPathDayCloseReason.MIDNIGHT,
+                        answerKeys,
+                        changes);
             }
         }
 
         String prefix = "weeks." + weekIndex + ".";
-        LearningPathWeekCloseReason reason = week.getCloseAt() != null && !week.getCloseAt().toInstant().isAfter(at)
-                ? LearningPathWeekCloseReason.TIME_UP : LearningPathWeekCloseReason.ALL_DAYS_DONE;
+        LearningPathWeekCloseReason reason =
+                week.getCloseAt() != null && !week.getCloseAt().toInstant().isAfter(at)
+                        ? LearningPathWeekCloseReason.TIME_UP
+                        : LearningPathWeekCloseReason.ALL_DAYS_DONE;
         LearningPathWeekStats stats = weekStats(path, week, weekIndex);
         week.setStatus(LearningPathWeekStatus.CLOSED);
         week.setClosedAt(Date.from(at));
@@ -302,8 +343,8 @@ final class LearningPathLifecycleEngine {
         }
 
         LearningPathWeek next = path.getWeeks().get(weekIndex + 1);
-        Instant nextClose = at.atZone(ZONE).toLocalDate().plusDays(7)
-                .atStartOfDay(ZONE).toInstant();
+        Instant nextClose =
+                at.atZone(ZONE).toLocalDate().plusDays(7).atStartOfDay(ZONE).toInstant();
         next.setStatus(LearningPathWeekStatus.OPEN);
         next.setOpenedAt(Date.from(at));
         next.setCloseAt(Date.from(nextClose));
@@ -315,8 +356,7 @@ final class LearningPathLifecycleEngine {
         changes.put("current_week_no", next.getWeekNo());
     }
 
-    private LearningPathWeekStats weekStats(LearningPath path, LearningPathWeek week,
-                                             int weekIndex) {
+    private LearningPathWeekStats weekStats(LearningPath path, LearningPathWeek week, int weekIndex) {
         LearningPathWeekStats stats = new LearningPathWeekStats();
         List<LearningPathMicroSkillWeekStats> bySkill = new ArrayList<>();
         for (LearningPathMicroSkillSnapshot skill : path.getMicroSkills()) {
@@ -357,8 +397,8 @@ final class LearningPathLifecycleEngine {
 
     private LearningPathComparedTo comparison(int weekIndex, Double percent) {
         LearningPathComparedTo comparedTo = new LearningPathComparedTo();
-        comparedTo.setType(weekIndex == 0
-                ? LearningPathComparisonType.SOURCE_TEST : LearningPathComparisonType.PREVIOUS_WEEK);
+        comparedTo.setType(
+                weekIndex == 0 ? LearningPathComparisonType.SOURCE_TEST : LearningPathComparisonType.PREVIOUS_WEEK);
         comparedTo.setWeekNo(weekIndex == 0 ? null : weekIndex);
         comparedTo.setPercent(percent);
         return comparedTo;
@@ -376,7 +416,8 @@ final class LearningPathLifecycleEngine {
         LearningPathSummary summary = new LearningPathSummary();
         List<LearningPathSummaryMicroSkill> bySkill = new ArrayList<>();
         List<LearningPathDay> allDays = path.getWeeks().stream()
-                .flatMap(week -> week.getDays().stream()).toList();
+                .flatMap(week -> week.getDays().stream())
+                .toList();
         for (LearningPathMicroSkillSnapshot skill : path.getMicroSkills()) {
             Counts counts = countDays(allDays, skill.getMicroSkill());
             Double score = rate(counts.correct, counts.answered);

@@ -20,8 +20,15 @@ public class QuestionPoolCoverageRepository {
         Instant now = Instant.now();
         var query = Query.query(Criteria.where("_id").is(key.id()));
         try {
-            mongo.upsert(query, new Update().setOnInsert("revision", 0L).setOnInsert("micro_skill", key.microSkill())
-                    .setOnInsert("level", key.level()).setOnInsert("created_at", now).setOnInsert("updated_at", now), QuestionPoolCoverageFence.class);
+            mongo.upsert(
+                    query,
+                    new Update()
+                            .setOnInsert("revision", 0L)
+                            .setOnInsert("micro_skill", key.microSkill())
+                            .setOnInsert("level", key.level())
+                            .setOnInsert("created_at", now)
+                            .setOnInsert("updated_at", now),
+                    QuestionPoolCoverageFence.class);
         } catch (DuplicateKeyException firstUseRace) {
             if (!mongo.exists(query, QuestionPoolCoverageFence.class)) throw firstUseRace;
         }
@@ -32,9 +39,17 @@ public class QuestionPoolCoverageRepository {
         try {
             var current = mongo.findById(key.id(), QuestionPoolCoverageFence.class);
             if (current == null) {
-                throw new OptimisticLockingFailureException("Coverage must be initialized before the transaction snapshot");
-            } else if (mongo.updateFirst(Query.query(Criteria.where("_id").is(key.id()).and("revision").is(current.getRevision())),
-                    new Update().inc("revision", 1L).set("updated_at", now), QuestionPoolCoverageFence.class).getModifiedCount() != 1) {
+                throw new OptimisticLockingFailureException(
+                        "Coverage must be initialized before the transaction snapshot");
+            } else if (mongo.updateFirst(
+                                    Query.query(Criteria.where("_id")
+                                            .is(key.id())
+                                            .and("revision")
+                                            .is(current.getRevision())),
+                                    new Update().inc("revision", 1L).set("updated_at", now),
+                                    QuestionPoolCoverageFence.class)
+                            .getModifiedCount()
+                    != 1) {
                 throw new OptimisticLockingFailureException("Coverage changed concurrently");
             }
         } catch (DuplicateKeyException firstUseRace) {

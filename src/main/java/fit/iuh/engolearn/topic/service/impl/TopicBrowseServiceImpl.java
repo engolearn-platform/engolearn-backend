@@ -1,15 +1,10 @@
 package fit.iuh.engolearn.topic.service.impl;
 
-import fit.iuh.engolearn.topic.model.enums.TopicSortOrder;
-import fit.iuh.engolearn.topic.service.*;
-import fit.iuh.engolearn.topic.utils.TopicCursorCodec;
-import lombok.RequiredArgsConstructor;
-
 import fit.iuh.engolearn.shared.enums.CefrLevel;
 import fit.iuh.engolearn.topic.dto.request.GetAvailableTopicRequest;
 import fit.iuh.engolearn.topic.dto.request.GetTopicDetailRequest;
-import fit.iuh.engolearn.topic.dto.response.TopicDetailResponse;
 import fit.iuh.engolearn.topic.dto.response.TopicCatalogPolicy;
+import fit.iuh.engolearn.topic.dto.response.TopicDetailResponse;
 import fit.iuh.engolearn.topic.dto.response.TopicItemSummaryResponse;
 import fit.iuh.engolearn.topic.dto.response.TopicPageResponse;
 import fit.iuh.engolearn.topic.dto.response.TopicSummaryResponse;
@@ -19,14 +14,15 @@ import fit.iuh.engolearn.topic.model.Topic;
 import fit.iuh.engolearn.topic.model.TopicItemVersion;
 import fit.iuh.engolearn.topic.model.TopicVersion;
 import fit.iuh.engolearn.topic.model.enums.ContentStatus;
+import fit.iuh.engolearn.topic.model.enums.TopicSortOrder;
 import fit.iuh.engolearn.topic.model.vo.ExpressionBlockVo;
 import fit.iuh.engolearn.topic.model.vo.ExpressionPurposeVo;
 import fit.iuh.engolearn.topic.repository.TopicItemVersionRepository;
 import fit.iuh.engolearn.topic.repository.TopicRepository;
 import fit.iuh.engolearn.topic.repository.TopicVersionRepository;
+import fit.iuh.engolearn.topic.service.*;
 import fit.iuh.engolearn.topic.service.TopicMediaService;
-import org.springframework.stereotype.Service;
-
+import fit.iuh.engolearn.topic.utils.TopicCursorCodec;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -35,15 +31,17 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
 public class TopicBrowseServiceImpl implements TopicBrowseService {
 
-    private static final Comparator<TopicItemVersion> ITEM_ORDER =
-            Comparator.comparing(TopicItemVersion::getOrder, Comparator.nullsLast(Comparator.naturalOrder()))
-                    .thenComparing(TopicItemVersion::getTopicItemId, Comparator.nullsLast(Comparator.naturalOrder()))
-                    .thenComparing(TopicItemVersion::getId, Comparator.nullsLast(Comparator.naturalOrder()));
+    private static final Comparator<TopicItemVersion> ITEM_ORDER = Comparator.comparing(
+                    TopicItemVersion::getOrder, Comparator.nullsLast(Comparator.naturalOrder()))
+            .thenComparing(TopicItemVersion::getTopicItemId, Comparator.nullsLast(Comparator.naturalOrder()))
+            .thenComparing(TopicItemVersion::getId, Comparator.nullsLast(Comparator.naturalOrder()));
 
     private final TopicRepository topicRepository;
     private final TopicVersionRepository topicVersionRepository;
@@ -62,8 +60,13 @@ public class TopicBrowseServiceImpl implements TopicBrowseService {
         try {
             level = resolveLevel(request.getLevel());
         } catch (InvalidBrowseRequestException ex) {
-            if (request.isSupportedLevelsOnly() && (request.getCursor() == null || request.getCursor().isBlank())) {
-                return TopicPageResponse.builder().items(List.of()).total(0).hasMore(false).build();
+            if (request.isSupportedLevelsOnly()
+                    && (request.getCursor() == null || request.getCursor().isBlank())) {
+                return TopicPageResponse.builder()
+                        .items(List.of())
+                        .total(0)
+                        .hasMore(false)
+                        .build();
             }
             throw ex;
         }
@@ -84,19 +87,23 @@ public class TopicBrowseServiceImpl implements TopicBrowseService {
         }
 
         if (request.isSupportedLevelsOnly() && (level == CefrLevel.C1 || level == CefrLevel.C2)) {
-            return TopicPageResponse.builder().items(List.of()).total(0).hasMore(false).build();
+            return TopicPageResponse.builder()
+                    .items(List.of())
+                    .total(0)
+                    .hasMore(false)
+                    .build();
         }
         boolean supportedOnly = request.isSupportedLevelsOnly() && level == null;
         // One extra row tells whether a further page exists without a second count query.
         List<Topic> rows = supportedOnly
-                ? topicRepository.findSupportedPublishedPage(keyword, sortKeyOf(sort), cursorSortKey, cursorId, limit + 1)
-                : topicRepository.findPublishedPage(level, keyword, sortKeyOf(sort), cursorSortKey, cursorId, limit + 1);
+                ? topicRepository.findSupportedPublishedPage(
+                        keyword, sortKeyOf(sort), cursorSortKey, cursorId, limit + 1)
+                : topicRepository.findPublishedPage(
+                        level, keyword, sortKeyOf(sort), cursorSortKey, cursorId, limit + 1);
         boolean hasMore = rows.size() > limit;
 
         ResolvedPage resolved = resolvePage(rows);
-        List<Topic> page = resolved.listed().size() > limit
-                ? resolved.listed().subList(0, limit)
-                : resolved.listed();
+        List<Topic> page = resolved.listed().size() > limit ? resolved.listed().subList(0, limit) : resolved.listed();
 
         Map<String, Counts> countsByTopic = resolved.countsByTopic();
         List<TopicSummaryResponse> items = page.stream()
@@ -120,17 +127,21 @@ public class TopicBrowseServiceImpl implements TopicBrowseService {
 
     @Override
     public TopicDetailResponse getTopicDetail(GetTopicDetailRequest request) {
-        if (request == null || request.getTopicId() == null || request.getTopicId().isBlank()) {
+        if (request == null
+                || request.getTopicId() == null
+                || request.getTopicId().isBlank()) {
             throw new InvalidBrowseRequestException("Topic id is required");
         }
         String topicId = request.getTopicId().trim();
-        Topic topic = topicRepository.findById(topicId)
+        Topic topic = topicRepository
+                .findById(topicId)
                 .orElseThrow(() -> new TopicNotFoundException("Topic " + topicId + " was not found"));
         String releaseId = topic.getLatestPublishedVersion();
         if (releaseId == null || releaseId.isBlank()) {
             throw new TopicNotFoundException("Topic " + topicId + " was not found");
         }
-        TopicVersion release = topicVersionRepository.findById(releaseId)
+        TopicVersion release = topicVersionRepository
+                .findById(releaseId)
                 .orElseThrow(() -> new TopicNotFoundException("Topic " + topicId + " was not found"));
         if (release.getStatus() != ContentStatus.PUBLISHED) {
             // A release that is not published is treated exactly like a missing topic, so the
@@ -152,10 +163,18 @@ public class TopicBrowseServiceImpl implements TopicBrowseService {
                 .cefrLevel(topic.getCefrLevel())
                 .description(topic.getDescription())
                 .coverUrl(topicMedia.resolveCover(topic))
-                .durationMinutes(items.stream().mapToInt(TopicItemSummaryResponse::getDurationMinutes).sum())
-                .vocabularyCount(items.stream().mapToInt(TopicItemSummaryResponse::getVocabularyCount).sum())
-                .expressionCount(items.stream().mapToInt(TopicItemSummaryResponse::getExpressionCount).sum())
-                .quizCount(items.stream().mapToInt(TopicItemSummaryResponse::getQuizCount).sum())
+                .durationMinutes(items.stream()
+                        .mapToInt(TopicItemSummaryResponse::getDurationMinutes)
+                        .sum())
+                .vocabularyCount(items.stream()
+                        .mapToInt(TopicItemSummaryResponse::getVocabularyCount)
+                        .sum())
+                .expressionCount(items.stream()
+                        .mapToInt(TopicItemSummaryResponse::getExpressionCount)
+                        .sum())
+                .quizCount(items.stream()
+                        .mapToInt(TopicItemSummaryResponse::getQuizCount)
+                        .sum())
                 .retryAvailability(TopicCatalogPolicy.Availability.signInRequired())
                 .items(items)
                 .build();
@@ -186,7 +205,8 @@ public class TopicBrowseServiceImpl implements TopicBrowseService {
         }
         Map<String, TopicItemVersion> itemVersions = new HashMap<>();
         if (!itemVersionIds.isEmpty()) {
-            for (TopicItemVersion itemVersion : topicItemVersionRepository.findAllById(new ArrayList<>(itemVersionIds))) {
+            for (TopicItemVersion itemVersion :
+                    topicItemVersionRepository.findAllById(new ArrayList<>(itemVersionIds))) {
                 itemVersions.put(itemVersion.getId(), itemVersion);
             }
         }
@@ -270,21 +290,32 @@ public class TopicBrowseServiceImpl implements TopicBrowseService {
     }
 
     private long countPublishedTopics(CefrLevel level, String keyword, boolean supportedOnly) {
-        List<Topic> candidates = supportedOnly ? topicRepository.findSupportedPublishedCandidates(keyword)
+        List<Topic> candidates = supportedOnly
+                ? topicRepository.findSupportedPublishedCandidates(keyword)
                 : topicRepository.findPublishedCandidates(level, keyword);
-        List<String> releaseIds = candidates.stream().map(Topic::getLatestPublishedVersion).distinct().toList();
+        List<String> releaseIds = candidates.stream()
+                .map(Topic::getLatestPublishedVersion)
+                .distinct()
+                .toList();
         java.util.Set<String> publishedIds = new java.util.HashSet<>();
         for (TopicVersion release : topicVersionRepository.findAllById(releaseIds)) {
             if (release.getStatus() == ContentStatus.PUBLISHED) publishedIds.add(release.getId());
         }
-        return candidates.stream().filter(topic -> publishedIds.contains(topic.getLatestPublishedVersion())).count();
+        return candidates.stream()
+                .filter(topic -> publishedIds.contains(topic.getLatestPublishedVersion()))
+                .count();
     }
 
     private static int countQuizQuestions(TopicItemVersion version) {
-        return version.getQuizzes() == null ? 0 : version.getQuizzes().stream()
-                .filter(module -> module.getQuizType() == fit.iuh.engolearn.topic.model.enums.QuizType.FILL_BLANK ||
-                        module.getQuizType() == fit.iuh.engolearn.topic.model.enums.QuizType.SITUATIONAL_CHOICE)
-                .mapToInt(module -> sizeOf(module.getQuestions())).sum();
+        return version.getQuizzes() == null
+                ? 0
+                : version.getQuizzes().stream()
+                        .filter(module ->
+                                module.getQuizType() == fit.iuh.engolearn.topic.model.enums.QuizType.FILL_BLANK
+                                        || module.getQuizType()
+                                                == fit.iuh.engolearn.topic.model.enums.QuizType.SITUATIONAL_CHOICE)
+                        .mapToInt(module -> sizeOf(module.getQuestions()))
+                        .sum();
     }
 
     private static int countExpressions(TopicItemVersion itemVersion) {
@@ -362,6 +393,5 @@ public class TopicBrowseServiceImpl implements TopicBrowseService {
     }
 
     /** Rows of one fetched batch that can be listed, with their visible-item counts. */
-    private record ResolvedPage(List<Topic> listed, Map<String, Counts> countsByTopic) {
-    }
+    private record ResolvedPage(List<Topic> listed, Map<String, Counts> countsByTopic) {}
 }

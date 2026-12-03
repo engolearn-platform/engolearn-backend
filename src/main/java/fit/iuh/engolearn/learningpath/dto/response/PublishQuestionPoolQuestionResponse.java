@@ -6,9 +6,16 @@ import java.time.Instant;
 import java.util.List;
 
 public record PublishQuestionPoolQuestionResponse(
-        String questionId, QuestionPoolContentStatus status, int revision, int reviewedRevision,
-        String passageId, Integer reviewedPassageRevision, String publishedBy, Instant publishedAt,
-        List<QuestionReviewCheck> confirmedReviewChecks, List<QuestionPoolQuestionReadinessIssueResponse> warnings) {
+        String questionId,
+        QuestionPoolContentStatus status,
+        int revision,
+        int reviewedRevision,
+        String passageId,
+        Integer reviewedPassageRevision,
+        String publishedBy,
+        Instant publishedAt,
+        List<QuestionReviewCheck> confirmedReviewChecks,
+        List<QuestionPoolQuestionReadinessIssueResponse> warnings) {
     public PublishQuestionPoolQuestionResponse {
         confirmedReviewChecks = List.copyOf(confirmedReviewChecks);
         warnings = List.copyOf(warnings);

@@ -8,7 +8,6 @@ import fit.iuh.engolearn.topic.model.vo.ExpressionPurposeVo;
 import fit.iuh.engolearn.topic.model.vo.ItemWordVo;
 import fit.iuh.engolearn.topic.model.vo.WordSnapshotVo;
 import fit.iuh.engolearn.topic.service.TopicSpeakingOpenability.ReleasedScope;
-
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -42,29 +41,46 @@ final class TopicSpeakingResourceCatalog {
             List<String> resourceIds = new ArrayList<>();
             Map<String, List<String>> vocabularyContexts = new LinkedHashMap<>();
             for (ItemWordVo word : safe(item.getVocabularies())) {
-                if (word == null || word.getSnapshot() == null || blank(word.getSnapshot().getWord())) continue;
+                if (word == null
+                        || word.getSnapshot() == null
+                        || blank(word.getSnapshot().getWord())) continue;
                 WordSnapshotVo snapshot = word.getSnapshot();
                 String id = vocabularyId(itemId, word, snapshot);
                 if (id == null) continue;
-                String detail = join(" · ", snapshot.getSense(), snapshot.getPos(), snapshot.getPhonetic(), snapshot.getDescribeVi());
-                String linkedDetail = join(" — ", snapshot.getWord(), snapshot.getSense(), snapshot.getPos(), snapshot.getDescribeVi());
-                put(resources, resourceIds, new TopicSpeakingResourceDto(id,
-                        TopicSpeakingResourceDto.Type.VOCABULARY, snapshot.getWord(), itemId, detail));
+                String detail = join(
+                        " · ",
+                        snapshot.getSense(),
+                        snapshot.getPos(),
+                        snapshot.getPhonetic(),
+                        snapshot.getDescribeVi());
+                String linkedDetail = join(
+                        " — ", snapshot.getWord(), snapshot.getSense(), snapshot.getPos(), snapshot.getDescribeVi());
+                put(
+                        resources,
+                        resourceIds,
+                        new TopicSpeakingResourceDto(
+                                id, TopicSpeakingResourceDto.Type.VOCABULARY, snapshot.getWord(), itemId, detail));
                 if (!blank(word.getVocabId())) {
-                    vocabularyContexts.computeIfAbsent(word.getVocabId(), ignored -> new ArrayList<>()).add(linkedDetail);
+                    vocabularyContexts
+                            .computeIfAbsent(word.getVocabId(), ignored -> new ArrayList<>())
+                            .add(linkedDetail);
                     addCandidate(legacyCandidates, word.getVocabId(), id);
                 }
             }
-            vocabularyContexts.replaceAll((key, values) -> values.stream().distinct().sorted().toList());
+            vocabularyContexts.replaceAll(
+                    (key, values) -> values.stream().distinct().sorted().toList());
             addExpressions(item, resources, resourceIds, legacyCandidates, vocabularyContexts);
             groups.add(new Group(itemId, item.getTitle(), List.copyOf(resourceIds)));
         }
         return new Catalog(resources, groups, legacyCandidates);
     }
 
-    private static void addExpressions(TopicItemVersion item, Map<String, TopicSpeakingResourceDto> resources,
-                                       List<String> resourceIds, Map<String, List<String>> legacyCandidates,
-                                       Map<String, List<String>> vocabularyContexts) {
+    private static void addExpressions(
+            TopicItemVersion item,
+            Map<String, TopicSpeakingResourceDto> resources,
+            List<String> resourceIds,
+            Map<String, List<String>> legacyCandidates,
+            Map<String, List<String>> vocabularyContexts) {
         String itemId = item.getTopicItemId();
         List<ExpressionOccurrence> occurrences = new ArrayList<>();
         Map<String, Integer> multiplicities = new LinkedHashMap<>();
@@ -81,10 +97,21 @@ final class TopicSpeakingResourceCatalog {
                     ExpressionExampleVo value = examples.get(example);
                     if (value == null || blank(value.getTextEn())) continue;
                     List<String> linkedContext = linkedVocabularyContext(value.getLinkedVocabIds(), vocabularyContexts);
-                    String semantic = semanticFingerprint(itemId, blockValue.getTips(), purposeValue, value,
-                            linkedContext, value.getLinkedVocabIds());
-                    String detail = join(" · ", purposeValue.getPurposeEn(), purposeValue.getPurposeVi(),
-                            value.getTextVi(), value.getUsageNote(), enumName(value.getType()), enumName(value.getLabel()),
+                    String semantic = semanticFingerprint(
+                            itemId,
+                            blockValue.getTips(),
+                            purposeValue,
+                            value,
+                            linkedContext,
+                            value.getLinkedVocabIds());
+                    String detail = join(
+                            " · ",
+                            purposeValue.getPurposeEn(),
+                            purposeValue.getPurposeVi(),
+                            value.getTextVi(),
+                            value.getUsageNote(),
+                            enumName(value.getType()),
+                            enumName(value.getLabel()),
                             linkedContext.isEmpty() ? null : "Linked vocabulary: " + String.join(", ", linkedContext));
                     String legacy = "expression:" + itemId + ":" + block + ":" + purpose + ":" + example;
                     occurrences.add(new ExpressionOccurrence(semantic, value.getTextEn(), detail, legacy));
@@ -98,20 +125,40 @@ final class TopicSpeakingResourceCatalog {
             int ordinal = ordinals.merge(occurrence.semantic(), 1, Integer::sum);
             String suffix = multiplicity == 1 ? "" : ":" + multiplicity + ":" + ordinal;
             String id = "spk1:e:" + segment(itemId) + ":" + occurrence.semantic() + suffix;
-            put(resources, resourceIds, new TopicSpeakingResourceDto(id,
-                    TopicSpeakingResourceDto.Type.EXPRESSION, occurrence.textEn(), itemId, occurrence.detail()));
+            put(
+                    resources,
+                    resourceIds,
+                    new TopicSpeakingResourceDto(
+                            id,
+                            TopicSpeakingResourceDto.Type.EXPRESSION,
+                            occurrence.textEn(),
+                            itemId,
+                            occurrence.detail()));
             addCandidate(legacyCandidates, occurrence.legacyId(), id);
         }
     }
 
-    private static String semanticFingerprint(String itemId, String blockTips,
-                                              ExpressionPurposeVo purpose, ExpressionExampleVo example,
-                                              List<String> linkedContext, List<String> linkedVocabularyIds) {
-        List<String> fields = List.of("speaking-expression-v2", safe(itemId), safe(blockTips),
-                enumName(purpose.getGroupType()), safe(purpose.getPurposeEn()), safe(purpose.getPurposeVi()),
-                enumName(example.getType()), safe(example.getTextEn()), safe(example.getTextVi()),
-                safe(example.getUsageNote()), enumName(example.getLabel()),
-                String.join("\u0000", linkedContext), linkedVocabularyReferences(linkedVocabularyIds));
+    private static String semanticFingerprint(
+            String itemId,
+            String blockTips,
+            ExpressionPurposeVo purpose,
+            ExpressionExampleVo example,
+            List<String> linkedContext,
+            List<String> linkedVocabularyIds) {
+        List<String> fields = List.of(
+                "speaking-expression-v2",
+                safe(itemId),
+                safe(blockTips),
+                enumName(purpose.getGroupType()),
+                safe(purpose.getPurposeEn()),
+                safe(purpose.getPurposeVi()),
+                enumName(example.getType()),
+                safe(example.getTextEn()),
+                safe(example.getTextVi()),
+                safe(example.getUsageNote()),
+                enumName(example.getLabel()),
+                String.join("\u0000", linkedContext),
+                linkedVocabularyReferences(linkedVocabularyIds));
         return fingerprint(fields);
     }
 
@@ -120,7 +167,8 @@ final class TopicSpeakingResourceCatalog {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             for (String field : fields) {
                 byte[] bytes = field.getBytes(StandardCharsets.UTF_8);
-                digest.update(ByteBuffer.allocate(Integer.BYTES).putInt(bytes.length).array());
+                digest.update(
+                        ByteBuffer.allocate(Integer.BYTES).putInt(bytes.length).array());
                 digest.update(bytes);
             }
             return HexFormat.of().formatHex(digest.digest());
@@ -133,7 +181,8 @@ final class TopicSpeakingResourceCatalog {
         if (blank(itemId)) return null;
         String headword = normalizeHeadword(snapshot.getWord());
         if (blank(word.getVocabId())) {
-            var fields = List.of(headword, safe(snapshot.getPos()), safe(snapshot.getSense()), safe(snapshot.getDescribeVi()));
+            var fields = List.of(
+                    headword, safe(snapshot.getPos()), safe(snapshot.getSense()), safe(snapshot.getDescribeVi()));
             return "spk1:m:" + segment(itemId) + ":" + fingerprint(fields);
         }
         return "spk1:v:" + segment(itemId) + ":" + segment(word.getVocabId()) + ":"
@@ -161,11 +210,13 @@ final class TopicSpeakingResourceCatalog {
     }
 
     private static String segment(String value) {
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(safe(value).getBytes(StandardCharsets.UTF_8));
+        return Base64.getUrlEncoder()
+                .withoutPadding()
+                .encodeToString(safe(value).getBytes(StandardCharsets.UTF_8));
     }
 
-    private static void put(Map<String, TopicSpeakingResourceDto> resources, List<String> ids,
-                            TopicSpeakingResourceDto resource) {
+    private static void put(
+            Map<String, TopicSpeakingResourceDto> resources, List<String> ids, TopicSpeakingResourceDto resource) {
         if (resources.putIfAbsent(resource.id(), resource) == null) ids.add(resource.id());
     }
 
@@ -180,19 +231,34 @@ final class TopicSpeakingResourceCatalog {
         return present.isEmpty() ? null : String.join(delimiter, present);
     }
 
-    private static String enumName(Enum<?> value) { return value == null ? "" : value.name(); }
-    private static boolean blank(String value) { return value == null || value.isBlank(); }
-    private static String safe(String value) { return value == null ? "" : value; }
-    private static <T> List<T> safe(List<T> value) { return value == null ? List.of() : value; }
+    private static String enumName(Enum<?> value) {
+        return value == null ? "" : value.name();
+    }
+
+    private static boolean blank(String value) {
+        return value == null || value.isBlank();
+    }
+
+    private static String safe(String value) {
+        return value == null ? "" : value;
+    }
+
+    private static <T> List<T> safe(List<T> value) {
+        return value == null ? List.of() : value;
+    }
 
     private record ExpressionOccurrence(String semantic, String textEn, String detail, String legacyId) {}
 
     record Group(String itemId, String itemTitle, List<String> resourceIds) {
-        Group { resourceIds = List.copyOf(resourceIds); }
+        Group {
+            resourceIds = List.copyOf(resourceIds);
+        }
     }
 
-    record Catalog(Map<String, TopicSpeakingResourceDto> resources, List<Group> groups,
-                   Map<String, List<String>> legacyCandidates) {
+    record Catalog(
+            Map<String, TopicSpeakingResourceDto> resources,
+            List<Group> groups,
+            Map<String, List<String>> legacyCandidates) {
         Catalog {
             resources = Collections.unmodifiableMap(new LinkedHashMap<>(resources));
             groups = List.copyOf(groups);

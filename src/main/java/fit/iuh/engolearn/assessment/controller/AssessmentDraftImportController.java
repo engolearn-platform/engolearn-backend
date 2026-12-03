@@ -1,5 +1,7 @@
 package fit.iuh.engolearn.assessment.controller;
 
+import static fit.iuh.engolearn.assessment.utils.AssessmentWorkbook.invalid;
+
 import fit.iuh.engolearn.assessment.dto.request.AssessmentImportAudio;
 import fit.iuh.engolearn.assessment.dto.response.AssessmentDraftResponse;
 import fit.iuh.engolearn.assessment.dto.response.AssessmentImportPreview;
@@ -16,8 +18,6 @@ import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import static fit.iuh.engolearn.assessment.utils.AssessmentWorkbook.invalid;
-
 @RestController
 @RequestMapping("/api/v1/assessment/admin/draft-imports")
 @RequiredArgsConstructor
@@ -30,8 +30,10 @@ public class AssessmentDraftImportController {
         try {
             var template = imports.template();
             String base64 = Base64.getEncoder().encodeToString(template.content());
-            return ApiResponse.ok(template.exampleSeries() == null ? Map.of("base64", base64)
-                    : Map.of("base64", base64, "exampleSeries", template.exampleSeries()));
+            return ApiResponse.ok(
+                    template.exampleSeries() == null
+                            ? Map.of("base64", base64)
+                            : Map.of("base64", base64, "exampleSeries", template.exampleSeries()));
         } catch (IOException error) {
             throw new AssessmentException(503, "IMPORT_TEMPLATE_UNAVAILABLE", "Mẫu Excel hiện không tải được.", error);
         }
@@ -47,8 +49,8 @@ public class AssessmentDraftImportController {
     }
 
     @PostMapping(value = "/preview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ApiResponse<AssessmentImportPreview> preview(@RequestPart MultipartFile workbook,
-                                                       @RequestPart List<AssessmentImportAudio> manifest) {
+    public ApiResponse<AssessmentImportPreview> preview(
+            @RequestPart MultipartFile workbook, @RequestPart List<AssessmentImportAudio> manifest) {
         try (var input = workbook.getInputStream()) {
             requireWorkbook(workbook);
             return ApiResponse.ok(imports.preview(input, manifest));
@@ -58,9 +60,10 @@ public class AssessmentDraftImportController {
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ApiResponse<AssessmentDraftResponse> create(@RequestPart MultipartFile workbook,
-                                                       @RequestPart List<AssessmentImportAudio> manifest,
-                                                       @RequestParam String token) {
+    public ApiResponse<AssessmentDraftResponse> create(
+            @RequestPart MultipartFile workbook,
+            @RequestPart List<AssessmentImportAudio> manifest,
+            @RequestParam String token) {
         try (var input = workbook.getInputStream()) {
             requireWorkbook(workbook);
             return ApiResponse.ok(imports.create(input, manifest, token));

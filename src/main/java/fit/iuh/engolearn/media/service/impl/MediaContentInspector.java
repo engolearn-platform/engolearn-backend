@@ -4,7 +4,6 @@ import fit.iuh.engolearn.media.contract.exception.MediaUploadRejectedException;
 import fit.iuh.engolearn.media.model.enums.MediaResourceType;
 import fit.iuh.engolearn.media.utils.MediaFileDescriptor;
 import fit.iuh.engolearn.media.utils.MediaPayloadTooLargeIOException;
-
 import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -16,8 +15,7 @@ final class MediaContentInspector {
 
     private static final int SIGNATURE_BYTES = 12;
 
-    private MediaContentInspector() {
-    }
+    private MediaContentInspector() {}
 
     static InspectedMedia inspect(
             InputStream source,
@@ -96,8 +94,9 @@ final class MediaContentInspector {
         String normalized = declared.toLowerCase(Locale.ROOT).split(";", 2)[0].trim();
         if ("application/octet-stream".equals(normalized) || detected.equals(normalized)) return true;
         return "audio/wav".equals(detected)
-                && ("audio/x-wav".equals(normalized) || "audio/wave".equals(normalized)
-                || "audio/vnd.wave".equals(normalized));
+                && ("audio/x-wav".equals(normalized)
+                        || "audio/wave".equals(normalized)
+                        || "audio/vnd.wave".equals(normalized));
     }
 
     private static boolean startsWith(byte[] bytes, int... expected) {

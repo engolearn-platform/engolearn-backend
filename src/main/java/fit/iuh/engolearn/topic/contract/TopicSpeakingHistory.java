@@ -1,7 +1,6 @@
 package fit.iuh.engolearn.topic.contract;
 
 import fit.iuh.engolearn.topic.contract.dto.TopicSpeakingHistoryDto;
-
 import java.util.Collection;
 import java.util.Map;
 

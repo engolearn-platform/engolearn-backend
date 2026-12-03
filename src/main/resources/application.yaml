@@ -1,6 +1,13 @@
 server:
   port: 8080
 
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+    disable-swagger-default-url: true
+
 spring:
   application:
     name: engolearn

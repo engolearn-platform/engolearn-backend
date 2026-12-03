@@ -1,10 +1,9 @@
 package fit.iuh.engolearn.user.model;
 
 import fit.iuh.engolearn.shared.EmbeddedDocument;
+import java.util.List;
 import lombok.*;
 import org.springframework.data.mongodb.core.mapping.Field;
-
-import java.util.List;
 
 @Getter
 @Setter

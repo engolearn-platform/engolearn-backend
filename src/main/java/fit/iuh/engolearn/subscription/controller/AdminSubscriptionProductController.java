@@ -41,45 +41,51 @@ public class AdminSubscriptionProductController {
     }
 
     @PostMapping
-    public ApiResponse<SubscriptionProductDetailResponse> create(@Valid @RequestBody CreateSubscriptionProductRequest body,
-            HttpServletResponse response) {
+    public ApiResponse<SubscriptionProductDetailResponse> create(
+            @Valid @RequestBody CreateSubscriptionProductRequest body, HttpServletResponse response) {
         noStore(response);
         response.setStatus(HttpStatus.CREATED.value());
         return ApiResponse.ok(products.create(body.planCode()));
     }
 
     @GetMapping("/{planCode}")
-    public ApiResponse<SubscriptionProductDetailResponse> detail(@PathVariable String planCode,
-            HttpServletResponse response) {
+    public ApiResponse<SubscriptionProductDetailResponse> detail(
+            @PathVariable String planCode, HttpServletResponse response) {
         noStore(response);
         return ApiResponse.ok(products.adminDetail(planCode));
     }
 
     @GetMapping("/{planCode}/versions/{version}")
-    public ApiResponse<SubscriptionProductVersionResponse> version(@PathVariable String planCode,
-            @PathVariable String version, HttpServletResponse response) {
+    public ApiResponse<SubscriptionProductVersionResponse> version(
+            @PathVariable String planCode, @PathVariable String version, HttpServletResponse response) {
         noStore(response);
         return ApiResponse.ok(products.versionDetail(planCode, SubscriptionHttpValidation.positive(version)));
     }
 
     @PutMapping("/{planCode}/draft")
-    public ApiResponse<SubscriptionProductDetailResponse> saveDraft(@PathVariable String planCode,
-            @Valid @RequestBody SaveSubscriptionProductDraftRequest body, HttpServletResponse response) {
+    public ApiResponse<SubscriptionProductDetailResponse> saveDraft(
+            @PathVariable String planCode,
+            @Valid @RequestBody SaveSubscriptionProductDraftRequest body,
+            HttpServletResponse response) {
         noStore(response);
         return ApiResponse.ok(products.saveDraft(planCode, body));
     }
 
     @PostMapping("/{planCode}/preview")
-    public ApiResponse<SubscriptionProductPreviewResponse> preview(@PathVariable String planCode,
-            @Valid @RequestBody PreviewSubscriptionProductRequest body, HttpServletResponse response) {
+    public ApiResponse<SubscriptionProductPreviewResponse> preview(
+            @PathVariable String planCode,
+            @Valid @RequestBody PreviewSubscriptionProductRequest body,
+            HttpServletResponse response) {
         noStore(response);
         return ApiResponse.ok(products.preview(planCode, body));
     }
 
     @PostMapping("/{planCode}/publish")
-    public ApiResponse<SubscriptionProductDetailResponse> publish(@PathVariable String planCode,
+    public ApiResponse<SubscriptionProductDetailResponse> publish(
+            @PathVariable String planCode,
             @RequestHeader(value = "Idempotency-Key", required = false) String key,
-            @Valid @RequestBody PublishSubscriptionProductRequest body, HttpServletResponse response) {
+            @Valid @RequestBody PublishSubscriptionProductRequest body,
+            HttpServletResponse response) {
         noStore(response);
         var result = products.publish(users.requireCurrentUserId(), adminKey(key), planCode, body);
         response.setStatus(HttpStatus.CREATED.value());
@@ -101,22 +107,26 @@ public class AdminSubscriptionProductController {
     }
 
     @PatchMapping("/{planCode}/visibility")
-    public ApiResponse<SubscriptionProductDetailResponse> visibility(@PathVariable String planCode,
-            @Valid @RequestBody SetProductVisibilityRequest body, HttpServletResponse response) {
+    public ApiResponse<SubscriptionProductDetailResponse> visibility(
+            @PathVariable String planCode,
+            @Valid @RequestBody SetProductVisibilityRequest body,
+            HttpServletResponse response) {
         noStore(response);
         return ApiResponse.ok(products.visibility(planCode, body));
     }
 
     @PatchMapping("/{planCode}/sale")
-    public ApiResponse<SubscriptionProductDetailResponse> sale(@PathVariable String planCode,
-            @Valid @RequestBody SetProductSaleStatusRequest body, HttpServletResponse response) {
+    public ApiResponse<SubscriptionProductDetailResponse> sale(
+            @PathVariable String planCode,
+            @Valid @RequestBody SetProductSaleStatusRequest body,
+            HttpServletResponse response) {
         noStore(response);
         return ApiResponse.ok(products.saleStatus(planCode, body));
     }
 
     @PostMapping("/{planCode}/archive")
-    public ApiResponse<SubscriptionProductDetailResponse> archive(@PathVariable String planCode,
-            HttpServletResponse response) {
+    public ApiResponse<SubscriptionProductDetailResponse> archive(
+            @PathVariable String planCode, HttpServletResponse response) {
         noStore(response);
         return ApiResponse.ok(products.archive(planCode));
     }

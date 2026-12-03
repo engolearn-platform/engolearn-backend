@@ -1,7 +1,6 @@
 package fit.iuh.engolearn.shared.media;
 
 import com.cloudinary.Cloudinary;
-
 import java.net.URI;
 import java.time.Duration;
 import java.time.Instant;
@@ -23,11 +22,22 @@ public class CloudinaryMediaStorage implements MediaStorage {
             throw new IllegalArgumentException("Unsupported audio format");
         }
         try {
-            Map<?, ?> result = cloudinary.uploader().upload(bytes, Map.of(
-                    "resource_type", "video", "type", "authenticated", "public_id", publicId,
-                    "overwrite", false, "format", format));
-            return new StoredAudio(String.valueOf(result.get("public_id")),
-                    String.valueOf(result.get("format")));
+            Map<?, ?> result = cloudinary
+                    .uploader()
+                    .upload(
+                            bytes,
+                            Map.of(
+                                    "resource_type",
+                                    "video",
+                                    "type",
+                                    "authenticated",
+                                    "public_id",
+                                    publicId,
+                                    "overwrite",
+                                    false,
+                                    "format",
+                                    format));
+            return new StoredAudio(String.valueOf(result.get("public_id")), String.valueOf(result.get("format")));
         } catch (Exception ex) {
             throw new IllegalStateException("Private audio upload failed", ex);
         }
@@ -40,9 +50,16 @@ public class CloudinaryMediaStorage implements MediaStorage {
             throw new IllegalArgumentException("Audio URL lifetime must be at most one minute");
         }
         try {
-            String url = cloudinary.privateDownload(publicId, format, Map.of(
-                    "resource_type", "video", "type", "authenticated",
-                    "expires_at", Instant.now().plus(lifetime).getEpochSecond()));
+            String url = cloudinary.privateDownload(
+                    publicId,
+                    format,
+                    Map.of(
+                            "resource_type",
+                            "video",
+                            "type",
+                            "authenticated",
+                            "expires_at",
+                            Instant.now().plus(lifetime).getEpochSecond()));
             return URI.create(url);
         } catch (Exception ex) {
             throw new IllegalStateException("Private audio URL creation failed", ex);

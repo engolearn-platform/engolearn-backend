@@ -7,28 +7,34 @@ import fit.iuh.engolearn.topic.model.enums.QuizType;
 import fit.iuh.engolearn.topic.model.vo.QuizProgressVo;
 import fit.iuh.engolearn.topic.model.vo.QuizSubmissionVo;
 import fit.iuh.engolearn.topic.service.TopicQuizProgressService;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.Optional;
+import org.springframework.stereotype.Service;
 
 @Service
 public class TopicQuizProgressServiceImpl implements TopicQuizProgressService {
     @Override
     public LearningStage firstQuizStage(TopicItemVersion version) {
-        return quizCount(version, QuizType.FILL_BLANK) > 0 ? LearningStage.FILL_BLANK
+        return quizCount(version, QuizType.FILL_BLANK) > 0
+                ? LearningStage.FILL_BLANK
                 : quizCount(version, QuizType.SITUATIONAL_CHOICE) > 0 ? LearningStage.SITUATIONAL_CHOICE : null;
     }
 
     @Override
     public int quizCount(TopicItemVersion version, QuizType type) {
-        return version.getQuizzes() == null ? 0 : version.getQuizzes().stream().filter(module -> module.getQuizType() == type)
-                .mapToInt(module -> module.getQuestions() == null ? 0 : module.getQuestions().size()).sum();
+        return version.getQuizzes() == null
+                ? 0
+                : version.getQuizzes().stream()
+                        .filter(module -> module.getQuizType() == type)
+                        .mapToInt(module -> module.getQuestions() == null
+                                ? 0
+                                : module.getQuestions().size())
+                        .sum();
     }
 
     @Override
-    public Optional<TopicQuizMapper.QuizEntry> firstUnanswered(List<TopicQuizMapper.QuizEntry> sequence,
-            List<QuizProgressVo> progress) {
+    public Optional<TopicQuizMapper.QuizEntry> firstUnanswered(
+            List<TopicQuizMapper.QuizEntry> sequence, List<QuizProgressVo> progress) {
         if (sequence == null) return Optional.empty();
         for (TopicQuizMapper.QuizEntry entry : sequence) {
             if (entry == null || entry.quizId() == null) continue;
@@ -48,5 +54,4 @@ public class TopicQuizProgressServiceImpl implements TopicQuizProgressService {
         }
         return false;
     }
-
 }

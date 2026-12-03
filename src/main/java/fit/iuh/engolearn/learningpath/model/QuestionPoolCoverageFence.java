@@ -16,8 +16,10 @@ import org.springframework.data.mongodb.core.mapping.Field;
 public class QuestionPoolCoverageFence extends BaseDocument {
     @Field("micro_skill")
     private String microSkill;
+
     @Field("level")
     private CefrLevel level;
+
     @Field("revision")
     private long revision;
 }

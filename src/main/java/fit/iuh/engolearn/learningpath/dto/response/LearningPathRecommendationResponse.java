@@ -12,23 +12,20 @@ public record LearningPathRecommendationResponse(
         int daysPerWeek,
         int questionsPerDay,
         List<MicroSkill> microSkills,
-        List<MicroSkillDto> microSkillCatalog
-) {
-    public LearningPathRecommendationResponse { microSkillCatalog = List.copyOf(microSkillCatalog); }
+        List<MicroSkillDto> microSkillCatalog) {
+    public LearningPathRecommendationResponse {
+        microSkillCatalog = List.copyOf(microSkillCatalog);
+    }
 
     public enum State {
-        AVAILABLE, NO_WEAK_SKILLS, NO_ELIGIBLE_SKILLS, ALREADY_CREATED
+        AVAILABLE,
+        NO_WEAK_SKILLS,
+        NO_ELIGIBLE_SKILLS,
+        ALREADY_CREATED
     }
 
     public record MicroSkill(
-            String name,
-            String skill,
-            int correct,
-            int total,
-            double percent,
-            String band,
-            String displayName
-    ) {
+            String name, String skill, int correct, int total, double percent, String band, String displayName) {
         public MicroSkill(String name, String skill, int correct, int total, double percent, String band) {
             this(name, skill, correct, total, percent, band, null);
         }

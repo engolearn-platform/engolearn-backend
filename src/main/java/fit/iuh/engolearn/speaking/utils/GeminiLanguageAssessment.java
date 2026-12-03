@@ -1,21 +1,22 @@
 package fit.iuh.engolearn.speaking.utils;
 
 import com.google.genai.errors.ApiException;
+import fit.iuh.engolearn.speaking.config.SpeakingProviderProperties;
 import fit.iuh.engolearn.speaking.utils.SpeakingConversation.Message;
 import fit.iuh.engolearn.speaking.utils.port.LanguageAssessmentPort;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
-
 import java.net.http.HttpTimeoutException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeoutException;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
 public class GeminiLanguageAssessment implements LanguageAssessmentPort {
-    private static final String ASSESSMENT_COMMAND = "Evaluate only the indexed learner speech and return the rubric JSON.";
+    private static final String ASSESSMENT_COMMAND =
+            "Evaluate only the indexed learner speech and return the rubric JSON.";
     private final SpeakingProviderProperties properties;
     private final GeminiStructuredSpeakingGeneration generation;
 
@@ -32,7 +33,8 @@ public class GeminiLanguageAssessment implements LanguageAssessmentPort {
         } catch (RuntimeException failure) {
             Throwable cause = failure;
             while (cause != null) {
-                if (cause instanceof ApiException api && api.code() == 429) throw new Failure("LANGUAGE_PROVIDER_QUOTA");
+                if (cause instanceof ApiException api && api.code() == 429)
+                    throw new Failure("LANGUAGE_PROVIDER_QUOTA");
                 if (cause instanceof TimeoutException || cause instanceof HttpTimeoutException) {
                     throw new Failure("LANGUAGE_PROVIDER_TIMEOUT");
                 }

@@ -3,7 +3,6 @@ package fit.iuh.engolearn.topic.utils;
 import fit.iuh.engolearn.shared.enums.CefrLevel;
 import fit.iuh.engolearn.topic.exception.InvalidBrowseRequestException;
 import fit.iuh.engolearn.topic.model.enums.TopicSortOrder;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -18,28 +17,29 @@ public final class TopicCursorCodec {
     private static final String NULL_SORT_KEY = "~";
     private static final int PAYLOAD_PARTS = 5;
 
-    private TopicCursorCodec() {
-    }
+    private TopicCursorCodec() {}
 
     /** A decoded cursor; {@code sortKey} is null when the cursor row has no sort key. */
-    public record DecodedCursor(TopicSortOrder sort,
-                                String filterFingerprint,
-                                Integer sortKey,
-                                String topicId) {
-    }
+    public record DecodedCursor(TopicSortOrder sort, String filterFingerprint, Integer sortKey, String topicId) {}
 
     public static String encode(TopicSortOrder sort, String filterFingerprint, Integer sortKey, String topicId) {
-        if (sort == null || filterFingerprint == null || filterFingerprint.isBlank()
-                || topicId == null || topicId.isBlank()) {
+        if (sort == null
+                || filterFingerprint == null
+                || filterFingerprint.isBlank()
+                || topicId == null
+                || topicId.isBlank()) {
             throw new IllegalArgumentException("Cursor fields must be present");
         }
         String payload = VERSION
-                + SEPARATOR + sort.apiValue()
-                + SEPARATOR + filterFingerprint
-                + SEPARATOR + (sortKey == null ? NULL_SORT_KEY : sortKey)
-                + SEPARATOR + topicId;
-        return Base64.getUrlEncoder().withoutPadding()
-                .encodeToString(payload.getBytes(StandardCharsets.UTF_8));
+                + SEPARATOR
+                + sort.apiValue()
+                + SEPARATOR
+                + filterFingerprint
+                + SEPARATOR
+                + (sortKey == null ? NULL_SORT_KEY : sortKey)
+                + SEPARATOR
+                + topicId;
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(payload.getBytes(StandardCharsets.UTF_8));
     }
 
     public static DecodedCursor decode(String cursor) {

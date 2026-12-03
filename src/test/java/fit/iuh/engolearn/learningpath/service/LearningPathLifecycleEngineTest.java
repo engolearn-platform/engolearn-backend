@@ -1,10 +1,13 @@
 package fit.iuh.engolearn.learningpath.service;
 
-import fit.iuh.engolearn.learningpath.model.enums.LearningPathStatus;
-import fit.iuh.engolearn.learningpath.model.enums.LearningPathWeekStatus;
-import fit.iuh.engolearn.learningpath.model.enums.LearningPathDayStatus;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import fit.iuh.engolearn.learningpath.model.LearningPath;
+import fit.iuh.engolearn.learningpath.model.enums.LearningPathDayStatus;
+import fit.iuh.engolearn.learningpath.model.enums.LearningPathStatus;
+import fit.iuh.engolearn.learningpath.model.enums.LearningPathWeekStatus;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathAnswer;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathBaseline;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathBaselineTotal;
@@ -27,10 +30,6 @@ import java.util.Optional;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class LearningPathLifecycleEngineTest {
 
@@ -185,8 +184,8 @@ class LearningPathLifecycleEngineTest {
         assertThat(day.getStatus().name()).isEqualTo("CLOSED");
         assertThat(day.getResult().getWrong()).isEqualTo(2);
         assertThat(day.getResult().getCompletionRate()).isEqualTo(60.0);
-        assertThat(day.getResult().getPracticeScore()).isCloseTo(66.6666666667,
-                org.assertj.core.data.Offset.offset(0.00001));
+        assertThat(day.getResult().getPracticeScore())
+                .isCloseTo(66.6666666667, org.assertj.core.data.Offset.offset(0.00001));
         assertThat(path.getWeeks().get(0).getStats().getOverall().getAnswered()).isEqualTo(6);
     }
 
@@ -204,8 +203,7 @@ class LearningPathLifecycleEngineTest {
             day.getItems().get(index).setDraft(draft);
         }
 
-        Map<String, Object> changes = engine.advance(path, midnight("2026-10-08"),
-                Map.of("q-1", "A", "q-2", "A"));
+        Map<String, Object> changes = engine.advance(path, midnight("2026-10-08"), Map.of("q-1", "A", "q-2", "A"));
 
         assertThat(day.getItems().get(0).getAnswer().getCorrect()).isTrue();
         assertThat(day.getItems().get(1).getAnswer().getCorrect()).isFalse();
@@ -215,8 +213,7 @@ class LearningPathLifecycleEngineTest {
         assertThat(path.getProgress().getAnswered()).isEqualTo(2);
         assertThat(day.getResult().getCompletionRate()).isEqualTo(20.0);
         assertThat(day.getResult().getPracticeScore()).isEqualTo(50.0);
-        assertThat(changes).containsKeys("weeks.0.days.0.items.0.answer",
-                "weeks.0.days.0.items.0.draft", "progress");
+        assertThat(changes).containsKeys("weeks.0.days.0.items.0.answer", "weeks.0.days.0.items.0.draft", "progress");
     }
 
     @Test
@@ -228,8 +225,7 @@ class LearningPathLifecycleEngineTest {
         day.setClosedAt(Date.from(Instant.parse("2026-10-09T03:00:00Z")));
 
         var beforeMidnight = engine.advance(path, Instant.parse("2026-10-09T16:59:59Z"));
-        assertThat(beforeMidnight.get("next_run_at"))
-                .isEqualTo(Date.from(midnight("2026-10-10")));
+        assertThat(beforeMidnight.get("next_run_at")).isEqualTo(Date.from(midnight("2026-10-10")));
         assertThat(path.getWeeks().get(0).getStatus().name()).isEqualTo("OPEN");
 
         engine.advance(path, midnight("2026-10-10"));
@@ -288,8 +284,8 @@ class LearningPathLifecycleEngineTest {
         path.setId(new ObjectId().toHexString());
         path.setUserId("pfc-demo-learner-v2");
         startFirstDay(path, "2026-10-07", 0, 0);
-        LearningPathDayItem item = path.getWeeks().getFirst().getDays().getFirst()
-                .getItems().getFirst();
+        LearningPathDayItem item =
+                path.getWeeks().getFirst().getDays().getFirst().getItems().getFirst();
         item.setQuestionId("q-1");
         LearningPathDraft draft = new LearningPathDraft();
         draft.setSelectedOptionId("B");
@@ -297,11 +293,9 @@ class LearningPathLifecycleEngineTest {
         item.setDraft(draft);
         LearningPathQuestionRepository questions = mock(LearningPathQuestionRepository.class);
         when(questions.findAnswerKeys(new ObjectId(path.getId()), path.getUserId(), List.of("q-1")))
-                .thenReturn(List.of(new Document("question_id", "q-1")
-                        .append("correct_option_id", "B")));
+                .thenReturn(List.of(new Document("question_id", "q-1").append("correct_option_id", "B")));
 
-        new LearningPathLifecycleService(new FakeRepository(path), questions)
-                .processDue(midnight("2026-10-08"));
+        new LearningPathLifecycleService(new FakeRepository(path), questions).processDue(midnight("2026-10-08"));
 
         assertThat(item.getAnswer().getCorrect()).isTrue();
         assertThat(item.getDraft()).isNull();
@@ -329,8 +323,10 @@ class LearningPathLifecycleEngineTest {
         path.setProgress(progress);
         LearningPathInactivity inactivity = new LearningPathInactivity();
         inactivity.setAnchorDate(anchorDate);
-        inactivity.setCancelAt(Date.from(LocalDate.parse(anchorDate).plusDays(15)
-                .atStartOfDay(LearningPathLifecycleEngine.ZONE).toInstant()));
+        inactivity.setCancelAt(Date.from(LocalDate.parse(anchorDate)
+                .plusDays(15)
+                .atStartOfDay(LearningPathLifecycleEngine.ZONE)
+                .toInstant()));
         path.setInactivity(inactivity);
         LearningPathBaseline baseline = new LearningPathBaseline();
         baseline.setPercent(40.0);
@@ -349,8 +345,10 @@ class LearningPathLifecycleEngineTest {
             week.setStatus(number == 1 ? LearningPathWeekStatus.OPEN : LearningPathWeekStatus.LOCKED);
             if (number == 1) {
                 week.setOpenedAt(Date.from(midnight(createdDate)));
-                week.setCloseAt(Date.from(LocalDate.parse(createdDate).plusDays(7)
-                        .atStartOfDay(LearningPathLifecycleEngine.ZONE).toInstant()));
+                week.setCloseAt(Date.from(LocalDate.parse(createdDate)
+                        .plusDays(7)
+                        .atStartOfDay(LearningPathLifecycleEngine.ZONE)
+                        .toInstant()));
             }
             week.setDays(List.of(practiceDay(1)));
             weeks.add(week);
@@ -379,8 +377,10 @@ class LearningPathLifecycleEngineTest {
         LearningPathDay day = path.getWeeks().get(0).getDays().get(0);
         day.setStatus(LearningPathDayStatus.IN_PROGRESS);
         day.setStartedDate(date);
-        day.setAutoCloseAt(Date.from(LocalDate.parse(date).plusDays(1)
-                .atStartOfDay(LearningPathLifecycleEngine.ZONE).toInstant()));
+        day.setAutoCloseAt(Date.from(LocalDate.parse(date)
+                .plusDays(1)
+                .atStartOfDay(LearningPathLifecycleEngine.ZONE)
+                .toInstant()));
         for (int i = 0; i < answered; i++) {
             LearningPathAnswer answer = new LearningPathAnswer();
             answer.setCorrect(i < correct);
@@ -391,7 +391,9 @@ class LearningPathLifecycleEngineTest {
     }
 
     private Instant midnight(String date) {
-        return LocalDate.parse(date).atStartOfDay(LearningPathLifecycleEngine.ZONE).toInstant();
+        return LocalDate.parse(date)
+                .atStartOfDay(LearningPathLifecycleEngine.ZONE)
+                .toInstant();
     }
 
     private static final class FakeRepository extends LearningPathLifecycleRepository {
@@ -406,9 +408,11 @@ class LearningPathLifecycleEngineTest {
 
         @Override
         public List<LearningPath> findDue(Instant now, int limit, List<ObjectId> excludedIds) {
-            return Boolean.TRUE.equals(path.getActive()) && path.getNextRunAt() != null
-                    && !path.getNextRunAt().toInstant().isAfter(now)
-                    ? List.of(path) : List.of();
+            return Boolean.TRUE.equals(path.getActive())
+                            && path.getNextRunAt() != null
+                            && !path.getNextRunAt().toInstant().isAfter(now)
+                    ? List.of(path)
+                    : List.of();
         }
 
         @Override
@@ -417,8 +421,13 @@ class LearningPathLifecycleEngineTest {
         }
 
         @Override
-        public boolean apply(ObjectId id, String expectedStatus, Date expectedNextRunAt,
-                             Integer expectedAnswered, Long revision, Map<String, Object> fields) {
+        public boolean apply(
+                ObjectId id,
+                String expectedStatus,
+                Date expectedNextRunAt,
+                Integer expectedAnswered,
+                Long revision,
+                Map<String, Object> fields) {
             transitions++;
             path.setNextRunAt((Date) fields.get("next_run_at"));
             return true;

@@ -1,7 +1,7 @@
 package fit.iuh.engolearn.companion.infra;
 
+import fit.iuh.engolearn.companion.config.CompanionMemoryProperties;
 import fit.iuh.engolearn.companion.service.MemoryVectorStore;
-import fit.iuh.engolearn.config.CompanionMemoryProperties;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,7 +16,8 @@ import org.springframework.web.client.RestClientResponseException;
 
 @Component
 public class QdrantMemoryVectorStore implements MemoryVectorStore {
-    private static final ParameterizedTypeReference<Map<String, Object>> MAP_TYPE = new ParameterizedTypeReference<>() { };
+    private static final ParameterizedTypeReference<Map<String, Object>> MAP_TYPE =
+            new ParameterizedTypeReference<>() {};
     private final CompanionMemoryProperties properties;
     private final AtomicBoolean collectionReady = new AtomicBoolean();
 
@@ -27,19 +28,33 @@ public class QdrantMemoryVectorStore implements MemoryVectorStore {
     @Override
     public List<VectorMatch> search(List<Float> vector, String learnerId, int limit, Duration timeout) {
         ensureCollection(timeout);
-        Map<String, Object> response = invoke(timeout, () -> client(timeout).post()
+        Map<String, Object> response = invoke(timeout, () -> client(timeout)
+                .post()
                 .uri(collectionPath() + "/points/query")
-                .body(Map.of("query", vector, "limit", limit, "with_payload", List.of("learner_id", "version"),
-                        "filter", Map.of("must", List.of(
-                                Map.of("key", "learner_id", "match", Map.of("value", learnerId)),
-                                Map.of("key", "retrieval_mode", "match", Map.of("value", "RELEVANT")))),
-                        "score_threshold", properties.getSimilarityThreshold()))
-                .retrieve().body(MAP_TYPE));
+                .body(Map.of(
+                        "query",
+                        vector,
+                        "limit",
+                        limit,
+                        "with_payload",
+                        List.of("learner_id", "version"),
+                        "filter",
+                        Map.of(
+                                "must",
+                                List.of(
+                                        Map.of("key", "learner_id", "match", Map.of("value", learnerId)),
+                                        Map.of("key", "retrieval_mode", "match", Map.of("value", "RELEVANT")))),
+                        "score_threshold",
+                        properties.getSimilarityThreshold()))
+                .retrieve()
+                .body(MAP_TYPE));
         Object resultObject = response.get("result");
         List<?> result = resultObject instanceof Map<?, ?> map ? list(map.get("points")) : List.of();
         List<VectorMatch> matches = new ArrayList<>();
         for (Object row : result) {
-            if (row instanceof Map<?, ?> item && item.get("id") != null && item.get("payload") instanceof Map<?, ?> payload) {
+            if (row instanceof Map<?, ?> item
+                    && item.get("id") != null
+                    && item.get("payload") instanceof Map<?, ?> payload) {
                 Object owner = payload.get("learner_id");
                 Object version = payload.get("version");
                 if (owner != null && version instanceof Number number) {
@@ -54,15 +69,23 @@ public class QdrantMemoryVectorStore implements MemoryVectorStore {
     public void upsert(String pointId, List<Float> vector, Map<String, Object> payload, Duration timeout) {
         ensureCollection(timeout);
         Map<String, Object> point = Map.of("id", pointId, "vector", vector, "payload", payload);
-        invoke(timeout, () -> client(timeout).put().uri(collectionPath() + "/points?wait=true")
-                .body(Map.of("points", List.of(point))).retrieve().body(MAP_TYPE));
+        invoke(timeout, () -> client(timeout)
+                .put()
+                .uri(collectionPath() + "/points?wait=true")
+                .body(Map.of("points", List.of(point)))
+                .retrieve()
+                .body(MAP_TYPE));
     }
 
     @Override
     public void delete(String pointId, Duration timeout) {
         try {
-            invoke(timeout, () -> client(timeout).post().uri(collectionPath() + "/points/delete?wait=true")
-                    .body(Map.of("points", List.of(pointId))).retrieve().body(MAP_TYPE));
+            invoke(timeout, () -> client(timeout)
+                    .post()
+                    .uri(collectionPath() + "/points/delete?wait=true")
+                    .body(Map.of("points", List.of(pointId)))
+                    .retrieve()
+                    .body(MAP_TYPE));
         } catch (RestClientResponseException missingCollection) {
             if (missingCollection.getStatusCode().value() != 404) throw missingCollection;
         }
@@ -75,8 +98,12 @@ public class QdrantMemoryVectorStore implements MemoryVectorStore {
         body.put("with_payload", true);
         body.put("with_vector", false);
         if (offset != null) body.put("offset", offset);
-        Map<String, Object> response = invoke(timeout, () -> client(timeout).post().uri(collectionPath() + "/points/scroll")
-                .body(body).retrieve().body(MAP_TYPE));
+        Map<String, Object> response = invoke(timeout, () -> client(timeout)
+                .post()
+                .uri(collectionPath() + "/points/scroll")
+                .body(body)
+                .retrieve()
+                .body(MAP_TYPE));
         Object resultValue = response.get("result");
         if (!(resultValue instanceof Map<?, ?> result)) return new VectorPage(List.of(), null);
         List<VectorPoint> points = new ArrayList<>();
@@ -85,7 +112,9 @@ public class QdrantMemoryVectorStore implements MemoryVectorStore {
                 Object payloadValue = item.get("payload");
                 Object owner = payloadValue instanceof Map<?, ?> payload ? payload.get("learner_id") : null;
                 Object version = payloadValue instanceof Map<?, ?> payload ? payload.get("version") : null;
-                points.add(new VectorPoint(item.get("id").toString(), owner == null ? null : owner.toString(),
+                points.add(new VectorPoint(
+                        item.get("id").toString(),
+                        owner == null ? null : owner.toString(),
                         version instanceof Number number ? number.longValue() : -1));
             }
         }
@@ -98,8 +127,10 @@ public class QdrantMemoryVectorStore implements MemoryVectorStore {
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(millis);
         requestFactory.setReadTimeout(millis);
-        RestClient.Builder builder = RestClient.builder().baseUrl(properties.getQdrantUrl()).requestFactory(requestFactory);
-        if (properties.getQdrantApiKey() != null && !properties.getQdrantApiKey().isBlank()) {
+        RestClient.Builder builder =
+                RestClient.builder().baseUrl(properties.getQdrantUrl()).requestFactory(requestFactory);
+        if (properties.getQdrantApiKey() != null
+                && !properties.getQdrantApiKey().isBlank()) {
             builder.defaultHeader("api-key", properties.getQdrantApiKey());
         }
         return builder.build();
@@ -115,17 +146,24 @@ public class QdrantMemoryVectorStore implements MemoryVectorStore {
             if (collectionReady.get()) return;
             Map<?, ?> payloadSchema = Map.of();
             try {
-                Map<String, Object> info = invoke(timeout,
-                        () -> client(timeout).get().uri(collectionPath()).retrieve().body(MAP_TYPE));
-                if (info != null && info.get("result") instanceof Map<?, ?> result
+                Map<String, Object> info = invoke(timeout, () -> client(timeout)
+                        .get()
+                        .uri(collectionPath())
+                        .retrieve()
+                        .body(MAP_TYPE));
+                if (info != null
+                        && info.get("result") instanceof Map<?, ?> result
                         && result.get("payload_schema") instanceof Map<?, ?> schema) {
                     payloadSchema = schema;
                 }
             } catch (RestClientResponseException missing) {
                 if (missing.getStatusCode().value() != 404) throw missing;
-                invoke(timeout, () -> client(timeout).put().uri(collectionPath())
+                invoke(timeout, () -> client(timeout)
+                        .put()
+                        .uri(collectionPath())
                         .body(Map.of("vectors", Map.of("size", properties.getDimensions(), "distance", "Cosine")))
-                        .retrieve().body(MAP_TYPE));
+                        .retrieve()
+                        .body(MAP_TYPE));
             }
             ensureKeywordIndex("learner_id", payloadSchema, timeout);
             ensureKeywordIndex("retrieval_mode", payloadSchema, timeout);
@@ -134,11 +172,14 @@ public class QdrantMemoryVectorStore implements MemoryVectorStore {
     }
 
     private void ensureKeywordIndex(String field, Map<?, ?> payloadSchema, Duration timeout) {
-        if (payloadSchema.get(field) instanceof Map<?, ?> existing
-                && "keyword".equals(existing.get("data_type"))) return;
-        invoke(timeout, () -> client(timeout).put().uri(collectionPath() + "/index?wait=true")
+        if (payloadSchema.get(field) instanceof Map<?, ?> existing && "keyword".equals(existing.get("data_type")))
+            return;
+        invoke(timeout, () -> client(timeout)
+                .put()
+                .uri(collectionPath() + "/index?wait=true")
                 .body(Map.of("field_name", field, "field_schema", "keyword"))
-                .retrieve().body(MAP_TYPE));
+                .retrieve()
+                .body(MAP_TYPE));
     }
 
     private <T> T invoke(Duration timeout, java.util.function.Supplier<T> operation) {
@@ -147,7 +188,8 @@ public class QdrantMemoryVectorStore implements MemoryVectorStore {
         } catch (ResourceAccessException transientFailure) {
             return operation.get();
         } catch (RestClientResponseException responseFailure) {
-            if (responseFailure.getStatusCode().is5xxServerError() || responseFailure.getStatusCode().value() == 429) {
+            if (responseFailure.getStatusCode().is5xxServerError()
+                    || responseFailure.getStatusCode().value() == 429) {
                 return operation.get();
             }
             throw responseFailure;

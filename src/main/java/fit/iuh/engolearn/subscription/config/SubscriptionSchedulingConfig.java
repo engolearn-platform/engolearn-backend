@@ -1,4 +1,4 @@
-package fit.iuh.engolearn.config;
+package fit.iuh.engolearn.subscription.config;
 
 import fit.iuh.engolearn.subscription.infra.scheduling.SubscriptionActivationScheduler;
 import fit.iuh.engolearn.subscription.service.SubscriptionActivationService;

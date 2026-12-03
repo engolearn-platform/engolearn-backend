@@ -9,7 +9,11 @@ import org.springframework.stereotype.Repository;
 public class MongoQuotaMessageRepository extends MongoDurableMessageRepository<QuotaOutboxMessage, QuotaMessageReceipt>
         implements QuotaMessageRepository {
     public MongoQuotaMessageRepository(MongoTemplate mongo) {
-        super(mongo, QuotaOutboxMessage.class, QuotaMessageReceipt.class,
-                QuotaOutboxMessage::new, QuotaMessageReceipt::new);
+        super(
+                mongo,
+                QuotaOutboxMessage.class,
+                QuotaMessageReceipt.class,
+                QuotaOutboxMessage::new,
+                QuotaMessageReceipt::new);
     }
 }

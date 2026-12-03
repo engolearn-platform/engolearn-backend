@@ -12,7 +12,8 @@ public class SpeakingException extends RuntimeException {
         this(status, code, message, retryable, null);
     }
 
-    public SpeakingException(HttpStatus status, String code, String message, boolean retryable, String activeSessionId) {
+    public SpeakingException(
+            HttpStatus status, String code, String message, boolean retryable, String activeSessionId) {
         super(message);
         this.status = status;
         this.code = code;
@@ -20,8 +21,19 @@ public class SpeakingException extends RuntimeException {
         this.activeSessionId = activeSessionId;
     }
 
-    public HttpStatus status() { return status; }
-    public String code() { return code; }
-    public boolean retryable() { return retryable; }
-    public String activeSessionId() { return activeSessionId; }
+    public HttpStatus status() {
+        return status;
+    }
+
+    public String code() {
+        return code;
+    }
+
+    public boolean retryable() {
+        return retryable;
+    }
+
+    public String activeSessionId() {
+        return activeSessionId;
+    }
 }

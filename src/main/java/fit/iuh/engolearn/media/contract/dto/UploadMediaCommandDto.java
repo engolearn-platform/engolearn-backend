@@ -1,7 +1,6 @@
 package fit.iuh.engolearn.media.contract.dto;
 
 import fit.iuh.engolearn.media.contract.enums.MediaAccessPolicy;
-
 import java.io.InputStream;
 
 /**
@@ -20,5 +19,4 @@ public record UploadMediaCommandDto(
         String originalFilename,
         String contentType,
         long sizeBytes,
-        InputStream content) {
-}
+        InputStream content) {}

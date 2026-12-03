@@ -1,7 +1,6 @@
 package fit.iuh.engolearn.user.contract;
 
 import fit.iuh.engolearn.user.contract.dto.UserProgressSummaryDto;
-
 import java.util.Optional;
 
 /**

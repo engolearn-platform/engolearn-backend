@@ -1,7 +1,11 @@
 package fit.iuh.engolearn.speaking.service.impl;
 
+import static fit.iuh.engolearn.speaking.model.enums.SpeakingAudioAssessmentStatus.*;
+
 import fit.iuh.engolearn.media.contract.MediaManagement;
 import fit.iuh.engolearn.media.contract.exception.MediaNotFoundException;
+import fit.iuh.engolearn.speaking.config.SpeakingProviderProperties;
+import fit.iuh.engolearn.speaking.config.SpeakingSessionSettings;
 import fit.iuh.engolearn.speaking.exception.SpeakingException;
 import fit.iuh.engolearn.speaking.model.SpeakingAudioAssessment;
 import fit.iuh.engolearn.speaking.model.SpeakingSession;
@@ -24,19 +28,16 @@ import fit.iuh.engolearn.speaking.utils.port.LanguageAssessmentPort;
 import fit.iuh.engolearn.speaking.utils.port.LearnerAssessmentAudioPort;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.event.EventListener;
-import org.springframework.stereotype.Service;
-import tools.jackson.databind.ObjectMapper;
-
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.*;
-
-import static fit.iuh.engolearn.speaking.model.enums.SpeakingAudioAssessmentStatus.*;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 @RequiredArgsConstructor
@@ -63,10 +64,14 @@ public class SpeakingAssessmentImpl implements SpeakingAssessment {
     @PostConstruct
     void startWorkers() {
         var settings = properties.getAssessment();
-        if (settings.getAudioTransientRetries() < 0 || settings.getAudioTransientRetries() > 5
-                || settings.getAudioWorkers() < 1 || settings.getAudioWorkers() > 16
-                || settings.getAudioQueueCapacity() < 1 || settings.getAudioQueueCapacity() > 100
-                || settings.getAudioTimeout().toMillis() < 1 || settings.getAudioDeadline().toMillis() < 1
+        if (settings.getAudioTransientRetries() < 0
+                || settings.getAudioTransientRetries() > 5
+                || settings.getAudioWorkers() < 1
+                || settings.getAudioWorkers() > 16
+                || settings.getAudioQueueCapacity() < 1
+                || settings.getAudioQueueCapacity() > 100
+                || settings.getAudioTimeout().toMillis() < 1
+                || settings.getAudioDeadline().toMillis() < 1
                 || settings.getLanguageTimeout().toMillis() < 1) {
             throw new IllegalArgumentException("Invalid Speaking assessment work budget");
         }
@@ -75,7 +80,12 @@ public class SpeakingAssessmentImpl implements SpeakingAssessment {
     }
 
     private static ThreadPoolExecutor workers(String name, int workers, int capacity) {
-        return new ThreadPoolExecutor(workers, workers, 0, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(capacity),
+        return new ThreadPoolExecutor(
+                workers,
+                workers,
+                0,
+                TimeUnit.MILLISECONDS,
+                new ArrayBlockingQueue<>(capacity),
                 Thread.ofPlatform().daemon(true).name(name, 1).factory());
     }
 
@@ -106,7 +116,8 @@ public class SpeakingAssessmentImpl implements SpeakingAssessment {
     @Override
     public synchronized void recover() {
         var sessions = repository.workAfter(recoveryCursor, RECOVERY_BATCH);
-        recoveryCursor = sessions.size() < RECOVERY_BATCH ? null : sessions.getLast().getId();
+        recoveryCursor =
+                sessions.size() < RECOVERY_BATCH ? null : sessions.getLast().getId();
         for (var session : sessions) {
             try {
                 reconcile(session);
@@ -138,18 +149,28 @@ public class SpeakingAssessmentImpl implements SpeakingAssessment {
         Instant audioDeadline = audioDeadline(session);
         var settled = new HashMap<String, SpeakingAudioAssessment>();
         for (var sample : repository.samples(session.getId())) {
-            if (sample.getStatus().terminal() && sample.getFinishedAt() != null && !sample.getFinishedAt().isAfter(audioDeadline)) {
+            if (sample.getStatus().terminal()
+                    && sample.getFinishedAt() != null
+                    && !sample.getFinishedAt().isAfter(audioDeadline)) {
                 settled.put(sample.getId(), sample);
             }
         }
         boolean incomplete = history.stream().anyMatch(turn -> !settled.containsKey(turn.getTurnId()));
         if (!incomplete || !clock.instant().isBefore(audioDeadline)) {
-            var ordered = history.stream().map(turn -> settled.get(turn.getTurnId())).filter(Objects::nonNull).toList();
+            var ordered = history.stream()
+                    .map(turn -> settled.get(turn.getTurnId()))
+                    .filter(Objects::nonNull)
+                    .toList();
             publish(session, ordered, incomplete);
         }
     }
 
-    private void recoverAudio(SpeakingSession session, Instant now, boolean expired, SpeakingAudioAssessment sample, SpeakingTurnVo turn) {
+    private void recoverAudio(
+            SpeakingSession session,
+            Instant now,
+            boolean expired,
+            SpeakingAudioAssessment sample,
+            SpeakingTurnVo turn) {
         if (sample == null) {
             if (!turn.getStatus().terminal() && turn.getLearnerAudio() == null && !expired) return;
             register(session.getId(), turn);
@@ -158,7 +179,8 @@ public class SpeakingAssessmentImpl implements SpeakingAssessment {
         } else if (sample.getStatus() == PROCESSING) {
             boolean local = instance.equals(sample.getWorkerInstance());
             if (local && now.isBefore(sample.getClaimDeadline().plusSeconds(1)) && !expired) return;
-            repository.recoverClaim(sample, attemptLimit(), now, local ? "AUDIO_PROVIDER_TIMEOUT" : "AUDIO_WORK_INTERRUPTED");
+            repository.recoverClaim(
+                    sample, attemptLimit(), now, local ? "AUDIO_PROVIDER_TIMEOUT" : "AUDIO_WORK_INTERRUPTED");
             if (local) cancel(audioExecutor, queuedAudio, turn.getTurnId());
         }
         if (expired) {
@@ -171,7 +193,8 @@ public class SpeakingAssessmentImpl implements SpeakingAssessment {
 
     private List<SpeakingTurnVo> history(SpeakingSession session) {
         var rows = new TreeMap<Integer, SpeakingTurnVo>();
-        for (SpeakingTurn row : turns.findBySessionIdAndValueSealedAtIsNotNullOrderByValueSequenceAsc(session.getId())) {
+        for (SpeakingTurn row :
+                turns.findBySessionIdAndValueSealedAtIsNotNullOrderByValueSequenceAsc(session.getId())) {
             var turn = row.getValue();
             if (sealedWithinCutoff(session, turn)) rows.put(turn.getSequence(), turn);
         }
@@ -181,24 +204,39 @@ public class SpeakingAssessmentImpl implements SpeakingAssessment {
     }
 
     private static boolean sealedWithinCutoff(SpeakingSession session, SpeakingTurnVo turn) {
-        return turn.getSealedAt() != null && turn.getSequence() <= session.getLastTurnSequence()
+        return turn.getSealedAt() != null
+                && turn.getSequence() <= session.getLastTurnSequence()
                 && (session.getClosingCutoff() == null || turn.getSealedAt().isBefore(session.getClosingCutoff()));
     }
 
     private static boolean pendingReply(SpeakingTurnVo turn, Instant now) {
-        return turn.getAudioStatus() == SpeakingAudioStatus.AUDIO_PENDING && turn.getReplyDeliveredAt() == null
-                && turn.getDeliveryDeadline() != null && turn.getDeliveryDeadline().isAfter(now);
+        return turn.getAudioStatus() == SpeakingAudioStatus.AUDIO_PENDING
+                && turn.getReplyDeliveredAt() == null
+                && turn.getDeliveryDeadline() != null
+                && turn.getDeliveryDeadline().isAfter(now);
     }
 
     private SpeakingAudioAssessment register(String sessionId, SpeakingTurnVo turn) {
-        return repository.register(sessionId, turn.getTurnId(), turn.getSequence(), clock.instant(),
-                SpeakingAcousticPolicy.VERSION, AzureSpeakingAssessment.LOCALE);
+        return repository.register(
+                sessionId,
+                turn.getTurnId(),
+                turn.getSequence(),
+                clock.instant(),
+                SpeakingAcousticPolicy.VERSION,
+                AzureSpeakingAssessment.LOCALE);
     }
 
     private void rejectCapture(String sessionId, String turnId, String reason) {
         var now = clock.instant();
-        var claim = repository.claim(sessionId, turnId, instance, UUID.randomUUID().toString(), now,
-                now.plus(properties.getAssessment().getAudioTimeout()), attemptLimit(), SpeakingAcousticPolicy.VERSION);
+        var claim = repository.claim(
+                sessionId,
+                turnId,
+                instance,
+                UUID.randomUUID().toString(),
+                now,
+                now.plus(properties.getAssessment().getAudioTimeout()),
+                attemptLimit(),
+                SpeakingAcousticPolicy.VERSION);
         if (claim != null) finishAudio(claim, SKIPPED, reason, now);
     }
 
@@ -213,9 +251,11 @@ public class SpeakingAssessmentImpl implements SpeakingAssessment {
         if (!admitted) repository.rejectPending(sessionId, turnId, "AUDIO_QUEUE_FULL", clock.instant());
     }
 
-    private static boolean enqueue(ThreadPoolExecutor executor, Map<String, FutureTask<Void>> jobs, String id, Runnable work) {
+    private static boolean enqueue(
+            ThreadPoolExecutor executor, Map<String, FutureTask<Void>> jobs, String id, Runnable work) {
         var task = new FutureTask<>(work, (Void) null) {
-            @Override protected void done() {
+            @Override
+            protected void done() {
                 jobs.remove(id, this);
             }
         };
@@ -242,8 +282,15 @@ public class SpeakingAssessmentImpl implements SpeakingAssessment {
             var now = clock.instant();
             if (session == null || audioClosed(session, now)) return;
             var deadline = earlier(now.plus(config.getAudioTimeout()), audioDeadline(session));
-            var work = repository.claim(sessionId, turnId, instance, UUID.randomUUID().toString(), now, deadline,
-                    attemptLimit(), SpeakingAcousticPolicy.VERSION);
+            var work = repository.claim(
+                    sessionId,
+                    turnId,
+                    instance,
+                    UUID.randomUUID().toString(),
+                    now,
+                    deadline,
+                    attemptLimit(),
+                    SpeakingAcousticPolicy.VERSION);
             if (work == null) return;
             try {
                 var turn = runtime.finalizedAudioEvidence(sessionId, turnId);
@@ -255,7 +302,8 @@ public class SpeakingAssessmentImpl implements SpeakingAssessment {
                 byte[] pcm = livePcm;
                 if (audio == null) {
                     if (pcm == null) pcm = recoveredPcm(session, turn, remaining(deadline));
-                    audio = SpeakingAcousticPolicy.prepare(pcm, session.getLimits().getMaxTurnAudioMs());
+                    audio = SpeakingAcousticPolicy.prepare(
+                            pcm, session.getLimits().getMaxTurnAudioMs());
                 }
                 if (audio.reason() != null) {
                     finishAudio(work, SKIPPED, audio.reason(), clock.instant());
@@ -273,14 +321,27 @@ public class SpeakingAssessmentImpl implements SpeakingAssessment {
                         || "INVALID_PROVIDER_RESULT".equals(valid.fluencyReason());
                 var status = scored ? ASSESSED : invalid ? FAILED : SKIPPED;
                 String reason = scored ? null : invalid ? "INVALID_PROVIDER_RESULT" : "INSUFFICIENT_RECOGNIZED_SPEECH";
-                repository.finish(work, status, reason, finished, audio.durationMs(), valid.words(), valid.pronunciation(),
-                        valid.pronunciationReason(), valid.fluency(), valid.fluencyReason(), valid.feedback(),
-                        valid.assessedSpeechDurationMs(), valid.fluencyEvidenceDurationMs());
+                repository.finish(
+                        work,
+                        status,
+                        reason,
+                        finished,
+                        audio.durationMs(),
+                        valid.words(),
+                        valid.pronunciation(),
+                        valid.pronunciationReason(),
+                        valid.fluency(),
+                        valid.fluencyReason(),
+                        valid.feedback(),
+                        valid.assessedSpeechDurationMs(),
+                        valid.fluencyEvidenceDurationMs());
                 return;
             } catch (Failure unavailable) {
                 now = clock.instant();
-                if (unavailable.transientFailure() && work.getAttemptCount() < attemptLimit()
-                        && now.isBefore(audioDeadline(session)) && !Thread.currentThread().isInterrupted()) {
+                if (unavailable.transientFailure()
+                        && work.getAttemptCount() < attemptLimit()
+                        && now.isBefore(audioDeadline(session))
+                        && !Thread.currentThread().isInterrupted()) {
                     repository.returnToQueue(work, now);
                     continue;
                 }
@@ -300,7 +361,9 @@ public class SpeakingAssessmentImpl implements SpeakingAssessment {
     private byte[] recoveredPcm(SpeakingSession session, SpeakingTurnVo turn, Duration timeout) {
         var reference = turn.getLearnerAudio();
         Instant now = clock.instant();
-        if (reference == null || reference.getMediaId() == null || reference.getStoredAt() == null
+        if (reference == null
+                || reference.getMediaId() == null
+                || reference.getStoredAt() == null
                 || !now.isBefore(reference.getStoredAt().plus(SpeakingSessionSettings.AUDIO_RETENTION))) {
             throw new Failure("AUDIO_MEDIA_UNAVAILABLE", false);
         }
@@ -326,11 +389,14 @@ public class SpeakingAssessmentImpl implements SpeakingAssessment {
     }
 
     private static int maximumPcmBytes(SpeakingSession session) {
-        return (int) Math.min(SpeakingSessionSettings.MAX_TURN_AUDIO_MS, session.getLimits().getMaxTurnAudioMs())
+        return (int) Math.min(
+                        SpeakingSessionSettings.MAX_TURN_AUDIO_MS,
+                        session.getLimits().getMaxTurnAudioMs())
                 * SpeakingWav.PCM_BYTES_PER_MS;
     }
 
-    private void finishAudio(SpeakingAudioAssessment work, SpeakingAudioAssessmentStatus status, String reason, Instant now) {
+    private void finishAudio(
+            SpeakingAudioAssessment work, SpeakingAudioAssessmentStatus status, String reason, Instant now) {
         repository.finish(work, status, reason, now, 0, 0, null, reason, null, reason, List.of(), 0, 0);
     }
 
@@ -341,7 +407,8 @@ public class SpeakingAssessmentImpl implements SpeakingAssessment {
         if (deadline == null) {
             if (now.isBefore(cutoff) && history.stream().anyMatch(turn -> pendingReply(turn, now))) return;
             var timeout = properties.getAssessment().getLanguageTimeout();
-            deadline = earlier(now.plus(timeout), later(session.getEndedAt(), cutoff).plus(timeout));
+            deadline = earlier(
+                    now.plus(timeout), later(session.getEndedAt(), cutoff).plus(timeout));
             if (!repository.startLanguage(sessionId, deadline)) return;
         }
         if (!now.isBefore(deadline)) {
@@ -379,7 +446,8 @@ public class SpeakingAssessmentImpl implements SpeakingAssessment {
         long started = System.nanoTime();
         SpeakingLanguageAssessmentVo result;
         try {
-            String raw = language.assess(evidence.system(), evidence.data(), evidence.messages(), SpeakingLanguageRubric.SCHEMA, timeout);
+            String raw = language.assess(
+                    evidence.system(), evidence.data(), evidence.messages(), SpeakingLanguageRubric.SCHEMA, timeout);
             result = SpeakingLanguageRubric.parse(mapper, raw, history, evidence.turnCount(), evidence.wordCount());
         } catch (LanguageAssessmentPort.Failure unavailable) {
             result = languageMissing(evidence, unavailable.getMessage());
@@ -392,24 +460,43 @@ public class SpeakingAssessmentImpl implements SpeakingAssessment {
         repository.storeLanguage(sessionId, result);
     }
 
-    private static SpeakingLanguageAssessmentVo languageMissing(SpeakingLanguageRubric.Evidence evidence, String reason) {
-        var status = evidence.sufficient() ? SpeakingCriterionStatus.UNAVAILABLE : SpeakingCriterionStatus.INSUFFICIENT_DATA;
-        return SpeakingLanguageRubric.missing(status, evidence.sufficient() ? reason : "INSUFFICIENT_LANGUAGE_EVIDENCE",
-                evidence.turnCount(), evidence.wordCount());
+    private static SpeakingLanguageAssessmentVo languageMissing(
+            SpeakingLanguageRubric.Evidence evidence, String reason) {
+        var status =
+                evidence.sufficient() ? SpeakingCriterionStatus.UNAVAILABLE : SpeakingCriterionStatus.INSUFFICIENT_DATA;
+        return SpeakingLanguageRubric.missing(
+                status,
+                evidence.sufficient() ? reason : "INSUFFICIENT_LANGUAGE_EVIDENCE",
+                evidence.turnCount(),
+                evidence.wordCount());
     }
 
     private void publish(SpeakingSession session, List<SpeakingAudioAssessment> rows, boolean timedOut) {
         var scores = SpeakingAcousticPolicy.aggregate(rows, timedOut);
         var rubric = session.getLanguageAssessment();
         var languageFeedback = rubric.getFeedback();
-        var feedback = new SpeakingAssessmentFeedbackVo(languageFeedback.getStrengthsVi(), languageFeedback.getImprovementsVi(),
-                languageFeedback.getRecommendationsVi(), scores.words());
-        var outcome = new SpeakingAssessmentVo(scores.pronunciation(), scores.fluency(), rubric.getGrammar(),
-                rubric.getVocabulary(), feedback, SpeakingAcousticPolicy.VERSION, SpeakingLanguageRubric.VERSION, clock.instant());
-        long count = List.of(outcome.getPronunciation(), outcome.getFluency(), outcome.getGrammar(), outcome.getVocabulary())
-                .stream().filter(criterion -> criterion.getScore() != null).count();
-        var status = count == 4 ? SpeakingAssessmentStatus.READY : count == 0 ? SpeakingAssessmentStatus.UNAVAILABLE
-                : SpeakingAssessmentStatus.PARTIAL;
+        var feedback = new SpeakingAssessmentFeedbackVo(
+                languageFeedback.getStrengthsVi(),
+                languageFeedback.getImprovementsVi(),
+                languageFeedback.getRecommendationsVi(),
+                scores.words());
+        var outcome = new SpeakingAssessmentVo(
+                scores.pronunciation(),
+                scores.fluency(),
+                rubric.getGrammar(),
+                rubric.getVocabulary(),
+                feedback,
+                SpeakingAcousticPolicy.VERSION,
+                SpeakingLanguageRubric.VERSION,
+                clock.instant());
+        long count = List.of(
+                        outcome.getPronunciation(), outcome.getFluency(), outcome.getGrammar(), outcome.getVocabulary())
+                .stream()
+                .filter(criterion -> criterion.getScore() != null)
+                .count();
+        var status = count == 4
+                ? SpeakingAssessmentStatus.READY
+                : count == 0 ? SpeakingAssessmentStatus.UNAVAILABLE : SpeakingAssessmentStatus.PARTIAL;
         repository.publish(session.getId(), status, outcome);
     }
 
@@ -429,7 +516,9 @@ public class SpeakingAssessmentImpl implements SpeakingAssessment {
 
     private Instant audioDeadline(SpeakingSession session) {
         if (session.getAssessmentAudioDeadline() != null) return session.getAssessmentAudioDeadline();
-        return session.getEndedAt() == null ? Instant.MAX : session.getEndedAt().plus(properties.getAssessment().getAudioDeadline());
+        return session.getEndedAt() == null
+                ? Instant.MAX
+                : session.getEndedAt().plus(properties.getAssessment().getAudioDeadline());
     }
 
     private Duration remaining(Instant deadline) {

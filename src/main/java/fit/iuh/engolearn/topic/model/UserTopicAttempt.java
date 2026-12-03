@@ -5,6 +5,8 @@ import fit.iuh.engolearn.topic.model.enums.AttemptScope;
 import fit.iuh.engolearn.topic.model.enums.AttemptStatus;
 import fit.iuh.engolearn.topic.model.enums.AttemptType;
 import fit.iuh.engolearn.topic.model.vo.AttemptItemSnapshotVo;
+import java.time.Instant;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -14,9 +16,6 @@ import lombok.experimental.SuperBuilder;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 import org.springframework.data.mongodb.core.mapping.FieldType;
-
-import java.time.Instant;
-import java.util.List;
 
 @Document("user_topic_attempts")
 @Getter

@@ -21,7 +21,9 @@ public class UserProfileNameRepository {
         if (displayName == null) update.unset("display_name");
         else update.set("display_name", displayName);
         return Optional.ofNullable(mongo.findAndModify(
-                Query.query(Criteria.where("_id").is(userId)), update,
-                FindAndModifyOptions.options().returnNew(true), UserProfile.class));
+                Query.query(Criteria.where("_id").is(userId)),
+                update,
+                FindAndModifyOptions.options().returnNew(true),
+                UserProfile.class));
     }
 }

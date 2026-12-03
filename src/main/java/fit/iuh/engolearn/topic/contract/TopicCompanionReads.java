@@ -9,6 +9,8 @@ import fit.iuh.engolearn.topic.contract.dto.*;
  */
 public interface TopicCompanionReads {
     TopicDiscoveryPageDto discover(String learnerId, TopicDiscoveryQueryDto query);
+
     TopicResumePageDto resume(String learnerId, TopicPageQueryDto query);
+
     TopicCompletionCountsDto counts(String learnerId);
 }

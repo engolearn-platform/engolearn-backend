@@ -1,18 +1,23 @@
 package fit.iuh.engolearn.topic.service.impl;
 
-import fit.iuh.engolearn.topic.mapper.TopicLearnerMediaMapper;
-import fit.iuh.engolearn.topic.service.TopicMediaService;
-import fit.iuh.engolearn.topic.service.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import fit.iuh.engolearn.topic.dto.response.CurrentQuizResponse;
 import fit.iuh.engolearn.topic.dto.response.QuizFillBlankResponse;
 import fit.iuh.engolearn.topic.dto.response.QuizSituationalChoiceResponse;
 import fit.iuh.engolearn.topic.exception.TopicRequestException;
-import fit.iuh.engolearn.topic.mapper.TopicQuizMapper;
-import fit.iuh.engolearn.topic.mapper.TopicRetrySessionMapper;
-import fit.iuh.engolearn.topic.repository.TopicAttemptMutationRepository;
 import fit.iuh.engolearn.topic.mapper.TopicAttemptMapper;
+import fit.iuh.engolearn.topic.mapper.TopicLearnerMediaMapper;
+import fit.iuh.engolearn.topic.mapper.TopicQuizMapper;
 import fit.iuh.engolearn.topic.mapper.TopicQuizMapper.QuizEntry;
+import fit.iuh.engolearn.topic.mapper.TopicRetrySessionMapper;
 import fit.iuh.engolearn.topic.model.Topic;
 import fit.iuh.engolearn.topic.model.TopicItemVersion;
 import fit.iuh.engolearn.topic.model.TopicVersion;
@@ -30,11 +35,19 @@ import fit.iuh.engolearn.topic.model.vo.QuizQuestionVo;
 import fit.iuh.engolearn.topic.model.vo.QuizSentenceVo;
 import fit.iuh.engolearn.topic.model.vo.QuizSubmissionVo;
 import fit.iuh.engolearn.topic.model.vo.TopicContextVo;
+import fit.iuh.engolearn.topic.repository.TopicAttemptMutationRepository;
 import fit.iuh.engolearn.topic.repository.TopicItemRepository;
 import fit.iuh.engolearn.topic.repository.TopicItemVersionRepository;
 import fit.iuh.engolearn.topic.repository.TopicRepository;
 import fit.iuh.engolearn.topic.repository.TopicVersionRepository;
 import fit.iuh.engolearn.topic.repository.UserTopicItemAttemptRepository;
+import fit.iuh.engolearn.topic.service.*;
+import fit.iuh.engolearn.topic.service.TopicMediaService;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -42,21 +55,6 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.mongodb.core.MongoTemplate;
-
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
-
-import static org.mockito.Mockito.mock;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowableOfType;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class TopicQuizReadTest {
@@ -133,8 +131,22 @@ class TopicQuizReadTest {
 
     @BeforeEach
     void setUp() {
-        service = new TopicAttemptServiceImpl( catalog, attempts, versions, new TopicAttemptMutationRepository(mongo), topicItems, learning, quizMapper,
-                topics, releases, generations, retries, attemptMapper, quizProgress, new TopicRetrySessionMapper(), new TopicLearnerMediaMapper(mock(TopicMediaService.class)));
+        service = new TopicAttemptServiceImpl(
+                catalog,
+                attempts,
+                versions,
+                new TopicAttemptMutationRepository(mongo),
+                topicItems,
+                learning,
+                quizMapper,
+                topics,
+                releases,
+                generations,
+                retries,
+                attemptMapper,
+                quizProgress,
+                new TopicRetrySessionMapper(),
+                new TopicLearnerMediaMapper(mock(TopicMediaService.class)));
     }
 
     @Test
@@ -158,9 +170,7 @@ class TopicQuizReadTest {
 
     @Test
     void correctFirstAndWrongSecondKeepsTheSecondQuestionCurrent() {
-        List<QuizProgressVo> progress = List.of(
-                progress("iv1:quiz:0:0", true),
-                progress("iv1:quiz:0:1", false));
+        List<QuizProgressVo> progress = List.of(progress("iv1:quiz:0:0", true), progress("iv1:quiz:0:1", false));
 
         assertThat(quizProgress.firstUnanswered(SEQUENCE, progress)).contains(SEQUENCE.get(1));
     }
@@ -207,9 +217,7 @@ class TopicQuizReadTest {
 
     @Test
     void duplicateQuizIdEntriesCountAsAnsweredWhenOneIsCorrect() {
-        List<QuizProgressVo> progress = List.of(
-                progress("iv1:quiz:0:0", false),
-                progress("iv1:quiz:0:0", true));
+        List<QuizProgressVo> progress = List.of(progress("iv1:quiz:0:0", false), progress("iv1:quiz:0:0", true));
 
         assertThat(quizProgress.firstUnanswered(SEQUENCE, progress)).contains(SEQUENCE.get(1));
     }
@@ -226,8 +234,10 @@ class TopicQuizReadTest {
     void nullSubmissionsAndNullQuizIdsAreIgnored() {
         List<QuizProgressVo> progress = List.of(
                 QuizProgressVo.builder().quizId("iv1:quiz:0:0").build(),
-                QuizProgressVo.builder().quizId("iv1:quiz:0:0")
-                        .submissions(Arrays.asList((QuizSubmissionVo) null)).build(),
+                QuizProgressVo.builder()
+                        .quizId("iv1:quiz:0:0")
+                        .submissions(Arrays.asList((QuizSubmissionVo) null))
+                        .build(),
                 QuizProgressVo.builder().submissions(List.of(submission(true))).build());
 
         assertThat(quizProgress.firstUnanswered(SEQUENCE, progress)).contains(SEQUENCE.get(0));
@@ -237,8 +247,8 @@ class TopicQuizReadTest {
     void missingAttemptIs404BeforeAnyQuizRead() {
         when(attempts.findById(ATTEMPT_ID)).thenReturn(Optional.empty());
 
-        TopicRequestException error = catchThrowableOfType(
-                () -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
+        TopicRequestException error =
+                catchThrowableOfType(() -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
 
         assertThat(error.getStatus()).isEqualTo(404);
         assertThat(error.getCode()).isEqualTo("CONTENT_UNAVAILABLE");
@@ -247,10 +257,8 @@ class TopicQuizReadTest {
 
     @Test
     void completedAttemptReturnsNullQuizWithoutReadingQuizSequence() {
-        when(attempts.findById(ATTEMPT_ID)).thenReturn(
-                Optional.of(attempt(AttemptStatus.COMPLETED, null)));
-        when(versions.findById("iv1")).thenReturn(Optional.of(itemVersion(
-                fillBlankModule(0), situationalModule(1))));
+        when(attempts.findById(ATTEMPT_ID)).thenReturn(Optional.of(attempt(AttemptStatus.COMPLETED, null)));
+        when(versions.findById("iv1")).thenReturn(Optional.of(itemVersion(fillBlankModule(0), situationalModule(1))));
         visibleItemInLatestRelease();
 
         CurrentQuizResponse response = service.getCurrentQuiz(USER_ID, ATTEMPT_ID);
@@ -265,15 +273,17 @@ class TopicQuizReadTest {
 
     @Test
     void allQuestionsCorrectReturnsNullQuizWhileStillInProgress() {
-        when(attempts.findById(ATTEMPT_ID)).thenReturn(Optional.of(attempt(AttemptStatus.IN_PROGRESS, List.of(
-                progress("iv1:quiz:0:0", true),
-                progress("iv1:quiz:0:1", true),
-                progress("iv1:quiz:0:2", true),
-                progress("iv1:quiz:0:3", true),
-                progress("iv1:quiz:1:0", true),
-                progress("iv1:quiz:1:1", true)))));
-        when(versions.findById("iv1")).thenReturn(Optional.of(itemVersion(
-                fillBlankModule(0), situationalModule(1))));
+        when(attempts.findById(ATTEMPT_ID))
+                .thenReturn(Optional.of(attempt(
+                        AttemptStatus.IN_PROGRESS,
+                        List.of(
+                                progress("iv1:quiz:0:0", true),
+                                progress("iv1:quiz:0:1", true),
+                                progress("iv1:quiz:0:2", true),
+                                progress("iv1:quiz:0:3", true),
+                                progress("iv1:quiz:1:0", true),
+                                progress("iv1:quiz:1:1", true)))));
+        when(versions.findById("iv1")).thenReturn(Optional.of(itemVersion(fillBlankModule(0), situationalModule(1))));
         visibleItemInLatestRelease();
 
         CurrentQuizResponse response = service.getCurrentQuiz(USER_ID, ATTEMPT_ID);
@@ -287,8 +297,8 @@ class TopicQuizReadTest {
 
     @Test
     void inProgressAttemptReturnsTheFirstUnansweredQuizAsDto() {
-        when(attempts.findById(ATTEMPT_ID)).thenReturn(Optional.of(attempt(
-                AttemptStatus.IN_PROGRESS, List.of(progress("iv1:quiz:0:0", true)))));
+        when(attempts.findById(ATTEMPT_ID))
+                .thenReturn(Optional.of(attempt(AttemptStatus.IN_PROGRESS, List.of(progress("iv1:quiz:0:0", true)))));
         when(versions.findById("iv1")).thenReturn(Optional.of(itemVersion(fillBlankModule(0))));
         visibleItemInLatestRelease();
 
@@ -309,8 +319,8 @@ class TopicQuizReadTest {
         when(versions.findById("iv1")).thenReturn(Optional.of(itemVersion(fillBlankModule(0))));
         visibleItemInLatestRelease();
 
-        TopicRequestException error = catchThrowableOfType(
-                () -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
+        TopicRequestException error =
+                catchThrowableOfType(() -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
 
         assertThat(error.getStatus()).isEqualTo(409);
         assertThat(error.getCode()).isEqualTo("STATE_CHANGED");
@@ -324,8 +334,8 @@ class TopicQuizReadTest {
         when(versions.findById("iv1")).thenReturn(Optional.of(itemVersion(fillBlankModule(0))));
         visibleItemInLatestRelease();
 
-        TopicRequestException error = catchThrowableOfType(
-                () -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
+        TopicRequestException error =
+                catchThrowableOfType(() -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
 
         assertThat(error.getStatus()).isEqualTo(409);
         assertThat(error.getCode()).isEqualTo("STATE_CHANGED");
@@ -339,8 +349,8 @@ class TopicQuizReadTest {
         when(versions.findById("iv1")).thenReturn(Optional.of(itemVersion(fillBlankModule(0))));
         visibleItemInLatestRelease();
 
-        TopicRequestException error = catchThrowableOfType(
-                () -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
+        TopicRequestException error =
+                catchThrowableOfType(() -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
 
         assertThat(error.getStatus()).isEqualTo(409);
         assertThat(error.getCode()).isEqualTo("STATE_CHANGED");
@@ -354,8 +364,8 @@ class TopicQuizReadTest {
         when(versions.findById("iv1")).thenReturn(Optional.of(itemVersion(fillBlankModule(0))));
         visibleItemInLatestRelease();
 
-        TopicRequestException error = catchThrowableOfType(
-                () -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
+        TopicRequestException error =
+                catchThrowableOfType(() -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
 
         assertThat(error.getStatus()).isEqualTo(409);
         assertThat(error.getCode()).isEqualTo("STATE_CHANGED");
@@ -365,9 +375,11 @@ class TopicQuizReadTest {
 
     @Test
     void quizReadAtSituationalChoiceFrontierServesTheFirstUnansweredSituationalQuestion() {
-        givenAttempt(attemptAt(AttemptStatus.IN_PROGRESS, LearningStage.SITUATIONAL_CHOICE, 0, List.of(
-                progress("iv1:quiz:0:0", true),
-                progress("iv1:quiz:0:1", true))));
+        givenAttempt(attemptAt(
+                AttemptStatus.IN_PROGRESS,
+                LearningStage.SITUATIONAL_CHOICE,
+                0,
+                List.of(progress("iv1:quiz:0:0", true), progress("iv1:quiz:0:1", true))));
         when(versions.findById("iv1")).thenReturn(Optional.of(itemVersion(fillBlankModule(0), situationalModule(1))));
         visibleItemInLatestRelease();
 
@@ -387,8 +399,8 @@ class TopicQuizReadTest {
         when(attempts.findById(ATTEMPT_ID)).thenReturn(Optional.of(attempt(AttemptStatus.IN_PROGRESS, List.of())));
         when(versions.findById("iv1")).thenReturn(Optional.of(pinnedVersion(ContentStatus.HIDDEN, fillBlankModule(0))));
 
-        TopicRequestException error = catchThrowableOfType(
-                () -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
+        TopicRequestException error =
+                catchThrowableOfType(() -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
 
         assertThat(error.getStatus()).isEqualTo(410);
         assertThat(error.getCode()).isEqualTo("ITEM_HIDDEN");
@@ -401,8 +413,8 @@ class TopicQuizReadTest {
         when(versions.findById("iv1")).thenReturn(Optional.of(pinnedVersion(null, fillBlankModule(0))));
         when(topics.findById("t1")).thenReturn(Optional.empty());
 
-        TopicRequestException error = catchThrowableOfType(
-                () -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
+        TopicRequestException error =
+                catchThrowableOfType(() -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
 
         assertThat(error.getStatus()).isEqualTo(410);
         assertThat(error.getCode()).isEqualTo("ITEM_HIDDEN");
@@ -413,10 +425,12 @@ class TopicQuizReadTest {
     void blankLatestPublishedVersionIs410() {
         when(attempts.findById(ATTEMPT_ID)).thenReturn(Optional.of(attempt(AttemptStatus.IN_PROGRESS, List.of())));
         when(versions.findById("iv1")).thenReturn(Optional.of(pinnedVersion(null, fillBlankModule(0))));
-        when(topics.findById("t1")).thenReturn(Optional.of(Topic.builder().latestPublishedVersion("  ").build()));
+        when(topics.findById("t1"))
+                .thenReturn(
+                        Optional.of(Topic.builder().latestPublishedVersion("  ").build()));
 
-        TopicRequestException error = catchThrowableOfType(
-                () -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
+        TopicRequestException error =
+                catchThrowableOfType(() -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
 
         assertThat(error.getStatus()).isEqualTo(410);
         assertThat(error.getCode()).isEqualTo("ITEM_HIDDEN");
@@ -427,11 +441,13 @@ class TopicQuizReadTest {
     void missingReleaseIs410() {
         when(attempts.findById(ATTEMPT_ID)).thenReturn(Optional.of(attempt(AttemptStatus.IN_PROGRESS, List.of())));
         when(versions.findById("iv1")).thenReturn(Optional.of(pinnedVersion(null, fillBlankModule(0))));
-        when(topics.findById("t1")).thenReturn(Optional.of(Topic.builder().latestPublishedVersion("tv1").build()));
+        when(topics.findById("t1"))
+                .thenReturn(Optional.of(
+                        Topic.builder().latestPublishedVersion("tv1").build()));
         when(releases.findById("tv1")).thenReturn(Optional.empty());
 
-        TopicRequestException error = catchThrowableOfType(
-                () -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
+        TopicRequestException error =
+                catchThrowableOfType(() -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
 
         assertThat(error.getStatus()).isEqualTo(410);
         assertThat(error.getCode()).isEqualTo("ITEM_HIDDEN");
@@ -443,12 +459,17 @@ class TopicQuizReadTest {
     void draftReleaseIs410() {
         when(attempts.findById(ATTEMPT_ID)).thenReturn(Optional.of(attempt(AttemptStatus.IN_PROGRESS, List.of())));
         when(versions.findById("iv1")).thenReturn(Optional.of(pinnedVersion(null, fillBlankModule(0))));
-        when(topics.findById("t1")).thenReturn(Optional.of(Topic.builder().latestPublishedVersion("tv1").build()));
-        when(releases.findById("tv1")).thenReturn(Optional.of(TopicVersion.builder()
-                .status(ContentStatus.DRAFT).itemVersionIds(List.of("iv1")).build()));
+        when(topics.findById("t1"))
+                .thenReturn(Optional.of(
+                        Topic.builder().latestPublishedVersion("tv1").build()));
+        when(releases.findById("tv1"))
+                .thenReturn(Optional.of(TopicVersion.builder()
+                        .status(ContentStatus.DRAFT)
+                        .itemVersionIds(List.of("iv1"))
+                        .build()));
 
-        TopicRequestException error = catchThrowableOfType(
-                () -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
+        TopicRequestException error =
+                catchThrowableOfType(() -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
 
         assertThat(error.getStatus()).isEqualTo(410);
         assertThat(error.getCode()).isEqualTo("ITEM_HIDDEN");
@@ -460,13 +481,19 @@ class TopicQuizReadTest {
     void itemMissingFromLatestReleaseIs410() {
         when(attempts.findById(ATTEMPT_ID)).thenReturn(Optional.of(attempt(AttemptStatus.IN_PROGRESS, List.of())));
         when(versions.findById("iv1")).thenReturn(Optional.of(pinnedVersion(null, fillBlankModule(0))));
-        when(topics.findById("t1")).thenReturn(Optional.of(Topic.builder().latestPublishedVersion("tv1").build()));
-        when(releases.findById("tv1")).thenReturn(Optional.of(TopicVersion.builder()
-                .status(ContentStatus.PUBLISHED).itemVersionIds(List.of("iv9")).build()));
-        when(versions.findAllById(List.of("iv9"))).thenReturn(List.of(releaseItem("iv9", "i9", ContentStatus.PUBLISHED)));
+        when(topics.findById("t1"))
+                .thenReturn(Optional.of(
+                        Topic.builder().latestPublishedVersion("tv1").build()));
+        when(releases.findById("tv1"))
+                .thenReturn(Optional.of(TopicVersion.builder()
+                        .status(ContentStatus.PUBLISHED)
+                        .itemVersionIds(List.of("iv9"))
+                        .build()));
+        when(versions.findAllById(List.of("iv9")))
+                .thenReturn(List.of(releaseItem("iv9", "i9", ContentStatus.PUBLISHED)));
 
-        TopicRequestException error = catchThrowableOfType(
-                () -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
+        TopicRequestException error =
+                catchThrowableOfType(() -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
 
         assertThat(error.getStatus()).isEqualTo(410);
         assertThat(error.getCode()).isEqualTo("ITEM_HIDDEN");
@@ -477,13 +504,18 @@ class TopicQuizReadTest {
     void hiddenNewestVersionOfItemInLatestReleaseIs410() {
         when(attempts.findById(ATTEMPT_ID)).thenReturn(Optional.of(attempt(AttemptStatus.IN_PROGRESS, List.of())));
         when(versions.findById("iv1")).thenReturn(Optional.of(pinnedVersion(null, fillBlankModule(0))));
-        when(topics.findById("t1")).thenReturn(Optional.of(Topic.builder().latestPublishedVersion("tv1").build()));
-        when(releases.findById("tv1")).thenReturn(Optional.of(TopicVersion.builder()
-                .status(ContentStatus.PUBLISHED).itemVersionIds(List.of("iv2")).build()));
+        when(topics.findById("t1"))
+                .thenReturn(Optional.of(
+                        Topic.builder().latestPublishedVersion("tv1").build()));
+        when(releases.findById("tv1"))
+                .thenReturn(Optional.of(TopicVersion.builder()
+                        .status(ContentStatus.PUBLISHED)
+                        .itemVersionIds(List.of("iv2"))
+                        .build()));
         when(versions.findAllById(List.of("iv2"))).thenReturn(List.of(releaseItem("iv2", "i1", ContentStatus.HIDDEN)));
 
-        TopicRequestException error = catchThrowableOfType(
-                () -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
+        TopicRequestException error =
+                catchThrowableOfType(() -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
 
         assertThat(error.getStatus()).isEqualTo(410);
         assertThat(error.getCode()).isEqualTo("ITEM_HIDDEN");
@@ -492,13 +524,19 @@ class TopicQuizReadTest {
 
     @Test
     void newerVisibleVersionOfSameItemDoesNotBlockTheAttempt() {
-        when(attempts.findById(ATTEMPT_ID)).thenReturn(Optional.of(attempt(
-                AttemptStatus.IN_PROGRESS, List.of(progress("iv1:quiz:0:0", true)))));
+        when(attempts.findById(ATTEMPT_ID))
+                .thenReturn(Optional.of(attempt(AttemptStatus.IN_PROGRESS, List.of(progress("iv1:quiz:0:0", true)))));
         when(versions.findById("iv1")).thenReturn(Optional.of(pinnedVersion(null, fillBlankModule(0))));
-        when(topics.findById("t1")).thenReturn(Optional.of(Topic.builder().latestPublishedVersion("tv1").build()));
-        when(releases.findById("tv1")).thenReturn(Optional.of(TopicVersion.builder()
-                .status(ContentStatus.PUBLISHED).itemVersionIds(List.of("iv2")).build()));
-        when(versions.findAllById(List.of("iv2"))).thenReturn(List.of(releaseItem("iv2", "i1", ContentStatus.PUBLISHED)));
+        when(topics.findById("t1"))
+                .thenReturn(Optional.of(
+                        Topic.builder().latestPublishedVersion("tv1").build()));
+        when(releases.findById("tv1"))
+                .thenReturn(Optional.of(TopicVersion.builder()
+                        .status(ContentStatus.PUBLISHED)
+                        .itemVersionIds(List.of("iv2"))
+                        .build()));
+        when(versions.findAllById(List.of("iv2")))
+                .thenReturn(List.of(releaseItem("iv2", "i1", ContentStatus.PUBLISHED)));
 
         CurrentQuizResponse response = service.getCurrentQuiz(USER_ID, ATTEMPT_ID);
 
@@ -515,8 +553,8 @@ class TopicQuizReadTest {
         when(attempts.findById(ATTEMPT_ID)).thenReturn(Optional.of(attempt(AttemptStatus.COMPLETED, null)));
         when(versions.findById("iv1")).thenReturn(Optional.of(pinnedVersion(ContentStatus.HIDDEN, fillBlankModule(0))));
 
-        TopicRequestException error = catchThrowableOfType(
-                () -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
+        TopicRequestException error =
+                catchThrowableOfType(() -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
 
         assertThat(error.getStatus()).isEqualTo(410);
         assertThat(error.getCode()).isEqualTo("ITEM_HIDDEN");
@@ -530,8 +568,8 @@ class TopicQuizReadTest {
         foreign.setUserId("u2");
         when(attempts.findById(ATTEMPT_ID)).thenReturn(Optional.of(foreign));
 
-        TopicRequestException error = catchThrowableOfType(
-                () -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
+        TopicRequestException error =
+                catchThrowableOfType(() -> service.getCurrentQuiz(USER_ID, ATTEMPT_ID), TopicRequestException.class);
 
         assertThat(error.getStatus()).isEqualTo(404);
         assertThat(error.getCode()).isEqualTo("CONTENT_UNAVAILABLE");
@@ -539,10 +577,16 @@ class TopicQuizReadTest {
     }
 
     private void visibleItemInLatestRelease() {
-        when(topics.findById("t1")).thenReturn(Optional.of(Topic.builder().latestPublishedVersion("tv1").build()));
-        when(releases.findById("tv1")).thenReturn(Optional.of(TopicVersion.builder()
-                .status(ContentStatus.PUBLISHED).itemVersionIds(List.of("iv1")).build()));
-        when(versions.findAllById(List.of("iv1"))).thenReturn(List.of(releaseItem("iv-live", "i1", ContentStatus.PUBLISHED)));
+        when(topics.findById("t1"))
+                .thenReturn(Optional.of(
+                        Topic.builder().latestPublishedVersion("tv1").build()));
+        when(releases.findById("tv1"))
+                .thenReturn(Optional.of(TopicVersion.builder()
+                        .status(ContentStatus.PUBLISHED)
+                        .itemVersionIds(List.of("iv1"))
+                        .build()));
+        when(versions.findAllById(List.of("iv1")))
+                .thenReturn(List.of(releaseItem("iv-live", "i1", ContentStatus.PUBLISHED)));
     }
 
     private static QuizEntry entry(String quizId, QuizType type, int index, int total) {
@@ -556,27 +600,46 @@ class TopicQuizReadTest {
     }
 
     private static QuizSubmissionVo submission(boolean correct) {
-        return QuizSubmissionVo.builder().answer("option").isCorrect(correct).submittedAt(SUBMITTED_AT).build();
+        return QuizSubmissionVo.builder()
+                .answer("option")
+                .isCorrect(correct)
+                .submittedAt(SUBMITTED_AT)
+                .build();
     }
 
     private static UserTopicItemAttempt attempt(AttemptStatus status, List<QuizProgressVo> quizProgress) {
         return UserTopicItemAttempt.builder()
-                .id(ATTEMPT_ID).userId(USER_ID).topicId("t1").topicItemId("i1").topicItemVersionId("iv1")
+                .id(ATTEMPT_ID)
+                .userId(USER_ID)
+                .topicId("t1")
+                .topicItemId("i1")
+                .topicItemVersionId("iv1")
                 .attemptType(AttemptType.LEARNING)
                 .status(status)
-                .furthestReached(status == AttemptStatus.IN_PROGRESS
-                        ? FurthestReachedVo.builder().stage(LearningStage.FILL_BLANK).itemIndex(0).build() : null)
+                .furthestReached(
+                        status == AttemptStatus.IN_PROGRESS
+                                ? FurthestReachedVo.builder()
+                                        .stage(LearningStage.FILL_BLANK)
+                                        .itemIndex(0)
+                                        .build()
+                                : null)
                 .quizProgress(quizProgress)
                 .version(3L)
-                .startedAt(SUBMITTED_AT).lastAccessedAt(SUBMITTED_AT)
+                .startedAt(SUBMITTED_AT)
+                .lastAccessedAt(SUBMITTED_AT)
                 .build();
     }
 
-    private static UserTopicItemAttempt attemptAt(AttemptStatus status, LearningStage stage, int index,
-            List<QuizProgressVo> quizProgress) {
+    private static UserTopicItemAttempt attemptAt(
+            AttemptStatus status, LearningStage stage, int index, List<QuizProgressVo> quizProgress) {
         UserTopicItemAttempt attempt = attempt(status, quizProgress);
-        attempt.setFurthestReached(stage == null ? null
-                : FurthestReachedVo.builder().stage(stage).itemIndex(index).build());
+        attempt.setFurthestReached(
+                stage == null
+                        ? null
+                        : FurthestReachedVo.builder()
+                                .stage(stage)
+                                .itemIndex(index)
+                                .build());
         return attempt;
     }
 
@@ -590,8 +653,13 @@ class TopicQuizReadTest {
 
     private static TopicItemVersion pinnedVersion(ContentStatus status, QuizModuleVo... modules) {
         return TopicItemVersion.builder()
-                .id("iv1").version(1).topicItemId("i1").status(status)
-                .context(TopicContextVo.builder().scenarioDescription("At the counter").build())
+                .id("iv1")
+                .version(1)
+                .topicItemId("i1")
+                .status(status)
+                .context(TopicContextVo.builder()
+                        .scenarioDescription("At the counter")
+                        .build())
                 .vocabularies(List.of())
                 .expressions(List.of())
                 .quizzes(List.of(modules))
@@ -599,7 +667,12 @@ class TopicQuizReadTest {
     }
 
     private static TopicItemVersion releaseItem(String id, String topicItemId, ContentStatus status) {
-        return TopicItemVersion.builder().id(id).version(2).topicItemId(topicItemId).status(status).build();
+        return TopicItemVersion.builder()
+                .id(id)
+                .version(2)
+                .topicItemId(topicItemId)
+                .status(status)
+                .build();
     }
 
     private static QuizModuleVo fillBlankModule(Integer orderIndex) {
@@ -608,12 +681,18 @@ class TopicQuizReadTest {
                 .orderIndex(orderIndex)
                 .title("Fill blank")
                 .questions(List.of(
-                        fillBlankQuestion("I would like to reserve a ticket today.",
-                                option("d", "buy", false), option("c", "reserve", true),
-                                option("b", "take", false), option("a", "make", false)),
-                        fillBlankQuestion("The train leaves at six o'clock.",
-                                option("d", "comes", false), option("c", "leaves", true),
-                                option("b", "goes", false), option("a", "arrives", false))))
+                        fillBlankQuestion(
+                                "I would like to reserve a ticket today.",
+                                option("d", "buy", false),
+                                option("c", "reserve", true),
+                                option("b", "take", false),
+                                option("a", "make", false)),
+                        fillBlankQuestion(
+                                "The train leaves at six o'clock.",
+                                option("d", "comes", false),
+                                option("c", "leaves", true),
+                                option("b", "goes", false),
+                                option("a", "arrives", false))))
                 .build();
     }
 
@@ -635,7 +714,10 @@ class TopicQuizReadTest {
                 .tips("Read the whole sentence")
                 .explanation("Choose the verb that fits")
                 .options(List.of(options))
-                .sentence(QuizSentenceVo.builder().textEn(sentence).meaningVi("Nghĩa tiếng Việt").build())
+                .sentence(QuizSentenceVo.builder()
+                        .textEn(sentence)
+                        .meaningVi("Nghĩa tiếng Việt")
+                        .build())
                 .build();
     }
 
@@ -652,6 +734,10 @@ class TopicQuizReadTest {
     }
 
     private static QuizOptionVo option(String label, String text, boolean correct) {
-        return QuizOptionVo.builder().label(label).textEn(text).isCorrect(correct).build();
+        return QuizOptionVo.builder()
+                .label(label)
+                .textEn(text)
+                .isCorrect(correct)
+                .build();
     }
 }

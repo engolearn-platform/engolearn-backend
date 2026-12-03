@@ -2,13 +2,12 @@ package fit.iuh.engolearn.user.model;
 
 import fit.iuh.engolearn.shared.BaseDocument;
 import fit.iuh.engolearn.user.model.enums.ItemProgressStatus;
+import java.time.Instant;
+import java.util.List;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
-
-import java.time.Instant;
-import java.util.List;
 
 @Document(collection = "user_topic_item_progress")
 @Getter

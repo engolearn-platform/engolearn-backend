@@ -33,25 +33,30 @@ public class TopicLearningExceptionHandler {
 
     @ExceptionHandler(OptimisticLockingFailureException.class)
     public ProblemDetail handleStaleLearningPosition(OptimisticLockingFailureException exception) {
-        return problem(HttpStatus.CONFLICT, "Learning position changed",
+        return problem(
+                HttpStatus.CONFLICT,
+                "Learning position changed",
                 "The learning position was saved by another request; reload it and try again");
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ProblemDetail handleUnreadableBody(HttpMessageNotReadableException exception) {
-        return problem(HttpStatus.BAD_REQUEST, "Invalid learning request",
-                "The request body is missing or malformed");
+        return problem(HttpStatus.BAD_REQUEST, "Invalid learning request", "The request body is missing or malformed");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail handleInvalidBody(MethodArgumentNotValidException exception) {
-        return problem(HttpStatus.BAD_REQUEST, "Invalid learning request",
+        return problem(
+                HttpStatus.BAD_REQUEST,
+                "Invalid learning request",
                 "The request is missing a required field or has an invalid value");
     }
 
     @ExceptionHandler(HandlerMethodValidationException.class)
     public ProblemDetail handleInvalidParameters(HandlerMethodValidationException exception) {
-        return problem(HttpStatus.BAD_REQUEST, "Invalid learning request",
+        return problem(
+                HttpStatus.BAD_REQUEST,
+                "Invalid learning request",
                 "The request is missing a required field or has an invalid value");
     }
 

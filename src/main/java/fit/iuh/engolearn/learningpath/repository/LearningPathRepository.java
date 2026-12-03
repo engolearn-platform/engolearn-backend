@@ -1,37 +1,23 @@
-
 package fit.iuh.engolearn.learningpath.repository;
 
-import org.bson.types.ObjectId;
-import org.springframework.data.mongodb.repository.MongoRepository;
 import fit.iuh.engolearn.learningpath.model.LearningPath;
-
 import java.util.List;
 import java.util.Optional;
+import org.bson.types.ObjectId;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
 public interface LearningPathRepository extends MongoRepository<LearningPath, String> {
 
-    List<LearningPath> findByUserIdAndStatusInOrderByCreatedAtDesc(
-            String userId,
-            List<String> statuses
-    );
+    List<LearningPath> findByUserIdAndStatusInOrderByCreatedAtDesc(String userId, List<String> statuses);
 
     List<LearningPath> findByUserIdAndStatusInAndMicroSkillsMicroSkillContainingIgnoreCaseOrderByCreatedAtDesc(
-            String userId,
-            List<String> statuses,
-            String microSkill
-    );
+            String userId, List<String> statuses, String microSkill);
 
     List<LearningPath> findByUserIdAndStatusInAndCreatedDateOrderByCreatedAtDesc(
-            String userId,
-            List<String> statuses,
-            String createdDate
-    );
+            String userId, List<String> statuses, String createdDate);
 
     List<LearningPath> findByUserIdAndStatusInAndMicroSkillsMicroSkillInOrderByCreatedAtDesc(
-            String userId,
-            List<String> statuses,
-            List<String> microSkills
-    );
+            String userId, List<String> statuses, List<String> microSkills);
 
     long countByUserIdAndStatusIn(String userId, List<String> statuses);
 

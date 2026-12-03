@@ -1,17 +1,6 @@
 package fit.iuh.engolearn.config;
 
 import com.mongodb.MongoException;
-import org.bson.Document;
-import org.bson.types.Decimal128;
-import org.bson.types.ObjectId;
-import org.springframework.dao.DataAccessException;
-import org.springframework.data.mongodb.core.MongoTemplate;
-import org.springframework.data.mongodb.core.mapping.MongoMappingContext;
-import org.springframework.data.mongodb.core.mapping.MongoPersistentEntity;
-import org.springframework.data.mongodb.core.mapping.MongoPersistentProperty;
-import org.springframework.data.mongodb.core.mapping.MongoSimpleTypes;
-import org.springframework.data.mongodb.core.query.Query;
-
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -26,6 +15,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.bson.Document;
+import org.bson.types.Decimal128;
+import org.bson.types.ObjectId;
+import org.springframework.dao.DataAccessException;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.mapping.MongoMappingContext;
+import org.springframework.data.mongodb.core.mapping.MongoPersistentEntity;
+import org.springframework.data.mongodb.core.mapping.MongoPersistentProperty;
+import org.springframework.data.mongodb.core.mapping.MongoSimpleTypes;
+import org.springframework.data.mongodb.core.query.Query;
 
 /**
  * Creates collections that mapped entities expect but the database lacks, and reports
@@ -35,14 +34,15 @@ import java.util.stream.Collectors;
 public class MongoCollectionInspector {
 
     public enum Kind {
-        DUPLICATE_MAPPING, COLLECTION_MISSING, CREATE_FAILED, TYPE_MISMATCH
+        DUPLICATE_MAPPING,
+        COLLECTION_MISSING,
+        CREATE_FAILED,
+        TYPE_MISMATCH
     }
 
-    public record Issue(Kind kind, String collection, String field, String detail) {
-    }
+    public record Issue(Kind kind, String collection, String field, String detail) {}
 
-    public record Report(List<String> collectionsCreated, List<Issue> issues,
-                         boolean skipped, String skipReason) {
+    public record Report(List<String> collectionsCreated, List<Issue> issues, boolean skipped, String skipReason) {
         public Report {
             collectionsCreated = List.copyOf(collectionsCreated);
             issues = List.copyOf(issues);
@@ -101,7 +101,9 @@ public class MongoCollectionInspector {
             if (!entity.getType().isAnnotationPresent(org.springframework.data.mongodb.core.mapping.Document.class)) {
                 continue;
             }
-            byCollection.computeIfAbsent(entity.getCollection(), name -> new ArrayList<>()).add(entity);
+            byCollection
+                    .computeIfAbsent(entity.getCollection(), name -> new ArrayList<>())
+                    .add(entity);
         }
         byCollection.forEach((collection, entities) -> {
             if (entities.size() > 1) {
@@ -144,9 +146,10 @@ public class MongoCollectionInspector {
         return created;
     }
 
-    private void checkSampleDocuments(Map<String, List<MongoPersistentEntity<?>>> byCollection,
-                                      Map<Class<?>, MongoPersistentEntity<?>> entitiesByType,
-                                      List<Issue> issues) {
+    private void checkSampleDocuments(
+            Map<String, List<MongoPersistentEntity<?>>> byCollection,
+            Map<Class<?>, MongoPersistentEntity<?>> entitiesByType,
+            List<Issue> issues) {
         for (Map.Entry<String, List<MongoPersistentEntity<?>>> entry : byCollection.entrySet()) {
             Document sample;
             try {
@@ -162,10 +165,12 @@ public class MongoCollectionInspector {
         }
     }
 
-    private void reportTypeMismatches(String collection, List<MongoPersistentEntity<?>> entities,
-                                      Map<String, Object> values,
-                                      Map<Class<?>, MongoPersistentEntity<?>> entitiesByType,
-                                      List<Issue> issues) {
+    private void reportTypeMismatches(
+            String collection,
+            List<MongoPersistentEntity<?>> entities,
+            Map<String, Object> values,
+            Map<Class<?>, MongoPersistentEntity<?>> entitiesByType,
+            List<Issue> issues) {
         // A field of a duplicate-mapped collection is reported only when no entity of that
         // collection accepts the value: two entities disagreeing on a type make any verdict uncertain.
         Map<String, String> flagged = new LinkedHashMap<>();
@@ -205,8 +210,11 @@ public class MongoCollectionInspector {
         return values;
     }
 
-    private Check checkPath(MongoPersistentEntity<?> entity, String path, Object value,
-                            Map<Class<?>, MongoPersistentEntity<?>> entitiesByType) {
+    private Check checkPath(
+            MongoPersistentEntity<?> entity,
+            String path,
+            Object value,
+            Map<Class<?>, MongoPersistentEntity<?>> entitiesByType) {
         String[] segments = path.split("\\.", 2);
         MongoPersistentProperty property = findProperty(entity, segments[0]);
         if (property == null) {
@@ -249,8 +257,7 @@ public class MongoCollectionInspector {
                 return Check.OK;
             }
             if (value instanceof ObjectId) {
-                return ObjectId.class.equals(property.getFieldType()) ? Check.OK
-                        : Check.mismatch("String", value);
+                return ObjectId.class.equals(property.getFieldType()) ? Check.OK : Check.mismatch("String", value);
             }
             return Check.mismatch("String", value);
         }
@@ -258,27 +265,34 @@ public class MongoCollectionInspector {
             if (value instanceof Integer) {
                 return Check.OK;
             }
-            if (value instanceof Long longValue
-                    && longValue >= Integer.MIN_VALUE && longValue <= Integer.MAX_VALUE) {
+            if (value instanceof Long longValue && longValue >= Integer.MIN_VALUE && longValue <= Integer.MAX_VALUE) {
                 return Check.OK;
             }
             return Check.mismatch("Integer", value);
         }
         if (type == Long.class || type == long.class) {
-            return value instanceof Long || value instanceof Integer
-                    ? Check.OK : Check.mismatch("Long", value);
+            return value instanceof Long || value instanceof Integer ? Check.OK : Check.mismatch("Long", value);
         }
-        if (type == Double.class || type == double.class || type == Float.class || type == float.class
+        if (type == Double.class
+                || type == double.class
+                || type == Float.class
+                || type == float.class
                 || type == BigDecimal.class) {
-            return value instanceof Double || value instanceof Decimal128
-                    || value instanceof Integer || value instanceof Long
-                    ? Check.OK : Check.mismatch("Double", value);
+            return value instanceof Double
+                            || value instanceof Decimal128
+                            || value instanceof Integer
+                            || value instanceof Long
+                    ? Check.OK
+                    : Check.mismatch("Double", value);
         }
         if (type == Boolean.class || type == boolean.class) {
             return value instanceof Boolean ? Check.OK : Check.mismatch("Boolean", value);
         }
-        if (type == Instant.class || type == Date.class || type == LocalDateTime.class
-                || type == ZonedDateTime.class || type == OffsetDateTime.class) {
+        if (type == Instant.class
+                || type == Date.class
+                || type == LocalDateTime.class
+                || type == ZonedDateTime.class
+                || type == OffsetDateTime.class) {
             return value instanceof Date ? Check.OK : Check.mismatch("Date", value);
         }
         if (type.isEnum()) {
@@ -300,8 +314,12 @@ public class MongoCollectionInspector {
     // are neither simple per MongoSimpleTypes nor embedded Documents; never guess with them.
     private static boolean isFrameworkOrJdkType(Class<?> type) {
         String name = type.getName();
-        return name.startsWith("java.") || name.startsWith("javax.") || name.startsWith("jakarta.")
-                || name.startsWith("jdk.") || name.startsWith("org.bson.") || name.startsWith("com.mongodb.");
+        return name.startsWith("java.")
+                || name.startsWith("javax.")
+                || name.startsWith("jakarta.")
+                || name.startsWith("jdk.")
+                || name.startsWith("org.bson.")
+                || name.startsWith("com.mongodb.");
     }
 
     private static boolean isNamespaceExists(Throwable ex) {
@@ -360,7 +378,9 @@ public class MongoCollectionInspector {
     }
 
     private enum Verdict {
-        NO_OPINION, OK, MISMATCH
+        NO_OPINION,
+        OK,
+        MISMATCH
     }
 
     private record Check(Verdict verdict, String detail) {

@@ -9,5 +9,4 @@ public record UserAssessmentProgressDto(
         String highestLevel,
         Instant latestValidAt,
         String latestValidAttemptId,
-        boolean developmentData
-) { }
+        boolean developmentData) {}

@@ -1,4 +1,4 @@
-package fit.iuh.engolearn.config;
+package fit.iuh.engolearn.learningpath.config;
 
 import fit.iuh.engolearn.learningpath.model.LearningPath;
 import org.springframework.boot.ApplicationRunner;
@@ -12,8 +12,10 @@ public class LearningPathIndexConfig {
     @Bean
     ApplicationRunner learningPathIndexes(MongoTemplate mongo) {
         return args -> {
-            var resolver = new MongoPersistentEntityIndexResolver(mongo.getConverter().getMappingContext());
-            resolver.resolveIndexFor(LearningPath.class).forEach(index -> mongo.indexOps(LearningPath.class).ensureIndex(index));
+            var resolver =
+                    new MongoPersistentEntityIndexResolver(mongo.getConverter().getMappingContext());
+            resolver.resolveIndexFor(LearningPath.class)
+                    .forEach(index -> mongo.indexOps(LearningPath.class).ensureIndex(index));
         };
     }
 }

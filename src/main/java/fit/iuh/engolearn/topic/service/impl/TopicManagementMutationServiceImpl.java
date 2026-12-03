@@ -11,6 +11,11 @@ import fit.iuh.engolearn.topic.repository.TopicRepository;
 import fit.iuh.engolearn.topic.service.TopicManagementMutationService;
 import fit.iuh.engolearn.topic.service.TopicManagementReadService;
 import fit.iuh.engolearn.topic.service.TopicMediaService;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -20,18 +25,12 @@ import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
 @Service
 @RequiredArgsConstructor
 @PreAuthorize("hasRole('CONTENT_MANAGER')")
 public class TopicManagementMutationServiceImpl implements TopicManagementMutationService {
-    private static final Set<String> MUTABLE_FIELDS = Set.of(
-            "titleEn", "titleVi", "cefr", "category", "description", "coverUrl", "tags");
+    private static final Set<String> MUTABLE_FIELDS =
+            Set.of("titleEn", "titleVi", "cefr", "category", "description", "coverUrl", "tags");
     private static final Set<String> OPTIONAL_FIELDS = Set.of("cefr", "category", "description", "coverUrl", "tags");
 
     private final TopicRepository topics;
@@ -61,7 +60,10 @@ public class TopicManagementMutationServiceImpl implements TopicManagementMutati
         validateAllowedFields(body, true);
         long revision = requiredRevision(body);
         Criteria revisionMatch = revision == 0
-                ? new Criteria().orOperator(Criteria.where("revision").is(0), Criteria.where("revision").is(null))
+                ? new Criteria()
+                        .orOperator(
+                                Criteria.where("revision").is(0),
+                                Criteria.where("revision").is(null))
                 : Criteria.where("revision").is(revision);
         Query query = new Query(new Criteria().andOperator(Criteria.where("_id").is(topicId), revisionMatch));
 
@@ -69,11 +71,13 @@ public class TopicManagementMutationServiceImpl implements TopicManagementMutati
         for (String field : MUTABLE_FIELDS) {
             if (!body.containsKey(field)) continue;
             Object value = validatedValue(field, body.get(field));
-            if (field.equals("coverUrl")) value = validatedCover(topics.findById(topicId).orElse(null), value);
+            if (field.equals("coverUrl"))
+                value = validatedCover(topics.findById(topicId).orElse(null), value);
             update.set(modelField(field), value);
         }
 
-        Topic updated = mongoTemplate.findAndModify(query, update, FindAndModifyOptions.options().returnNew(true), Topic.class);
+        Topic updated = mongoTemplate.findAndModify(
+                query, update, FindAndModifyOptions.options().returnNew(true), Topic.class);
         if (updated == null) {
             if (!topics.existsById(topicId)) throw new TopicNotFoundException("Topic was not found");
             throw new TopicRevisionConflictException();
@@ -84,8 +88,10 @@ public class TopicManagementMutationServiceImpl implements TopicManagementMutati
     private String validatedCover(Topic topic, Object value) {
         String cover = (String) validatedValue("coverUrl", value);
         boolean managed = cover != null && cover.startsWith("topic-media:");
-        if (topic != null && topic.getLatestPublishedVersion() != null
-                && !java.util.Objects.equals(cover, topic.getCoverUrl()) && !managed) {
+        if (topic != null
+                && topic.getLatestPublishedVersion() != null
+                && !java.util.Objects.equals(cover, topic.getCoverUrl())
+                && !managed) {
             throw invalid("coverUrl", "A replacement cover must be a managed image owned by this Topic.");
         }
         if (managed

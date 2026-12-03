@@ -13,6 +13,11 @@ import fit.iuh.engolearn.topic.model.enums.TopicMediaKind;
 import fit.iuh.engolearn.topic.model.vo.TopicMediaReferenceVo;
 import fit.iuh.engolearn.topic.repository.TopicRepository;
 import fit.iuh.engolearn.topic.service.TopicMediaService;
+import java.io.IOException;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -20,12 +25,6 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
-
-import java.io.IOException;
-import java.util.List;
-import java.util.Locale;
-import java.util.Objects;
-import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
@@ -51,11 +50,25 @@ public class TopicMediaServiceImpl implements TopicMediaService {
             throw rejected("file", "File content type is not supported for this media kind.");
         }
         try (var input = file.getInputStream()) {
-            var result = media.upload(new UploadMediaCommandDto("TOPIC_" + kind.name(), MediaAccessPolicy.PROTECTED,
-                    file.getOriginalFilename(), contentType, file.getSize(), input));
-            if (mongo.updateFirst(Query.query(Criteria.where("_id").is(topicId)),
-                    new Update().addToSet("mediaReferences", TopicMediaReferenceVo.builder()
-                            .mediaId(result.mediaId()).kind(kind).build()), Topic.class).getMatchedCount() != 1) {
+            var result = media.upload(new UploadMediaCommandDto(
+                    "TOPIC_" + kind.name(),
+                    MediaAccessPolicy.PROTECTED,
+                    file.getOriginalFilename(),
+                    contentType,
+                    file.getSize(),
+                    input));
+            if (mongo.updateFirst(
+                                    Query.query(Criteria.where("_id").is(topicId)),
+                                    new Update()
+                                            .addToSet(
+                                                    "mediaReferences",
+                                                    TopicMediaReferenceVo.builder()
+                                                            .mediaId(result.mediaId())
+                                                            .kind(kind)
+                                                            .build()),
+                                    Topic.class)
+                            .getMatchedCount()
+                    != 1) {
                 throw new TopicNotFoundException("Topic was not found");
             }
             return "topic-media:" + topic.getId() + ":" + result.mediaId();
@@ -75,9 +88,13 @@ public class TopicMediaServiceImpl implements TopicMediaService {
     @Override
     public boolean isReference(Topic topic, String reference, TopicMediaKind kind) {
         Parsed parsed = parse(reference);
-        return topic != null && parsed != null && Objects.equals(topic.getId(), parsed.topicId())
-                && topic.getMediaReferences() != null && topic.getMediaReferences().stream()
-                .anyMatch(ref -> ref != null && parsed.mediaId().equals(ref.getMediaId()) && ref.getKind() == kind);
+        return topic != null
+                && parsed != null
+                && Objects.equals(topic.getId(), parsed.topicId())
+                && topic.getMediaReferences() != null
+                && topic.getMediaReferences().stream()
+                        .anyMatch(ref ->
+                                ref != null && parsed.mediaId().equals(ref.getMediaId()) && ref.getKind() == kind);
     }
 
     @Override
@@ -114,8 +131,8 @@ public class TopicMediaServiceImpl implements TopicMediaService {
     }
 
     private boolean registered(Topic topic, String mediaId) {
-        return topic.getMediaReferences() != null && topic.getMediaReferences().stream()
-                .anyMatch(ref -> ref != null && mediaId.equals(ref.getMediaId()));
+        return topic.getMediaReferences() != null
+                && topic.getMediaReferences().stream().anyMatch(ref -> ref != null && mediaId.equals(ref.getMediaId()));
     }
 
     private Parsed parse(String reference) {
@@ -129,5 +146,5 @@ public class TopicMediaServiceImpl implements TopicMediaService {
         return new TopicMutationValidationException(field, message);
     }
 
-    private record Parsed(String topicId, String mediaId) { }
+    private record Parsed(String topicId, String mediaId) {}
 }

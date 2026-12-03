@@ -11,22 +11,25 @@ import tools.jackson.databind.ObjectMapper;
 /** Strict model input and bounded, provider-neutral response envelope. */
 final class BusinessToolResponse {
     private final ObjectMapper mapper;
-    BusinessToolResponse(ObjectMapper mapper) { this.mapper = mapper; }
+
+    BusinessToolResponse(ObjectMapper mapper) {
+        this.mapper = mapper;
+    }
 
     static final class InvalidArguments extends RuntimeException {}
 
     static Map<String, Object> args(Map<String, Object> input, String... keys) {
         if (input == null) throw new InvalidArguments();
         var allowed = Set.of(keys);
-        if (input.entrySet().stream().anyMatch(e -> e.getKey() == null
-                || !allowed.contains(e.getKey()) || e.getValue() == null)) throw new InvalidArguments();
+        if (input.entrySet().stream()
+                .anyMatch(e -> e.getKey() == null || !allowed.contains(e.getKey()) || e.getValue() == null))
+            throw new InvalidArguments();
         return input;
     }
 
     static String text(Map<String, Object> args, String key, int max, String fallback) {
         if (!args.containsKey(key)) return fallback;
-        if (!(args.get(key) instanceof String s) || s.isBlank() || s.length() > max)
-            throw new InvalidArguments();
+        if (!(args.get(key) instanceof String s) || s.isBlank() || s.length() > max) throw new InvalidArguments();
         return s;
     }
 
@@ -53,10 +56,19 @@ final class BusinessToolResponse {
         if (args.containsKey("limit") || args.containsKey("cursor")) throw new InvalidArguments();
     }
 
-    String page(List<?> items, boolean more, String cursor, String coverage, Instant asOf,
-            int limit, Map<String, Object> extra) {
-        if (items == null || items.size() > limit || asOf == null
-                || coverage == null || !Set.of("COMPLETE", "LIMITED").contains(coverage)
+    String page(
+            List<?> items,
+            boolean more,
+            String cursor,
+            String coverage,
+            Instant asOf,
+            int limit,
+            Map<String, Object> extra) {
+        if (items == null
+                || items.size() > limit
+                || asOf == null
+                || coverage == null
+                || !Set.of("COMPLETE", "LIMITED").contains(coverage)
                 || (cursor != null && (!more || cursor.isBlank() || cursor.length() > 512))
                 || (more && cursor == null && "COMPLETE".equals(coverage))
                 || (items.isEmpty() && cursor != null)) return error("INCONSISTENT_STATE");
@@ -72,11 +84,22 @@ final class BusinessToolResponse {
         return success(data);
     }
 
-    String success(Object data) { return json(Map.of("status", "SUCCESS", "data", data)); }
-    String invalid() { return "{\"status\":\"INVALID_ARGUMENTS\",\"message\":\"Tool arguments or cursor are invalid. Restart without a cursor if needed.\"}"; }
-    String forbidden() { return "{\"status\":\"FORBIDDEN\",\"message\":\"Learner context is unavailable.\"}"; }
-    String error(String code) { return json(Map.of("status", "ERROR", "code", code,
-            "message", "Business context is unavailable or exceeds safe limits.")); }
+    String success(Object data) {
+        return json(Map.of("status", "SUCCESS", "data", data));
+    }
+
+    String invalid() {
+        return "{\"status\":\"INVALID_ARGUMENTS\",\"message\":\"Tool arguments or cursor are invalid. Restart without a cursor if needed.\"}";
+    }
+
+    String forbidden() {
+        return "{\"status\":\"FORBIDDEN\",\"message\":\"Learner context is unavailable.\"}";
+    }
+
+    String error(String code) {
+        return json(Map.of(
+                "status", "ERROR", "code", code, "message", "Business context is unavailable or exceeds safe limits."));
+    }
 
     String json(Object value) {
         String result = mapper.writeValueAsString(value);

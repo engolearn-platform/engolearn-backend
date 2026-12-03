@@ -4,12 +4,11 @@ import fit.iuh.engolearn.shared.BaseDocument;
 import fit.iuh.engolearn.shared.enums.CefrLevel;
 import fit.iuh.engolearn.topic.model.enums.TopicCategory;
 import fit.iuh.engolearn.topic.model.vo.TopicMediaReferenceVo;
+import java.util.List;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
-
-import java.util.List;
 
 @Document("topics")
 @Getter

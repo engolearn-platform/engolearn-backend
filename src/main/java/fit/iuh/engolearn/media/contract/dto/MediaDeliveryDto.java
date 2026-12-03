@@ -4,8 +4,4 @@ import java.net.URI;
 import java.time.Instant;
 
 /** Generated delivery location; expiresAt is null for public URLs. */
-public record MediaDeliveryDto(
-        URI url,
-        Instant expiresAt,
-        String contentType) {
-}
+public record MediaDeliveryDto(URI url, Instant expiresAt, String contentType) {}

@@ -1,4 +1,4 @@
-package fit.iuh.engolearn.config;
+package fit.iuh.engolearn.quota.config;
 
 import fit.iuh.engolearn.quota.repository.QuotaRepository;
 import fit.iuh.engolearn.quota.service.QuotaTransactions;
@@ -10,6 +10,8 @@ import org.springframework.context.annotation.Configuration;
 public class QuotaIndexConfig {
     @Bean
     public InitializingBean quotaIndexes(QuotaRepository repository, QuotaTransactions transactions) {
-        return () -> { if (transactions.available()) repository.ensureIndexes(); };
+        return () -> {
+            if (transactions.available()) repository.ensureIndexes();
+        };
     }
 }

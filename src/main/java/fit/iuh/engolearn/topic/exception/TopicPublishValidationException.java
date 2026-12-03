@@ -1,7 +1,6 @@
 package fit.iuh.engolearn.topic.exception;
 
 import fit.iuh.engolearn.topic.dto.response.TopicPublishReadinessResponse.Violation;
-
 import java.util.List;
 
 public class TopicPublishValidationException extends RuntimeException {

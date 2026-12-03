@@ -1,7 +1,6 @@
 package fit.iuh.engolearn.speaking.utils.port;
 
 import fit.iuh.engolearn.speaking.utils.SpeakingConversation.Message;
-
 import java.time.Duration;
 import java.util.List;
 

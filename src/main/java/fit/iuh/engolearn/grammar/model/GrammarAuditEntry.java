@@ -22,14 +22,19 @@ import org.springframework.data.mongodb.core.mapping.Field;
 public class GrammarAuditEntry extends BaseDocument {
     @Field("actor_id")
     private String actorId;
+
     @Field("topic_id")
     private String topicId;
+
     @Field("lesson_id")
     private String lessonId;
+
     @Field("action")
     private GrammarAuditAction action;
+
     @Field("before")
     private GrammarAuditStateVo before;
+
     @Field("after")
     private GrammarAuditStateVo after;
 }

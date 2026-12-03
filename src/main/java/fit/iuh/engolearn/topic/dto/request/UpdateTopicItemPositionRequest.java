@@ -17,6 +17,7 @@ import lombok.Setter;
 public class UpdateTopicItemPositionRequest {
     @NotNull
     private LearningStage stage;
+
     @Min(0)
     private Integer itemIndex;
 }

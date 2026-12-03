@@ -18,18 +18,25 @@ import org.springframework.data.mongodb.core.mapping.Field;
 public class GrammarAuditStateVo implements EmbeddedDocument {
     @Field("status")
     private GrammarStatus status;
+
     @Field("order")
     private Integer order;
+
     @Field("title_vi")
     private String titleVi;
+
     @Field("title_en")
     private String titleEn;
+
     @Field("description")
     private String description;
+
     @Field("level")
     private GrammarLevel level;
+
     @Field("content_version")
     private Integer contentVersion;
+
     @Field("ready")
     private Boolean ready;
 }

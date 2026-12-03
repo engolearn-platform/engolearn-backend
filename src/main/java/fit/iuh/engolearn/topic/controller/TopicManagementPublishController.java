@@ -20,14 +20,14 @@ public class TopicManagementPublishController {
     private final TopicPublishService service;
 
     @PostMapping("/{topicId}/publish")
-    public ApiResponse<TopicPublishResponse> publish(@PathVariable String topicId,
-                                                      @Valid @RequestBody TopicPublishRequest request) {
+    public ApiResponse<TopicPublishResponse> publish(
+            @PathVariable String topicId, @Valid @RequestBody TopicPublishRequest request) {
         return ApiResponse.ok(service.publish(topicId, request));
     }
 
     @PostMapping("/{topicId}/unpublish")
-    public ApiResponse<TopicUnpublishResponse> unpublish(@PathVariable String topicId,
-                                                          @Valid @RequestBody TopicPublishRequest request) {
+    public ApiResponse<TopicUnpublishResponse> unpublish(
+            @PathVariable String topicId, @Valid @RequestBody TopicPublishRequest request) {
         return ApiResponse.ok(service.unpublish(topicId, request));
     }
 }

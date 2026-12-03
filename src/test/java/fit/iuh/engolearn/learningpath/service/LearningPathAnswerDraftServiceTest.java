@@ -1,11 +1,20 @@
 package fit.iuh.engolearn.learningpath.service;
 
-import fit.iuh.engolearn.learningpath.model.enums.LearningPathStatus;
-import fit.iuh.engolearn.learningpath.model.enums.LearningPathWeekStatus;
-import fit.iuh.engolearn.learningpath.model.enums.LearningPathDayStatus;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import fit.iuh.engolearn.learningpath.dto.request.SaveLearningPathAnswerDraftRequest;
 import fit.iuh.engolearn.learningpath.model.LearningPath;
+import fit.iuh.engolearn.learningpath.model.enums.LearningPathDayStatus;
+import fit.iuh.engolearn.learningpath.model.enums.LearningPathStatus;
+import fit.iuh.engolearn.learningpath.model.enums.LearningPathWeekStatus;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathDay;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathDayItem;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathDraft;
@@ -27,16 +36,6 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 class LearningPathAnswerDraftServiceTest {
 
     private static final Instant NOW = Instant.parse("2026-10-09T03:00:00Z");
@@ -46,29 +45,45 @@ class LearningPathAnswerDraftServiceTest {
     private final LearningPathRepository paths = mock(LearningPathRepository.class);
     private final LearningPathPracticeRepository practice = mock(LearningPathPracticeRepository.class);
     private final LearningPathQuestionRepository questions = mock(LearningPathQuestionRepository.class);
-    private final LearningPathAnswerDraftService service = new LearningPathAnswerDraftService(
-            paths, practice, questions, Clock.fixed(NOW, ZoneOffset.UTC));
+    private final LearningPathAnswerDraftService service =
+            new LearningPathAnswerDraftService(paths, practice, questions, Clock.fixed(NOW, ZoneOffset.UTC));
 
     @Test
     void savesSelectionWithoutGradingAndRefreshesActivityAnchor() {
         LearningPath path = path();
         when(paths.findByIdAndUserId(pathId, userId)).thenReturn(Optional.of(path));
-        when(questions.findSnapshots(eq(pathId), eq(userId), anyList()))
-                .thenReturn(List.of(snapshot()));
-        when(practice.saveDraft(any(), any(), eq(1), eq(1), eq("q-1"),
-                any(), any(), any(), any(), any(), any(), any())).thenReturn(true);
+        when(questions.findSnapshots(eq(pathId), eq(userId), anyList())).thenReturn(List.of(snapshot()));
+        when(practice.saveDraft(any(), any(), eq(1), eq(1), eq("q-1"), any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(true);
 
-        var result = service.save(pathId.toHexString(), 1, 1, "q-1", userId,
-                new SaveLearningPathAnswerDraftRequest("B"));
+        var result =
+                service.save(pathId.toHexString(), 1, 1, "q-1", userId, new SaveLearningPathAnswerDraftRequest("B"));
 
         assertThat(result.selectedOptionId()).isEqualTo("B");
         assertThat(result.savedAt()).isEqualTo(Date.from(NOW));
-        assertThat(path.getWeeks().getFirst().getDays().getFirst().getItems().getFirst()
-                .getAnswer()).isNull();
+        assertThat(path.getWeeks()
+                        .getFirst()
+                        .getDays()
+                        .getFirst()
+                        .getItems()
+                        .getFirst()
+                        .getAnswer())
+                .isNull();
         ArgumentCaptor<LearningPathDraft> draft = ArgumentCaptor.forClass(LearningPathDraft.class);
-        verify(practice).saveDraft(eq(pathId), eq(userId), eq(1), eq(1), eq("q-1"),
-                eq(path.getRevision()), eq(MIDNIGHT), eq(Date.from(NOW)), draft.capture(), eq("2026-10-09"),
-                eq(Date.from(Instant.parse("2026-10-23T17:00:00Z"))), eq(MIDNIGHT));
+        verify(practice)
+                .saveDraft(
+                        eq(pathId),
+                        eq(userId),
+                        eq(1),
+                        eq(1),
+                        eq("q-1"),
+                        eq(path.getRevision()),
+                        eq(MIDNIGHT),
+                        eq(Date.from(NOW)),
+                        draft.capture(),
+                        eq("2026-10-09"),
+                        eq(Date.from(Instant.parse("2026-10-23T17:00:00Z"))),
+                        eq(MIDNIGHT));
         assertThat(draft.getValue().getSelectedOptionId()).isEqualTo("B");
     }
 
@@ -78,24 +93,35 @@ class LearningPathAnswerDraftServiceTest {
         path.getWeeks().getFirst().getDays().getFirst().setAutoCloseAt(Date.from(NOW));
         when(paths.findByIdAndUserId(pathId, userId)).thenReturn(Optional.of(path));
 
-        assertThatThrownBy(() -> service.save(pathId.toHexString(), 1, 1, "q-1",
-                userId, new SaveLearningPathAnswerDraftRequest("B")))
-                .isInstanceOfSatisfying(ResponseStatusException.class,
-                        error -> assertThat(error.getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
-        verify(practice, never()).saveDraft(any(), any(), any(Integer.class),
-                any(Integer.class), any(), any(), any(), any(), any(), any(), any(), any());
+        assertThatThrownBy(() -> service.save(
+                        pathId.toHexString(), 1, 1, "q-1", userId, new SaveLearningPathAnswerDraftRequest("B")))
+                .isInstanceOfSatisfying(ResponseStatusException.class, error -> assertThat(error.getStatusCode())
+                        .isEqualTo(HttpStatus.CONFLICT));
+        verify(practice, never())
+                .saveDraft(
+                        any(),
+                        any(),
+                        any(Integer.class),
+                        any(Integer.class),
+                        any(),
+                        any(),
+                        any(),
+                        any(),
+                        any(),
+                        any(),
+                        any(),
+                        any());
     }
 
     @Test
     void rejectsOptionAbsentFromSnapshot() {
         when(paths.findByIdAndUserId(pathId, userId)).thenReturn(Optional.of(path()));
-        when(questions.findSnapshots(eq(pathId), eq(userId), anyList()))
-                .thenReturn(List.of(snapshot()));
+        when(questions.findSnapshots(eq(pathId), eq(userId), anyList())).thenReturn(List.of(snapshot()));
 
-        assertThatThrownBy(() -> service.save(pathId.toHexString(), 1, 1, "q-1",
-                userId, new SaveLearningPathAnswerDraftRequest("D")))
-                .isInstanceOfSatisfying(ResponseStatusException.class,
-                        error -> assertThat(error.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
+        assertThatThrownBy(() -> service.save(
+                        pathId.toHexString(), 1, 1, "q-1", userId, new SaveLearningPathAnswerDraftRequest("D")))
+                .isInstanceOfSatisfying(ResponseStatusException.class, error -> assertThat(error.getStatusCode())
+                        .isEqualTo(HttpStatus.BAD_REQUEST));
     }
 
     private LearningPath path() {
@@ -126,7 +152,6 @@ class LearningPathAnswerDraftServiceTest {
 
     private Document snapshot() {
         return new Document("question_id", "q-1")
-                .append("options", List.of(new Document("option_id", "A"),
-                        new Document("option_id", "B")));
+                .append("options", List.of(new Document("option_id", "A"), new Document("option_id", "B")));
     }
 }

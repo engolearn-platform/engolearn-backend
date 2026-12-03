@@ -16,6 +16,7 @@ import fit.iuh.engolearn.placement.repository.PlacementAttemptTestSetRepository;
 import fit.iuh.engolearn.placement.repository.PlacementAttemptTestSetVersion;
 import fit.iuh.engolearn.placement.repository.PlacementTestSetRepository;
 import fit.iuh.engolearn.placement.service.PlacementAdminAttemptService;
+import fit.iuh.engolearn.placement.service.PlacementAudioDelivery;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -29,9 +30,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import fit.iuh.engolearn.placement.service.PlacementAudioDelivery;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 @Service
@@ -56,51 +56,67 @@ public class PlacementAdminAttemptServiceImpl implements PlacementAdminAttemptSe
         if ((from != null && (from.getYear() < 1 || from.getYear() > 9999))
                 || (to != null && (to.getYear() < 1 || to.getYear() > 9999))
                 || (from != null && to != null && from.isAfter(to))) {
-            throw new PlacementRequestException(HttpStatus.BAD_REQUEST, "PLACEMENT_INVALID_DATE_RANGE",
-                    "Enter a valid start-date range");
+            throw new PlacementRequestException(
+                    HttpStatus.BAD_REQUEST, "PLACEMENT_INVALID_DATE_RANGE", "Enter a valid start-date range");
         }
         String testSetCode = optionalText(request.testSetCode());
-        List<PlacementAttemptTestSetVersion> matchingVersions = testSetCode == null ? List.of()
-                : testSetHistory.findVersionsByCode(testSetCode, request.version());
+        List<PlacementAttemptTestSetVersion> matchingVersions =
+                testSetCode == null ? List.of() : testSetHistory.findVersionsByCode(testSetCode, request.version());
         if (testSetCode != null && matchingVersions.isEmpty()) {
             return new PlacementAdminAttemptPageResponse(List.of(), 0, page, size);
         }
-        PlacementAttemptSearch search = new PlacementAttemptSearch(optionalText(request.search()),
-                optionalText(request.userId()), matchingVersions, request.version(), request.status(), request.level(),
+        PlacementAttemptSearch search = new PlacementAttemptSearch(
+                optionalText(request.search()),
+                optionalText(request.userId()),
+                matchingVersions,
+                request.version(),
+                request.status(),
+                request.level(),
                 from == null ? null : from.atStartOfDay(SEARCH_ZONE).toInstant(),
                 to == null ? null : to.plusDays(1).atStartOfDay(SEARCH_ZONE).toInstant());
         Page<PlacementAttempt> rows = attempts.findForAdmin(search, PageRequest.of(page, size));
         Map<String, PlacementAttemptTestSetVersion> versions = findVersions(rows.getContent(), matchingVersions);
         Instant now = placementClock.instant();
-        List<PlacementAdminAttemptSummaryResponse> items = rows.stream().map(attempt -> {
-            PlacementAttemptTestSetVersion set = versions.get(attempt.getTestSetId());
-            if (set != null && set.version() != attempt.getTestSetVersion()) set = null;
-            boolean hasResult = hasResult(attempt);
-            return PlacementAdminAttemptMapper.toSummary(attempt, set == null ? null : set.code(),
-                    set == null ? null : set.totalQuestions(), hasResult, claimStatus(attempt, now, hasResult));
-        }).toList();
+        List<PlacementAdminAttemptSummaryResponse> items = rows.stream()
+                .map(attempt -> {
+                    PlacementAttemptTestSetVersion set = versions.get(attempt.getTestSetId());
+                    if (set != null && set.version() != attempt.getTestSetVersion()) set = null;
+                    boolean hasResult = hasResult(attempt);
+                    return PlacementAdminAttemptMapper.toSummary(
+                            attempt,
+                            set == null ? null : set.code(),
+                            set == null ? null : set.totalQuestions(),
+                            hasResult,
+                            claimStatus(attempt, now, hasResult));
+                })
+                .toList();
         return new PlacementAdminAttemptPageResponse(items, rows.getTotalElements(), page, size);
     }
 
     @Override
     public PlacementAdminAttemptDetailResponse getDetail(String id) {
-        PlacementAttempt attempt = attempts.findById(id).orElseThrow(() ->
-                new PlacementRequestException(HttpStatus.NOT_FOUND, "PLACEMENT_ATTEMPT_NOT_FOUND",
-                        "Placement attempt not found"));
+        PlacementAttempt attempt = attempts.findById(id)
+                .orElseThrow(() -> new PlacementRequestException(
+                        HttpStatus.NOT_FOUND, "PLACEMENT_ATTEMPT_NOT_FOUND", "Placement attempt not found"));
         PlacementTestSet testSet = testSets.findVersion(attempt.getTestSetId(), attempt.getTestSetVersion())
                 .orElse(null);
         boolean hasResult = hasResult(attempt);
-        return PlacementAdminAttemptMapper.toDetail(attempt, testSet == null ? null : audioDelivery.prepare(testSet), hasResult,
+        return PlacementAdminAttemptMapper.toDetail(
+                attempt,
+                testSet == null ? null : audioDelivery.prepare(testSet),
+                hasResult,
                 claimStatus(attempt, placementClock.instant(), hasResult));
     }
 
-    private Map<String, PlacementAttemptTestSetVersion> findVersions(List<PlacementAttempt> rows,
-            List<PlacementAttemptTestSetVersion> matchingVersions) {
+    private Map<String, PlacementAttemptTestSetVersion> findVersions(
+            List<PlacementAttempt> rows, List<PlacementAttemptTestSetVersion> matchingVersions) {
         if (rows.isEmpty()) return Map.of();
         List<PlacementAttemptTestSetVersion> versions = matchingVersions;
         if (versions.isEmpty()) {
-            versions = testSetHistory.findVersionsById(rows.stream().map(PlacementAttempt::getTestSetId)
-                    .filter(Objects::nonNull).collect(Collectors.toSet()));
+            versions = testSetHistory.findVersionsById(rows.stream()
+                    .map(PlacementAttempt::getTestSetId)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toSet()));
         }
         return versions.stream().collect(Collectors.toMap(PlacementAttemptTestSetVersion::id, Function.identity()));
     }
@@ -111,8 +127,9 @@ public class PlacementAdminAttemptServiceImpl implements PlacementAdminAttemptSe
 
     private static boolean hasResult(PlacementAttempt attempt) {
         return (attempt.getStatus() == PlacementAttemptStatus.SUBMITTED
-                || attempt.getStatus() == PlacementAttemptStatus.AUTO_SUBMITTED)
-                && attempt.getCorrectCount() != null && attempt.getPlacementLevel() != null;
+                        || attempt.getStatus() == PlacementAttemptStatus.AUTO_SUBMITTED)
+                && attempt.getCorrectCount() != null
+                && attempt.getPlacementLevel() != null;
     }
 
     private static PlacementClaimStatus claimStatus(PlacementAttempt attempt, Instant now, boolean hasResult) {

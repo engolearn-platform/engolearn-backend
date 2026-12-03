@@ -21,12 +21,15 @@ public class UserManagementController {
     @ModelAttribute
     void queryShape(HttpServletRequest request, HttpServletResponse response) {
         response.setHeader("Cache-Control", "no-store");
-        var allowed = switch (request.getMethod()) {
-            case "GET", "HEAD" -> request.getRequestURI().matches(".*/api/v1/management/users/?")
-                    ? Set.of("search","role","status","sort","page","size") : Set.<String>of();
-            case "DELETE" -> Set.of("expectedRevision");
-            default -> Set.<String>of();
-        };
+        var allowed =
+                switch (request.getMethod()) {
+                    case "GET", "HEAD" ->
+                        request.getRequestURI().matches(".*/api/v1/management/users/?")
+                                ? Set.of("search", "role", "status", "sort", "page", "size")
+                                : Set.<String>of();
+                    case "DELETE" -> Set.of("expectedRevision");
+                    default -> Set.<String>of();
+                };
         if (!allowed.containsAll(request.getParameterMap().keySet())
                 || request.getParameterMap().values().stream().anyMatch(values -> values.length != 1)) throw invalid();
     }
@@ -35,9 +38,16 @@ public class UserManagementController {
     public ApiResponse<ListResponse> list(HttpServletRequest request) {
         ListRequest query;
         try {
-            query = ListRequest.fromQuery(param(request,"search",""), request.getParameter("role"), request.getParameter("status"),
-                    param(request,"sort","createdAt,desc"), param(request,"page","0"), param(request,"size","25"));
-        } catch (IllegalArgumentException invalidValue) { throw invalid(); }
+            query = ListRequest.fromQuery(
+                    param(request, "search", ""),
+                    request.getParameter("role"),
+                    request.getParameter("status"),
+                    param(request, "sort", "createdAt,desc"),
+                    param(request, "page", "0"),
+                    param(request, "size", "25"));
+        } catch (IllegalArgumentException invalidValue) {
+            throw invalid();
+        }
         return ApiResponse.ok(service.list(query));
     }
 
@@ -45,12 +55,15 @@ public class UserManagementController {
         var value = request.getParameter(name);
         return value == null ? fallback : value;
     }
+
     private static UserManagementFailure invalid() {
         return new UserManagementFailure(UserManagementFailure.Reason.VALIDATION_ERROR);
     }
 
     @GetMapping("/{id}")
-    public ApiResponse<DetailResponse> detail(@PathVariable String id) { return ApiResponse.ok(service.detail(id)); }
+    public ApiResponse<DetailResponse> detail(@PathVariable String id) {
+        return ApiResponse.ok(service.detail(id));
+    }
 
     @PostMapping({"", "/"})
     @ResponseStatus(HttpStatus.CREATED)

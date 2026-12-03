@@ -1,7 +1,6 @@
 package fit.iuh.engolearn.user.contract;
 
 import fit.iuh.engolearn.shared.enums.CefrLevel;
-
 import java.util.Optional;
 
 public interface UserLevelLookup {

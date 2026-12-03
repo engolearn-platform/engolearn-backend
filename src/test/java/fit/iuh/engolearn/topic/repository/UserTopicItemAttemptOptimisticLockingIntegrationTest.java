@@ -1,18 +1,17 @@
 package fit.iuh.engolearn.topic.repository;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import fit.iuh.engolearn.config.AbstractMongoIntegrationTest;
 import fit.iuh.engolearn.topic.model.UserTopicItemAttempt;
 import fit.iuh.engolearn.topic.model.enums.AttemptStatus;
+import java.time.Instant;
 import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.testcontainers.junit.jupiter.EnabledIfDockerAvailable;
-
-import java.time.Instant;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Optimistic-locking state machine on {@code UserTopicItemAttempt.version}: a successful save
@@ -35,8 +34,10 @@ class UserTopicItemAttemptOptimisticLockingIntegrationTest extends AbstractMongo
         Long insertVersion = inserted.getVersion();
         assertThat(insertVersion).isZero();
 
-        UserTopicItemAttempt copyA = userTopicItemAttemptRepository.findById(inserted.getId()).orElseThrow();
-        UserTopicItemAttempt copyB = userTopicItemAttemptRepository.findById(inserted.getId()).orElseThrow();
+        UserTopicItemAttempt copyA =
+                userTopicItemAttemptRepository.findById(inserted.getId()).orElseThrow();
+        UserTopicItemAttempt copyB =
+                userTopicItemAttemptRepository.findById(inserted.getId()).orElseThrow();
         assertThat(copyA.getVersion()).isEqualTo(copyB.getVersion()).isEqualTo(insertVersion);
 
         copyA.setStatus(AttemptStatus.COMPLETED);
@@ -50,7 +51,8 @@ class UserTopicItemAttemptOptimisticLockingIntegrationTest extends AbstractMongo
         assertThatThrownBy(() -> userTopicItemAttemptRepository.save(copyB))
                 .isInstanceOf(OptimisticLockingFailureException.class);
 
-        UserTopicItemAttempt persisted = userTopicItemAttemptRepository.findById(inserted.getId()).orElseThrow();
+        UserTopicItemAttempt persisted =
+                userTopicItemAttemptRepository.findById(inserted.getId()).orElseThrow();
         assertThat(persisted.getVersion()).isEqualTo(insertVersion + 1);
         assertThat(persisted.getStatus()).isEqualTo(AttemptStatus.COMPLETED);
         assertThat(persisted.getCompletedAt()).isEqualTo(COMPLETED_AT);

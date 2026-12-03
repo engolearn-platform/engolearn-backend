@@ -1,13 +1,13 @@
 package fit.iuh.engolearn.grammar.service;
 
-import fit.iuh.engolearn.grammar.dto.response.GrammarChecklistResponse;
-import fit.iuh.engolearn.grammar.dto.request.CreateGrammarLessonRequest;
-import fit.iuh.engolearn.grammar.dto.response.GrammarManagementLessonResponse;
-import fit.iuh.engolearn.grammar.dto.request.GrammarLessonRequest;
-import fit.iuh.engolearn.grammar.dto.response.GrammarManagementTopicResponse;
-import fit.iuh.engolearn.grammar.dto.request.GrammarTopicRequest;
-import fit.iuh.engolearn.grammar.dto.response.GrammarTopicPageResponse;
 import fit.iuh.engolearn.grammar.contract.GrammarManagementSummaryProvider;
+import fit.iuh.engolearn.grammar.dto.request.CreateGrammarLessonRequest;
+import fit.iuh.engolearn.grammar.dto.request.GrammarLessonRequest;
+import fit.iuh.engolearn.grammar.dto.request.GrammarTopicRequest;
+import fit.iuh.engolearn.grammar.dto.response.GrammarChecklistResponse;
+import fit.iuh.engolearn.grammar.dto.response.GrammarManagementLessonResponse;
+import fit.iuh.engolearn.grammar.dto.response.GrammarManagementTopicResponse;
+import fit.iuh.engolearn.grammar.dto.response.GrammarTopicPageResponse;
 
 public interface GrammarAdminService extends GrammarManagementSummaryProvider {
     GrammarTopicPageResponse list(String search, String level, String status, int page, int size);

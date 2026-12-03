@@ -13,6 +13,4 @@ public record PlacementAttemptSearch(
         PlacementAttemptStatus status,
         PlacementLevel level,
         Instant startedAtFrom,
-        Instant startedAtBefore
-) {
-}
+        Instant startedAtBefore) {}

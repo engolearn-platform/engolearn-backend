@@ -1,20 +1,14 @@
-
 package fit.iuh.engolearn.learningpath.service.impl;
 
-import fit.iuh.engolearn.microskill.contract.MicroSkillLookup;
-import fit.iuh.engolearn.microskill.contract.dto.MicroSkillDto;
-import fit.iuh.engolearn.learningpath.service.LearningPathService;
 import fit.iuh.engolearn.assessment.contract.AssessmentResults;
-
-import fit.iuh.engolearn.learningpath.model.enums.LearningPathStatus;
-import fit.iuh.engolearn.learningpath.model.enums.LearningPathDayStatus;
-import fit.iuh.engolearn.learningpath.model.enums.LearningPathWeekStatus;
-
+import fit.iuh.engolearn.learningpath.dto.request.LearningPathListStatus;
 import fit.iuh.engolearn.learningpath.dto.response.LearningPathDetailResponse;
 import fit.iuh.engolearn.learningpath.dto.response.LearningPathListItemResponse;
 import fit.iuh.engolearn.learningpath.dto.response.LearningPathListResponse;
-import fit.iuh.engolearn.learningpath.dto.request.LearningPathListStatus;
 import fit.iuh.engolearn.learningpath.model.LearningPath;
+import fit.iuh.engolearn.learningpath.model.enums.LearningPathDayStatus;
+import fit.iuh.engolearn.learningpath.model.enums.LearningPathStatus;
+import fit.iuh.engolearn.learningpath.model.enums.LearningPathWeekStatus;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathComparedTo;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathConfig;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathDay;
@@ -30,8 +24,9 @@ import fit.iuh.engolearn.learningpath.model.vo.LearningPathSummaryMicroSkill;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathWeek;
 import fit.iuh.engolearn.learningpath.model.vo.LearningPathWeekStats;
 import fit.iuh.engolearn.learningpath.repository.LearningPathRepository;
-
-import lombok.RequiredArgsConstructor;
+import fit.iuh.engolearn.learningpath.service.LearningPathService;
+import fit.iuh.engolearn.microskill.contract.MicroSkillLookup;
+import fit.iuh.engolearn.microskill.contract.dto.MicroSkillDto;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -44,7 +39,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Objects;
+import lombok.RequiredArgsConstructor;
 import org.bson.types.ObjectId;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -55,22 +50,15 @@ import org.springframework.web.server.ResponseStatusException;
 public class LearningPathServiceImpl implements LearningPathService {
     private final MicroSkillLookup microSkills;
 
-    private static final List<String> SEARCHABLE_STATUSES = List.of(
-            "NOT_STARTED", "IN_PROGRESS", "COMPLETED"
-    );
-    private static final DateTimeFormatter SEARCH_DATE_FORMAT = DateTimeFormatter
-            .ofPattern("dd/MM/uuuu", Locale.ROOT)
-            .withResolverStyle(ResolverStyle.STRICT);
+    private static final List<String> SEARCHABLE_STATUSES = List.of("NOT_STARTED", "IN_PROGRESS", "COMPLETED");
+    private static final DateTimeFormatter SEARCH_DATE_FORMAT =
+            DateTimeFormatter.ofPattern("dd/MM/uuuu", Locale.ROOT).withResolverStyle(ResolverStyle.STRICT);
 
     private final LearningPathRepository repository;
     private final AssessmentResults assessmentResults;
 
-    public LearningPathListResponse getByUserId(
-            String userId,
-            LearningPathListStatus status
-    ) {
-        List<LearningPath> paths = repository
-                .findByUserIdAndStatusInOrderByCreatedAtDesc(userId, statusesFor(status));
+    public LearningPathListResponse getByUserId(String userId, LearningPathListStatus status) {
+        List<LearningPath> paths = repository.findByUserIdAndStatusInOrderByCreatedAtDesc(userId, statusesFor(status));
         List<LearningPathListItemResponse> items = toListItems(paths, userId);
 
         return new LearningPathListResponse(items, countsFor(userId), this.microSkills.list());
@@ -87,34 +75,26 @@ public class LearningPathServiceImpl implements LearningPathService {
                 .distinct()
                 .toList();
 
-        List<LearningPath> matches = new ArrayList<>(repository
-                .findByUserIdAndStatusInAndMicroSkillsMicroSkillContainingIgnoreCaseOrderByCreatedAtDesc(
-                        userId,
-                        SEARCHABLE_STATUSES,
-                        normalizedKeyword
-                ));
+        List<LearningPath> matches = new ArrayList<>(
+                repository.findByUserIdAndStatusInAndMicroSkillsMicroSkillContainingIgnoreCaseOrderByCreatedAtDesc(
+                        userId, SEARCHABLE_STATUSES, normalizedKeyword));
 
         if (!matchingCanonicalNames.isEmpty()) {
             matches.addAll(repository.findByUserIdAndStatusInAndMicroSkillsMicroSkillInOrderByCreatedAtDesc(
                     userId, SEARCHABLE_STATUSES, matchingCanonicalNames));
         }
 
-        parseSearchDate(normalizedKeyword).ifPresent(createdDate -> matches.addAll(
-                repository.findByUserIdAndStatusInAndCreatedDateOrderByCreatedAtDesc(
-                        userId,
-                        SEARCHABLE_STATUSES,
-                        createdDate
-                )
-        ));
+        parseSearchDate(normalizedKeyword)
+                .ifPresent(createdDate ->
+                        matches.addAll(repository.findByUserIdAndStatusInAndCreatedDateOrderByCreatedAtDesc(
+                                userId, SEARCHABLE_STATUSES, createdDate)));
 
         Map<String, LearningPath> uniqueMatches = new LinkedHashMap<>();
         matches.forEach(path -> uniqueMatches.putIfAbsent(path.getId(), path));
 
         List<LearningPath> paths = uniqueMatches.values().stream()
                 .sorted(Comparator.comparing(
-                        LearningPath::getCreatedAt,
-                        Comparator.nullsLast(Comparator.reverseOrder())
-                ))
+                        LearningPath::getCreatedAt, Comparator.nullsLast(Comparator.reverseOrder())))
                 .toList();
         List<LearningPathListItemResponse> items = toListItems(paths, userId);
 
@@ -123,13 +103,9 @@ public class LearningPathServiceImpl implements LearningPathService {
 
     private LearningPathListResponse.SectionCounts countsFor(String userId) {
         return new LearningPathListResponse.SectionCounts(
-                repository.countByUserIdAndStatusIn(
-                        userId,
-                        List.of("NOT_STARTED", "IN_PROGRESS")
-                ),
+                repository.countByUserIdAndStatusIn(userId, List.of("NOT_STARTED", "IN_PROGRESS")),
                 repository.countByUserIdAndStatus(userId, "COMPLETED"),
-                repository.countByUserIdAndStatus(userId, "CANCELLED")
-        );
+                repository.countByUserIdAndStatus(userId, "CANCELLED"));
     }
 
     private Optional<String> parseSearchDate(String keyword) {
@@ -149,14 +125,20 @@ public class LearningPathServiceImpl implements LearningPathService {
     }
 
     private List<LearningPathListItemResponse> toListItems(List<LearningPath> paths, String userId) {
-        java.util.Set<String> attemptIds = paths.stream().map(this::sourceAttemptId)
-                .filter(id -> id != null && !id.isBlank()).collect(java.util.stream.Collectors.toSet());
-        java.util.Set<String> valid = attemptIds.isEmpty() ? java.util.Set.of()
+        java.util.Set<String> attemptIds = paths.stream()
+                .map(this::sourceAttemptId)
+                .filter(id -> id != null && !id.isBlank())
+                .collect(java.util.stream.Collectors.toSet());
+        java.util.Set<String> valid = attemptIds.isEmpty()
+                ? java.util.Set.of()
                 : assessmentResults.findCompletedAttemptIds(userId, attemptIds);
-        return paths.stream().map(path -> {
-            String attemptId = sourceAttemptId(path);
-            return toListItemResponse(path, valid.contains(attemptId == null ? "" : attemptId) ? attemptId : null);
-        }).toList();
+        return paths.stream()
+                .map(path -> {
+                    String attemptId = sourceAttemptId(path);
+                    return toListItemResponse(
+                            path, valid.contains(attemptId == null ? "" : attemptId) ? attemptId : null);
+                })
+                .toList();
     }
 
     private String sourceAttemptId(LearningPath path) {
@@ -164,22 +146,18 @@ public class LearningPathServiceImpl implements LearningPathService {
     }
 
     private LearningPathListItemResponse toListItemResponse(LearningPath path, String sourceAssessmentAttemptId) {
-        List<String> skills =
-                path.getMicroSkills() == null
-                        ? List.of()
-                        : path.getMicroSkills().stream()
+        List<String> skills = path.getMicroSkills() == null
+                ? List.of()
+                : path.getMicroSkills().stream()
                         .map(LearningPathMicroSkillSnapshot::getMicroSkill)
                         .toList();
 
         LearningPathProgress sourceProgress = path.getProgress();
 
-        LearningPathListItemResponse.ProgressSummary progress =
-                sourceProgress == null
-                        ? null
-                        : new LearningPathListItemResponse.ProgressSummary(
-                        sourceProgress.getAssigned(),
-                        sourceProgress.getAnswered()
-                );
+        LearningPathListItemResponse.ProgressSummary progress = sourceProgress == null
+                ? null
+                : new LearningPathListItemResponse.ProgressSummary(
+                        sourceProgress.getAssigned(), sourceProgress.getAnswered());
 
         return new LearningPathListItemResponse(
                 path.getId(),
@@ -190,24 +168,18 @@ public class LearningPathServiceImpl implements LearningPathService {
                 skills,
                 path.getStatus().name(),
                 path.getCurrentWeekNo(),
-                progress
-        );
+                progress);
     }
 
     public LearningPathDetailResponse getDetail(String pathId, String userId) {
         ObjectId pathObjectId = new ObjectId(pathId);
 
-        LearningPath path = repository.findByIdAndUserId(pathObjectId, userId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Không tìm thấy Learning Path"
-                ));
+        LearningPath path = repository
+                .findByIdAndUserId(pathObjectId, userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy Learning Path"));
 
         if (LearningPathStatus.CANCELLED == path.getStatus()) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Learning Path đã bị hủy và không thể mở"
-            );
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Learning Path đã bị hủy và không thể mở");
         }
 
         return toDetailResponse(path);
@@ -216,45 +188,31 @@ public class LearningPathServiceImpl implements LearningPathService {
     private LearningPathDetailResponse toDetailResponse(LearningPath path) {
         LearningPathConfig config = path.getConfig();
 
-        LearningPathDetailResponse.ConfigInfo configInfo =
-                config == null
-                        ? null
-                        : new LearningPathDetailResponse.ConfigInfo(
-                        config.getDurationWeeks(),
-                        config.getQuestionsPerDay(),
-                        config.getQuestionsPerSkillPerWeek()
-                );
+        LearningPathDetailResponse.ConfigInfo configInfo = config == null
+                ? null
+                : new LearningPathDetailResponse.ConfigInfo(
+                        config.getDurationWeeks(), config.getQuestionsPerDay(), config.getQuestionsPerSkillPerWeek());
 
-        List<LearningPathDetailResponse.MicroSkillInfo> microSkills =
-                (path.getMicroSkills() == null
+        List<LearningPathDetailResponse.MicroSkillInfo> microSkills = (path.getMicroSkills() == null
                         ? Collections.<LearningPathMicroSkillSnapshot>emptyList()
                         : path.getMicroSkills())
-                        .stream()
+                .stream()
                         .map(skill -> {
                             var baseline = skill.getBaseline();
 
-                            LearningPathDetailResponse.BaselineInfo baselineInfo =
-                                    baseline == null
-                                            ? null
-                                            : new LearningPathDetailResponse.BaselineInfo(
-                                            baseline.getPercent()
-                                    );
+                            LearningPathDetailResponse.BaselineInfo baselineInfo = baseline == null
+                                    ? null
+                                    : new LearningPathDetailResponse.BaselineInfo(baseline.getPercent());
 
                             return new LearningPathDetailResponse.MicroSkillInfo(
-                                    skill.getMicroSkill(),
-                                    skill.getSkill(),
-                                    baselineInfo
-                            );
+                                    skill.getMicroSkill(), skill.getSkill(), baselineInfo);
                         })
                         .toList();
 
-        List<LearningPathDetailResponse.WeekInfo> weeks =
-                (path.getWeeks() == null
+        List<LearningPathDetailResponse.WeekInfo> weeks = (path.getWeeks() == null
                         ? Collections.<LearningPathWeek>emptyList()
                         : path.getWeeks())
-                        .stream()
-                        .map(week -> toWeekInfo(path, week))
-                        .toList();
+                .stream().map(week -> toWeekInfo(path, week)).toList();
 
         LearningPathDetailResponse.SummaryInfo summary =
                 LearningPathStatus.COMPLETED == path.getStatus() && path.getSummary() != null
@@ -276,19 +234,11 @@ public class LearningPathServiceImpl implements LearningPathService {
                 this.microSkills.list());
     }
 
-    private LearningPathDetailResponse.WeekInfo toWeekInfo(
-            LearningPath path,
-            LearningPathWeek week
-    ) {
-        List<LearningPathDetailResponse.DayInfo> days =
-                LearningPathWeekStatus.LOCKED == week.getStatus()
-                        ? List.of()
-                        : (week.getDays() == null
-                        ? Collections.<LearningPathDay>emptyList()
-                        : week.getDays())
-                        .stream()
-                        .map(day -> toDayInfo(path, day))
-                        .toList();
+    private LearningPathDetailResponse.WeekInfo toWeekInfo(LearningPath path, LearningPathWeek week) {
+        List<LearningPathDetailResponse.DayInfo> days = LearningPathWeekStatus.LOCKED == week.getStatus()
+                ? List.of()
+                : (week.getDays() == null ? Collections.<LearningPathDay>emptyList() : week.getDays())
+                        .stream().map(day -> toDayInfo(path, day)).toList();
 
         LearningPathDetailResponse.WeekStatsInfo stats =
                 LearningPathWeekStatus.CLOSED == week.getStatus() && week.getStats() != null
@@ -303,48 +253,34 @@ public class LearningPathServiceImpl implements LearningPathService {
                 week.getClosedAt(),
                 toProgressInfo(week.getProgress()),
                 stats,
-                days
-        );
+                days);
     }
 
-    private LearningPathDetailResponse.DayInfo toDayInfo(
-            LearningPath path,
-            LearningPathDay day
-    ) {
+    private LearningPathDetailResponse.DayInfo toDayInfo(LearningPath path, LearningPathDay day) {
         LearningPathDayResult result = day.getResult();
 
-        LearningPathDetailResponse.DayResultInfo resultInfo =
-                result == null
-                        ? null
-                        : new LearningPathDetailResponse.DayResultInfo(
-                        result.getCompletionRate(),
-                        result.getPracticeScore()
-                );
+        LearningPathDetailResponse.DayResultInfo resultInfo = result == null
+                ? null
+                : new LearningPathDetailResponse.DayResultInfo(result.getCompletionRate(), result.getPracticeScore());
 
         return new LearningPathDetailResponse.DayInfo(
                 day.getDayNo(),
-                LearningPathDayStatus.effective(day.getStatus(), day.getCloseReason()).name(),
+                LearningPathDayStatus.effective(day.getStatus(), day.getCloseReason())
+                        .name(),
                 day.getStartedDate(),
                 day.getAutoCloseAt(),
                 day.getClosedAt(),
                 toProgressInfo(day.getProgress()),
                 toSkillAllocations(path, day),
-                resultInfo
-        );
+                resultInfo);
     }
 
     private List<LearningPathDetailResponse.SkillAllocationInfo> toSkillAllocations(
-            LearningPath path,
-            LearningPathDay day
-    ) {
+            LearningPath path, LearningPathDay day) {
         List<LearningPathMicroSkillSnapshot> selectedSkills =
-                path.getMicroSkills() == null
-                        ? List.of()
-                        : path.getMicroSkills();
+                path.getMicroSkills() == null ? List.of() : path.getMicroSkills();
 
-        List<LearningPathDayItem> items = day.getItems() == null
-                ? List.of()
-                : day.getItems();
+        List<LearningPathDayItem> items = day.getItems() == null ? List.of() : day.getItems();
 
         return selectedSkills.stream()
                 .map(skill -> {
@@ -354,121 +290,80 @@ public class LearningPathServiceImpl implements LearningPathService {
                             .count();
 
                     return new LearningPathDetailResponse.SkillAllocationInfo(
-                            skill.getMicroSkill(),
-                            skill.getSkill(),
-                            assigned
-                    );
+                            skill.getMicroSkill(), skill.getSkill(), assigned);
                 })
                 .toList();
     }
 
-    private LearningPathDetailResponse.WeekStatsInfo toWeekStatsInfo(
-            LearningPathWeekStats stats
-    ) {
-        List<LearningPathDetailResponse.MicroSkillWeekStatsInfo> byMicroSkill =
-                (stats.getByMicroSkill() == null
+    private LearningPathDetailResponse.WeekStatsInfo toWeekStatsInfo(LearningPathWeekStats stats) {
+        List<LearningPathDetailResponse.MicroSkillWeekStatsInfo> byMicroSkill = (stats.getByMicroSkill() == null
                         ? Collections.<LearningPathMicroSkillWeekStats>emptyList()
                         : stats.getByMicroSkill())
-                        .stream()
-                        .map(skill ->
-                                new LearningPathDetailResponse.MicroSkillWeekStatsInfo(
-                                        skill.getMicroSkill(),
-                                        skill.getAssigned(),
-                                        skill.getAnswered(),
-                                        skill.getCompletionRate(),
-                                        skill.getPracticeScore(),
-                                        toComparedToInfo(skill.getComparedTo()),
-                                        skill.getImprovementPp()
-                                )
-                        )
+                .stream()
+                        .map(skill -> new LearningPathDetailResponse.MicroSkillWeekStatsInfo(
+                                skill.getMicroSkill(),
+                                skill.getAssigned(),
+                                skill.getAnswered(),
+                                skill.getCompletionRate(),
+                                skill.getPracticeScore(),
+                                toComparedToInfo(skill.getComparedTo()),
+                                skill.getImprovementPp()))
                         .toList();
 
         LearningPathOverallWeekStats overall = stats.getOverall();
 
-        LearningPathDetailResponse.OverallWeekStatsInfo overallInfo =
-                overall == null
-                        ? null
-                        : new LearningPathDetailResponse.OverallWeekStatsInfo(
+        LearningPathDetailResponse.OverallWeekStatsInfo overallInfo = overall == null
+                ? null
+                : new LearningPathDetailResponse.OverallWeekStatsInfo(
                         overall.getAssigned(),
                         overall.getAnswered(),
                         overall.getCorrect(),
-                        calculateWrong(
-                                overall.getAnswered(),
-                                overall.getCorrect()
-                        ),
+                        calculateWrong(overall.getAnswered(), overall.getCorrect()),
                         overall.getCompletionRate(),
-                        overall.getPracticeScore()
-                );
+                        overall.getPracticeScore());
 
-        return new LearningPathDetailResponse.WeekStatsInfo(
-                byMicroSkill,
-                overallInfo
-        );
+        return new LearningPathDetailResponse.WeekStatsInfo(byMicroSkill, overallInfo);
     }
 
-    private LearningPathDetailResponse.ComparedToInfo toComparedToInfo(
-            LearningPathComparedTo comparedTo
-    ) {
+    private LearningPathDetailResponse.ComparedToInfo toComparedToInfo(LearningPathComparedTo comparedTo) {
         if (comparedTo == null) {
             return null;
         }
 
         return new LearningPathDetailResponse.ComparedToInfo(
-                comparedTo.getType().name(),
-                comparedTo.getWeekNo(),
-                comparedTo.getPercent()
-        );
+                comparedTo.getType().name(), comparedTo.getWeekNo(), comparedTo.getPercent());
     }
 
-    private LearningPathDetailResponse.SummaryInfo toSummaryInfo(
-            LearningPathSummary summary
-    ) {
-        List<LearningPathDetailResponse.SummaryMicroSkillInfo> byMicroSkill =
-                (summary.getByMicroSkill() == null
+    private LearningPathDetailResponse.SummaryInfo toSummaryInfo(LearningPathSummary summary) {
+        List<LearningPathDetailResponse.SummaryMicroSkillInfo> byMicroSkill = (summary.getByMicroSkill() == null
                         ? Collections.<LearningPathSummaryMicroSkill>emptyList()
                         : summary.getByMicroSkill())
-                        .stream()
-                        .map(skill ->
-                                new LearningPathDetailResponse.SummaryMicroSkillInfo(
-                                        skill.getMicroSkill(),
-                                        skill.getBaselinePercent(),
-                                        skill.getAnswered(),
-                                        skill.getCorrect(),
-                                        skill.getFinalPracticeScore(),
-                                        skill.getImprovementPp()
-                                )
-                        )
+                .stream()
+                        .map(skill -> new LearningPathDetailResponse.SummaryMicroSkillInfo(
+                                skill.getMicroSkill(),
+                                skill.getBaselinePercent(),
+                                skill.getAnswered(),
+                                skill.getCorrect(),
+                                skill.getFinalPracticeScore(),
+                                skill.getImprovementPp()))
                         .toList();
 
         LearningPathSummaryCompletion completion = summary.getCompletion();
 
-        LearningPathDetailResponse.SummaryCompletionInfo completionInfo =
-                completion == null
-                        ? null
-                        : new LearningPathDetailResponse.SummaryCompletionInfo(
-                        completion.getAssigned(),
-                        completion.getAnswered(),
-                        completion.getCompletionRate()
-                );
+        LearningPathDetailResponse.SummaryCompletionInfo completionInfo = completion == null
+                ? null
+                : new LearningPathDetailResponse.SummaryCompletionInfo(
+                        completion.getAssigned(), completion.getAnswered(), completion.getCompletionRate());
 
-        return new LearningPathDetailResponse.SummaryInfo(
-                byMicroSkill,
-                completionInfo,
-                summary.getComputedAt()
-        );
+        return new LearningPathDetailResponse.SummaryInfo(byMicroSkill, completionInfo, summary.getComputedAt());
     }
 
-    private LearningPathDetailResponse.ProgressInfo toProgressInfo(
-            LearningPathProgress progress
-    ) {
+    private LearningPathDetailResponse.ProgressInfo toProgressInfo(LearningPathProgress progress) {
         if (progress == null) {
             return null;
         }
 
-        return new LearningPathDetailResponse.ProgressInfo(
-                progress.getAssigned(),
-                progress.getAnswered()
-        );
+        return new LearningPathDetailResponse.ProgressInfo(progress.getAssigned(), progress.getAnswered());
     }
 
     private Integer calculateWrong(Integer answered, Integer correct) {

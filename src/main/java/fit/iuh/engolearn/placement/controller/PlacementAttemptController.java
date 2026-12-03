@@ -15,8 +15,8 @@ import jakarta.validation.constraints.NotBlank;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.ResponseCookie;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseCookie;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -31,14 +31,22 @@ public class PlacementAttemptController {
     @PostMapping
     public ApiResponse<StartPlacementAttemptResponse> start(
             @CookieValue(value = GUEST_COOKIE, required = false) String guestSessionId,
-            HttpServletRequest request, HttpServletResponse response) {
+            HttpServletRequest request,
+            HttpServletResponse response) {
         noStore(response);
-        String userId = currentUserProvider.getCurrentUser().map(user -> user.id()).orElse(null);
+        String userId =
+                currentUserProvider.getCurrentUser().map(user -> user.id()).orElse(null);
         if (userId == null && !service.isKnownGuestSession(guestSessionId)) {
             guestSessionId = UUID.randomUUID().toString();
-            response.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from(GUEST_COOKIE, guestSessionId)
-                    .httpOnly(true).secure(request.isSecure()).sameSite("Lax")
-                    .path("/api/v1/placement").build().toString());
+            response.addHeader(
+                    HttpHeaders.SET_COOKIE,
+                    ResponseCookie.from(GUEST_COOKIE, guestSessionId)
+                            .httpOnly(true)
+                            .secure(request.isSecure())
+                            .sameSite("Lax")
+                            .path("/api/v1/placement")
+                            .build()
+                            .toString());
         }
         PlacementStartOutcome outcome = service.start(new PlacementAccessContext(userId, guestSessionId));
         response.setStatus(outcome.created() ? HttpStatus.CREATED.value() : HttpStatus.OK.value());
@@ -47,8 +55,7 @@ public class PlacementAttemptController {
 
     @GetMapping("/current")
     public ApiResponse<PlacementCurrentAttemptResponse> current(
-            @CookieValue(value = GUEST_COOKIE, required = false) String guestSessionId,
-            HttpServletResponse response) {
+            @CookieValue(value = GUEST_COOKIE, required = false) String guestSessionId, HttpServletResponse response) {
         noStore(response);
         return ApiResponse.ok(service.current(access(guestSessionId)));
     }
@@ -64,12 +71,13 @@ public class PlacementAttemptController {
 
     @PatchMapping("/{attemptId}/answers")
     public ApiResponse<SavePlacementAnswerResponse> saveAnswer(
-            @PathVariable @NotBlank String attemptId, @Valid @RequestBody SavePlacementAnswerRequest body,
+            @PathVariable @NotBlank String attemptId,
+            @Valid @RequestBody SavePlacementAnswerRequest body,
             @CookieValue(value = GUEST_COOKIE, required = false) String guestSessionId,
             HttpServletResponse response) {
         noStore(response);
-        return ApiResponse.ok(service.saveAnswer(attemptId, body.questionId(), body.selectedOptionId(),
-                access(guestSessionId)));
+        return ApiResponse.ok(
+                service.saveAnswer(attemptId, body.questionId(), body.selectedOptionId(), access(guestSessionId)));
     }
 
     @PostMapping("/{attemptId}/submit")
@@ -91,8 +99,8 @@ public class PlacementAttemptController {
     }
 
     private PlacementAccessContext access(String guestSessionId) {
-        return new PlacementAccessContext(currentUserProvider.getCurrentUser().map(user -> user.id()).orElse(null),
-                guestSessionId);
+        return new PlacementAccessContext(
+                currentUserProvider.getCurrentUser().map(user -> user.id()).orElse(null), guestSessionId);
     }
 
     private void noStore(HttpServletResponse response) {

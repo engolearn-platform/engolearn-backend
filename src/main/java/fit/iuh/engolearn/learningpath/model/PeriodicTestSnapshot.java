@@ -4,13 +4,7 @@ import java.util.Date;
 import java.util.List;
 
 public record PeriodicTestSnapshot(
-        String attemptId,
-        String userId,
-        String level,
-        String paperId,
-        Date takenAt,
-        List<MicroSkillResult> results
-) {
+        String attemptId, String userId, String level, String paperId, Date takenAt, List<MicroSkillResult> results) {
     public record MicroSkillResult(
             String code,
             String microSkill,
@@ -19,7 +13,5 @@ public record PeriodicTestSnapshot(
             int total,
             double percent,
             String band,
-            boolean valid
-    ) {
-    }
+            boolean valid) {}
 }

@@ -1,21 +1,21 @@
 package fit.iuh.engolearn.speaking.utils;
 
+import static org.assertj.core.api.Assertions.*;
+
+import fit.iuh.engolearn.speaking.config.SpeakingProviderProperties;
 import fit.iuh.engolearn.speaking.model.SpeakingAudioAssessment;
 import fit.iuh.engolearn.speaking.model.vo.SpeakingTurnVo;
 import fit.iuh.engolearn.speaking.utils.port.AcousticAssessmentPort;
 import fit.iuh.engolearn.speaking.utils.port.LanguageAssessmentPort;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
-import tools.jackson.databind.json.JsonMapper;
-
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
-
-import static org.assertj.core.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import tools.jackson.databind.json.JsonMapper;
 
 class SpeakingAssessmentPolicyTest {
     @Test
@@ -25,15 +25,19 @@ class SpeakingAssessmentPolicyTest {
         var gemini = new GeminiLanguageAssessment(properties, new GeminiStructuredSpeakingGeneration(properties));
         var timeout = Duration.ofSeconds(1);
         assertThatThrownBy(() -> azure.assess(new byte[0], timeout))
-                .isInstanceOf(AcousticAssessmentPort.Failure.class).hasMessage("AUDIO_PROVIDER_NOT_CONFIGURED");
+                .isInstanceOf(AcousticAssessmentPort.Failure.class)
+                .hasMessage("AUDIO_PROVIDER_NOT_CONFIGURED");
         assertThatThrownBy(() -> gemini.assess("Rubric", "{}", List.of(), SpeakingLanguageRubric.SCHEMA, timeout))
-                .isInstanceOf(LanguageAssessmentPort.Failure.class).hasMessage("LANGUAGE_PROVIDER_NOT_CONFIGURED");
+                .isInstanceOf(LanguageAssessmentPort.Failure.class)
+                .hasMessage("LANGUAGE_PROVIDER_NOT_CONFIGURED");
         properties.getAzure().setEnabled(false);
         properties.getAssessment().setLanguageEnabled(false);
         assertThatThrownBy(() -> azure.assess(new byte[0], timeout))
-                .isInstanceOf(AcousticAssessmentPort.Failure.class).hasMessage("AUDIO_PROVIDER_DISABLED");
+                .isInstanceOf(AcousticAssessmentPort.Failure.class)
+                .hasMessage("AUDIO_PROVIDER_DISABLED");
         assertThatThrownBy(() -> gemini.assess("Rubric", "{}", List.of(), SpeakingLanguageRubric.SCHEMA, timeout))
-                .isInstanceOf(LanguageAssessmentPort.Failure.class).hasMessage("LANGUAGE_PROVIDER_DISABLED");
+                .isInstanceOf(LanguageAssessmentPort.Failure.class)
+                .hasMessage("LANGUAGE_PROVIDER_DISABLED");
     }
 
     @Test
@@ -45,13 +49,18 @@ class SpeakingAssessmentPolicyTest {
         for (int index = 3200 * 32; index < 4100 * 32; index++) {
             assertThat(checked.pcm()[index]).isZero();
         }
-        assertThat(SpeakingAcousticPolicy.prepare(new byte[67], 120_000).reason()).isEqualTo("AUDIO_CORRUPT");
-        assertThat(SpeakingAcousticPolicy.prepare(new byte[160_000], 120_000).reason()).isEqualTo("NO_SPEECH");
+        assertThat(SpeakingAcousticPolicy.prepare(new byte[67], 120_000).reason())
+                .isEqualTo("AUDIO_CORRUPT");
+        assertThat(SpeakingAcousticPolicy.prepare(new byte[160_000], 120_000).reason())
+                .isEqualTo("NO_SPEECH");
         var clipped = ByteBuffer.allocate(160_000).order(ByteOrder.LITTLE_ENDIAN);
         while (clipped.hasRemaining()) clipped.putShort(Short.MAX_VALUE);
-        assertThat(SpeakingAcousticPolicy.prepare(clipped.array(), 120_000).reason()).isEqualTo("AUDIO_CORRUPT");
-        assertThat(SpeakingAcousticPolicy.prepare(new byte[3_840_002], 120_000).reason()).isEqualTo("AUDIO_CORRUPT");
-        assertThat(SpeakingAcousticPolicy.prepare(phrase(2500, 0, 1500, 0), 120_000).reason())
+        assertThat(SpeakingAcousticPolicy.prepare(clipped.array(), 120_000).reason())
+                .isEqualTo("AUDIO_CORRUPT");
+        assertThat(SpeakingAcousticPolicy.prepare(new byte[3_840_002], 120_000).reason())
+                .isEqualTo("AUDIO_CORRUPT");
+        assertThat(SpeakingAcousticPolicy.prepare(phrase(2500, 0, 1500, 0), 120_000)
+                        .reason())
                 .isEqualTo("INSUFFICIENT_AUDIO");
     }
 
@@ -69,32 +78,61 @@ class SpeakingAssessmentPolicyTest {
         assertThat(prepared.durationMs()).isEqualTo(size / 32);
         AzureSpeakingAssessment.validatePcm(prepared.pcm());
         byte[] aboveLimit = Arrays.copyOf(pcm, size + 2);
-        assertThat(SpeakingAcousticPolicy.prepare(aboveLimit, size / 32).reason()).isEqualTo("AUDIO_CORRUPT");
+        assertThat(SpeakingAcousticPolicy.prepare(aboveLimit, size / 32).reason())
+                .isEqualTo("AUDIO_CORRUPT");
     }
 
     @Test
     void rejectsOversizedOrMalformedProviderPcmBeforeOpeningTheSdk() {
         assertThatThrownBy(() -> AzureSpeakingAssessment.validatePcm(new byte[3_840_002]))
-                .isInstanceOf(AcousticAssessmentPort.Failure.class).hasMessage("AUDIO_LENGTH_UNSUPPORTED");
+                .isInstanceOf(AcousticAssessmentPort.Failure.class)
+                .hasMessage("AUDIO_LENGTH_UNSUPPORTED");
         assertThatThrownBy(() -> AzureSpeakingAssessment.validatePcm(new byte[67]))
-                .isInstanceOf(AcousticAssessmentPort.Failure.class).hasMessage("AUDIO_CORRUPT");
+                .isInstanceOf(AcousticAssessmentPort.Failure.class)
+                .hasMessage("AUDIO_CORRUPT");
     }
 
     @Test
     void legacyPreparedDurationIsNotRecognizedEvidence() {
-        var scores = SpeakingAcousticPolicy.aggregate(List.of(
-                SpeakingAudioAssessment.builder().id("a").words(10).durationMs(40_000).pronunciation(50d).fluency(50d).build(),
-                SpeakingAudioAssessment.builder().id("b").words(10).durationMs(40_000).pronunciation(60d).fluency(60d).build(),
-                SpeakingAudioAssessment.builder().id("c").words(10).durationMs(40_000).pronunciation(70d).fluency(70d).build()), false);
+        var scores = SpeakingAcousticPolicy.aggregate(
+                List.of(
+                        SpeakingAudioAssessment.builder()
+                                .id("a")
+                                .words(10)
+                                .durationMs(40_000)
+                                .pronunciation(50d)
+                                .fluency(50d)
+                                .build(),
+                        SpeakingAudioAssessment.builder()
+                                .id("b")
+                                .words(10)
+                                .durationMs(40_000)
+                                .pronunciation(60d)
+                                .fluency(60d)
+                                .build(),
+                        SpeakingAudioAssessment.builder()
+                                .id("c")
+                                .words(10)
+                                .durationMs(40_000)
+                                .pronunciation(70d)
+                                .fluency(70d)
+                                .build()),
+                false);
         assertThat(scores.pronunciation().getScore()).isNull();
         assertThat(scores.fluency().getScore()).isNull();
     }
 
     @Test
     void recognizedWordsFromAnUntimedTurnStillContributeToPronunciation() {
-        var untimed = SpeakingAudioAssessment.builder().id("c").words(8).durationMs(40_000).pronunciation(90d).fluency(90d).build();
-        var scores = SpeakingAcousticPolicy.aggregate(List.of(sample("a", 8, 8000, 30d, 50d),
-                sample("b", 8, 8000, 60d, 80d), untimed), false);
+        var untimed = SpeakingAudioAssessment.builder()
+                .id("c")
+                .words(8)
+                .durationMs(40_000)
+                .pronunciation(90d)
+                .fluency(90d)
+                .build();
+        var scores = SpeakingAcousticPolicy.aggregate(
+                List.of(sample("a", 8, 8000, 30d, 50d), sample("b", 8, 8000, 60d, 80d), untimed), false);
         assertThat(scores.pronunciation().getScore()).isEqualTo(60);
         assertThat(scores.pronunciation().getSpeechDurationMs()).isEqualTo(16_000L);
         assertThat(scores.fluency().getSampleCount()).isEqualTo(2);
@@ -113,26 +151,35 @@ class SpeakingAssessmentPolicyTest {
         assertThat(scores.pronunciation().getWordCount()).isEqualTo(20);
         assertThat(scores.pronunciation().getSpeechDurationMs()).isEqualTo(18_000L);
         assertThat(scores.fluency().getSpeechDurationMs()).isEqualTo(21_000L);
-        assertThat(SpeakingAcousticPolicy.aggregate(List.of(first), false).pronunciation().getScore()).isNull();
-        var zeroSample = SpeakingAcousticPolicy.sample(6000, new AcousticAssessmentPort.Result(0d, 0d, 5, List.of(), 4000, 4000));
+        assertThat(SpeakingAcousticPolicy.aggregate(List.of(first), false)
+                        .pronunciation()
+                        .getScore())
+                .isNull();
+        var zeroSample = SpeakingAcousticPolicy.sample(
+                6000, new AcousticAssessmentPort.Result(0d, 0d, 5, List.of(), 4000, 4000));
         assertThat(zeroSample.pronunciation()).isZero();
         assertThat(zeroSample.fluency()).isZero();
-        var shortSample = SpeakingAcousticPolicy.sample(3200, new AcousticAssessmentPort.Result(0d, 0d, 3, List.of(), 3100, 3100));
+        var shortSample = SpeakingAcousticPolicy.sample(
+                3200, new AcousticAssessmentPort.Result(0d, 0d, 3, List.of(), 3100, 3100));
         assertThat(shortSample.pronunciation()).isZero();
         assertThat(shortSample.fluency()).isNull();
-        assertThat(SpeakingAcousticPolicy.sample(9000, new AcousticAssessmentPort.Result(-1d, 101d, 8, List.of(), 8000, 0))
-                .pronunciation()).isNull();
+        assertThat(SpeakingAcousticPolicy.sample(
+                                9000, new AcousticAssessmentPort.Result(-1d, 101d, 8, List.of(), 8000, 0))
+                        .pronunciation())
+                .isNull();
     }
 
     @Test
     void mapsOnlyAzureAccuracyFluencyAndRecognizedWordEvidence() {
-        var raw = """
+        var raw =
+                """
                 {"Offset":0,"Duration":120000000,"NBest":[{"PronunciationAssessment":{"AccuracyScore":0,"FluencyScore":92,"PronScore":99,"CompletenessScore":100},
                 "Words":[{"Word":"yesterday","Offset":20000000,"Duration":40000000,"PronunciationAssessment":{"AccuracyScore":47,"ErrorType":"Mispronunciation"}},
                 {"Word":"ghost","Offset":80000000,"Duration":30000000,"PronunciationAssessment":{"AccuracyScore":200,"ErrorType":"Omission"}},
                 {"Word":"hello","PronunciationAssessment":{"AccuracyScore":71,"ErrorType":"None"}}]}]}
                 """;
-        var mapped = AzureSpeakingAssessment.combine(List.of(AzureSpeakingAssessment.parse(JsonMapper.builder().build(), raw, 120000000)));
+        var mapped = AzureSpeakingAssessment.combine(
+                List.of(AzureSpeakingAssessment.parse(JsonMapper.builder().build(), raw, 120000000)));
         assertThat(mapped.pronunciation()).isZero();
         assertThat(mapped.fluency()).isEqualTo(92);
         assertThat(mapped.words()).isEqualTo(2);
@@ -165,9 +212,8 @@ class SpeakingAssessmentPolicyTest {
 
     @Test
     void weightsFluencyEquallyForEqualDurationsAndIncludesZero() {
-        var combined = AzureSpeakingAssessment.combine(List.of(
-                segment("0", "0", "40000000"),
-                segment("90", "50000000", "40000000")));
+        var combined = AzureSpeakingAssessment.combine(
+                List.of(segment("0", "0", "40000000"), segment("90", "50000000", "40000000")));
         assertThat(combined.fluency()).isEqualTo(45);
     }
 
@@ -197,8 +243,8 @@ class SpeakingAssessmentPolicyTest {
         assertThat(sample.fluency()).isNull();
         assertThat(sample.fluencyReason()).isEqualTo("INSUFFICIENT_RECOGNIZED_SPEECH");
 
-        var turns = List.of(sample("a", 8, 6666, 60d, 70d),
-                sample("b", 8, 6666, 60d, 70d), sample("c", 8, 6667, 60d, 70d));
+        var turns =
+                List.of(sample("a", 8, 6666, 60d, 70d), sample("b", 8, 6666, 60d, 70d), sample("c", 8, 6667, 60d, 70d));
         var scores = SpeakingAcousticPolicy.aggregate(turns, false);
         assertThat(scores.pronunciation().getScore()).isEqualTo(60);
         assertThat(scores.fluency().getScore()).isNull();
@@ -209,38 +255,48 @@ class SpeakingAssessmentPolicyTest {
     void completeRecognitionRequiresFullPcmConsumption() {
         var segments = List.of(segment("85", "0", "50000000"));
         assertThatThrownBy(() -> AzureSpeakingAssessment.finishRecognition(segments, false))
-                .isInstanceOf(AcousticAssessmentPort.Failure.class).hasMessage("AUDIO_PROVIDER_INCOMPLETE");
-        assertThat(AzureSpeakingAssessment.finishRecognition(segments, true).fluency()).isEqualTo(85);
+                .isInstanceOf(AcousticAssessmentPort.Failure.class)
+                .hasMessage("AUDIO_PROVIDER_INCOMPLETE");
+        assertThat(AzureSpeakingAssessment.finishRecognition(segments, true).fluency())
+                .isEqualTo(85);
     }
 
     @Test
     void rejectsTheFiftyFirstRecognitionSegment() {
-        var azure = new AzureSpeakingAssessment(new SpeakingProviderProperties(), JsonMapper.builder().build());
+        var azure = new AzureSpeakingAssessment(
+                new SpeakingProviderProperties(), JsonMapper.builder().build());
         var segments = new java.util.ArrayList<AzureSpeakingAssessment.Segment>();
         for (int count = 0; count < 50; count++) {
             azure.addSegment(segments, segmentJson("85", "0", "50000000"), 1_200_000_000);
         }
         assertThatThrownBy(() -> azure.addSegment(segments, segmentJson("85", "0", "50000000"), 1_200_000_000))
-                .isInstanceOf(AcousticAssessmentPort.Failure.class).hasMessage("INVALID_PROVIDER_RESULT");
-        assertThat(AzureSpeakingAssessment.finishRecognition(segments, true).fluencyEvidenceDurationMs()).isEqualTo(5000);
+                .isInstanceOf(AcousticAssessmentPort.Failure.class)
+                .hasMessage("INVALID_PROVIDER_RESULT");
+        assertThat(AzureSpeakingAssessment.finishRecognition(segments, true).fluencyEvidenceDurationMs())
+                .isEqualTo(5000);
     }
 
     private static AzureSpeakingAssessment.Segment segment(String fluency, String offset, String duration) {
-        return AzureSpeakingAssessment.parse(JsonMapper.builder().build(), segmentJson(fluency, offset, duration), 1_200_000_000);
+        return AzureSpeakingAssessment.parse(
+                JsonMapper.builder().build(), segmentJson(fluency, offset, duration), 1_200_000_000);
     }
 
     private static String segmentJson(String fluency, String offset, String duration) {
         return """
                 {"Offset": %s, "Duration": %s, "NBest": [{"PronunciationAssessment": {"AccuracyScore": 75, "FluencyScore": %s},
                 "Words": [{"Word": "hello"}]}]}
-                """.formatted(offset, duration, fluency);
+                """
+                .formatted(offset, duration, fluency);
     }
 
     @Test
     void validatesLanguageComponentsAndExamplesIndependently() {
-        var history = List.of(SpeakingTurnVo.builder().turnId("t1")
-                .transcript("Yesterday I go to school").build());
-        var raw = """
+        var history = List.of(SpeakingTurnVo.builder()
+                .turnId("t1")
+                .transcript("Yesterday I go to school")
+                .build());
+        var raw =
+                """
                 {"grammar":{"accuracy":{"status":"ASSESSED","level":4,"reasonVi":"Câu rõ nghĩa."},
                 "range":{"status":"ASSESSED","level":3,"reasonVi":"Mẫu câu khá đa dạng."},
                 "examples":[{"turnId":"t1","original":"Yesterday I go to school","suggested":"Yesterday I went to school"},
@@ -260,9 +316,15 @@ class SpeakingAssessmentPolicyTest {
     }
 
     private SpeakingAudioAssessment sample(String id, int words, long duration, Double pronunciation, Double fluency) {
-        return SpeakingAudioAssessment.builder().id(id).words(words).durationMs(120_000)
-                .assessedSpeechDurationMs(duration).fluencyEvidenceDurationMs(duration)
-                .pronunciation(pronunciation).fluency(fluency).build();
+        return SpeakingAudioAssessment.builder()
+                .id(id)
+                .words(words)
+                .durationMs(120_000)
+                .assessedSpeechDurationMs(duration)
+                .fluencyEvidenceDurationMs(duration)
+                .pronunciation(pronunciation)
+                .fluency(fluency)
+                .build();
     }
 
     static byte[] phrase(int durationMs, int pauseMs, int firstSpeechMs, int trailingMs) {

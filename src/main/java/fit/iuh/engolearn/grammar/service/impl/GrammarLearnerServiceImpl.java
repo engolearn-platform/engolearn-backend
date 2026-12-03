@@ -1,11 +1,10 @@
 package fit.iuh.engolearn.grammar.service.impl;
 
 import fit.iuh.engolearn.grammar.dto.request.GrammarSubmitAnswerRequest;
-import fit.iuh.engolearn.grammar.dto.response.GrammarHomeSummaryResponse;
-import fit.iuh.engolearn.grammar.service.GrammarHomeSummaryService;
 import fit.iuh.engolearn.grammar.dto.response.GrammarAnswerResponse;
 import fit.iuh.engolearn.grammar.dto.response.GrammarBlockResponse;
 import fit.iuh.engolearn.grammar.dto.response.GrammarExampleResponse;
+import fit.iuh.engolearn.grammar.dto.response.GrammarHomeSummaryResponse;
 import fit.iuh.engolearn.grammar.dto.response.GrammarLessonResponse;
 import fit.iuh.engolearn.grammar.dto.response.GrammarLessonSummaryResponse;
 import fit.iuh.engolearn.grammar.dto.response.GrammarLevelResponse;
@@ -32,14 +31,10 @@ import fit.iuh.engolearn.grammar.model.vo.GrammarPracticeAnswerVo;
 import fit.iuh.engolearn.grammar.model.vo.GrammarPracticeOrderVo;
 import fit.iuh.engolearn.grammar.model.vo.GrammarPracticeResultVo;
 import fit.iuh.engolearn.grammar.repository.GrammarLearnerRepository;
+import fit.iuh.engolearn.grammar.service.GrammarHomeSummaryService;
 import fit.iuh.engolearn.grammar.service.GrammarLearnerService;
 import fit.iuh.engolearn.shared.security.CurrentUserProvider;
 import fit.iuh.engolearn.user.contract.UserLevelLookup;
-import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.security.access.prepost.PreAuthorize;
-
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -53,6 +48,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Service;
 
 @Service
 @PreAuthorize("hasRole('USER')")
@@ -81,41 +80,77 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService, Grammar
         List<GrammarTopic> candidates = new ArrayList<>();
         for (var topic : published) {
             var slots = lessonSlots(topic, progress);
-            completed += slots.stream().filter(slot -> slot.status() == GrammarLearningStatus.COMPLETED).count();
-            inProgress += slots.stream().filter(slot -> slot.status() == GrammarLearningStatus.IN_PROGRESS).count();
+            completed += slots.stream()
+                    .filter(slot -> slot.status() == GrammarLearningStatus.COMPLETED)
+                    .count();
+            inProgress += slots.stream()
+                    .filter(slot -> slot.status() == GrammarLearningStatus.IN_PROGRESS)
+                    .count();
             boolean accessible = topic.getLevel().ordinal() <= level.ordinal() || unlocked.contains(topic.getLevel());
             boolean started = slots.stream().anyMatch(slot -> slot.status() != GrammarLearningStatus.NOT_STARTED);
-            if (accessible && started && slots.stream().anyMatch(slot -> slot.unlocked()
-                    && slot.status() != GrammarLearningStatus.COMPLETED)) candidates.add(topic);
+            if (accessible
+                    && started
+                    && slots.stream()
+                            .anyMatch(slot -> slot.unlocked() && slot.status() != GrammarLearningStatus.COMPLETED))
+                candidates.add(topic);
         }
         var counts = new GrammarHomeSummaryResponse.Counts(completed, inProgress);
-        candidates.sort(Comparator.comparing((GrammarTopic topic) -> history.stream()
-                        .filter(row -> topic.getId().equals(row.getTopicId())
-                                && topic.getLessons().stream().anyMatch(lesson -> lesson.getId().equals(row.getLessonId())
-                                && lesson.getStatus() == GrammarStatus.PUBLISHED))
-                        .map(GrammarLessonProgress::getLastStudiedAt).filter(java.util.Objects::nonNull)
-                        .max(Comparator.naturalOrder()).orElse(null), Comparator.nullsLast(Comparator.reverseOrder()))
+        candidates.sort(Comparator.comparing(
+                        (GrammarTopic topic) -> history.stream()
+                                .filter(row -> topic.getId().equals(row.getTopicId())
+                                        && topic.getLessons().stream()
+                                                .anyMatch(
+                                                        lesson -> lesson.getId().equals(row.getLessonId())
+                                                                && lesson.getStatus() == GrammarStatus.PUBLISHED))
+                                .map(GrammarLessonProgress::getLastStudiedAt)
+                                .filter(java.util.Objects::nonNull)
+                                .max(Comparator.naturalOrder())
+                                .orElse(null),
+                        Comparator.nullsLast(Comparator.reverseOrder()))
                 .thenComparing(GrammarTopic::getId));
         if (candidates.isEmpty()) {
-            return new GrammarHomeSummaryResponse(asOf, history.isEmpty() ? "NOT_STARTED" : "NO_CURRENT_LEARNING", counts, null);
+            return new GrammarHomeSummaryResponse(
+                    asOf, history.isEmpty() ? "NOT_STARTED" : "NO_CURRENT_LEARNING", counts, null);
         }
         var topic = publishedTopic(candidates.getFirst().getId());
         var slots = lessonSlots(topic, progress);
-        var selected = slots.stream().filter(slot -> slot.unlocked() && slot.status() == GrammarLearningStatus.IN_PROGRESS)
-                .sorted(Comparator.comparing((LessonSlot slot) -> slot.progress().getLastStudiedAt(),
-                        Comparator.nullsLast(Comparator.reverseOrder())).thenComparing(slot -> slot.lesson().getId()))
-                .findFirst().orElseGet(() -> slots.stream().filter(slot -> slot.unlocked()
-                        && slot.status() == GrammarLearningStatus.NOT_STARTED).findFirst().orElse(null));
+        var selected = slots.stream()
+                .filter(slot -> slot.unlocked() && slot.status() == GrammarLearningStatus.IN_PROGRESS)
+                .sorted(Comparator.comparing(
+                                (LessonSlot slot) -> slot.progress().getLastStudiedAt(),
+                                Comparator.nullsLast(Comparator.reverseOrder()))
+                        .thenComparing(slot -> slot.lesson().getId()))
+                .findFirst()
+                .orElseGet(() -> slots.stream()
+                        .filter(slot -> slot.unlocked() && slot.status() == GrammarLearningStatus.NOT_STARTED)
+                        .findFirst()
+                        .orElse(null));
         if (selected == null) return new GrammarHomeSummaryResponse(asOf, "NO_CURRENT_LEARNING", counts, null);
         var content = selected.lesson().getPublished();
         var saved = selected.progress();
-        var lesson = new GrammarHomeSummaryResponse.Lesson(selected.lesson().getId(), content.getTitleEn(),
-                content.getTitleVi(), selected.status().name(), saved == null ? null : saved.getLastScore(),
-                saved == null ? null : saved.getBestScore(), PRACTICE_QUESTION_COUNT);
-        int topicCompleted = (int) slots.stream().filter(slot -> slot.status() == GrammarLearningStatus.COMPLETED).count();
-        return new GrammarHomeSummaryResponse(asOf, "AVAILABLE", counts,
-                new GrammarHomeSummaryResponse.CurrentTopic(topic.getId(), topic.getTitleEn(), topic.getTitleVi(),
-                        topic.getLevel(), topicCompleted, slots.size(), lesson));
+        var lesson = new GrammarHomeSummaryResponse.Lesson(
+                selected.lesson().getId(),
+                content.getTitleEn(),
+                content.getTitleVi(),
+                selected.status().name(),
+                saved == null ? null : saved.getLastScore(),
+                saved == null ? null : saved.getBestScore(),
+                PRACTICE_QUESTION_COUNT);
+        int topicCompleted = (int) slots.stream()
+                .filter(slot -> slot.status() == GrammarLearningStatus.COMPLETED)
+                .count();
+        return new GrammarHomeSummaryResponse(
+                asOf,
+                "AVAILABLE",
+                counts,
+                new GrammarHomeSummaryResponse.CurrentTopic(
+                        topic.getId(),
+                        topic.getTitleEn(),
+                        topic.getTitleVi(),
+                        topic.getLevel(),
+                        topicCompleted,
+                        slots.size(),
+                        lesson));
     }
 
     @Override
@@ -124,10 +159,11 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService, Grammar
         return repository.transactForLearner(userId, () -> {
             var catalog = catalog(userId);
             Set<GrammarLevel> unlocked = storedUnlocks(userId);
-            List<GrammarLevel> newlyUnlocked = evaluateUnlocks(userId, catalog, unlocked,
-                    GrammarUnlockReason.ROADMAP_REEVALUATION, Instant.now());
+            List<GrammarLevel> newlyUnlocked =
+                    evaluateUnlocks(userId, catalog, unlocked, GrammarUnlockReason.ROADMAP_REEVALUATION, Instant.now());
             List<GrammarLevelResponse> levels = Arrays.stream(GrammarLevel.values())
-                    .map(level -> levelResponse(level, catalog, unlocked)).toList();
+                    .map(level -> levelResponse(level, catalog, unlocked))
+                    .toList();
             return new GrammarRoadmapResponse(profileLevel(userId), newlyUnlocked, levels);
         });
     }
@@ -137,7 +173,8 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService, Grammar
         String userId = currentUser.requireCurrentUserId();
         var topic = accessibleTopic(userId, topicId);
         List<LessonSlot> lessons = lessonSlots(topic, topicProgress(userId, topicId));
-        List<GrammarLessonSummaryResponse> summaries = lessons.stream().map(this::lessonSummary).toList();
+        List<GrammarLessonSummaryResponse> summaries =
+                lessons.stream().map(this::lessonSummary).toList();
         return new GrammarTopicDetailResponse(topicResponse(new TopicProgress(topic, lessons), false), summaries);
     }
 
@@ -147,9 +184,18 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService, Grammar
         LessonSlot slot = accessibleLesson(userId, topicId, lessonId);
         GrammarLesson lesson = slot.lesson();
         GrammarLessonContentVo content = lesson.getPublished();
-        return new GrammarLessonResponse(topicId, lessonId, slot.number(), content.getTitleVi(), content.getTitleEn(),
-                content.getObjective(), slot.status(), lesson.getContentVersion(),
-                content.getBlocks().stream().map(GrammarLearnerServiceImpl::blockResponse).toList());
+        return new GrammarLessonResponse(
+                topicId,
+                lessonId,
+                slot.number(),
+                content.getTitleVi(),
+                content.getTitleEn(),
+                content.getObjective(),
+                slot.status(),
+                lesson.getContentVersion(),
+                content.getBlocks().stream()
+                        .map(GrammarLearnerServiceImpl::blockResponse)
+                        .toList());
     }
 
     @Override
@@ -158,12 +204,16 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService, Grammar
         return repository.transactForLearner(userId, () -> {
             LessonSlot slot = accessibleLesson(userId, topicId, lessonId);
             if (contentVersion > slot.lesson().getContentVersion()
-                    || repository.findRevision(topicId, lessonId, contentVersion).isEmpty()) {
-                throw new GrammarRequestException(HttpStatus.CONFLICT, "GRAMMAR_CONTENT_VERSION_CONFLICT",
+                    || repository
+                            .findRevision(topicId, lessonId, contentVersion)
+                            .isEmpty()) {
+                throw new GrammarRequestException(
+                        HttpStatus.CONFLICT,
+                        "GRAMMAR_CONTENT_VERSION_CONFLICT",
                         "Phiên bản bài học không hợp lệ. Vui lòng tải lại bài học.");
             }
-            GrammarLessonProgress progress = slot.progress() == null
-                    ? newProgress(userId, topicId, lessonId) : slot.progress();
+            GrammarLessonProgress progress =
+                    slot.progress() == null ? newProgress(userId, topicId, lessonId) : slot.progress();
             if (progress.getStatus() == GrammarLearningStatus.NOT_STARTED) {
                 progress.setStatus(GrammarLearningStatus.IN_PROGRESS);
             }
@@ -195,9 +245,16 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService, Grammar
             }
             boolean shuffle = slot.progress() != null && slot.progress().getAttemptCount() > 0;
             var session = GrammarPracticeSession.builder()
-                    .id(UUID.randomUUID().toString()).userId(userId).topicId(topicId).lessonId(lessonId)
-                    .contentVersion(version).status(GrammarPracticeStatus.IN_PROGRESS).lastActivityAt(now)
-                    .questionOrder(GrammarPracticeQuiz.questionOrder(content, shuffle)).answers(List.of()).build();
+                    .id(UUID.randomUUID().toString())
+                    .userId(userId)
+                    .topicId(topicId)
+                    .lessonId(lessonId)
+                    .contentVersion(version)
+                    .status(GrammarPracticeStatus.IN_PROGRESS)
+                    .lastActivityAt(now)
+                    .questionOrder(GrammarPracticeQuiz.questionOrder(content, shuffle))
+                    .answers(List.of())
+                    .build();
             repository.saveSession(session);
             return practiceResponse(session, content);
         });
@@ -213,7 +270,8 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService, Grammar
                 return null;
             }
             return session.getStatus() == GrammarPracticeStatus.IN_PROGRESS
-                    ? resume(session, now) : practiceResponse(session);
+                    ? resume(session, now)
+                    : practiceResponse(session);
         });
         return requireUnexpired(response);
     }
@@ -238,7 +296,9 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService, Grammar
             }
             if (session.getStatus() == GrammarPracticeStatus.SUBMITTED
                     || !questionId(session, answers.size()).equals(request.questionId())) {
-                throw new GrammarRequestException(HttpStatus.CONFLICT, "GRAMMAR_QUESTION_OUT_OF_ORDER",
+                throw new GrammarRequestException(
+                        HttpStatus.CONFLICT,
+                        "GRAMMAR_QUESTION_OUT_OF_ORDER",
                         "Vui lòng trả lời câu hỏi hiện tại của phiên luyện tập.");
             }
 
@@ -262,9 +322,11 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService, Grammar
         String topicId = session.getTopicId();
         String lessonId = session.getLessonId();
         boolean published = repository.fencePublishedLesson(topicId, lessonId);
-        var progress = repository.findLessonProgress(userId, lessonId)
-                .orElseGet(() -> newProgress(userId, topicId, lessonId));
-        int score = (int) session.getAnswers().stream().filter(GrammarPracticeAnswerVo::isCorrect).count();
+        var progress =
+                repository.findLessonProgress(userId, lessonId).orElseGet(() -> newProgress(userId, topicId, lessonId));
+        int score = (int) session.getAnswers().stream()
+                .filter(GrammarPracticeAnswerVo::isCorrect)
+                .count();
         boolean passed = score >= PASSING_SCORE;
         boolean unfinished = progress.getStatus() != GrammarLearningStatus.COMPLETED;
         Instant pending = progress.getPendingCompletionAt();
@@ -290,13 +352,18 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService, Grammar
             List<LessonSlot> slots = lessonSlots(topic, topicProgress(userId, topicId));
             topicCompleted = new TopicProgress(topic, slots).completed();
             if (topicCompleted) {
-                newlyUnlocked = evaluateUnlocks(userId, catalog(userId), storedUnlocks(userId),
-                        GrammarUnlockReason.TOPIC_COMPLETION, now);
+                newlyUnlocked = evaluateUnlocks(
+                        userId, catalog(userId), storedUnlocks(userId), GrammarUnlockReason.TOPIC_COMPLETION, now);
             }
         }
-        session.setResult(GrammarPracticeResultVo.builder().score(score).passed(passed)
-                .completed(progress.getStatus() == GrammarLearningStatus.COMPLETED).topicCompleted(topicCompleted)
-                .archived(!published).newlyUnlockedLevels(newlyUnlocked).build());
+        session.setResult(GrammarPracticeResultVo.builder()
+                .score(score)
+                .passed(passed)
+                .completed(progress.getStatus() == GrammarLearningStatus.COMPLETED)
+                .topicCompleted(topicCompleted)
+                .archived(!published)
+                .newlyUnlockedLevels(newlyUnlocked)
+                .build());
         session.setStatus(GrammarPracticeStatus.SUBMITTED);
     }
 
@@ -319,41 +386,47 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService, Grammar
     private GrammarTopic accessibleTopic(String userId, String topicId) {
         var topic = publishedTopic(topicId);
         if (!isLevelUnlocked(userId, topic.getLevel())) {
-            throw new GrammarRequestException(HttpStatus.FORBIDDEN, "GRAMMAR_LEVEL_LOCKED",
-                    "Bạn chưa mở khóa cấp độ của chủ đề này.");
+            throw new GrammarRequestException(
+                    HttpStatus.FORBIDDEN, "GRAMMAR_LEVEL_LOCKED", "Bạn chưa mở khóa cấp độ của chủ đề này.");
         }
         return topic;
     }
 
     private boolean isLevelUnlocked(String userId, GrammarLevel level) {
-        return level.ordinal() <= profileLevel(userId).ordinal() || storedUnlocks(userId).contains(level);
+        return level.ordinal() <= profileLevel(userId).ordinal()
+                || storedUnlocks(userId).contains(level);
     }
 
     private GrammarLevel profileLevel(String userId) {
         // User owns the monotonic profile; advanced CEFR levels share Grammar's highest available tier.
-        return userLevels.findLevel(userId).map(level -> switch (level) {
-            case A1 -> GrammarLevel.A1;
-            case A2 -> GrammarLevel.A2;
-            case B1 -> GrammarLevel.B1;
-            case B2, C1, C2 -> GrammarLevel.B2;
-        }).orElse(DEFAULT_LEVEL);
+        return userLevels
+                .findLevel(userId)
+                .map(level -> switch (level) {
+                    case A1 -> GrammarLevel.A1;
+                    case A2 -> GrammarLevel.A2;
+                    case B1 -> GrammarLevel.B1;
+                    case B2, C1, C2 -> GrammarLevel.B2;
+                })
+                .orElse(DEFAULT_LEVEL);
     }
 
     private GrammarTopic publishedTopic(String topicId) {
-        return repository.findPublishedTopic(topicId).orElseThrow(() ->
-                new GrammarRequestException(HttpStatus.NOT_FOUND, "GRAMMAR_TOPIC_NOT_FOUND",
-                        "Không tìm thấy chủ đề ngữ pháp."));
+        return repository
+                .findPublishedTopic(topicId)
+                .orElseThrow(() -> new GrammarRequestException(
+                        HttpStatus.NOT_FOUND, "GRAMMAR_TOPIC_NOT_FOUND", "Không tìm thấy chủ đề ngữ pháp."));
     }
 
     private LessonSlot accessibleLesson(String userId, String topicId, String lessonId) {
         var topic = accessibleTopic(userId, topicId);
         LessonSlot slot = lessonSlots(topic, topicProgress(userId, topicId)).stream()
-                .filter(candidate -> candidate.lesson().getId().equals(lessonId)).findFirst()
-                .orElseThrow(() -> new GrammarRequestException(HttpStatus.NOT_FOUND, "GRAMMAR_LESSON_NOT_FOUND",
-                        "Không tìm thấy bài học ngữ pháp."));
+                .filter(candidate -> candidate.lesson().getId().equals(lessonId))
+                .findFirst()
+                .orElseThrow(() -> new GrammarRequestException(
+                        HttpStatus.NOT_FOUND, "GRAMMAR_LESSON_NOT_FOUND", "Không tìm thấy bài học ngữ pháp."));
         if (!slot.unlocked()) {
-            throw new GrammarRequestException(HttpStatus.FORBIDDEN, "GRAMMAR_LESSON_LOCKED",
-                    "Hoàn thành bài học ngay trước bài này để mở khóa.");
+            throw new GrammarRequestException(
+                    HttpStatus.FORBIDDEN, "GRAMMAR_LESSON_LOCKED", "Hoàn thành bài học ngay trước bài này để mở khóa.");
         }
         return slot;
     }
@@ -361,7 +434,8 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService, Grammar
     private static List<LessonSlot> lessonSlots(GrammarTopic topic, Map<String, GrammarLessonProgress> progress) {
         List<GrammarLesson> lessons = topic.getLessons().stream()
                 .filter(lesson -> lesson.getStatus() == GrammarStatus.PUBLISHED)
-                .sorted(Comparator.comparing(GrammarLesson::getOrder)).toList();
+                .sorted(Comparator.comparing(GrammarLesson::getOrder))
+                .toList();
         List<LessonSlot> slots = new ArrayList<>(lessons.size());
         boolean previousCompleted = true;
         for (int index = 0; index < lessons.size(); index++) {
@@ -397,12 +471,13 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService, Grammar
         return levels;
     }
 
-    private void materializeRestoredCompletions(List<GrammarTopic> topics,
-                                                Map<String, GrammarLessonProgress> progress) {
+    private void materializeRestoredCompletions(
+            List<GrammarTopic> topics, Map<String, GrammarLessonProgress> progress) {
         for (GrammarTopic topic : topics) {
             for (GrammarLesson lesson : topic.getLessons()) {
                 var state = progress.get(lesson.getId());
-                if (lesson.getStatus() == GrammarStatus.PUBLISHED && state != null
+                if (lesson.getStatus() == GrammarStatus.PUBLISHED
+                        && state != null
                         && state.getPendingCompletionAt() != null
                         && repository.fencePublishedLesson(topic.getId(), lesson.getId())) {
                     completeProgress(state, state.getPendingCompletionAt());
@@ -418,8 +493,12 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService, Grammar
         return unlocked;
     }
 
-    private List<GrammarLevel> evaluateUnlocks(String userId, Map<GrammarLevel, LevelProgress> catalog,
-                                                Set<GrammarLevel> unlocked, GrammarUnlockReason reason, Instant now) {
+    private List<GrammarLevel> evaluateUnlocks(
+            String userId,
+            Map<GrammarLevel, LevelProgress> catalog,
+            Set<GrammarLevel> unlocked,
+            GrammarUnlockReason reason,
+            Instant now) {
         if (unlocked.add(DEFAULT_LEVEL)) {
             insertUnlock(userId, DEFAULT_LEVEL, GrammarUnlockReason.DEFAULT, now);
         }
@@ -436,8 +515,10 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService, Grammar
             GrammarLevel previous = levels[index - 1];
             GrammarLevel next = levels[index];
             LevelProgress progress = catalog.get(previous);
-            if (unlocked.contains(previous) && progress.total() > 0
-                    && progress.completed() >= threshold(progress.total()) && unlocked.add(next)) {
+            if (unlocked.contains(previous)
+                    && progress.total() > 0
+                    && progress.completed() >= threshold(progress.total())
+                    && unlocked.add(next)) {
                 insertUnlock(userId, next, reason, now);
                 granted.add(next);
             }
@@ -447,27 +528,41 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService, Grammar
 
     private void insertUnlock(String userId, GrammarLevel level, GrammarUnlockReason reason, Instant now) {
         repository.insertUnlock(GrammarLevelUnlock.builder()
-                .userId(userId).level(level).unlockedAt(now).reason(reason).build());
+                .userId(userId)
+                .level(level)
+                .unlockedAt(now)
+                .reason(reason)
+                .build());
     }
 
-    private static GrammarLevelResponse levelResponse(GrammarLevel level, Map<GrammarLevel, LevelProgress> catalog,
-                                               Set<GrammarLevel> unlocked) {
+    private static GrammarLevelResponse levelResponse(
+            GrammarLevel level, Map<GrammarLevel, LevelProgress> catalog, Set<GrammarLevel> unlocked) {
         LevelProgress progress = catalog.get(level);
         boolean isUnlocked = unlocked.contains(level);
-        var topics = progress.topics().stream().map(topic -> topicResponse(topic, !isUnlocked)).toList();
+        var topics = progress.topics().stream()
+                .map(topic -> topicResponse(topic, !isUnlocked))
+                .toList();
         long completed = progress.completed();
         long total = progress.total();
-        return new GrammarLevelResponse(level, isUnlocked, completed, total, percent(completed, total),
-                isUnlocked ? null : lockHint(level, catalog, unlocked), topics);
+        return new GrammarLevelResponse(
+                level,
+                isUnlocked,
+                completed,
+                total,
+                percent(completed, total),
+                isUnlocked ? null : lockHint(level, catalog, unlocked),
+                topics);
     }
 
-    private static String lockHint(GrammarLevel level, Map<GrammarLevel, LevelProgress> catalog,
-                                   Set<GrammarLevel> unlocked) {
+    private static String lockHint(
+            GrammarLevel level, Map<GrammarLevel, LevelProgress> catalog, Set<GrammarLevel> unlocked) {
         GrammarLevel[] levels = GrammarLevel.values();
         GrammarLevel previous = levels[level.ordinal() - 1];
         if (!unlocked.contains(previous)) {
-            GrammarLevel firstLocked = Arrays.stream(levels).filter(item -> !unlocked.contains(item))
-                    .findFirst().orElseThrow();
+            GrammarLevel firstLocked = Arrays.stream(levels)
+                    .filter(item -> !unlocked.contains(item))
+                    .findFirst()
+                    .orElseThrow();
             return "Hãy mở khóa cấp độ " + firstLocked + " trước.";
         }
         LevelProgress progress = catalog.get(previous);
@@ -475,8 +570,8 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService, Grammar
             return "Cấp độ " + previous + " chưa có nội dung để mở khóa cấp độ này.";
         }
         long remaining = threshold(progress.total()) - progress.completed();
-        return "Hoàn thành thêm " + remaining + " chủ đề ở cấp độ " + previous
-                + " để mở khóa (hoàn thành ít nhất " + UNLOCK_TOPIC_PERCENT + "% chủ đề).";
+        return "Hoàn thành thêm " + remaining + " chủ đề ở cấp độ " + previous + " để mở khóa (hoàn thành ít nhất "
+                + UNLOCK_TOPIC_PERCENT + "% chủ đề).";
     }
 
     private static long threshold(long total) {
@@ -496,8 +591,12 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService, Grammar
     }
 
     private static GrammarLessonProgress newProgress(String userId, String topicId, String lessonId) {
-        return GrammarLessonProgress.builder().userId(userId).topicId(topicId).lessonId(lessonId)
-                .status(GrammarLearningStatus.IN_PROGRESS).build();
+        return GrammarLessonProgress.builder()
+                .userId(userId)
+                .topicId(topicId)
+                .lessonId(lessonId)
+                .status(GrammarLearningStatus.IN_PROGRESS)
+                .build();
     }
 
     private static GrammarTopicResponse topicResponse(TopicProgress progress, boolean locked) {
@@ -505,8 +604,16 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService, Grammar
         int total = progress.lessons().size();
         var topic = progress.topic();
         String status = locked ? "LOCKED" : progress.status().name();
-        return new GrammarTopicResponse(topic.getId(), topic.getTitleVi(), topic.getTitleEn(), topic.getDescription(),
-                topic.getLevel(), status, completed, total, percent(completed, total));
+        return new GrammarTopicResponse(
+                topic.getId(),
+                topic.getTitleVi(),
+                topic.getTitleEn(),
+                topic.getDescription(),
+                topic.getLevel(),
+                status,
+                completed,
+                total,
+                percent(completed, total));
     }
 
     private GrammarLessonSummaryResponse lessonSummary(LessonSlot slot) {
@@ -515,29 +622,52 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService, Grammar
         var progress = slot.progress();
         Integer seen = progress == null ? null : progress.getLastSeenContentVersion();
         Integer bestScore = progress == null ? null : progress.getBestScore();
-        return new GrammarLessonSummaryResponse(lesson.getId(), slot.number(), content.getTitleVi(), content.getTitleEn(),
-                content.getObjective(), slot.status(), slot.unlocked(), bestScore,
-                seen != null && seen < lesson.getContentVersion(), content.getBlocks().size());
+        return new GrammarLessonSummaryResponse(
+                lesson.getId(),
+                slot.number(),
+                content.getTitleVi(),
+                content.getTitleEn(),
+                content.getObjective(),
+                slot.status(),
+                slot.unlocked(),
+                bestScore,
+                seen != null && seen < lesson.getContentVersion(),
+                content.getBlocks().size());
     }
 
     private static GrammarBlockResponse blockResponse(GrammarBlockVo block) {
-        List<GrammarExampleResponse> examples = block.getExamples() == null ? List.of() : block.getExamples().stream()
-                .map(example -> new GrammarExampleResponse(example.getEnglish(), example.getVietnamese(), example.getAnalysis()))
-                .toList();
+        List<GrammarExampleResponse> examples = block.getExamples() == null
+                ? List.of()
+                : block.getExamples().stream()
+                        .map(example -> new GrammarExampleResponse(
+                                example.getEnglish(), example.getVietnamese(), example.getAnalysis()))
+                        .toList();
         List<String> rules = block.getRuleItems() == null ? List.of() : List.copyOf(block.getRuleItems());
-        return new GrammarBlockResponse(block.getId(), block.getType(), block.getTitle(), block.getText(), block.getFormula(),
-                examples, rules, block.getIncorrect(), block.getCorrect(), block.getExplanation());
+        return new GrammarBlockResponse(
+                block.getId(),
+                block.getType(),
+                block.getTitle(),
+                block.getText(),
+                block.getFormula(),
+                examples,
+                rules,
+                block.getIncorrect(),
+                block.getCorrect(),
+                block.getExplanation());
     }
 
     private GrammarPracticeSession ownedSession(String userId, String sessionId) {
-        return repository.findOwnedSession(userId, sessionId).orElseThrow(() ->
-                new GrammarRequestException(HttpStatus.NOT_FOUND, "GRAMMAR_SESSION_NOT_FOUND",
-                        "Không tìm thấy phiên luyện tập."));
+        return repository
+                .findOwnedSession(userId, sessionId)
+                .orElseThrow(() -> new GrammarRequestException(
+                        HttpStatus.NOT_FOUND, "GRAMMAR_SESSION_NOT_FOUND", "Không tìm thấy phiên luyện tập."));
     }
 
     private GrammarLessonContentVo publishedRevision(String topicId, String lessonId, int version) {
-        return repository.findRevision(topicId, lessonId, version)
-                .orElseThrow(GrammarLearnerServiceImpl::revisionUnavailable).getContent();
+        return repository
+                .findRevision(topicId, lessonId, version)
+                .orElseThrow(GrammarLearnerServiceImpl::revisionUnavailable)
+                .getContent();
     }
 
     private GrammarLessonContentVo sessionRevision(GrammarPracticeSession session) {
@@ -551,12 +681,14 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService, Grammar
     }
 
     private static String questionId(GrammarPracticeSession session, int index) {
-        return GrammarPracticeMapper.questionId(session.getId(), session.getQuestionOrder().get(index).getQuestionIndex());
+        return GrammarPracticeMapper.questionId(
+                session.getId(), session.getQuestionOrder().get(index).getQuestionIndex());
     }
 
-    private GrammarAnswerResponse answerResponse(GrammarPracticeSession session, GrammarLessonContentVo content, int index) {
-        return new GrammarAnswerResponse(GrammarPracticeMapper.feedback(session, content, index),
-                practiceResponse(session, content));
+    private GrammarAnswerResponse answerResponse(
+            GrammarPracticeSession session, GrammarLessonContentVo content, int index) {
+        return new GrammarAnswerResponse(
+                GrammarPracticeMapper.feedback(session, content, index), practiceResponse(session, content));
     }
 
     private GrammarPracticeResponse practiceResponse(GrammarPracticeSession session) {
@@ -572,7 +704,8 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService, Grammar
     private String currentSuccessor(GrammarPracticeSession session) {
         String userId = session.getUserId();
         String topicId = session.getTopicId();
-        return repository.findPublishedTopic(topicId)
+        return repository
+                .findPublishedTopic(topicId)
                 .filter(topic -> isLevelUnlocked(userId, topic.getLevel()))
                 .map(topic -> nextLesson(lessonSlots(topic, topicProgress(userId, topicId)), session.getLessonId()))
                 .orElse(null);
@@ -600,29 +733,38 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService, Grammar
 
     private static Instant expiresAt(GrammarPracticeSession session) {
         return session.getStatus() == GrammarPracticeStatus.IN_PROGRESS
-                ? session.getLastActivityAt().plus(PRACTICE_TIMEOUT) : null;
+                ? session.getLastActivityAt().plus(PRACTICE_TIMEOUT)
+                : null;
     }
 
     private static <T> T requireUnexpired(T response) {
         // Return from the transaction first so expiring a session persists before the HTTP error.
         if (response == null) {
-            throw new GrammarRequestException(HttpStatus.CONFLICT, "SESSION_EXPIRED",
-                    "Phiên luyện tập đã hết hiệu lực.");
+            throw new GrammarRequestException(
+                    HttpStatus.CONFLICT, "SESSION_EXPIRED", "Phiên luyện tập đã hết hiệu lực.");
         }
         return response;
     }
 
     private static GrammarRequestException revisionUnavailable() {
-        return new GrammarRequestException(HttpStatus.SERVICE_UNAVAILABLE, "GRAMMAR_REVISION_UNAVAILABLE",
+        return new GrammarRequestException(
+                HttpStatus.SERVICE_UNAVAILABLE,
+                "GRAMMAR_REVISION_UNAVAILABLE",
                 "Chưa thể tải bản nội dung đã xuất bản. Vui lòng thử lại.");
     }
 
-    private record LessonSlot(GrammarLesson lesson, int number, GrammarLessonProgress progress,
-                              GrammarLearningStatus status, boolean unlocked) { }
+    private record LessonSlot(
+            GrammarLesson lesson,
+            int number,
+            GrammarLessonProgress progress,
+            GrammarLearningStatus status,
+            boolean unlocked) {}
 
     private record TopicProgress(GrammarTopic topic, List<LessonSlot> lessons) {
         private int completedLessons() {
-            return (int) lessons.stream().filter(slot -> slot.status() == GrammarLearningStatus.COMPLETED).count();
+            return (int) lessons.stream()
+                    .filter(slot -> slot.status() == GrammarLearningStatus.COMPLETED)
+                    .count();
         }
 
         private boolean completed() {
@@ -634,7 +776,8 @@ public class GrammarLearnerServiceImpl implements GrammarLearnerService, Grammar
                 return GrammarLearningStatus.COMPLETED;
             }
             return lessons.stream().anyMatch(slot -> slot.status() != GrammarLearningStatus.NOT_STARTED)
-                    ? GrammarLearningStatus.IN_PROGRESS : GrammarLearningStatus.NOT_STARTED;
+                    ? GrammarLearningStatus.IN_PROGRESS
+                    : GrammarLearningStatus.NOT_STARTED;
         }
     }
 

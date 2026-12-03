@@ -21,12 +21,22 @@ public enum AssessmentSkillCatalog {
         this.learningPathName = learningPathName;
     }
 
-    public String code() { return code; }
-    public String section() { return section; }
-    public String learningPathName() { return learningPathName; }
+    public String code() {
+        return code;
+    }
+
+    public String section() {
+        return section;
+    }
+
+    public String learningPathName() {
+        return learningPathName;
+    }
 
     public static Optional<AssessmentSkillCatalog> find(String code) {
-        return Arrays.stream(values()).filter(skill -> skill.name().equals(code) || skill.code.equals(code)).findFirst();
+        return Arrays.stream(values())
+                .filter(skill -> skill.name().equals(code) || skill.code.equals(code))
+                .findFirst();
     }
 
     public static String canonicalCode(String code) {

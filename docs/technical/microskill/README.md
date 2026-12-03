@@ -13,7 +13,7 @@ Fields: `code`, `canonical_name`, `display_name_vi`, `description_vi`, `skill`
 ID, code, canonical name and category are immutable through the update API. Display labels,
 description, status and order can change without changing consumer identity.
 
-Indexes are declared on the model and initialized by `MicroSkillMongoIndexes`.
+Indexes are declared on the model and initialized by `microskill.config.MicroSkillMongoIndexes`.
 `engolearn.microskill.indexes.enabled=false` disables initialization when infrastructure
 manages the same unique indexes separately. Imports must preserve these invariants;
 the generic JSON importer does not validate domain constraints.

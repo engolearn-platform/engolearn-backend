@@ -14,10 +14,10 @@ public final class AssessmentHistoryCursorCodec {
     public record Position(Instant submittedAt, String attemptId) {}
 
     public static String encode(String owner, boolean demonstration, int limit, Position position) {
-        String payload = "v1|" + fingerprint(owner, demonstration, limit) + "|"
-                + position.submittedAt() + "|" + position.attemptId();
-        String cursor = Base64.getUrlEncoder().withoutPadding()
-                .encodeToString(payload.getBytes(StandardCharsets.UTF_8));
+        String payload = "v1|" + fingerprint(owner, demonstration, limit) + "|" + position.submittedAt() + "|"
+                + position.attemptId();
+        String cursor =
+                Base64.getUrlEncoder().withoutPadding().encodeToString(payload.getBytes(StandardCharsets.UTF_8));
         if (cursor.length() > 512) throw new IllegalStateException("Assessment cursor exceeds limit");
         return cursor;
     }
@@ -27,8 +27,10 @@ public final class AssessmentHistoryCursorCodec {
         try {
             String payload = new String(Base64.getUrlDecoder().decode(cursor), StandardCharsets.UTF_8);
             String[] parts = payload.split("\\|", 4);
-            if (parts.length != 4 || !"v1".equals(parts[0])
-                    || !fingerprint(owner, demonstration, limit).equals(parts[1]) || parts[3].isBlank()) {
+            if (parts.length != 4
+                    || !"v1".equals(parts[0])
+                    || !fingerprint(owner, demonstration, limit).equals(parts[1])
+                    || parts[3].isBlank()) {
                 throw new AssessmentHistoryInvalidQueryException();
             }
             Instant at = Instant.parse(parts[2]);
@@ -41,8 +43,9 @@ public final class AssessmentHistoryCursorCodec {
 
     private static String fingerprint(String owner, boolean demonstration, int limit) {
         try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
-                    .digest((demonstration + "|" + limit + "|" + owner).getBytes(StandardCharsets.UTF_8)));
+            return HexFormat.of()
+                    .formatHex(MessageDigest.getInstance("SHA-256")
+                            .digest((demonstration + "|" + limit + "|" + owner).getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException ex) {
             throw new IllegalStateException("SHA-256 unavailable", ex);
         }

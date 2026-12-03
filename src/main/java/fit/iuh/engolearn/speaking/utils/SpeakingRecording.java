@@ -1,7 +1,6 @@
 package fit.iuh.engolearn.speaking.utils;
 
 import fit.iuh.engolearn.speaking.utils.port.SpeechStreamPort;
-
 import java.io.ByteArrayOutputStream;
 import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
@@ -31,24 +30,30 @@ public final class SpeakingRecording {
         CompletableFuture<Void> open;
         try {
             open = stream.open(turnId, new SpeechStreamPort.Listener() {
-                @Override public void onInterim(String text) {
+                @Override
+                public void onInterim(String text) {
                     if (receiving && !failed) interim.accept(text);
                 }
-                @Override public void onFailure(String message) { failed = true; }
+
+                @Override
+                public void onFailure(String message) {
+                    failed = true;
+                }
             });
         } catch (RuntimeException error) {
             open = CompletableFuture.failedFuture(error);
         }
         ready = open.thenRun(() -> {
-            synchronized (forwarding) {
-                if (failed) return;
-                stream.beginTurn(turnId);
-                forward(audio.toByteArray());
-                started = true;
-            }
-        }).whenComplete((ignored, error) -> {
-            if (error != null) failed = true;
-        });
+                    synchronized (forwarding) {
+                        if (failed) return;
+                        stream.beginTurn(turnId);
+                        forward(audio.toByteArray());
+                        started = true;
+                    }
+                })
+                .whenComplete((ignored, error) -> {
+                    if (error != null) failed = true;
+                });
     }
 
     public void add(SpeakingFrames.Learner frame, long limitMs, Runnable markFirstFrame) {
@@ -79,8 +84,11 @@ public final class SpeakingRecording {
 
     private void forward(byte[] pcm) {
         for (int offset = 0; offset < pcm.length; offset += PROVIDER_FRAME) {
-            stream.send(turnId, offset == 0 && pcm.length <= PROVIDER_FRAME ? pcm
-                    : Arrays.copyOfRange(pcm, offset, Math.min(offset + PROVIDER_FRAME, pcm.length)));
+            stream.send(
+                    turnId,
+                    offset == 0 && pcm.length <= PROVIDER_FRAME
+                            ? pcm
+                            : Arrays.copyOfRange(pcm, offset, Math.min(offset + PROVIDER_FRAME, pcm.length)));
         }
     }
 
@@ -114,8 +122,9 @@ public final class SpeakingRecording {
         receiving = false;
         long start = System.nanoTime();
         return ready.thenCompose(ignored -> failed
-                ? CompletableFuture.failedFuture(new IllegalStateException("Speech recognition unavailable"))
-                : stream.endTurn(turnId)).orTimeout(20, TimeUnit.SECONDS)
+                        ? CompletableFuture.failedFuture(new IllegalStateException("Speech recognition unavailable"))
+                        : stream.endTurn(turnId))
+                .orTimeout(20, TimeUnit.SECONDS)
                 .thenApply(text -> new TimedTranscript(text, TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start)));
     }
 
@@ -125,7 +134,9 @@ public final class SpeakingRecording {
         stream.close(turnId);
     }
 
-    public String turnId() { return turnId; }
+    public String turnId() {
+        return turnId;
+    }
 
     public static long speechDurationMs(byte[] pcm) {
         long voiced = 0;

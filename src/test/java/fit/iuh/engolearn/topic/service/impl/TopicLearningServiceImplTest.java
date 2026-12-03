@@ -1,8 +1,16 @@
 package fit.iuh.engolearn.topic.service.impl;
 
-import fit.iuh.engolearn.topic.mapper.TopicLearnerMediaMapper;
-import fit.iuh.engolearn.topic.service.TopicMediaService;
-import fit.iuh.engolearn.topic.service.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import fit.iuh.engolearn.shared.enums.CefrLevel;
 import fit.iuh.engolearn.topic.contract.dto.SpeakingScopeDto;
@@ -19,6 +27,7 @@ import fit.iuh.engolearn.topic.dto.response.TopicItemSummaryResponse;
 import fit.iuh.engolearn.topic.dto.response.TopicProgressResponse;
 import fit.iuh.engolearn.topic.exception.LearningPreconditionFailedException;
 import fit.iuh.engolearn.topic.exception.TopicItemNotFoundException;
+import fit.iuh.engolearn.topic.mapper.TopicLearnerMediaMapper;
 import fit.iuh.engolearn.topic.mapper.TopicRetrySessionMapper;
 import fit.iuh.engolearn.topic.model.Topic;
 import fit.iuh.engolearn.topic.model.TopicItem;
@@ -55,7 +64,13 @@ import fit.iuh.engolearn.topic.repository.UserTopicAttemptRepository;
 import fit.iuh.engolearn.topic.repository.UserTopicItemAttemptRepository;
 import fit.iuh.engolearn.topic.repository.UserTopicItemProgressRepository;
 import fit.iuh.engolearn.topic.repository.UserTopicProgressRepository;
+import fit.iuh.engolearn.topic.service.*;
+import fit.iuh.engolearn.topic.service.TopicMediaService;
 import fit.iuh.engolearn.user.contract.UserLevelLookup;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -63,23 +78,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Instant;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-
-import static org.mockito.Mockito.mock;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
 
 /**
  * Unit tests of the learning service with mocked repositories.
@@ -141,13 +139,33 @@ class TopicLearningServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        catalog = new TopicLearnerCatalogServiceImpl(browse, userLevels, userTopicProgressRepository,
-                userTopicItemProgressRepository, userTopicItemAttemptRepository, userTopicAttemptRepository,
-                generations, retryRuntimes, new TopicRetrySessionMapper(), topicRepository,
-                topicVersionRepository, topicItemVersionRepository, mock(TopicMediaService.class));
-        service = new TopicLearningServiceImpl(topicRepository, topicVersionRepository, topicItemRepository,
-                topicItemVersionRepository, userTopicProgressRepository, userTopicItemProgressRepository,
-                userTopicAttemptRepository, userTopicItemAttemptRepository, userLevels, generations, catalog, new TopicLearnerMediaMapper(mock(TopicMediaService.class)));
+        catalog = new TopicLearnerCatalogServiceImpl(
+                browse,
+                userLevels,
+                userTopicProgressRepository,
+                userTopicItemProgressRepository,
+                userTopicItemAttemptRepository,
+                userTopicAttemptRepository,
+                generations,
+                retryRuntimes,
+                new TopicRetrySessionMapper(),
+                topicRepository,
+                topicVersionRepository,
+                topicItemVersionRepository,
+                mock(TopicMediaService.class));
+        service = new TopicLearningServiceImpl(
+                topicRepository,
+                topicVersionRepository,
+                topicItemRepository,
+                topicItemVersionRepository,
+                userTopicProgressRepository,
+                userTopicItemProgressRepository,
+                userTopicAttemptRepository,
+                userTopicItemAttemptRepository,
+                userLevels,
+                generations,
+                catalog,
+                new TopicLearnerMediaMapper(mock(TopicMediaService.class)));
     }
 
     @Test
@@ -159,25 +177,47 @@ class TopicLearningServiceImplTest {
                 .topicId(TOPIC_ID)
                 .cefrLevel(CefrLevel.A2)
                 .items(List.of(
-                        TopicItemSummaryResponse.builder().topicItemId(ITEM_ONE).publishedVersionId(VERSION_ONE).build(),
-                        TopicItemSummaryResponse.builder().topicItemId(ITEM_TWO).publishedVersionId(VERSION_TWO).build()))
+                        TopicItemSummaryResponse.builder()
+                                .topicItemId(ITEM_ONE)
+                                .publishedVersionId(VERSION_ONE)
+                                .build(),
+                        TopicItemSummaryResponse.builder()
+                                .topicItemId(ITEM_TWO)
+                                .publishedVersionId(VERSION_TWO)
+                                .build()))
                 .build());
         var first = completedLearningAttempt(ITEM_ONE, VERSION_ONE);
         var second = completedLearningAttempt(ITEM_TWO, VERSION_TWO);
         when(userTopicItemAttemptRepository.findByUserId(USER)).thenReturn(List.of(first, second));
-        when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_TWO)).thenReturn(List.of(second));
+        when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_TWO))
+                .thenReturn(List.of(second));
 
-        assertThat(catalog.detail(USER, TOPIC_ID).getItems().get(1).getActions().review().allowed()).isTrue();
+        assertThat(catalog.detail(USER, TOPIC_ID)
+                        .getItems()
+                        .get(1)
+                        .getActions()
+                        .review()
+                        .allowed())
+                .isTrue();
         var scope = new SpeakingScopeDto(SpeakingScopeType.TOPIC_ITEM, TOPIC_ID, ITEM_TWO);
         assertThat(service.openableScope(USER, scope).release()).isNotNull();
         assertThat(service.openableScope(USER, scope).release().version()).isEqualTo(VERSION_TWO);
     }
 
     private UserTopicItemAttempt completedLearningAttempt(String itemId, String versionId) {
-        return UserTopicItemAttempt.builder().id("attempt-" + itemId).userId(USER).topicId(TOPIC_ID)
-                .topicItemId(itemId).topicItemVersionId(versionId).attemptType(AttemptType.LEARNING)
-                .status(AttemptStatus.COMPLETED).completedAt(Instant.parse("2026-11-08T00:00:00Z"))
-                .completionResult(CompletionResultVo.builder().firstTryCorrectCount(1).totalQuizCount(1).build())
+        return UserTopicItemAttempt.builder()
+                .id("attempt-" + itemId)
+                .userId(USER)
+                .topicId(TOPIC_ID)
+                .topicItemId(itemId)
+                .topicItemVersionId(versionId)
+                .attemptType(AttemptType.LEARNING)
+                .status(AttemptStatus.COMPLETED)
+                .completedAt(Instant.parse("2026-11-08T00:00:00Z"))
+                .completionResult(CompletionResultVo.builder()
+                        .firstTryCorrectCount(1)
+                        .totalQuizCount(1)
+                        .build())
                 .build();
     }
 
@@ -188,10 +228,11 @@ class TopicLearningServiceImplTest {
         stubPublishedRelease();
         stubTopicItems();
         stubSignedIn();
-        when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_ONE)).thenReturn(List.of());
+        when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_ONE))
+                .thenReturn(List.of());
 
-        TopicItemContentResponse content = service.getItemContent(USER,
-                GetTopicItemContentRequest.builder().topicItemId(ITEM_ONE).build());
+        TopicItemContentResponse content = service.getItemContent(
+                USER, GetTopicItemContentRequest.builder().topicItemId(ITEM_ONE).build());
 
         assertThat(content.getTopicItemId()).isEqualTo(ITEM_ONE);
         assertThat(content.getTopicItemVersionId()).isEqualTo(VERSION_ONE);
@@ -209,7 +250,8 @@ class TopicLearningServiceImplTest {
         assertThat(content.getVocabularies().get(0).getExamples()).hasSize(1);
         assertThat(content.getExpressions()).hasSize(1);
         assertThat(content.getExpressions().get(0).getPurposes()).hasSize(1);
-        assertThat(content.getExpressions().get(0).getPurposes().get(0).getExamples()).hasSize(1);
+        assertThat(content.getExpressions().get(0).getPurposes().get(0).getExamples())
+                .hasSize(1);
     }
 
     @Test
@@ -217,10 +259,11 @@ class TopicLearningServiceImplTest {
         stubPublishedRelease();
         stubTopicItems();
         stubSignedIn();
-        when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_ONE)).thenReturn(List.of());
+        when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_ONE))
+                .thenReturn(List.of());
 
-        TopicItemContentResponse content = service.getItemContent(USER,
-                GetTopicItemContentRequest.builder().topicItemId(ITEM_ONE).build());
+        TopicItemContentResponse content = service.getItemContent(
+                USER, GetTopicItemContentRequest.builder().topicItemId(ITEM_ONE).build());
 
         var quickCheck = content.getVocabularies().get(0).getQuickCheck();
         assertThat(quickCheck.getQuestion()).isEqualTo("Fill in the blank");
@@ -233,22 +276,28 @@ class TopicLearningServiceImplTest {
         stubSignedIn();
         stubTopicItems();
         TopicItemVersion version = versionOne();
-        version.getVocabularies().get(0).setQuickCheck(QuickCheckVo.builder()
-                .sentence(QuizSentenceVo.builder().textEn("Fill in the blank: the ___").build())
-                .quizData(Map.of("options", List.of("a", "b")))
-                .answerData(Map.of("answer", "airport"))
-                .build());
+        version.getVocabularies()
+                .get(0)
+                .setQuickCheck(QuickCheckVo.builder()
+                        .sentence(QuizSentenceVo.builder()
+                                .textEn("Fill in the blank: the ___")
+                                .build())
+                        .quizData(Map.of("options", List.of("a", "b")))
+                        .answerData(Map.of("answer", "airport"))
+                        .build());
         when(topicRepository.findById(TOPIC_ID)).thenReturn(Optional.of(topic()));
         when(topicVersionRepository.findById(RELEASE_ID)).thenReturn(Optional.of(release()));
         when(topicItemVersionRepository.findAllById(anyList())).thenReturn(List.of(version));
-        when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_ONE)).thenReturn(List.of());
+        when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_ONE))
+                .thenReturn(List.of());
 
-        TopicItemContentResponse content = service.getItemContent(USER,
-                GetTopicItemContentRequest.builder().topicItemId(ITEM_ONE).build());
+        TopicItemContentResponse content = service.getItemContent(
+                USER, GetTopicItemContentRequest.builder().topicItemId(ITEM_ONE).build());
 
         assertThat(content.getVocabularies().get(0).getQuickCheck().getQuestion())
                 .isEqualTo("Fill in the blank: the ___");
-        assertThat(content.getVocabularies().get(0).getQuickCheck().getCorrectAnswer()).isEqualTo("airport");
+        assertThat(content.getVocabularies().get(0).getQuickCheck().getCorrectAnswer())
+                .isEqualTo("airport");
     }
 
     @Test
@@ -257,14 +306,19 @@ class TopicLearningServiceImplTest {
         stubTopicItems();
         stubSignedIn();
         TopicItemVersion frozen = TopicItemVersion.builder()
-                .id("iv-old").topicItemId(ITEM_ONE).topicId(TOPIC_ID).version(1)
-                .status(ContentStatus.PUBLISHED).title("Old version").build();
+                .id("iv-old")
+                .topicItemId(ITEM_ONE)
+                .topicId(TOPIC_ID)
+                .version(1)
+                .status(ContentStatus.PUBLISHED)
+                .title("Old version")
+                .build();
         when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_ONE))
                 .thenReturn(List.of(itemAttempt("ia1", "iv-old", LearningStage.VOCAB, 2)));
         when(topicItemVersionRepository.findById("iv-old")).thenReturn(Optional.of(frozen));
 
-        TopicItemContentResponse content = service.getItemContent(USER,
-                GetTopicItemContentRequest.builder().topicItemId(ITEM_ONE).build());
+        TopicItemContentResponse content = service.getItemContent(
+                USER, GetTopicItemContentRequest.builder().topicItemId(ITEM_ONE).build());
 
         assertThat(content.getTopicItemVersionId()).isEqualTo("iv-old");
         assertThat(content.getTitle()).isEqualTo("Old version");
@@ -275,8 +329,9 @@ class TopicLearningServiceImplTest {
         stubSignedIn();
         when(topicItemRepository.findById("nope")).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.getItemContent(USER,
-                GetTopicItemContentRequest.builder().topicItemId("nope").build()))
+        assertThatThrownBy(() -> service.getItemContent(
+                        USER,
+                        GetTopicItemContentRequest.builder().topicItemId("nope").build()))
                 .isInstanceOf(TopicItemNotFoundException.class);
     }
 
@@ -288,8 +343,11 @@ class TopicLearningServiceImplTest {
         when(topicVersionRepository.findById(RELEASE_ID)).thenReturn(Optional.of(release()));
         when(topicItemVersionRepository.findAllById(anyList())).thenReturn(List.of(versionTwo()));
 
-        assertThatThrownBy(() -> service.getItemContent(USER,
-                GetTopicItemContentRequest.builder().topicItemId(ITEM_ONE).build()))
+        assertThatThrownBy(() -> service.getItemContent(
+                        USER,
+                        GetTopicItemContentRequest.builder()
+                                .topicItemId(ITEM_ONE)
+                                .build()))
                 .isInstanceOf(TopicItemNotFoundException.class);
     }
 
@@ -297,19 +355,26 @@ class TopicLearningServiceImplTest {
     void contentOfAnItemOfAnUnpublishedTopicIsNotFound() {
         stubSignedIn();
         when(topicItemRepository.findById(ITEM_ONE)).thenReturn(Optional.of(topicItem(ITEM_ONE)));
-        when(topicRepository.findById(TOPIC_ID)).thenReturn(Optional.of(Topic.builder()
-                .id(TOPIC_ID).cefrLevel(CefrLevel.A2).build()));
+        when(topicRepository.findById(TOPIC_ID))
+                .thenReturn(Optional.of(
+                        Topic.builder().id(TOPIC_ID).cefrLevel(CefrLevel.A2).build()));
 
-        assertThatThrownBy(() -> service.getItemContent(USER,
-                GetTopicItemContentRequest.builder().topicItemId(ITEM_ONE).build()))
+        assertThatThrownBy(() -> service.getItemContent(
+                        USER,
+                        GetTopicItemContentRequest.builder()
+                                .topicItemId(ITEM_ONE)
+                                .build()))
                 .isInstanceOf(TopicItemNotFoundException.class);
     }
 
     @Test
     void aGuestCannotReadTheContent() {
 
-        assertThatThrownBy(() -> service.getItemContent("  ",
-                GetTopicItemContentRequest.builder().topicItemId(ITEM_ONE).build()))
+        assertThatThrownBy(() -> service.getItemContent(
+                        "  ",
+                        GetTopicItemContentRequest.builder()
+                                .topicItemId(ITEM_ONE)
+                                .build()))
                 .isInstanceOf(LearningPreconditionFailedException.class);
         verifyNoInteractions(topicItemRepository);
     }
@@ -320,13 +385,21 @@ class TopicLearningServiceImplTest {
         when(topicItemRepository.findById(ITEM_ONE)).thenReturn(Optional.of(topicItem(ITEM_ONE)));
         when(topicRepository.findById(TOPIC_ID)).thenReturn(Optional.of(topic()));
         when(topicVersionRepository.findById(RELEASE_ID)).thenReturn(Optional.of(release()));
-        when(topicItemVersionRepository.findAllById(anyList())).thenReturn(List.of(TopicItemVersion.builder()
-                .id(VERSION_ONE).topicItemId(ITEM_ONE).topicId(TOPIC_ID).version(1).order(1)
-                .title("Bare item").status(ContentStatus.PUBLISHED).build()));
-        when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_ONE)).thenReturn(List.of());
+        when(topicItemVersionRepository.findAllById(anyList()))
+                .thenReturn(List.of(TopicItemVersion.builder()
+                        .id(VERSION_ONE)
+                        .topicItemId(ITEM_ONE)
+                        .topicId(TOPIC_ID)
+                        .version(1)
+                        .order(1)
+                        .title("Bare item")
+                        .status(ContentStatus.PUBLISHED)
+                        .build()));
+        when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_ONE))
+                .thenReturn(List.of());
 
-        TopicItemContentResponse content = service.getItemContent(USER,
-                GetTopicItemContentRequest.builder().topicItemId(ITEM_ONE).build());
+        TopicItemContentResponse content = service.getItemContent(
+                USER, GetTopicItemContentRequest.builder().topicItemId(ITEM_ONE).build());
 
         assertThat(content.getTitle()).isEqualTo("Bare item");
         assertThat(content.getContext()).isNull();
@@ -339,12 +412,15 @@ class TopicLearningServiceImplTest {
         stubPublishedRelease();
         stubTopicItems();
         stubSignedIn();
-        when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_ONE)).thenReturn(List.of());
-        when(userTopicItemProgressRepository.findByUserId(USER))
+        when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_ONE))
                 .thenReturn(List.of());
+        when(userTopicItemProgressRepository.findByUserId(USER)).thenReturn(List.of());
 
-        service.getItemContent(USER, GetTopicItemContentRequest.builder().topicItemId(ITEM_ONE).build());
-        service.getItemPosition(USER, GetTopicItemPositionRequest.builder().topicItemId(ITEM_ONE).build());
+        service.getItemContent(
+                USER, GetTopicItemContentRequest.builder().topicItemId(ITEM_ONE).build());
+        service.getItemPosition(
+                USER,
+                GetTopicItemPositionRequest.builder().topicItemId(ITEM_ONE).build());
 
         // Opening an item and leaving without pressing Continue must not start it.
         verify(userTopicAttemptRepository, never()).save(any());
@@ -360,11 +436,12 @@ class TopicLearningServiceImplTest {
         stubPublishedRelease();
         stubTopicItems();
         stubSignedIn();
-        when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_ONE)).thenReturn(List.of());
-        when(userTopicItemProgressRepository.findByUserId(USER))
+        when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_ONE))
                 .thenReturn(List.of());
+        when(userTopicItemProgressRepository.findByUserId(USER)).thenReturn(List.of());
 
-        TopicItemPositionResponse position = service.getItemPosition(USER,
+        TopicItemPositionResponse position = service.getItemPosition(
+                USER,
                 GetTopicItemPositionRequest.builder().topicItemId(ITEM_ONE).build());
 
         assertThat(position.getStatus()).isEqualTo(ItemProgressStatus.NOT_STARTED);
@@ -383,7 +460,8 @@ class TopicLearningServiceImplTest {
         when(userTopicItemProgressRepository.findByUserId(USER))
                 .thenReturn(List.of(itemProgress(ITEM_ONE, ItemProgressStatus.IN_PROGRESS)));
 
-        TopicItemPositionResponse position = service.getItemPosition(USER,
+        TopicItemPositionResponse position = service.getItemPosition(
+                USER,
                 GetTopicItemPositionRequest.builder().topicItemId(ITEM_ONE).build());
 
         assertThat(position.getStatus()).isEqualTo(ItemProgressStatus.IN_PROGRESS);
@@ -398,10 +476,10 @@ class TopicLearningServiceImplTest {
         stubSignedIn();
         when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_ONE))
                 .thenReturn(List.of(itemAttempt("ia1", VERSION_ONE, LearningStage.VOCAB, 0)));
-        when(userTopicItemProgressRepository.findByUserId(USER))
-                .thenReturn(List.of());
+        when(userTopicItemProgressRepository.findByUserId(USER)).thenReturn(List.of());
 
-        TopicItemPositionResponse position = service.getItemPosition(USER,
+        TopicItemPositionResponse position = service.getItemPosition(
+                USER,
                 GetTopicItemPositionRequest.builder().topicItemId(ITEM_ONE).build());
 
         assertThat(position.getStatus()).isEqualTo(ItemProgressStatus.IN_PROGRESS);
@@ -419,9 +497,13 @@ class TopicLearningServiceImplTest {
         stubNothingStartedYet();
         stubSaves();
 
-        TopicItemPositionResponse position = service.saveItemPosition(USER,
+        TopicItemPositionResponse position = service.saveItemPosition(
+                USER,
                 SaveTopicItemPositionRequest.builder()
-                        .topicItemId(ITEM_ONE).stage(LearningStage.VOCAB).itemIndex(2).build());
+                        .topicItemId(ITEM_ONE)
+                        .stage(LearningStage.VOCAB)
+                        .itemIndex(2)
+                        .build());
 
         ArgumentCaptor<UserTopicAttempt> attempt = ArgumentCaptor.forClass(UserTopicAttempt.class);
         verify(userTopicAttemptRepository).save(attempt.capture());
@@ -462,8 +544,13 @@ class TopicLearningServiceImplTest {
         when(userTopicItemAttemptRepository.findByUserTopicAttemptIdAndTopicItemId(anyString(), anyString()))
                 .thenReturn(Optional.of(itemAttempt("ia1", VERSION_ONE, LearningStage.EXPRESSIONS, 3)));
 
-        service.saveItemPosition(USER, SaveTopicItemPositionRequest.builder()
-                .topicItemId(ITEM_ONE).stage(LearningStage.CONTEXT).itemIndex(0).build());
+        service.saveItemPosition(
+                USER,
+                SaveTopicItemPositionRequest.builder()
+                        .topicItemId(ITEM_ONE)
+                        .stage(LearningStage.CONTEXT)
+                        .itemIndex(0)
+                        .build());
 
         ArgumentCaptor<UserTopicItemAttempt> saved = ArgumentCaptor.forClass(UserTopicItemAttempt.class);
         verify(userTopicItemAttemptRepository).save(saved.capture());
@@ -482,8 +569,13 @@ class TopicLearningServiceImplTest {
         when(userTopicItemAttemptRepository.findByUserTopicAttemptIdAndTopicItemId(anyString(), anyString()))
                 .thenReturn(Optional.of(itemAttempt("ia1", VERSION_ONE, LearningStage.VOCAB, 1)));
 
-        service.saveItemPosition(USER, SaveTopicItemPositionRequest.builder()
-                .topicItemId(ITEM_ONE).stage(LearningStage.EXPRESSIONS).itemIndex(0).build());
+        service.saveItemPosition(
+                USER,
+                SaveTopicItemPositionRequest.builder()
+                        .topicItemId(ITEM_ONE)
+                        .stage(LearningStage.EXPRESSIONS)
+                        .itemIndex(0)
+                        .build());
 
         ArgumentCaptor<UserTopicItemAttempt> saved = ArgumentCaptor.forClass(UserTopicItemAttempt.class);
         verify(userTopicItemAttemptRepository).save(saved.capture());
@@ -498,19 +590,29 @@ class TopicLearningServiceImplTest {
         stubSignedIn();
         stubLearnerLevel();
         when(userTopicItemProgressRepository.findByUserId(USER)).thenReturn(List.of());
-        when(userTopicItemProgressRepository.findByUserIdAndTopicId(USER, TOPIC_ID)).thenReturn(List.of());
+        when(userTopicItemProgressRepository.findByUserIdAndTopicId(USER, TOPIC_ID))
+                .thenReturn(List.of());
         when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_ONE))
                 .thenReturn(List.of(itemAttempt("ia1", "iv-old", LearningStage.VOCAB, 0)));
         when(topicItemVersionRepository.findById("iv-old"))
                 .thenReturn(Optional.of(TopicItemVersion.builder()
-                        .id("iv-old").topicItemId(ITEM_ONE).topicId(TOPIC_ID).version(1)
-                        .status(ContentStatus.PUBLISHED).build()));
+                        .id("iv-old")
+                        .topicItemId(ITEM_ONE)
+                        .topicId(TOPIC_ID)
+                        .version(1)
+                        .status(ContentStatus.PUBLISHED)
+                        .build()));
         when(userTopicItemAttemptRepository.findByUserTopicAttemptIdAndTopicItemId(anyString(), anyString()))
                 .thenReturn(Optional.of(itemAttempt("ia1", "iv-old", LearningStage.VOCAB, 0)));
         stubSaves();
 
-        service.saveItemPosition(USER, SaveTopicItemPositionRequest.builder()
-                .topicItemId(ITEM_ONE).stage(LearningStage.VOCAB).itemIndex(1).build());
+        service.saveItemPosition(
+                USER,
+                SaveTopicItemPositionRequest.builder()
+                        .topicItemId(ITEM_ONE)
+                        .stage(LearningStage.VOCAB)
+                        .itemIndex(1)
+                        .build());
 
         ArgumentCaptor<UserTopicItemAttempt> saved = ArgumentCaptor.forClass(UserTopicItemAttempt.class);
         verify(userTopicItemAttemptRepository).save(saved.capture());
@@ -527,10 +629,16 @@ class TopicLearningServiceImplTest {
         stubSaves();
         UserTopicAttempt running = learningAttempt("a1", ITEM_ONE);
         when(userTopicAttemptRepository.findByUserIdAndTopicIdAndAttemptTypeAndStatus(
-                USER, TOPIC_ID, AttemptType.LEARNING, AttemptStatus.IN_PROGRESS)).thenReturn(List.of(running));
+                        USER, TOPIC_ID, AttemptType.LEARNING, AttemptStatus.IN_PROGRESS))
+                .thenReturn(List.of(running));
 
-        service.saveItemPosition(USER, SaveTopicItemPositionRequest.builder()
-                .topicItemId(ITEM_ONE).stage(LearningStage.CONTEXT).itemIndex(0).build());
+        service.saveItemPosition(
+                USER,
+                SaveTopicItemPositionRequest.builder()
+                        .topicItemId(ITEM_ONE)
+                        .stage(LearningStage.CONTEXT)
+                        .itemIndex(0)
+                        .build());
 
         ArgumentCaptor<UserTopicAttempt> saved = ArgumentCaptor.forClass(UserTopicAttempt.class);
         verify(userTopicAttemptRepository, times(1)).save(saved.capture());
@@ -545,12 +653,18 @@ class TopicLearningServiceImplTest {
         stubSignedIn();
         stubLearnerLevel();
         when(userTopicItemProgressRepository.findByUserId(USER)).thenReturn(List.of());
-        when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_ONE)).thenReturn(List.of());
+        when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_ONE))
+                .thenReturn(List.of());
         when(userTopicItemProgressRepository.findByUserIdAndTopicId(USER, TOPIC_ID))
                 .thenReturn(List.of(itemProgress(ITEM_TWO, ItemProgressStatus.IN_PROGRESS)));
 
-        assertThatThrownBy(() -> service.saveItemPosition(USER, SaveTopicItemPositionRequest.builder()
-                .topicItemId(ITEM_ONE).stage(LearningStage.CONTEXT).itemIndex(0).build()))
+        assertThatThrownBy(() -> service.saveItemPosition(
+                        USER,
+                        SaveTopicItemPositionRequest.builder()
+                                .topicItemId(ITEM_ONE)
+                                .stage(LearningStage.CONTEXT)
+                                .itemIndex(0)
+                                .build()))
                 .isInstanceOf(LearningPreconditionFailedException.class);
         verify(userTopicAttemptRepository, never()).save(any());
     }
@@ -562,12 +676,18 @@ class TopicLearningServiceImplTest {
         stubSignedIn();
         stubLearnerLevel();
         when(userTopicItemProgressRepository.findByUserId(USER)).thenReturn(List.of());
-        when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_TWO)).thenReturn(List.of());
+        when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_TWO))
+                .thenReturn(List.of());
         when(userTopicItemProgressRepository.findByUserIdAndTopicId(USER, TOPIC_ID))
                 .thenReturn(List.of(itemProgress(ITEM_ONE, ItemProgressStatus.NOT_STARTED)));
 
-        assertThatThrownBy(() -> service.saveItemPosition(USER, SaveTopicItemPositionRequest.builder()
-                .topicItemId(ITEM_TWO).stage(LearningStage.CONTEXT).itemIndex(0).build()))
+        assertThatThrownBy(() -> service.saveItemPosition(
+                        USER,
+                        SaveTopicItemPositionRequest.builder()
+                                .topicItemId(ITEM_TWO)
+                                .stage(LearningStage.CONTEXT)
+                                .itemIndex(0)
+                                .build()))
                 .isInstanceOf(LearningPreconditionFailedException.class);
         verify(userTopicAttemptRepository, never()).save(any());
     }
@@ -579,10 +699,16 @@ class TopicLearningServiceImplTest {
         stubSignedIn();
         when(userLevels.findLevel(USER)).thenReturn(java.util.Optional.of(CefrLevel.A1));
         when(userTopicItemProgressRepository.findByUserId(USER)).thenReturn(List.of());
-        when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_ONE)).thenReturn(List.of());
+        when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_ONE))
+                .thenReturn(List.of());
 
-        assertThatThrownBy(() -> service.saveItemPosition(USER, SaveTopicItemPositionRequest.builder()
-                .topicItemId(ITEM_ONE).stage(LearningStage.CONTEXT).itemIndex(0).build()))
+        assertThatThrownBy(() -> service.saveItemPosition(
+                        USER,
+                        SaveTopicItemPositionRequest.builder()
+                                .topicItemId(ITEM_ONE)
+                                .stage(LearningStage.CONTEXT)
+                                .itemIndex(0)
+                                .build()))
                 .isInstanceOf(LearningPreconditionFailedException.class);
         verify(userTopicAttemptRepository, never()).save(any());
     }
@@ -594,10 +720,16 @@ class TopicLearningServiceImplTest {
         stubSignedIn();
         when(userTopicItemProgressRepository.findByUserId(USER))
                 .thenReturn(List.of(itemProgress(ITEM_ONE, ItemProgressStatus.COMPLETED)));
-        when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_ONE)).thenReturn(List.of());
+        when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(USER, ITEM_ONE))
+                .thenReturn(List.of());
 
-        assertThatThrownBy(() -> service.saveItemPosition(USER, SaveTopicItemPositionRequest.builder()
-                .topicItemId(ITEM_ONE).stage(LearningStage.CONTEXT).itemIndex(0).build()))
+        assertThatThrownBy(() -> service.saveItemPosition(
+                        USER,
+                        SaveTopicItemPositionRequest.builder()
+                                .topicItemId(ITEM_ONE)
+                                .stage(LearningStage.CONTEXT)
+                                .itemIndex(0)
+                                .build()))
                 .isInstanceOf(LearningPreconditionFailedException.class);
         verify(userTopicAttemptRepository, never()).save(any());
     }
@@ -607,8 +739,13 @@ class TopicLearningServiceImplTest {
         stubSignedIn();
         when(topicItemRepository.findById("nope")).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.saveItemPosition(USER, SaveTopicItemPositionRequest.builder()
-                .topicItemId("nope").stage(LearningStage.CONTEXT).itemIndex(0).build()))
+        assertThatThrownBy(() -> service.saveItemPosition(
+                        USER,
+                        SaveTopicItemPositionRequest.builder()
+                                .topicItemId("nope")
+                                .stage(LearningStage.CONTEXT)
+                                .itemIndex(0)
+                                .build()))
                 .isInstanceOf(TopicItemNotFoundException.class);
     }
 
@@ -631,8 +768,13 @@ class TopicLearningServiceImplTest {
         when(userTopicItemProgressRepository.save(any(UserTopicItemProgress.class)))
                 .thenThrow(new IllegalStateException("write failed"));
 
-        assertThatThrownBy(() -> service.saveItemPosition(USER, SaveTopicItemPositionRequest.builder()
-                .topicItemId(ITEM_ONE).stage(LearningStage.VOCAB).itemIndex(0).build()))
+        assertThatThrownBy(() -> service.saveItemPosition(
+                        USER,
+                        SaveTopicItemPositionRequest.builder()
+                                .topicItemId(ITEM_ONE)
+                                .stage(LearningStage.VOCAB)
+                                .itemIndex(0)
+                                .build()))
                 .isInstanceOf(IllegalStateException.class);
         // The topic progress is never touched once a write of the operation failed.
         verify(userTopicProgressRepository, never()).save(any());
@@ -641,8 +783,9 @@ class TopicLearningServiceImplTest {
     @Test
     void theSaveMethodIsDeclaredTransactional() throws NoSuchMethodException {
         assertThat(TopicLearningServiceImpl.class
-                .getMethod("saveItemPosition", String.class, SaveTopicItemPositionRequest.class)
-                .isAnnotationPresent(Transactional.class)).isTrue();
+                        .getMethod("saveItemPosition", String.class, SaveTopicItemPositionRequest.class)
+                        .isAnnotationPresent(Transactional.class))
+                .isTrue();
     }
 
     // --- topic progress ----------------------------------------------------------------
@@ -651,38 +794,44 @@ class TopicLearningServiceImplTest {
     void topicProgressCountsTheVisibleItemsAndDerivesTheStatus() {
         stubPublishedRelease();
         stubSignedIn();
-        when(userTopicItemProgressRepository.findByUserIdAndTopicId(USER, TOPIC_ID)).thenReturn(List.of(
-                itemProgress(ITEM_ONE, ItemProgressStatus.COMPLETED),
-                itemProgress(ITEM_TWO, ItemProgressStatus.IN_PROGRESS)));
-        when(userTopicItemAttemptRepository.findByUserIdAndTopicId(USER, TOPIC_ID)).thenReturn(List.of());
+        when(userTopicItemProgressRepository.findByUserIdAndTopicId(USER, TOPIC_ID))
+                .thenReturn(List.of(
+                        itemProgress(ITEM_ONE, ItemProgressStatus.COMPLETED),
+                        itemProgress(ITEM_TWO, ItemProgressStatus.IN_PROGRESS)));
+        when(userTopicItemAttemptRepository.findByUserIdAndTopicId(USER, TOPIC_ID))
+                .thenReturn(List.of());
         when(userTopicProgressRepository.findByUserId(USER)).thenReturn(List.of());
 
-        TopicProgressResponse progress = service.getTopicProgress(USER,
-                GetTopicProgressRequest.builder().topicId(TOPIC_ID).build());
+        TopicProgressResponse progress = service.getTopicProgress(
+                USER, GetTopicProgressRequest.builder().topicId(TOPIC_ID).build());
 
         assertThat(progress.getTopicId()).isEqualTo(TOPIC_ID);
         assertThat(progress.getStatus()).isEqualTo(ItemProgressStatus.IN_PROGRESS);
         assertThat(progress.getCompletedItemCount()).isEqualTo(1);
         assertThat(progress.getTotalItemCount()).isEqualTo(2);
-        assertThat(progress.getItems()).extracting(TopicItemProgressResponse::getStatus).containsExactly(
-                ItemProgressStatus.COMPLETED, ItemProgressStatus.IN_PROGRESS);
+        assertThat(progress.getItems())
+                .extracting(TopicItemProgressResponse::getStatus)
+                .containsExactly(ItemProgressStatus.COMPLETED, ItemProgressStatus.IN_PROGRESS);
     }
 
     @Test
     void topicProgressIsNotStartedWithoutAnyLearning() {
         stubPublishedRelease();
         stubSignedIn();
-        when(userTopicItemProgressRepository.findByUserIdAndTopicId(USER, TOPIC_ID)).thenReturn(List.of());
-        when(userTopicItemAttemptRepository.findByUserIdAndTopicId(USER, TOPIC_ID)).thenReturn(List.of());
+        when(userTopicItemProgressRepository.findByUserIdAndTopicId(USER, TOPIC_ID))
+                .thenReturn(List.of());
+        when(userTopicItemAttemptRepository.findByUserIdAndTopicId(USER, TOPIC_ID))
+                .thenReturn(List.of());
         when(userTopicProgressRepository.findByUserId(USER)).thenReturn(List.of());
 
-        TopicProgressResponse progress = service.getTopicProgress(USER,
-                GetTopicProgressRequest.builder().topicId(TOPIC_ID).build());
+        TopicProgressResponse progress = service.getTopicProgress(
+                USER, GetTopicProgressRequest.builder().topicId(TOPIC_ID).build());
 
         assertThat(progress.getStatus()).isEqualTo(ItemProgressStatus.NOT_STARTED);
         assertThat(progress.getCompletedItemCount()).isZero();
         assertThat(progress.getTotalItemCount()).isEqualTo(2);
-        assertThat(progress.getItems()).extracting(TopicItemProgressResponse::getStatus)
+        assertThat(progress.getItems())
+                .extracting(TopicItemProgressResponse::getStatus)
                 .containsOnly(ItemProgressStatus.NOT_STARTED);
     }
 
@@ -690,17 +839,22 @@ class TopicLearningServiceImplTest {
     void topicProgressIsCompletedWhenEveryVisibleItemIsCompleted() {
         stubPublishedRelease();
         stubSignedIn();
-        when(userTopicItemProgressRepository.findByUserIdAndTopicId(USER, TOPIC_ID)).thenReturn(List.of(
-                itemProgress(ITEM_ONE, ItemProgressStatus.COMPLETED),
-                itemProgress(ITEM_TWO, ItemProgressStatus.COMPLETED)));
-        when(userTopicItemAttemptRepository.findByUserIdAndTopicId(USER, TOPIC_ID)).thenReturn(List.of());
+        when(userTopicItemProgressRepository.findByUserIdAndTopicId(USER, TOPIC_ID))
+                .thenReturn(List.of(
+                        itemProgress(ITEM_ONE, ItemProgressStatus.COMPLETED),
+                        itemProgress(ITEM_TWO, ItemProgressStatus.COMPLETED)));
+        when(userTopicItemAttemptRepository.findByUserIdAndTopicId(USER, TOPIC_ID))
+                .thenReturn(List.of());
         when(userTopicProgressRepository.findByUserId(USER))
                 .thenReturn(List.of(UserTopicProgress.builder()
-                        .id("tp1").userId(USER).topicId(TOPIC_ID)
-                        .lastAccessedAt(Instant.parse("2026-01-01T00:00:00Z")).build()));
+                        .id("tp1")
+                        .userId(USER)
+                        .topicId(TOPIC_ID)
+                        .lastAccessedAt(Instant.parse("2026-01-01T00:00:00Z"))
+                        .build()));
 
-        TopicProgressResponse progress = service.getTopicProgress(USER,
-                GetTopicProgressRequest.builder().topicId(TOPIC_ID).build());
+        TopicProgressResponse progress = service.getTopicProgress(
+                USER, GetTopicProgressRequest.builder().topicId(TOPIC_ID).build());
 
         assertThat(progress.getStatus()).isEqualTo(ItemProgressStatus.COMPLETED);
         assertThat(progress.getCompletedItemCount()).isEqualTo(2);
@@ -711,13 +865,14 @@ class TopicLearningServiceImplTest {
     void topicProgressCountsARunningAttemptEvenWithoutAProgressDocument() {
         stubPublishedRelease();
         stubSignedIn();
-        when(userTopicItemProgressRepository.findByUserIdAndTopicId(USER, TOPIC_ID)).thenReturn(List.of());
+        when(userTopicItemProgressRepository.findByUserIdAndTopicId(USER, TOPIC_ID))
+                .thenReturn(List.of());
         when(userTopicItemAttemptRepository.findByUserIdAndTopicId(USER, TOPIC_ID))
                 .thenReturn(List.of(itemAttempt("ia1", VERSION_ONE, LearningStage.VOCAB, 0)));
         when(userTopicProgressRepository.findByUserId(USER)).thenReturn(List.of());
 
-        TopicProgressResponse progress = service.getTopicProgress(USER,
-                GetTopicProgressRequest.builder().topicId(TOPIC_ID).build());
+        TopicProgressResponse progress = service.getTopicProgress(
+                USER, GetTopicProgressRequest.builder().topicId(TOPIC_ID).build());
 
         assertThat(progress.getStatus()).isEqualTo(ItemProgressStatus.IN_PROGRESS);
         assertThat(progress.getItems().get(0).getStatus()).isEqualTo(ItemProgressStatus.IN_PROGRESS);
@@ -728,8 +883,7 @@ class TopicLearningServiceImplTest {
     private void stubPublishedRelease() {
         when(topicRepository.findById(TOPIC_ID)).thenReturn(Optional.of(topic()));
         when(topicVersionRepository.findById(RELEASE_ID)).thenReturn(Optional.of(release()));
-        when(topicItemVersionRepository.findAllById(anyList()))
-                .thenReturn(List.of(versionOne(), versionTwo()));
+        when(topicItemVersionRepository.findAllById(anyList())).thenReturn(List.of(versionOne(), versionTwo()));
     }
 
     private void stubTopicItems() {
@@ -739,8 +893,7 @@ class TopicLearningServiceImplTest {
         });
     }
 
-    private void stubSignedIn() {
-    }
+    private void stubSignedIn() {}
 
     private void stubLearnerLevel() {
         when(userLevels.findLevel(USER)).thenReturn(java.util.Optional.of(CefrLevel.C2));
@@ -748,8 +901,7 @@ class TopicLearningServiceImplTest {
 
     /** No progress and no running attempt yet, so the item counts as not started. */
     private void stubNothingStartedYet() {
-        when(userTopicItemProgressRepository.findByUserId(anyString()))
-                .thenReturn(List.of());
+        when(userTopicItemProgressRepository.findByUserId(anyString())).thenReturn(List.of());
         when(userTopicItemProgressRepository.findByUserIdAndTopicId(anyString(), anyString()))
                 .thenReturn(List.of());
         when(userTopicItemAttemptRepository.findByUserIdAndTopicItemId(anyString(), anyString()))
@@ -764,22 +916,23 @@ class TopicLearningServiceImplTest {
             }
             return attempt;
         });
-        when(userTopicItemAttemptRepository.save(any(UserTopicItemAttempt.class))).thenAnswer(invocation -> {
-            UserTopicItemAttempt itemAttempt = invocation.getArgument(0);
-            if (itemAttempt.getId() == null) {
-                itemAttempt.setId("ia1");
-            }
-            return itemAttempt;
-        });
-        when(userTopicItemProgressRepository.save(any(UserTopicItemProgress.class))).thenAnswer(invocation -> {
-            UserTopicItemProgress progress = invocation.getArgument(0);
-            if (progress.getId() == null) {
-                progress.setId("p1");
-            }
-            return progress;
-        });
-        when(userTopicProgressRepository.findByUserId(anyString()))
-                .thenReturn(List.of());
+        when(userTopicItemAttemptRepository.save(any(UserTopicItemAttempt.class)))
+                .thenAnswer(invocation -> {
+                    UserTopicItemAttempt itemAttempt = invocation.getArgument(0);
+                    if (itemAttempt.getId() == null) {
+                        itemAttempt.setId("ia1");
+                    }
+                    return itemAttempt;
+                });
+        when(userTopicItemProgressRepository.save(any(UserTopicItemProgress.class)))
+                .thenAnswer(invocation -> {
+                    UserTopicItemProgress progress = invocation.getArgument(0);
+                    if (progress.getId() == null) {
+                        progress.setId("p1");
+                    }
+                    return progress;
+                });
+        when(userTopicProgressRepository.findByUserId(anyString())).thenReturn(List.of());
         when(userTopicProgressRepository.save(any(UserTopicProgress.class))).thenAnswer(invocation -> {
             UserTopicProgress progress = invocation.getArgument(0);
             if (progress.getId() == null) {
@@ -826,7 +979,10 @@ class TopicLearningServiceImplTest {
                         .scenarioDescription("At the airport")
                         .prompt("Where do you go?")
                         .dialogue(List.of(DialogueTurnVo.builder()
-                                .speaker("A").textEn("Hello").textVi("Xin chao").build()))
+                                .speaker("A")
+                                .textEn("Hello")
+                                .textVi("Xin chao")
+                                .build()))
                         .durationSec(60)
                         .tips("Listen carefully")
                         .build())
@@ -917,7 +1073,10 @@ class TopicLearningServiceImplTest {
                 .topicItemId(ITEM_ONE)
                 .topicItemVersionId(versionId)
                 .status(AttemptStatus.IN_PROGRESS)
-                .furthestReached(FurthestReachedVo.builder().stage(stage).itemIndex(itemIndex).build())
+                .furthestReached(FurthestReachedVo.builder()
+                        .stage(stage)
+                        .itemIndex(itemIndex)
+                        .build())
                 .startedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .lastAccessedAt(Instant.parse("2026-01-01T00:00:00Z"))
                 .build();

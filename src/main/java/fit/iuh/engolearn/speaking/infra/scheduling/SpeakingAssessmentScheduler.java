@@ -8,8 +8,11 @@ import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-@ConditionalOnProperty(prefix = "engolearn.speaking.recovery", name = "enabled",
-        havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(
+        prefix = "engolearn.speaking.recovery",
+        name = "enabled",
+        havingValue = "true",
+        matchIfMissing = true)
 public class SpeakingAssessmentScheduler {
     private final SpeakingAssessment assessment;
 

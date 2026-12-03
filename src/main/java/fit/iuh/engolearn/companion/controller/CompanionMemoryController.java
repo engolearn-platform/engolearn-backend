@@ -36,21 +36,23 @@ public class CompanionMemoryController {
     private final CurrentUserProvider currentUser;
 
     @GetMapping("/memory")
-    public ApiResponse<CompanionMemoryPageResponse> list(@RequestParam(required = false) MemoryCategory category,
-            @RequestParam(required = false) String before, @RequestParam(defaultValue = "20") @Min(1) @Max(100) int limit) {
+    public ApiResponse<CompanionMemoryPageResponse> list(
+            @RequestParam(required = false) MemoryCategory category,
+            @RequestParam(required = false) String before,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int limit) {
         return ApiResponse.ok(memories.list(currentUser.requireCurrentUserId(), category, before, limit));
     }
 
     @PatchMapping("/memory/{memoryId}")
-    public ApiResponse<CompanionMemoryResponse> update(@PathVariable String memoryId,
-                                                        @Valid @RequestBody UpdateCompanionMemoryRequest request) {
-        return ApiResponse.ok(memories.update(currentUser.requireCurrentUserId(), memoryId,
-                request.content(), request.expectedVersion()));
+    public ApiResponse<CompanionMemoryResponse> update(
+            @PathVariable String memoryId, @Valid @RequestBody UpdateCompanionMemoryRequest request) {
+        return ApiResponse.ok(memories.update(
+                currentUser.requireCurrentUserId(), memoryId, request.content(), request.expectedVersion()));
     }
 
     @DeleteMapping("/memory/{memoryId}")
-    public ApiResponse<CompanionMemoryDeletedResponse> forget(@PathVariable String memoryId,
-                                                               @RequestParam @Positive long expectedVersion) {
+    public ApiResponse<CompanionMemoryDeletedResponse> forget(
+            @PathVariable String memoryId, @RequestParam @Positive long expectedVersion) {
         String learnerId = currentUser.requireCurrentUserId();
         memories.forget(learnerId, memoryId, expectedVersion);
         return ApiResponse.ok(new CompanionMemoryDeletedResponse(memoryId, true));
@@ -62,10 +64,14 @@ public class CompanionMemoryController {
     }
 
     @PutMapping("/memory/settings")
-    public ApiResponse<CompanionMemorySettingsUpdateResponse> updateSettings(@Valid @RequestBody UpdateCompanionMemorySettingsRequest request) {
-        return ApiResponse.ok(memories.updateSettings(currentUser.requireCurrentUserId(), request.automaticMemoryEnabled()));
+    public ApiResponse<CompanionMemorySettingsUpdateResponse> updateSettings(
+            @Valid @RequestBody UpdateCompanionMemorySettingsRequest request) {
+        return ApiResponse.ok(
+                memories.updateSettings(currentUser.requireCurrentUserId(), request.automaticMemoryEnabled()));
     }
 
     @org.springframework.web.bind.annotation.ModelAttribute
-    void noCache(HttpServletResponse response) { response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store"); }
+    void noCache(HttpServletResponse response) {
+        response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
+    }
 }

@@ -19,8 +19,8 @@ public class PlacementLearningController {
     private final CurrentUserProvider users;
 
     @PostMapping("/{attemptId}/learning")
-    public ApiResponse<PlacementLearningResponse> activate(@PathVariable @NotBlank String attemptId,
-                                                           HttpServletResponse response) {
+    public ApiResponse<PlacementLearningResponse> activate(
+            @PathVariable @NotBlank String attemptId, HttpServletResponse response) {
         response.setHeader("Cache-Control", "no-store");
         var user = users.requireCurrentUser();
         return ApiResponse.ok(learning.activate(attemptId, user.id()));

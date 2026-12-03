@@ -9,7 +9,11 @@ public record CompanionPromptMessage(Role role, String text) {
         Objects.requireNonNull(text, "text");
     }
 
-    public enum Role { SYSTEM, USER, ASSISTANT }
+    public enum Role {
+        SYSTEM,
+        USER,
+        ASSISTANT
+    }
 
     @Override
     public String toString() {

@@ -9,5 +9,4 @@ public record ConversationResponse(
         Instant updatedAt,
         int messageCount,
         int maxMessages,
-        int warningThreshold) {
-}
+        int warningThreshold) {}

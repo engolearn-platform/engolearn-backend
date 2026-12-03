@@ -13,11 +13,12 @@ class CompanionModelContractTest {
     void emptyToolListExplicitlyDisablesToolsAndIsImmutable() {
         var request = new CompanionModelRequest(
                 List.of(new CompanionPromptMessage(CompanionPromptMessage.Role.USER, "Hi")),
-                List.of(), null, List.of());
+                List.of(),
+                null,
+                List.of());
 
         assertThat(request.tools()).isEmpty();
-        assertThatThrownBy(() -> request.tools().add(
-                new CompanionToolDefinition("lookup", "lookup", "{}")))
+        assertThatThrownBy(() -> request.tools().add(new CompanionToolDefinition("lookup", "lookup", "{}")))
                 .isInstanceOf(UnsupportedOperationException.class);
     }
 
@@ -38,8 +39,8 @@ class CompanionModelContractTest {
     @Test
     void toolCallEventRetainsOpaqueContinuationWithoutLeakingIt() {
         CompanionModelContinuation continuation = new CompanionModelContinuation() {};
-        var event = new CompanionModelEvent.ToolCalls(continuation, List.of(
-                new CompanionToolCall("gemini-call-42", "getLatestAssessmentResult", Map.of())));
+        var event = new CompanionModelEvent.ToolCalls(
+                continuation, List.of(new CompanionToolCall("gemini-call-42", "getLatestAssessmentResult", Map.of())));
 
         assertThat(event.continuation()).isSameAs(continuation);
         assertThat(event.calls()).extracting(CompanionToolCall::callId).containsExactly("gemini-call-42");
@@ -60,9 +61,10 @@ class CompanionModelContractTest {
     @Test
     void usageCannotBeNegativeOrAbsentFromRoundCompletion() {
         assertThatThrownBy(() -> new CompanionUsage(-1)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new CompanionModelEvent.RoundCompleted(null))
-                .isInstanceOf(NullPointerException.class);
-        assertThat(new CompanionModelEvent.RoundCompleted(new CompanionUsage(7)).usage().totalTokenCount())
+        assertThatThrownBy(() -> new CompanionModelEvent.RoundCompleted(null)).isInstanceOf(NullPointerException.class);
+        assertThat(new CompanionModelEvent.RoundCompleted(new CompanionUsage(7))
+                        .usage()
+                        .totalTokenCount())
                 .isEqualTo(7);
     }
 }

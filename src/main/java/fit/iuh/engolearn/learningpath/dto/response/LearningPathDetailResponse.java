@@ -1,4 +1,3 @@
-
 package fit.iuh.engolearn.learningpath.dto.response;
 
 import fit.iuh.engolearn.microskill.contract.dto.MicroSkillDto;
@@ -17,28 +16,18 @@ public record LearningPathDetailResponse(
         ProgressInfo progress,
         List<WeekInfo> weeks,
         SummaryInfo summary,
-        List<MicroSkillDto> microSkillCatalog
-) {
-    public LearningPathDetailResponse { microSkillCatalog = List.copyOf(microSkillCatalog); }
+        List<MicroSkillDto> microSkillCatalog) {
+    public LearningPathDetailResponse {
+        microSkillCatalog = List.copyOf(microSkillCatalog);
+    }
 
-    public record ConfigInfo(
-            Integer durationWeeks,
-            Integer questionsPerDay,
-            Integer questionsPerSkillPerWeek
-    ) {}
+    public record ConfigInfo(Integer durationWeeks, Integer questionsPerDay, Integer questionsPerSkillPerWeek) {}
 
-    public record MicroSkillInfo(
-            String microSkill,
-            String skill,
-            BaselineInfo baseline
-    ) {}
+    public record MicroSkillInfo(String microSkill, String skill, BaselineInfo baseline) {}
 
     public record BaselineInfo(Double percent) {}
 
-    public record ProgressInfo(
-            Integer assigned,
-            Integer answered
-    ) {}
+    public record ProgressInfo(Integer assigned, Integer answered) {}
 
     public record WeekInfo(
             Integer weekNo,
@@ -48,13 +37,9 @@ public record LearningPathDetailResponse(
             Date closedAt,
             ProgressInfo progress,
             WeekStatsInfo stats,
-            List<DayInfo> days
-    ) {}
+            List<DayInfo> days) {}
 
-    public record WeekStatsInfo(
-            List<MicroSkillWeekStatsInfo> byMicroSkill,
-            OverallWeekStatsInfo overall
-    ) {}
+    public record WeekStatsInfo(List<MicroSkillWeekStatsInfo> byMicroSkill, OverallWeekStatsInfo overall) {}
 
     public record MicroSkillWeekStatsInfo(
             String microSkill,
@@ -63,8 +48,7 @@ public record LearningPathDetailResponse(
             Double completionRate,
             Double practiceScore,
             ComparedToInfo comparedTo,
-            Double improvementPp
-    ) {}
+            Double improvementPp) {}
 
     public record OverallWeekStatsInfo(
             Integer assigned,
@@ -72,14 +56,9 @@ public record LearningPathDetailResponse(
             Integer correct,
             Integer wrong,
             Double completionRate,
-            Double practiceScore
-    ) {}
+            Double practiceScore) {}
 
-    public record ComparedToInfo(
-            String type,
-            Integer weekNo,
-            Double percent
-    ) {}
+    public record ComparedToInfo(String type, Integer weekNo, Double percent) {}
 
     public record DayInfo(
             Integer dayNo,
@@ -89,25 +68,14 @@ public record LearningPathDetailResponse(
             Date closedAt,
             ProgressInfo progress,
             List<SkillAllocationInfo> skillAllocations,
-            DayResultInfo result
-    ) {}
+            DayResultInfo result) {}
 
-    public record SkillAllocationInfo(
-            String microSkill,
-            String skill,
-            Integer assigned
-    ) {}
+    public record SkillAllocationInfo(String microSkill, String skill, Integer assigned) {}
 
-    public record DayResultInfo(
-            Double completionRate,
-            Double practiceScore
-    ) {}
+    public record DayResultInfo(Double completionRate, Double practiceScore) {}
 
     public record SummaryInfo(
-            List<SummaryMicroSkillInfo> byMicroSkill,
-            SummaryCompletionInfo completion,
-            Date computedAt
-    ) {}
+            List<SummaryMicroSkillInfo> byMicroSkill, SummaryCompletionInfo completion, Date computedAt) {}
 
     public record SummaryMicroSkillInfo(
             String microSkill,
@@ -115,12 +83,7 @@ public record LearningPathDetailResponse(
             Integer answered,
             Integer correct,
             Double finalPracticeScore,
-            Double improvementPp
-    ) {}
+            Double improvementPp) {}
 
-    public record SummaryCompletionInfo(
-            Integer assigned,
-            Integer answered,
-            Double completionRate
-    ) {}
+    public record SummaryCompletionInfo(Integer assigned, Integer answered, Double completionRate) {}
 }

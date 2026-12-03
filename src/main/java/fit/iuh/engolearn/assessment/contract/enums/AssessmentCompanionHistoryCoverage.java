@@ -1,3 +1,6 @@
 package fit.iuh.engolearn.assessment.contract.enums;
 
-public enum AssessmentCompanionHistoryCoverage { COMPLETE, LIMITED }
+public enum AssessmentCompanionHistoryCoverage {
+    COMPLETE,
+    LIMITED
+}

@@ -1,13 +1,12 @@
 package fit.iuh.engolearn.topic.controller;
 
-import lombok.RequiredArgsConstructor;
 import fit.iuh.engolearn.shared.security.impl.AuthenticatedUserPrincipal;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.access.prepost.PreAuthorize;
-
 import fit.iuh.engolearn.shared.web.ApiResponse;
 import fit.iuh.engolearn.topic.dto.response.TopicViewerResponse;
 import fit.iuh.engolearn.topic.service.TopicViewerService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;

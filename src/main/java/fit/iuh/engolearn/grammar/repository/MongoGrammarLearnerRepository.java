@@ -8,6 +8,9 @@ import fit.iuh.engolearn.grammar.model.GrammarPublishedRevision;
 import fit.iuh.engolearn.grammar.model.GrammarTopic;
 import fit.iuh.engolearn.grammar.model.enums.GrammarPracticeStatus;
 import fit.iuh.engolearn.grammar.model.enums.GrammarStatus;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.dao.DuplicateKeyException;
@@ -17,10 +20,6 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Supplier;
 
 @Repository
 @RequiredArgsConstructor
@@ -34,7 +33,9 @@ public class MongoGrammarLearnerRepository implements GrammarLearnerRepository {
         return transactions.transact(() -> {
             // The first write serializes all learner changes, including creation of an active session.
             try {
-                mongo.upsert(Query.query(Criteria.where("id").is(userId)), new Update().inc("revision", 1),
+                mongo.upsert(
+                        Query.query(Criteria.where("id").is(userId)),
+                        new Update().inc("revision", 1),
                         GrammarLearnerLock.class);
             } catch (DuplicateKeyException concurrentInit) {
                 throw new CannotAcquireLockException("Grammar learner lock is being initialized", concurrentInit);
@@ -62,8 +63,11 @@ public class MongoGrammarLearnerRepository implements GrammarLearnerRepository {
     public boolean fencePublishedLesson(String topicId, String lessonId) {
         var query = Query.query(Criteria.where("id").is(topicId).and("status").is(GrammarStatus.PUBLISHED));
         var topic = storage.find(query.limit(1)).stream().findFirst();
-        if (topic.isEmpty() || topic.get().getLessons().stream().noneMatch(lesson -> lesson.getId().equals(lessonId)
-                && lesson.getStatus() == GrammarStatus.PUBLISHED)) return false;
+        if (topic.isEmpty()
+                || topic.get().getLessons().stream()
+                        .noneMatch(lesson ->
+                                lesson.getId().equals(lessonId) && lesson.getStatus() == GrammarStatus.PUBLISHED))
+            return false;
         query.addCriteria(Criteria.where("version").is(topic.get().getVersion()));
         // Admin child writes and learner finalization contend on this same parent.
         Update fence = new Update().inc("learnerPublicationFence", 1).inc("version", 0);
@@ -72,8 +76,14 @@ public class MongoGrammarLearnerRepository implements GrammarLearnerRepository {
 
     @Override
     public Optional<GrammarPublishedRevision> findRevision(String topicId, String lessonId, int contentVersion) {
-        Query query = Query.query(Criteria.where("id").is(lessonId + ":" + contentVersion)
-                .and("topicId").is(topicId).and("lessonId").is(lessonId).and("contentVersion").is(contentVersion));
+        Query query = Query.query(Criteria.where("id")
+                .is(lessonId + ":" + contentVersion)
+                .and("topicId")
+                .is(topicId)
+                .and("lessonId")
+                .is(lessonId)
+                .and("contentVersion")
+                .is(contentVersion));
         return Optional.ofNullable(mongo.findOne(query, GrammarPublishedRevision.class));
     }
 
@@ -84,7 +94,8 @@ public class MongoGrammarLearnerRepository implements GrammarLearnerRepository {
 
     @Override
     public List<GrammarLessonProgress> findTopicProgress(String userId, String topicId) {
-        Query query = Query.query(Criteria.where("userId").is(userId).and("topicId").is(topicId));
+        Query query =
+                Query.query(Criteria.where("userId").is(userId).and("topicId").is(topicId));
         return mongo.find(query, GrammarLessonProgress.class);
     }
 
@@ -114,14 +125,21 @@ public class MongoGrammarLearnerRepository implements GrammarLearnerRepository {
 
     @Override
     public Optional<GrammarPracticeSession> findOwnedSession(String userId, String sessionId) {
-        Query query = Query.query(Criteria.where("id").is(sessionId).and("userId").is(userId));
+        Query query =
+                Query.query(Criteria.where("id").is(sessionId).and("userId").is(userId));
         return Optional.ofNullable(mongo.findOne(query, GrammarPracticeSession.class));
     }
 
     @Override
     public Optional<GrammarPracticeSession> findActiveSession(String userId, String topicId, String lessonId) {
-        Query query = Query.query(Criteria.where("userId").is(userId).and("topicId").is(topicId)
-                .and("lessonId").is(lessonId).and("status").is(GrammarPracticeStatus.IN_PROGRESS));
+        Query query = Query.query(Criteria.where("userId")
+                .is(userId)
+                .and("topicId")
+                .is(topicId)
+                .and("lessonId")
+                .is(lessonId)
+                .and("status")
+                .is(GrammarPracticeStatus.IN_PROGRESS));
         return Optional.ofNullable(mongo.findOne(query, GrammarPracticeSession.class));
     }
 

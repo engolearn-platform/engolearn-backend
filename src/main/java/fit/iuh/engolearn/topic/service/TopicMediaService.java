@@ -1,7 +1,6 @@
 package fit.iuh.engolearn.topic.service;
 
 import fit.iuh.engolearn.media.contract.dto.MediaDeliveryDto;
-import fit.iuh.engolearn.media.contract.dto.MediaUploadResultDto;
 import fit.iuh.engolearn.topic.model.Topic;
 import fit.iuh.engolearn.topic.model.enums.TopicMediaKind;
 import org.springframework.web.multipart.MultipartFile;

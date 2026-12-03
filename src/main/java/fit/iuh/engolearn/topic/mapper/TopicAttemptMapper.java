@@ -9,29 +9,37 @@ import fit.iuh.engolearn.topic.model.UserTopicItemAttempt;
 import fit.iuh.engolearn.topic.model.enums.AttemptStatus;
 import fit.iuh.engolearn.topic.model.enums.LearningStage;
 import fit.iuh.engolearn.topic.model.enums.QuizType;
-import org.springframework.stereotype.Component;
-
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.stereotype.Component;
 
 @Component
 public class TopicAttemptMapper {
     public TopicAttemptResponse toRetryResponse(UserTopicItemAttempt attempt, TopicItemVersion version) {
         var position = attempt.getFurthestReached();
-        return toRetryResponse(attempt, version,
-                position == null ? null : position.getStage(), position == null ? 0 : position.getItemIndex(),
-                attempt.getVersion() == null ? 0 : attempt.getVersion(), attempt.getLastAccessedAt());
+        return toRetryResponse(
+                attempt,
+                version,
+                position == null ? null : position.getStage(),
+                position == null ? 0 : position.getItemIndex(),
+                attempt.getVersion() == null ? 0 : attempt.getVersion(),
+                attempt.getLastAccessedAt());
     }
 
-    public TopicAttemptResponse toRetryResponse(UserTopicItemAttempt attempt, TopicItemVersion version,
-            LearningStage stage, int index, long revision, Instant accessed) {
+    public TopicAttemptResponse toRetryResponse(
+            UserTopicItemAttempt attempt,
+            TopicItemVersion version,
+            LearningStage stage,
+            int index,
+            long revision,
+            Instant accessed) {
         TopicItemContentResponse content = TopicAttemptContentMapper.content(version);
         List<TopicCatalogPolicy.Position> positions = positions(content);
         int fill = quizCount(version, QuizType.FILL_BLANK);
         int totalQuiz = fill + quizCount(version, QuizType.SITUATIONAL_CHOICE);
-        int completed = positions.indexOf(new TopicCatalogPolicy.Position(
-                stage == null ? "CONTEXT" : stage.name(), index));
+        int completed =
+                positions.indexOf(new TopicCatalogPolicy.Position(stage == null ? "CONTEXT" : stage.name(), index));
         if (stage == null && attempt.getStatus() == AttemptStatus.COMPLETED) {
             completed = positions.size() + totalQuiz;
         }
@@ -42,7 +50,8 @@ public class TopicAttemptMapper {
         int words = 0;
         int expressions = 0;
         List<TopicExpressionPurposeResponse> purposes = content.getExpressions().stream()
-                .flatMap(group -> group.getPurposes().stream()).toList();
+                .flatMap(group -> group.getPurposes().stream())
+                .toList();
         for (int i = 0; i < Math.min(completed, positions.size()); i++) {
             TopicCatalogPolicy.Position position = positions.get(i);
             if (position.stage().equals("VOCAB")) {
@@ -58,10 +67,19 @@ public class TopicAttemptMapper {
         TopicAttemptResponse.Progress progress = new TopicAttemptResponse.Progress(
                 completed, total, percent, words, expressions, Math.max(0, completed - positions.size()), totalQuiz);
         return new TopicAttemptResponse(
-                attempt.getId(), attempt.getTopicId(), attempt.getTopicItemId(), version.getId(), version.getVersion(),
-                "RETRY", stage == null ? attempt.getStatus().name() : "IN_PROGRESS", revision,
-                stage == null ? null : new TopicCatalogPolicy.Position(stage.name(), index), progress,
-                attempt.getUserTopicAttemptId(), attempt.getStartedAt(), accessed,
+                attempt.getId(),
+                attempt.getTopicId(),
+                attempt.getTopicItemId(),
+                version.getId(),
+                version.getVersion(),
+                "RETRY",
+                stage == null ? attempt.getStatus().name() : "IN_PROGRESS",
+                revision,
+                stage == null ? null : new TopicCatalogPolicy.Position(stage.name(), index),
+                progress,
+                attempt.getUserTopicAttemptId(),
+                attempt.getStartedAt(),
+                accessed,
                 stage == null ? attempt.getCompletedAt() : null);
     }
 
@@ -71,7 +89,9 @@ public class TopicAttemptMapper {
         for (int i = 0; i < content.getVocabularies().size(); i++) {
             positions.add(new TopicCatalogPolicy.Position("VOCAB", i));
         }
-        int purposeCount = content.getExpressions().stream().mapToInt(group -> group.getPurposes().size()).sum();
+        int purposeCount = content.getExpressions().stream()
+                .mapToInt(group -> group.getPurposes().size())
+                .sum();
         for (int i = 0; i < purposeCount; i++) {
             positions.add(new TopicCatalogPolicy.Position("EXPRESSIONS", i));
         }
@@ -82,7 +102,11 @@ public class TopicAttemptMapper {
         if (version.getQuizzes() == null) {
             return 0;
         }
-        return version.getQuizzes().stream().filter(module -> module.getQuizType() == type)
-                .mapToInt(module -> module.getQuestions() == null ? 0 : module.getQuestions().size()).sum();
+        return version.getQuizzes().stream()
+                .filter(module -> module.getQuizType() == type)
+                .mapToInt(module -> module.getQuestions() == null
+                        ? 0
+                        : module.getQuestions().size())
+                .sum();
     }
 }

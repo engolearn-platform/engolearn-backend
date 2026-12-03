@@ -18,10 +18,12 @@ public class PlacementMongoIndexConfig {
     @Bean
     public InitializingBean placementMongoIndexes(MongoTemplate mongo) {
         return () -> {
-            var resolver = new MongoPersistentEntityIndexResolver(mongo.getConverter().getMappingContext());
-            for (Class<?> type : new Class<?>[]{PlacementQuestion.class, PlacementTestSet.class,
-                    PlacementAttempt.class}) {
-                resolver.resolveIndexFor(type).forEach(index -> mongo.indexOps(type).createIndex(index));
+            var resolver =
+                    new MongoPersistentEntityIndexResolver(mongo.getConverter().getMappingContext());
+            for (Class<?> type :
+                    new Class<?>[] {PlacementQuestion.class, PlacementTestSet.class, PlacementAttempt.class}) {
+                resolver.resolveIndexFor(type)
+                        .forEach(index -> mongo.indexOps(type).createIndex(index));
             }
             new MongoPlacementAttemptRepository(mongo).verifySessionReservationCompatibility(Instant.now());
         };

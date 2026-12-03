@@ -2,11 +2,11 @@ package fit.iuh.engolearn.subscription.controller;
 
 import fit.iuh.engolearn.shared.security.CurrentUserProvider;
 import fit.iuh.engolearn.shared.web.ApiResponse;
+import fit.iuh.engolearn.subscription.dto.request.TrialActivationRequest;
 import fit.iuh.engolearn.subscription.dto.response.*;
 import fit.iuh.engolearn.subscription.service.SubscriptionService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import fit.iuh.engolearn.subscription.dto.request.TrialActivationRequest;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -37,9 +37,10 @@ public class SubscriptionController {
 
     @PostMapping("/me/purchases")
     public ApiResponse<PurchaseResponse> createPurchase(
-            @RequestHeader(value="Idempotency-Key", required=false) String key,
+            @RequestHeader(value = "Idempotency-Key", required = false) String key,
             @Valid @RequestBody fit.iuh.engolearn.subscription.dto.request.CreatePurchaseRequest body,
-            jakarta.servlet.http.HttpServletRequest request, HttpServletResponse response) {
+            jakarta.servlet.http.HttpServletRequest request,
+            HttpServletResponse response) {
         response.setHeader("Cache-Control", "no-store");
         var result = purchases.create(users.requireCurrentUserId(), key, body, request.getRemoteAddr());
         response.setStatus(result.created() ? 201 : 200);
@@ -47,12 +48,15 @@ public class SubscriptionController {
     }
 
     @GetMapping("/me/purchases")
-    public ApiResponse<PurchaseHistoryResponse> history(@RequestParam(defaultValue="20") String limit,
-            @RequestParam(required=false) String cursor, HttpServletResponse response) {
+    public ApiResponse<PurchaseHistoryResponse> history(
+            @RequestParam(defaultValue = "20") String limit,
+            @RequestParam(required = false) String cursor,
+            HttpServletResponse response) {
         response.setHeader("Cache-Control", "no-store");
         int pageSize;
-        try { pageSize = Integer.parseInt(limit); }
-        catch (NumberFormatException invalid) {
+        try {
+            pageSize = Integer.parseInt(limit);
+        } catch (NumberFormatException invalid) {
             throw new fit.iuh.engolearn.subscription.exception.SubscriptionRequestException(
                     400, "INVALID_REQUEST", "History limit must be an integer between 1 and 50");
         }
@@ -68,7 +72,8 @@ public class SubscriptionController {
     @PostMapping("/me/trial")
     public ApiResponse<TrialActivationResponse> trial(
             @RequestHeader(value = "Idempotency-Key", required = false) String key,
-            @Valid @RequestBody TrialActivationRequest body, HttpServletResponse response) {
+            @Valid @RequestBody TrialActivationRequest body,
+            HttpServletResponse response) {
         response.setHeader("Cache-Control", "no-store");
         SubscriptionHttpValidation.trialKey(key);
         var result = service.activateTrial(users.requireCurrentUserId(), key);

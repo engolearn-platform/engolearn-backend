@@ -21,13 +21,18 @@ public class SpeakingExceptionHandler {
         return detail;
     }
 
-    @ExceptionHandler({MethodArgumentNotValidException.class, HttpMessageNotReadableException.class,
-            MethodArgumentTypeMismatchException.class})
+    @ExceptionHandler({
+        MethodArgumentNotValidException.class,
+        HttpMessageNotReadableException.class,
+        MethodArgumentTypeMismatchException.class
+    })
     public ProblemDetail invalid(Exception error) {
         ProblemDetail detail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Invalid Speaking request");
         String code = error instanceof MethodArgumentTypeMismatchException type && "scopeType".equals(type.getName())
-                || error instanceof MethodArgumentNotValidException validation && validation.getBindingResult().hasFieldErrors("scope")
-                ? "INVALID_SCOPE" : "INVALID_REQUEST";
+                        || error instanceof MethodArgumentNotValidException validation
+                                && validation.getBindingResult().hasFieldErrors("scope")
+                ? "INVALID_SCOPE"
+                : "INVALID_REQUEST";
         detail.setProperty("code", code);
         detail.setProperty("retryable", false);
         return detail;

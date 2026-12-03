@@ -1,4 +1,4 @@
-package fit.iuh.engolearn.config;
+package fit.iuh.engolearn.placement.config;
 
 import fit.iuh.engolearn.placement.infra.MongoPlacementTransactionExecutor;
 import fit.iuh.engolearn.placement.repository.PlacementAttemptRepository;
@@ -26,7 +26,8 @@ public class PlacementLevelIntegrationConfig {
     @Primary
     public PlacementDeadlineService placementLevelSyncDeadlines(
             @Qualifier("placementDeadlineServiceImpl") PlacementDeadlineService original,
-            PlacementTransactionExecutor transactions, PlacementAttemptRepository attempts,
+            PlacementTransactionExecutor transactions,
+            PlacementAttemptRepository attempts,
             PlacementUserLevelSynchronizer levels) {
         return new PlacementLevelSyncDeadlineServiceImpl(original, transactions, attempts, levels);
     }
@@ -35,7 +36,8 @@ public class PlacementLevelIntegrationConfig {
     @Primary
     public PlacementClaimService placementLevelSyncClaims(
             @Qualifier("placementClaimServiceImpl") PlacementClaimService original,
-            PlacementTransactionExecutor transactions, PlacementAttemptRepository attempts,
+            PlacementTransactionExecutor transactions,
+            PlacementAttemptRepository attempts,
             PlacementUserLevelSynchronizer levels) {
         return new PlacementLevelSyncClaimServiceImpl(original, transactions, attempts, levels);
     }

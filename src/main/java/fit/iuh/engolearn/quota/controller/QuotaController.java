@@ -16,7 +16,6 @@ public class QuotaController {
     private final QuotaService service;
     private final CurrentUserProvider users;
 
-
     @GetMapping("/usage")
     public ApiResponse<QuotaUsageSummaryResponse> usage(HttpServletResponse response) {
         response.setHeader("Cache-Control", "no-store");

@@ -2,10 +2,9 @@ package fit.iuh.engolearn.topic.model.vo;
 
 import fit.iuh.engolearn.shared.EmbeddedDocument;
 import fit.iuh.engolearn.topic.model.enums.QuizType;
+import java.util.List;
 import lombok.*;
 import org.springframework.data.mongodb.core.mapping.Field;
-
-import java.util.List;
 
 @Getter
 @Setter
