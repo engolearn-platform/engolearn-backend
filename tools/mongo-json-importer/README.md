@@ -109,7 +109,9 @@ replace is destructive. Use -DryRun first and inspect the report.
 
 ## Local management accounts
 
-`samples/management-accounts.importer.json` adds demo `ADMIN` and `CONTENT_MANAGER` accounts, each with a profile and initial subscription record. It is included in the all-samples import. Use it only with a disposable local database and the default `skip` policy. See the [auth runbook](../../docs/runbooks/user-auth.md#seed-the-first-management-accounts) for login credentials.
+`samples/management-accounts.importer.json` adds demo `ADMIN`, `CONTENT_MANAGER`, and `USER` accounts, each with a profile and initial subscription record. Use it only with a disposable local database and the default `skip` policy. See the [auth runbook](../../docs/runbooks/user-auth.md#seed-the-first-management-accounts) for login credentials.
+
+For a targeted import, load the [development Subscription catalog](#development-subscription-catalog) into the same database before importing the account sample. The membership page uses the account record together with the shared published plans and active policies. If the demo accounts are already present and the catalog was omitted, import the catalog alone. The all-samples import already includes both files.
 
 ## Development Topic samples
 

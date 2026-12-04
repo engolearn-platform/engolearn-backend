@@ -2,7 +2,8 @@
   "metadata": {
     "name": "management-accounts-local-demo",
     "version": 1,
-    "scope": "Disposable local development databases"
+    "scope": "Disposable local development databases",
+    "description": "For membership data, import subscription-development-sample.json into the same database first. Importing all samples includes both files."
   },
   "collections": {
     "users": [
