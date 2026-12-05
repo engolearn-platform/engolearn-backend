@@ -109,7 +109,7 @@ Xem đầy đủ các biến môi trường và yêu cầu triển khai trong [h
 
 ### AI Companion và Speaking
 
-Backend hiện dùng **Gemini** cho AI Companion và phần hội thoại của Speaking. Cấu hình `AI_COMPANION_GEMINI_API_KEY` cho Companion và `GEMINI_API_KEY` cho Speaking. Backend chưa có cấu hình `OPENAI_API_KEY` hoặc endpoint dành riêng cho OpenAI.
+Backend hiện dùng **Gemini** cho AI Companion và phần hội thoại của Speaking. Cấu hình `AI_COMPANION_GEMINI_API_KEY` cho Companion và `GEMINI_API_KEY` cho Speaking.
 
 Các endpoint Companion yêu cầu đăng nhập với quyền `ROLE_USER`. Xem payload và sự kiện stream trong [hợp đồng HTTP/SSE của AI Companion](docs/technical/ai-companion/api-contract.md) và các provider âm thanh trong [cấu hình Speaking](docs/technical/speaking-ai/module-contract.md#runtime-configuration).
 
