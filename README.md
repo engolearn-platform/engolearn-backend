@@ -41,6 +41,18 @@ docker compose ps
 | Mongo Express | [localhost:8081](http://localhost:8081), đăng nhập bằng `ME_BASIC_USER` và `ME_BASIC_PASS` trong `.env` |
 | Qdrant REST | [localhost:6333/readyz](http://localhost:6333/readyz) để kiểm tra trạng thái |
 
+### Import toàn bộ dữ liệu mẫu vào MongoDB local
+
+Chạy từ thư mục `engolearn-backend` trên PowerShell sau khi đã tạo `.env` ở bước 1. Nếu chưa có `tools/mongo-json-importer/.env`, sao chép từ [file mẫu của importer](tools/mongo-json-importer/.env.example) và giữ `MONGO_IMPORT_OBJECT_ID_FIELDS=none` để bảo toàn kiểu ID của dữ liệu mẫu.
+
+```powershell
+.\tools\mongo-json-importer\import.ps1
+```
+
+Script tự tìm các tệp JSON trong [`samples/`](tools/mongo-json-importer/samples/) và bỏ qua những thư mục có marker `.importer-explicit-only` như các bộ `legacy`. Kiểm tra database đích là MongoDB local dùng cho phát triển, rồi gõ `IMPORT` khi được hỏi. Với cấu hình mẫu `skip`, các bản ghi đã có cùng `_id` được giữ nguyên.
+
+Xem [hướng dẫn importer](tools/mongo-json-importer/README.md) để kiểm tra trước bằng `-DryRun` hoặc nạp riêng một tệp bằng `-File`.
+
 ## 3. Chạy backend theo profile
 
 Chọn đúng một Spring profile khi khởi động. `dev` dùng hạ tầng local ở trên. `prod` dùng MongoDB replica set được quản lý và cookie xác thực qua HTTPS.
