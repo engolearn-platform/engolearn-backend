@@ -1,6 +1,6 @@
 # Speaking V2 backend
 
-The [shared Speaking V2 contract](../../../../docs/system-design/speaking-v2-contract.md) governs authoring, learner REST, realtime commands and assessment. The backend implements Topic profiles, immutable snapshots, opening and turns, fenced WebSocket control, conversation memory, protected audio and measured quota. Assessment finalization uses the independent handoff described in the runtime flows.
+The public [API contract](api-contract.md), [module contract](module-contract.md), and [runtime flows](runtime-flows.md) describe authoring, learner REST, realtime commands and assessment. The original shared design contract is maintained outside this repository. The backend implements Topic profiles, immutable snapshots, opening and turns, fenced WebSocket control, conversation memory, protected audio and measured quota. Assessment finalization uses the independent handoff described in the runtime flows.
 
 | Page | Contents |
 | --- | --- |

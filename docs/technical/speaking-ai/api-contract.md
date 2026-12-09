@@ -1,6 +1,6 @@
 # Speaking V2 API
 
-See the [shared contract](../../../../docs/system-design/speaking-v2-contract.md) for request and response fields, stable codes, status values and SPK2 framing.
+This page documents the backend API behavior. See also the [frontend API contract](https://github.com/engolearn-platform/engolearn-frontend/blob/main/docs/features/speaking-with-ai/api-contract.md), the [runtime flows](runtime-flows.md), and [frame tests](../../../src/test/java/fit/iuh/engolearn/speaking/utils/SpeakingFramesTest.java) for the consumer behavior and SPK2 framing. The original shared design is maintained outside this repository.
 
 Topic profile read, save and publish use the Content Manager authority for Topic and Item scopes. Learner REST uses the authenticated User role and verifies ownership. Deleted sessions cannot be retrieved or replayed. History is independent of current Topic visibility and quota.
 
