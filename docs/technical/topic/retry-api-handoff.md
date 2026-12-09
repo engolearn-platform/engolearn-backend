@@ -1,6 +1,6 @@
 # Topic review, retry and reset
 
-See [attempt/quiz](quiz-api-handoff.md) and [completion/results](completion-api-handoff.md) for shared behavior. Detailed response schemas live in the [frontend OpenAPI](../../../../engolearn-frontend/docs/handout/topic-learning/api.openapi.yaml); current controller/service behavior takes precedence over superseded examples.
+See [attempt/quiz](quiz-api-handoff.md) and [completion/results](completion-api-handoff.md) for shared behavior. Detailed response schemas live in the [frontend OpenAPI](https://github.com/engolearn-platform/engolearn-frontend/blob/main/docs/handout/topic-learning/api.openapi.yaml); current controller/service behavior takes precedence over superseded examples.
 
 ## Current retry behavior
 

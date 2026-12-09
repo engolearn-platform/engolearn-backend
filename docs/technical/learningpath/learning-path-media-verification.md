@@ -107,7 +107,7 @@ of the retained normal-DB draft. Receipt: `target/live-media-publication-report.
 
 Local ignored evidence is under backend `target/live-media-*`: upload receipt,
 provider report, access report and isolated setup helpers. The frontend owning
-[audio document](../../../../engolearn-frontend/docs/features/learning-path/learner/04-audio-delivery.md)
+[audio document](https://github.com/engolearn-platform/engolearn-frontend/blob/main/docs/features/learning-path/learner/04-audio-delivery.md)
 describes player behavior and UI observations. Automated checks are recorded below
 after completion.
 

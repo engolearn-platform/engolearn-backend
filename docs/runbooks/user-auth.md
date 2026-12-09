@@ -27,13 +27,13 @@ For a fresh import, use these public demo credentials.
 | `ADMIN` | `admin@example.test` | `Admin@1234` |
 | `CONTENT_MANAGER` | `content-manager@example.test` | `Manager@1234` |
 
-Start the backend with the default profile and sign in through the frontend `/login`. Both accounts open `/admin/topics` in the management layout.
+Start the backend with the explicit `dev` profile and sign in through the frontend `/login`. Both accounts open `/admin/topics` in the management layout.
 
 ## Existing data and migration
 
 User accounts live in `users`, with `email`, `password_hash`, `role` and `locked`. Registration also creates a `user_profiles` document keyed by the User ID with initial `cefr_level=A1`. CEFR level remains mutable User-owned data read from MongoDB by Topic; it is not copied into JWTs.
 
-For a database still using `accounts`, inspect and run the [account-to-users migration](../../scripts/migrate-account-collection-to-users.js) against the intended database while application writers are stopped. The script refuses simultaneous source/target collections; reconcile that case deliberately. This migration does not initialize missing profiles. Accounts created before profile support need explicit profile initialization or a targeted, authorized reseed before profile-dependent Topic operations; missing profiles do not silently receive A1.
+The former account-to-users migration script was removed from the current checkout; it remains in Git history. A legacy database still using `accounts` requires a reviewed migration plan, backup, and stopped application writers. Do not run an obsolete command or reconcile simultaneous source/target collections automatically. The former script did not initialize missing profiles. Accounts created before profile support need explicit profile initialization or a targeted, authorized reseed before profile-dependent Topic operations; missing profiles do not silently receive A1.
 
 Canonical email/session IDs require unique indexes. Inspect deployed index state and reconcile duplicates deliberately; do not delete user data to make startup pass.
 

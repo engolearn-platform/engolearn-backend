@@ -23,7 +23,7 @@
 - Tách product/product version khỏi period kind TRIAL/PAID và trial eligibility/duration. Chọn, kiểm tra và lưu product đích như thế nào khi có nhiều paid product; xử lý hidden/stopped/archived/unpublished và concurrent publication.
 - Cách migrate dữ liệu legacy TRIAL policy/period, bảo toàn snapshot cũ, không cấp lại trial đã dùng; compatibility của API, admin configuration, product catalog, quota projection/event và các consumer.
 - FE: phân biệt product đang dùng với trạng thái Trial; bỏ UI quản trị quota Trial độc lập nếu thiết kế mới không cần.
-- Đối chiếu các business specs chính thức trước khi chốt: https://github.com/engolearn-platform/engolearn-business-docs-and-tools/tree/main/docs/usecase_spec/subscription (BL-02, BL-03, BL-10, BL-14, BL-21, BL-25, BL-28); BE docs/technical/subscription/README.md, api-contract.md, module-contract.md; FE docs/features/subscription/dynamic-products.md và docs/subscription/user-ui-handoff.md.
+- Đối chiếu các business specs chính thức trước khi chốt: the internal Subscription specification (BL-02, BL-03, BL-10, BL-14, BL-21, BL-25, BL-28); BE docs/technical/subscription/README.md, api-contract.md, module-contract.md; FE docs/features/subscription/dynamic-products.md và docs/subscription/user-ui-handoff.md.
 - Xác minh actual callers của entitlement trong Assessment, Topic, Companion, Quota, Payment. Không mặc định phải sửa Quota Engine hoặc mở rộng phạm vi.
 
 ## Acceptance dự kiến (cần chốt cùng chủ dự án)

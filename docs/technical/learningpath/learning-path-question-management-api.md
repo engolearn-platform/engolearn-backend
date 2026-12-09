@@ -1,9 +1,7 @@
 # Learning Path question management
 
 Implemented scope: all ten backend APIs — list, detail, create/edit/delete DRAFT, copy,
-readiness, publish, retire and replace. Business rules are in the
-[workspace business entry](../../../../AGENT.md), section 17.12. Section 17.13 tracks the
-learner Media delivery and the remaining local-audio migration. The temporary
+readiness, publish, retire and replace. The approved business baseline is maintained internally. Current learner Media delivery is described in the [day practice contract](learning-path-day-practice-api.md#snapshot-audio-and-delivery-renewal); the migration evidence is in the technical documentation. The temporary
 capability blocker was removed after [live verification](learning-path-media-verification.md).
 Passage CRUD and audio preview are owned by the [passage contract](learning-path-management-api-plan.md).
 
