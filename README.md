@@ -3,6 +3,7 @@
   <h1>EngoLearn Backend</h1>
   <p><strong>The application backend for an AI-powered English learning platform.</strong></p>
   <p>
+    <a href="https://github.com/engolearn-platform/engolearn-backend/actions/workflows/ci.yml"><img alt="CI workflow status (main)" src="https://github.com/engolearn-platform/engolearn-backend/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
     <img alt="Java 21" src="https://img.shields.io/badge/Java-21-ED8B00?style=flat-square" />
     <img alt="Spring Boot 4.1" src="https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?style=flat-square" />
     <img alt="MongoDB" src="https://img.shields.io/badge/MongoDB-Replica%20Set-47A248?style=flat-square" />
